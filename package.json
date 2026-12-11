@@ -1,0 +1,18 @@
+{
+  "name": "renthome",
+  "private": true,
+  "description": "bharaghor (Rent-a-Home): verified, currently vacant seats, rooms and mess in Dhaka.",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "prototype": "python -m http.server 4321 --bind 127.0.0.1 --directory prototype"
+  }
+}

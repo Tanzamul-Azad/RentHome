@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds and caches
+.next/
+out/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+storybook-static/
+playwright-report/
+test-results/
+
+# python (services/ml)
+__pycache__/
+*.py[cod]
+.venv/
+
+# env and secrets: commit only *.example files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# editor, OS, local agent settings
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
+
+# logs and scratch
+*.log
+npm-debug.log*
+pnpm-debug.log*
+prototype/_*.html
