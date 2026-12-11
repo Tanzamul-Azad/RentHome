@@ -2,6 +2,7 @@ import type { Viewport } from 'next';
 import { Instrument_Serif, Noto_Sans_Bengali } from 'next/font/google';
 import { locales } from '@renthome/i18n/locales';
 import { getLocale } from '@/i18n/dictionary';
+import { preloaderDecision } from '@/features/landing/preloader-gate';
 import '../globals.css';
 
 const bangla = Noto_Sans_Bengali({
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: preloaderDecision }} />
         {/* General Sans (ITF Free Font License) is not on Google Fonts; self-host it before launch. */}
         <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
         <link
