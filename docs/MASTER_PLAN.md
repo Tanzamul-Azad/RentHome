@@ -450,6 +450,8 @@ Discoverable = `Approved.Available` ∧ grant valid ∧ no case hold.
 
 ## 7. Tech stack
 
+> **Update, 11 Dec 2026:** the backend is now **Django 5 + Django REST Framework** (GeoDjango, Celery, Django Admin). See `docs/adr/0005-django-backend.md` and `docs/ARCHITECTURE.md`. The frontend rows below still apply.
+
 | Layer | Choice | Why | Alternatives considered |
 |---|---|---|---|
 | Language | **TypeScript** end-to-end (Python only for ML later) | One language, shared types and validation between web and API; easy hiring in Dhaka | Django (strong admin) was considered. A custom review console is needed anyway, and shared types matter more. |

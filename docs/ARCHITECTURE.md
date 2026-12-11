@@ -1,25 +1,23 @@
 # Architecture and folder map
 
-Summary of `MASTER_PLAN.md` §6, §7, §15 and §16 as it applies to this repository.
+Based on `MASTER_PLAN.md` §6, §7, §15 and §16, with the backend changed to Django (ADR 0005).
 
 ## Folder map
 
 | Path | What lives there | Status |
 |---|---|---|
-| `apps/web` | Next.js PWA: public pages (SSR/ISR), renter and lister workspaces | next |
-| `apps/admin` | Next.js staff console on its own domain | later |
-| `apps/api` | NestJS modular monolith: REST `/v1` + Socket.IO gateway | later |
-| `apps/api/src/modules/*` | One folder per backend module (15 modules, each with a README) | planned |
-| `apps/worker` | BullMQ processors and schedulers | later |
-| `packages/ui` | Design tokens, Tailwind preset, components | next |
-| `packages/contracts` | Zod schemas, enums, generated API client | next |
-| `packages/i18n` | bn/en messages and formatters | next |
-| `packages/config` | tsconfig, ESLint, Prettier | started |
-| `packages/testing` | Factories and test fixtures (synthetic data) | later |
+| `apps/web` | Next.js 16 PWA: public pages (SSR/ISR), renter and lister workspaces, the landing page | in progress |
+| `apps/api` | Django project: REST API `/v1`, Django Admin (staff console), Celery jobs | after the frontend pages |
+| `apps/api/modules/*` | One Django app per backend module (15, each with a README) | planned |
+| `packages/ui` | Design tokens, Tailwind theme, React components | in progress |
+| `packages/contracts` | TypeScript types and API client generated from the API's OpenAPI; sample data until the API exists | in progress |
+| `packages/i18n` | bn/en messages and formatters | in progress |
+| `packages/config` | Shared TypeScript and lint config | started |
+| `packages/testing` | Test factories and fixtures (synthetic data) | later |
 | `services/ml` | Python ML service | Phase 3 |
 | `evals` | AI golden sets | with the first AI feature |
 | `infra/docker`, `infra/terraform` | Local stack and environments | later |
-| `prototype` | Static HTML design reference for the landing | active |
+| `prototype` | Static HTML landing: the design reference | reference |
 | `docs` | Plan, requirements, design, ADRs, runbooks | active |
 | `.claude/skills` | Project skills for AI agents | active |
 | `.github` | PR and issue templates, CODEOWNERS, CI (later) | started |
@@ -27,25 +25,25 @@ Summary of `MASTER_PLAN.md` §6, §7, §15 and §16 as it applies to this reposi
 ## Dependency rules
 
 ```
-apps/*  ──▶  packages/*        (allowed)
-packages/ui  ──▶  packages/i18n, packages/contracts (types only)
-packages/*  ──▶  apps/*         (never)
-apps/web  ──▶  apps/api         (only over HTTP, through the generated client in packages/contracts)
-module A  ──▶  module B         (only through B's exported service or its domain events)
+apps/web     ──▶  packages/*                      (allowed)
+packages/ui  ──▶  packages/i18n                   (allowed)
+packages/*   ──▶  apps/*                          (never)
+apps/web     ──▶  apps/api                        (only over HTTP, through the client in packages/contracts)
+module A     ──▶  module B                        (only through B's services.py or its domain events)
 ```
 
 ## Runtime shape
 
 ```
-Browser (PWA, bn/en) ─▶ Cloudflare (CDN, WAF) ─▶ apps/api (NestJS) ─▶ PostgreSQL + PostGIS
-                                                │                  └▶ Redis (cache, rate limits, queues)
-                                                └▶ outbox ─▶ apps/worker ─▶ SMS, email, push, media, AI, search sync
+Browser (PWA, bn/en) ─▶ Cloudflare (CDN, WAF) ─▶ Next.js (apps/web) ─▶ Django API (apps/api) ─▶ PostgreSQL + PostGIS
+                                                                            │                └▶ Redis
+                                                                            └▶ outbox ─▶ Celery ─▶ SMS, email, push, media, AI
 ```
 
 ## Patterns that every change must respect
 
-- **Public projection:** search and public pages read only `discoverable_units`: allowlisted fields of units that are approved, available, under valid authority and confirmed within the window.
-- **Transactional outbox:** a change and its event commit together.
+- **Public projection:** search and public pages read only allowlisted fields of units that are approved, available, under valid authority and confirmed within the window.
+- **Transactional outbox:** a change and its event commit in the same transaction.
 - **Idempotency keys** on every state-changing POST; **optimistic concurrency** with `expectedVersion`.
 - **Monotonic jobs:** a job carries the version it was created for.
 - **Errors** are RFC 9457 problem+json with stable codes.
@@ -54,14 +52,16 @@ Browser (PWA, bn/en) ─▶ Cloudflare (CDN, WAF) ─▶ apps/api (NestJS) ─�
 
 | Layer | Choice |
 |---|---|
-| Language | TypeScript end to end (Python only for ML later) |
-| Monorepo | pnpm workspaces and Turborepo |
-| Web | Next.js App Router, React, Tailwind CSS, shadcn/ui (Radix), next-intl, TanStack Query, React Hook Form + Zod, Serwist (PWA) |
-| Maps | MapLibre GL with OSM or Barikoi |
-| API | NestJS, REST + OpenAPI 3.1, Socket.IO |
-| Data | PostgreSQL 16 + PostGIS, pg_trgm, pgvector; Drizzle ORM |
-| Jobs | Redis + BullMQ |
-| Storage | S3-compatible: private evidence bucket, public media via CDN |
-| Observability | Sentry, OpenTelemetry, PostHog (analytics and flags) |
+| Web | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui (Radix), next-intl, TanStack Query, React Hook Form + Zod |
+| Landing motion | GSAP (ScrollTrigger, SplitText), Lenis, Three.js, MapLibre GL: the same as the prototype |
+| App motion | Motion (Framer Motion) for calm micro-interactions |
+| Backend | Django 5 + Django REST Framework, drf-spectacular (OpenAPI 3.1), GeoDjango |
+| Data | PostgreSQL 16 + PostGIS, pg_trgm (pgvector later) |
+| Jobs | Celery + Redis (Celery beat for schedules) |
+| Realtime | Django Channels (later) |
+| Staff console | Django Admin |
+| Storage | S3-compatible (Cloudflare R2): private evidence bucket, public media via CDN |
+| Observability | Sentry, PostHog (analytics and feature flags) |
+| Tooling | pnpm + Turborepo (JS); uv, ruff, mypy, pytest-django (Python); Docker; GitHub Actions |
 
-Full reasoning and alternatives: `MASTER_PLAN.md` §7.
+Decisions and alternatives: `docs/adr/`, `MASTER_PLAN.md` §7.

@@ -1,6 +1,6 @@
 # ADR 0002: TypeScript monorepo with pnpm and Turborepo
 
-Date: 11 Dec 2026 · Status: accepted
+Date: 11 Dec 2026 · Status: accepted; backend part superseded by ADR 0005 (Django)
 
 **Context:** Web, admin, API and workers share types, validation and design tokens. The team is small.
 

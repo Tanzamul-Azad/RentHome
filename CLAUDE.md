@@ -9,7 +9,11 @@ Read it fully before you change anything.
 - **Pilot area:** Rampura and Banasree, Dhaka. Family flats come next, then apartment rent and sale.
 - **Promise:** *what you see is real and current.*
 - **Every listing shows:** who checked it and when, how fresh its availability is, and the full monthly cost.
-- **Stack:** a TypeScript monorepo with Next.js web apps, a NestJS modular-monolith API, PostgreSQL with PostGIS, Redis and BullMQ.
+- **Stack:**
+  - Next.js 16 frontend (TypeScript)
+  - Django 5 + Django REST Framework backend (Python)
+  - PostgreSQL with PostGIS
+  - Redis and Celery
 
 ## 2. Read in this order
 
@@ -23,10 +27,8 @@ Read it fully before you change anything.
 ## 3. Repository map
 
 ```
-apps/web        Next.js PWA: public pages, renter and lister workspaces   (next to build)
-apps/admin      Next.js staff console                                     (later)
-apps/api        NestJS modular monolith, src/modules/<15 modules>         (later)
-apps/worker     BullMQ jobs                                               (later)
+apps/web        Next.js PWA: landing, public pages, renter and lister workspaces   (in progress)
+apps/api        Django: REST API, Django Admin, Celery; modules/<15 Django apps>   (later)
 packages/       ui · contracts · i18n · config · testing
 services/ml     Python, Phase 3
 infra/          docker (local stack), terraform (environments)
@@ -46,18 +48,22 @@ docs/           plan, requirements, architecture, design, ADRs
 - Never expose an exact address, house number, precise pin, phone number (before an explicit reveal), NID or document images in a public page or response.
 
 **Engineering**
-- Strict TypeScript everywhere. No `any` without a comment explaining why.
+- Strict typing:
+  - TypeScript `strict` on the frontend; no `any` without a comment explaining why.
+  - Typed Python with mypy on the backend.
+  - ruff for Python lint and format.
 - Respect boundaries:
   - apps use packages; packages never import apps;
-  - one API module uses another only through its exported service or its events.
+  - one Django module uses another only through its `services.py` or its events, never its models.
 - Data shapes come from `packages/contracts`. UI strings come from `packages/i18n`, in both bn and en; never hard-code UI text.
 - In the API:
-  - public responses use explicit DTO allowlists;
+  - public serializers list their fields explicitly (never `__all__`);
   - every state-changing POST takes an `Idempotency-Key`;
   - stale writes get `409 VERSION_CONFLICT`;
   - errors are RFC 9457 problem+json.
 - No secrets in the repo. Commit only `.env.example` files. Seeds and tests use synthetic data only.
-- Keep the code clean:
+- Keep the codebase clean, always:
+  - delete unused files, starter boilerplate and temporary pages;
   - small focused files;
   - names that say what things are;
   - no dead code or commented-out blocks;

@@ -1,6 +1,6 @@
 # packages/ui: the design system
 
-Tokens, Tailwind preset and React components (shadcn/ui on Radix) shared by `apps/web` and `apps/admin`.
+Tokens, Tailwind preset and React components (shadcn/ui on Radix) used by `apps/web`.
 
 **Status:** not scaffolded yet. The visual source of truth today is the landing prototype
 (`prototype/v4-blend.html`, `prototype/shared/shared.css`) and `docs/design/DESIGN_DIRECTION.md`.

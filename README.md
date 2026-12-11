@@ -13,9 +13,7 @@ The product apps are being scaffolded next. See [docs/STATUS.md](docs/STATUS.md)
 | Path | What |
 |---|---|
 | [`apps/web`](apps/web) | Next.js PWA: public pages, renter and lister workspaces |
-| [`apps/admin`](apps/admin) | Staff console |
-| [`apps/api`](apps/api) | NestJS modular monolith (15 modules) |
-| [`apps/worker`](apps/worker) | Background jobs |
+| [`apps/api`](apps/api) | Django backend: REST API, Django Admin, Celery (15 modules) |
 | [`packages`](packages) | Shared UI, contracts, i18n, config, testing |
 | [`prototype`](prototype) | Static HTML landing prototype (design reference) |
 | [`docs`](docs) | Plan, requirements, architecture, design, decisions |

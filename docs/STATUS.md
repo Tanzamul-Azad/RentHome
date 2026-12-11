@@ -19,7 +19,7 @@ Last updated: 11 Dec 2026. Update this file at the end of every working session.
 1. Scaffold `apps/web` (Next.js App Router, Tailwind, next-intl) and `packages/ui` (tokens from the prototype, shadcn/ui base).
 2. Build the **Search results** page, then **Listing detail**, then the **Owner listing flow**, then the **Trust/About/Help** pages. Use sample data from `packages/contracts` fixtures until the API exists. Build each page desktop-first, then do the phone pass, then the four-width review.
 3. Port the landing page into `apps/web`.
-4. Scaffold `apps/api` (identity, geo, inventory first) and `infra/docker` compose, then replace sample data with the API.
+4. Scaffold `apps/api` in Django (identity, geo, inventory first) and the `infra/docker` compose file, then replace the sample data with the API.
 5. Add CI (`.github/workflows`) once the first app has lint, typecheck and test scripts.
 
 ## Open questions for the founder
@@ -32,6 +32,7 @@ Last updated: 11 Dec 2026. Update this file at the end of every working session.
 
 See `adr/`. Short form:
 - 0001 Record decisions as ADRs.
-- 0002 TypeScript monorepo: pnpm + Turborepo, Next.js, NestJS, PostgreSQL/PostGIS.
+- 0002 Monorepo with pnpm + Turborepo; Next.js frontend; PostgreSQL/PostGIS.
+- 0005 Django backend (Django REST Framework, GeoDjango, Celery) instead of NestJS.
 - 0003 Static HTML prototype for the landing exploration.
 - 0004 App pages are built directly in Next.js, not as more HTML prototypes.

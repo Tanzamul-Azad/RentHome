@@ -1,11 +1,12 @@
 # packages/contracts
 
-The single source of truth for data shapes shared by web, admin, api and worker.
+Data shapes for the frontend, kept in sync with the Django API.
 
 Planned contents:
 - Zod schemas for every request and response (public DTOs are explicit allowlists).
 - Enums: listing type (seat, room, mess, flat), states, reason codes, error `code` values (RFC 9457).
-- The typed API client generated from the API's OpenAPI 3.1 document.
+- The TypeScript types and client generated from the Django API's OpenAPI 3.1 document (drf-spectacular).
+- Sample data (fixtures) used by the web app until the API exists.
 
 Rules:
 - If a field is not in a public schema here, it must never appear in a public response. A contract test enforces this.
