@@ -12,7 +12,7 @@ Based on `MASTER_PLAN.md` §6, §7, §15 and §16, with the backend changed to D
 | `packages/ui` | Design tokens, Tailwind theme, React components | in progress |
 | `packages/contracts` | TypeScript types and API client generated from the API's OpenAPI; sample data until the API exists | in progress |
 | `packages/i18n` | bn/en messages and formatters | in progress |
-| `packages/config` | Shared TypeScript and lint config | started |
+| `packages/config` | Shared TypeScript config | started |
 | `packages/testing` | Test factories and fixtures (synthetic data) | later |
 | `services/ml` | Python ML service | Phase 3 |
 | `evals` | AI golden sets | with the first AI feature |
@@ -52,7 +52,7 @@ Browser (PWA, bn/en) ─▶ Cloudflare (CDN, WAF) ─▶ Next.js (apps/web) ─�
 
 | Layer | Choice |
 |---|---|
-| Web | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui (Radix), next-intl, TanStack Query, React Hook Form + Zod |
+| Web | Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Zod; i18n with built-in dictionaries (`packages/i18n` + `next/root-params`); shadcn/ui (Radix), TanStack Query and React Hook Form when a page needs them |
 | Landing motion | GSAP (ScrollTrigger, SplitText), Lenis, Three.js, MapLibre GL: the same as the prototype |
 | App motion | Motion (Framer Motion) for calm micro-interactions |
 | Backend | Django 5 + Django REST Framework, drf-spectacular (OpenAPI 3.1), GeoDjango |

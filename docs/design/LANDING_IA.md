@@ -35,7 +35,7 @@ Nav follows the same order: Rooms · How we check · Areas · For owners, with o
 - ~~Approximate-area map~~ Done in V4: area zones and dots moved up to 200 m; no home pin.
 - Safety signals for women (owner-verified, area notes) without inventing claims.
 - Office commutes for job holders (Gulshan, Motijheel) beside the campus picker.
-- Bangla version of every string (house rule: Bangla is the default).
+- Bangla version of every string (English is the default, ADR 0006).
 
 ## 4. House-rule audit of V4 (rent-a-home-design skill)
 

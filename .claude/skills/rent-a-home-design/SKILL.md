@@ -30,7 +30,7 @@ This skill is the house standard. Where it conflicts with a general design skill
 - Promise: **"what you see is real and current."** Premium craft applied to everyday Dhaka: architecture-studio layering, atmosphere and type, but the subject is ordinary buildings, rooftops, mess rooms and real students. Never luxury imagery. Landing pages are cinematic; app screens are calm and fast, with depth.
 - Canvas is cool off-white; primary is navy/blue (from the colour option locked in DESIGN_DIRECTION §4.1; until locked, use **Option E "Midnight & Off-white"** tokens: off-white canvas, navy `#1A3358` primary, midnight `#0F1F34` ink, maroon `#6B1428` accent); one warm accent used rarely. App surfaces stay light; midnight "studio" sections are for the landing page.
 - Signatures: the **To-Let tag** (freshness/status), the **freshness pulse** (only for < 24 h confirmations, ≤ 3 cycles), **big Bangla type**, **custom Dhaka icons**, real Dhaka photography.
-- Bangla is the default language. Every string has `bn` and `en` versions. Never hard-code UI text.
+- English is the default language (ADR 0006); Bangla is a full second language, one tap away. Every string has `bn` and `en` versions, and Bangla typography rules still apply. Never hard-code UI text.
 
 ## 2. Trust rules (product-critical)
 
@@ -41,6 +41,35 @@ This skill is the house standard. Where it conflicts with a general design skill
 - **Listing images are real.** Never AI-generated or AI-altered listing photos. AI art only for clearly non-listing brand illustration.
 - **Privacy:** public UI never shows exact address, house number, precise map pin, phone (until an explicit reveal), NID or document images. Maps show an approximate area circle.
 - Sponsored items are labelled "স্পন্সরড" ("Sponsored") and look different from trust signals.
+
+## 2b. Every page is engaging, never dull (founder rule, 11 Dec 2026)
+
+The founder's standard: **no page is plain, mostly white or empty.** "Full white is not my website." Calm is not the same as bare. This applies to every page, not only the landing.
+
+- **Gather references first, per page.** Before designing or restyling a page, collect 4–6 references for that page type from Dribbble, Pinterest, Mobbin and benchmark sites, focusing on layout patterns and colour themes. Note them in the page's design note in `docs/design/pages/`. Borrow patterns, never copy a design, its art or its copy.
+- **Ground:**
+  - The page sits on the warm off-white canvas, never pure white; cards are white on it.
+  - Each section gets a ground of its own: a tint (`tint-sky`, `tint-warm`, `tint-mint`, `tint-plaster`), a midnight studio band, or a real photo.
+  - Alternate them so neighbouring sections differ.
+- **Every section has a visual device**, not only text, chosen from:
+  - a real photo (atmosphere only on non-listing pages);
+  - our own Dhaka line drawings (`components/dhaka-street.tsx`: six-storey blocks, grilled balconies, black water tanks, the To-Let tag, a rickshaw), never generic clip-art or stock vectors;
+  - a product component shown working (evidence chips, cost receipt, SMS check, area circle);
+  - a numbered bento of tinted cards;
+  - an annotated photo.
+- **Heroes:**
+  - Content pages (about, safety, help, list intro, sign-in, 404) open with a hero panel: a tinted or midnight ground, the title with one accent word, a lead, and a photo or drawing.
+  - App pages (search, listing, list steps) keep a compact header but still sit on the tinted canvas with colour in their components.
+- **Motion:**
+  - Content pages may reveal sections as they scroll into view, using CSS `animation-timeline: view()` on opacity and transform, as a progressive enhancement that is off under reduced motion.
+  - Every page keeps one designed moment.
+- **Colour combination:** midnight (#0F1F34) and navy for weight, the four tints for rhythm, maroon (#6B1428 / accent-soft) for the one accent, and freshness green only for freshness. No purple, neon or gradient text.
+- **Blended washes (founder preference):**
+  - Grounds on content pages are soft blends of two neighbouring palette colours across the whole surface, for example sky→mint, warm→plaster, warm→accent-soft, or midnight→midnight-2.
+  - Use linear blends at about 135° (midnight about 160°), with Tailwind `bg-linear-135 from-… to-…`.
+  - Never a one-sided glow, radial light blob, spotlight or neon edge, which read as generic AI.
+  - This overrides the "one gradient per screen" limit in §3 for content pages and bands only. App surfaces (results, listing, forms) stay flat.
+- **Still true:** trust rules (§2) win over decoration; no invented metrics, testimonials or logos; listing photos are real; app surfaces carry no decorative gradients (a photo scrim is fine).
 
 ## 3. Anti-"AI-look" rules
 

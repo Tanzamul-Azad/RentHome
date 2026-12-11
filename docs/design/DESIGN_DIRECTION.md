@@ -7,7 +7,7 @@
 
 ## 1. The one-paragraph brief
 
-A Bangla-first rental marketplace for students and young workers in Dhaka (seats, rooms, mess, sublets) whose whole promise is **"what you see is real and current."** The design has to feel **premium-crafted but about everyday Dhaka**: the layering, atmosphere and type of a top architecture-studio site, applied to six-storey buildings, rooftops, mess rooms and real students. Trust comes from *specifics on screen* (dates, who checked what, the true monthly total), not from adjectives, badges or stock photos. It must look hand-made by a professional. The image is the hero, layers cross section boundaries, there are real depth and type contrast, and sizes vary on purpose. The landing page is cinematic; the app is calm and fast but still has depth.
+A bilingual (English default, Bangla one tap away) rental marketplace for students and young workers in Dhaka (seats, rooms, mess, sublets) whose whole promise is **"what you see is real and current."** The design has to feel **premium-crafted but about everyday Dhaka**: the layering, atmosphere and type of a top architecture-studio site, applied to six-storey buildings, rooftops, mess rooms and real students. Trust comes from *specifics on screen* (dates, who checked what, the true monthly total), not from adjectives, badges or stock photos. It must look hand-made by a professional. The image is the hero, layers cross section boundaries, there are real depth and type contrast, and sizes vary on purpose. The landing page is cinematic; the app is calm and fast but still has depth.
 
 ---
 
