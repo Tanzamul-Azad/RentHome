@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fill, formatAgo, formatClock, formatDay, formatNumber, formatTaka } from './format.ts';
+import { fill, formatAgo, formatClock, formatDay, formatDuration, formatNumber, formatTaka, localDigits, toLatinDigits } from './format.ts';
 
 test('lakh grouping in both locales', () => {
   assert.equal(formatNumber(120000, 'en'), '1,20,000');
@@ -28,4 +28,19 @@ test('clock times and calendar days', () => {
 
 test('fill keeps unknown placeholders', () => {
   assert.equal(fill('{n} places in {area}', { n: 3 }), '3 places in {area}');
+});
+
+test('countdowns pad seconds and never go below zero', () => {
+  assert.equal(formatDuration(65, 'en'), '1:05');
+  assert.equal(formatDuration(59.2, 'bn'), '১:০০');
+  assert.equal(formatDuration(-3, 'en'), '0:00');
+});
+
+test('Bangla digits read as Latin', () => {
+  assert.equal(toLatinDigits('০১৭১২৩৪৫৬৭৮'), '01712345678');
+});
+
+test('localDigits shows digits in the page language and leaves other text alone', () => {
+  assert.equal(localDigits('017 ••••• 678', 'bn'), '০১৭ ••••• ৬৭৮');
+  assert.equal(localDigits('017 ••••• 678', 'en'), '017 ••••• 678');
 });

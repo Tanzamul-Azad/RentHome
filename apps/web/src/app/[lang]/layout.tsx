@@ -1,7 +1,8 @@
 import type { Viewport } from 'next';
 import { Instrument_Serif, Noto_Sans_Bengali } from 'next/font/google';
 import { locales } from '@renthome/i18n/locales';
-import { getLocale } from '@/i18n/dictionary';
+import { Toaster } from '@renthome/ui/toast';
+import { getDictionary } from '@/i18n/dictionary';
 import { preloaderDecision } from '@/features/landing/preloader-gate';
 import '../globals.css';
 
@@ -25,7 +26,7 @@ export function generateStaticParams() {
 }
 
 export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
-  const locale = await getLocale();
+  const { locale, t } = await getDictionary();
   return (
     // The landing's preloader gate adds a class to <html> before hydration (see preloader-gate.tsx).
     <html
@@ -42,7 +43,10 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
           href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
         />
       </head>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        <Toaster regionLabel={t.common.notifications} />
+      </body>
     </html>
   );
 }

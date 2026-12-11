@@ -1,4 +1,7 @@
-/* A listing page has its own bottom bar (price and contact), so the tabs step aside while it is there. */
-:global(html):has([data-bottom-bar='contact']) .bar {
+/*
+ * The tabs step aside when a page needs the bottom of the screen: a listing's own bar (price and
+ * contact), or a form flow such as sign-in, where the keyboard and the main button need the room.
+ */
+:global(html):has([data-bottom-bar='contact'], [data-bottom-bar='none']) .bar {
   display: none;
 }

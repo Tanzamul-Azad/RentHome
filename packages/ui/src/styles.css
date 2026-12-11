@@ -29,6 +29,9 @@
   --color-fresh-bg: #e7f6ef;
   --color-fresh-ink: #0b7a50;
   --color-fresh-dot: #12a26b;
+  /* Warnings (code expired, check your number): amber ink on a pale amber, 4.5:1 or better */
+  --color-warn-bg: #fbf1dc;
+  --color-warn-ink: #7a4a00;
 
   /* Map palette: a warm Dhaka-afternoon base under the grey tiles (same as the landing map). */
   --color-map-land: #f3eee4;
@@ -57,6 +60,20 @@
 
   --animate-fresh-pulse: fresh-pulse 2.2s ease-out 3;
   --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-fade-in: fade-in 200ms var(--ease-soft);
+  --animate-rise-in: rise-in 320ms var(--ease-soft);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
 
   @keyframes fresh-pulse {
     from {

@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Locale } from '@renthome/i18n/locales';
+import type { Dictionary } from '@/i18n/dictionary';
+import { AccountButton } from './account-button';
 
 export interface HeaderNavText {
   label: string;
@@ -11,6 +13,7 @@ export interface HeaderNavText {
   safety: string;
   help: string;
   signin: string;
+  account: Dictionary['nav']['account'];
 }
 
 interface HeaderNavProps {
@@ -32,7 +35,7 @@ function links(locale: Locale, t: HeaderNavText) {
 const isCurrent = (pathname: string | null, href: string) =>
   pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
 
-/** Main links and sign-in on wide screens; below 1024 px the tab bar carries the links, so only sign-in stays. */
+/** Main links and the account button on wide screens; below 1024 px the tab bar carries the links. */
 export function HeaderNav(props: HeaderNavProps) {
   return <HeaderNavView {...props} pathname={usePathname()} />;
 }
@@ -67,13 +70,7 @@ export function HeaderNavView({
 
       <div className="ml-auto flex items-center gap-2">
         {languageSwitch}
-        <Link
-          href={`/${locale}/signin`}
-          aria-current={isCurrent(pathname, `/${locale}/signin`) ? 'page' : undefined}
-          className="inline-flex h-11 items-center rounded-full bg-navy px-4 text-sm font-medium whitespace-nowrap text-canvas hover:bg-ink lg:px-5"
-        >
-          {t.signin}
-        </Link>
+        <AccountButton locale={locale} signInLabel={t.signin} t={t.account} pathname={pathname} />
       </div>
     </>
   );

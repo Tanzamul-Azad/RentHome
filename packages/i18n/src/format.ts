@@ -52,9 +52,21 @@ export function formatDay(isoDate: string, locale: Locale): string {
   return formatShortDate(new Date(`${isoDate}T12:00:00+06:00`), locale);
 }
 
+/** A countdown, minutes and two-digit seconds: "1:05" / "১:০৫". */
+export function formatDuration(totalSeconds: number, locale: Locale): string {
+  const seconds = Math.max(0, Math.ceil(totalSeconds));
+  const two = new Intl.NumberFormat(numberLocale[locale], { minimumIntegerDigits: 2, useGrouping: false });
+  return `${formatNumber(Math.floor(seconds / 60), locale)}:${two.format(seconds % 60)}`;
+}
+
 /** Bangla digits to Latin ("০১৭" to "017"), for reading numbers people type. */
 export function toLatinDigits(text: string): string {
   return text.replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - 0x09e6));
+}
+
+/** Latin digits in a string shown in the page's language ("017" stays "017" in en, "০১৭" in bn). */
+export function localDigits(text: string, locale: Locale): string {
+  return locale === 'bn' ? text.replace(/[0-9]/g, (digit) => String.fromCharCode(0x09e6 + Number(digit))) : text;
 }
 
 /** Fills {name} placeholders in a message. */

@@ -14,6 +14,13 @@
       "search": "Search",
       "list": "List a place",
       "help": "Help"
+    },
+    "account": {
+      "open": "Account",
+      "menu": "Your account",
+      "signOut": "Sign out",
+      "signedOut": "You're signed out",
+      "finish": "Finish sign-up"
     }
   },
   "footer": {
@@ -128,25 +135,199 @@
       "back": "See places vacant now"
     }
   },
-  "signin": {
-    "metaTitle": "Sign in · bharaghor",
-    "title": "Sign in with your *phone*",
-    "body": "We send a 6-digit code by SMS. There is no password.",
-    "phone": "Mobile number",
-    "hint": "11 digits, starting with 01",
-    "invalid": "Enter an 11-digit number that starts with 01.",
-    "submit": "Send code",
-    "privacy": "Listers never see your number unless you choose to share it.",
-    "notLive": "Sign-in opens at launch. Nothing you type here is sent yet.",
-    "notLiveDone": "Thanks. Sign-in is not open yet, so no code was sent. You can keep browsing every listing without an account.",
-    "continue": "Keep browsing",
-    "back": "Back",
-    "panelTitle": "No account needed to look around",
-    "panelPoints": [
-      "Every listing, its checks and its full cost are open to everyone.",
-      "Sign in only to save places or message a lister.",
-      "One code by SMS. No password to remember."
-    ]
+  "auth": {
+    "metaTitle": "Sign in or create an account · bharaghor",
+    "common": {
+      "errorPrefix": "Error:",
+      "optional": "optional",
+      "close": "Close",
+      "back": "Back",
+      "change": "Change",
+      "time": "{m}:{s}"
+    },
+    "start": {
+      "title": "Sign in or create an *account*",
+      "body": "One account to save places, message listers and list your own place.",
+      "phone": "Mobile number",
+      "phoneHint": "11 digits, starting with 01. We send a 6-digit code by SMS.",
+      "phoneEmpty": "Enter your mobile number.",
+      "phoneInvalid": "Enter an 11-digit mobile number that starts with 01.",
+      "continue": "Continue",
+      "sending": "Sending code…",
+      "or": "or",
+      "google": "Continue with Google",
+      "facebook": "Continue with Facebook",
+      "email": "Continue with email",
+      "redirecting": "Opening {provider}…",
+      "terms": "By continuing you agree to our {terms} and {privacy}.",
+      "termsLink": "Terms",
+      "privacyLink": "Privacy Policy",
+      "privacy": "Listers never see your number unless you choose to share it."
+    },
+    "code": {
+      "title": "Enter the *code*",
+      "sentSms": "We sent a 6-digit code by SMS to {to}.",
+      "sentEmail": "We sent a 6-digit code to {to}. Check your spam folder too.",
+      "label": "6-digit code",
+      "verify": "Verify",
+      "verifying": "Checking…",
+      "resendIn": "You can ask for a new code in {time}",
+      "resend": "Send a new code",
+      "resent": "A new code is on its way.",
+      "sent": "Code sent",
+      "help": "Didn't get the code?",
+      "neverShare": "bharaghor never asks for this code on a call. Do not share it with anyone."
+    },
+    "email": {
+      "title": "Continue with *email*",
+      "label": "Email address",
+      "hint": "We send a 6-digit code. No password needed.",
+      "empty": "Enter your email address.",
+      "invalid": "Enter an email address like name@example.com.",
+      "sendCode": "Email me a code",
+      "usePassword": "Use my password instead",
+      "useCode": "Email me a code instead",
+      "password": "Password",
+      "passwordEmpty": "Enter your password.",
+      "show": "Show password",
+      "hide": "Hide password",
+      "signIn": "Sign in",
+      "signingIn": "Signing in…",
+      "forgot": "Forgot password?",
+      "forgotNote": "We will email you a code instead. After signing in you can set a new password in Settings.",
+      "passwordNote": "Only for accounts that already set a password. New here? Use a code.",
+      "otherWays": "Other ways to sign in"
+    },
+    "about": {
+      "step": "Step 1 of 2",
+      "title": "Tell us about *you*",
+      "body": "A few answers so we show places you can actually take. Takes under a minute.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "nameHint": "Listers see your first name when you message them.",
+      "firstNameEmpty": "Enter your first name.",
+      "nameTooLong": "Keep it under 40 letters.",
+      "intent": "I'm here to",
+      "intents": {
+        "find": {
+          "label": "Find a place",
+          "description": "A seat, room, mess or flat"
+        },
+        "list": {
+          "label": "List a place",
+          "description": "I have a seat, room or flat to rent out"
+        },
+        "both": {
+          "label": "Both",
+          "description": "I'm looking, and I have a place too"
+        }
+      },
+      "intentEmpty": "Choose what you're here for.",
+      "gender": "Gender",
+      "genderHint": "Many seats and mess rooms are only for women or only for men. We use this to show you places you can take. Listers never see it.",
+      "genders": {
+        "woman": "Woman",
+        "man": "Man",
+        "unsaid": "Prefer not to say"
+      },
+      "genderEmpty": "Choose one, or 'Prefer not to say'.",
+      "occupation": "What do you do?",
+      "occupations": {
+        "student": "Student",
+        "job": "Job holder",
+        "other": "Other"
+      },
+      "institution": {
+        "student": "University or college",
+        "job": "Workplace",
+        "other": "Where you go most days"
+      },
+      "institutionHint": "Helps us pick which areas to add next. Only you see it.",
+      "institutionTooLong": "Keep it under 80 letters.",
+      "adult": "I'm 18 or older",
+      "adultEmpty": "During the pilot, bharaghor is for adults only.",
+      "terms": "I agree to the {terms} and the {privacy}",
+      "termsEmpty": "Please agree to continue.",
+      "save": "Continue",
+      "saving": "Saving…",
+      "summaryMany": "{n} things need fixing"
+    },
+    "looking": {
+      "step": "Step 2 of 2",
+      "title": "What are you *looking* for?",
+      "body": "We open your first search with these answers. You can change them any time.",
+      "types": "Type of place",
+      "areas": "Areas",
+      "areasHint": "The pilot covers Rampura, Banasree and Aftabnagar.",
+      "budget": "Total monthly budget",
+      "budgetHint": "Rent plus service charge and bills, the number we show on every listing.",
+      "budgetAny": "Any",
+      "budgetUpTo": "Up to {amount}",
+      "moveIn": "When do you want to move?",
+      "moveIns": {
+        "now": "Right away",
+        "next-month": "Next month",
+        "later": "Later, just looking"
+      },
+      "alerts": "Tell me about new places that match",
+      "alertsHint": "At most one message a day. Turn it off any time in Settings.",
+      "smsAlerts": "By SMS",
+      "emailAlerts": "By email",
+      "finish": "Show my places",
+      "finishing": "Saving…",
+      "skip": "Skip for now"
+    },
+    "done": {
+      "welcome": "Welcome to bharaghor, {name}",
+      "welcomeBack": "Welcome back, {name}",
+      "welcomeBackPlain": "Welcome back"
+    },
+    "help": {
+      "title": "Didn't get the code?",
+      "body": "Most codes arrive within a minute. If yours has not:",
+      "checkTo": "Check where we sent it: {to}",
+      "wait": "Wait for the timer, then ask for a new code.",
+      "filters": "Turn off Do Not Disturb and SMS spam filters for a moment.",
+      "signal": "No mobile signal? Use email instead.",
+      "useEmail": "Use email instead",
+      "change": "Change number",
+      "ok": "OK"
+    },
+    "errors": {
+      "WRONG_CODE": "That code isn't right. {n} tries left.",
+      "WRONG_CODE_ONE": "That code isn't right. 1 try left.",
+      "CODE_EXPIRED": "This code has expired. Send a new one.",
+      "TOO_MANY_ATTEMPTS": "Too many wrong codes. Try again in {time}.",
+      "RATE_LIMITED": "Too many requests. Try again in {time}.",
+      "INVALID_CREDENTIALS": "That email and password do not match an account.",
+      "PROVIDER_CANCELLED": "Signing in with {provider} was cancelled. Try again, or use another way.",
+      "PROVIDER_FAILED": "{provider} couldn't sign you in. Try again, or use another way.",
+      "OFFLINE": "You're offline. Your answers are kept; try again once you're connected.",
+      "NETWORK": "We couldn't reach bharaghor. Check your connection and try again.",
+      "UNAVAILABLE": "Sign-in isn't available right now. Please try again in a few minutes.",
+      "generic": "Something went wrong. Please try again.",
+      "ref": "Reference: {ref}",
+      "tryAgain": "Try again"
+    },
+    "panel": {
+      "startTitle": "No account needed to look around",
+      "startPoints": [
+        "Every listing, its checks and its full cost are open to everyone.",
+        "Sign in only to save places or message a lister.",
+        "Use your phone, email, Google or Facebook."
+      ],
+      "codeTitle": "One code, no password",
+      "codeBody": "A code works for 5 minutes and only once.",
+      "smsFrom": "bharaghor",
+      "smsText": "Your bharaghor code is ●●●●●●. It works for 5 minutes. Never share it.",
+      "smsWhen": "now",
+      "profileTitle": "What your answers unlock",
+      "profilePoints": [
+        "Only places you can actually take",
+        "Your first search, ready to open",
+        "A message when a matching place opens up"
+      ]
+    }
   },
   "list": {
     "metaTitle": "List your place · bharaghor",
@@ -270,11 +451,7 @@
     "areasTitle": "The pilot map",
     "areasLive": "Live now",
     "areasNext": "Next",
-    "areaNames": [
-      "Rampura",
-      "Banasree",
-      "Aftabnagar"
-    ],
+    "areaNames": ["Rampura", "Banasree", "Aftabnagar"],
     "ctaTitle": "See what is vacant this week.",
     "freshExample": "Confirmed 6 h ago"
   },

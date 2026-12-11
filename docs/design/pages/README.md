@@ -2,6 +2,8 @@
 
 One note per page, written before the page is built and kept up to date: `search-results.md`, `listing-detail.md`, ...
 
+Which pages are still to come, in what order, and the shared rules they follow: [../PAGES_PLAN.md](../PAGES_PLAN.md).
+
 Template:
 
 ```

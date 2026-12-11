@@ -1,0 +1,119 @@
+import { z } from 'zod';
+import { AreaId } from './areas';
+import { Category } from './listing';
+
+/*
+ * Sign-in and sign-up shapes, shared by the web app and (later) the Django API's OpenAPI tests.
+ * A new account is always created through a verified phone, a verified email or a social provider.
+ */
+
+export const OtpChannel = z.enum(['sms', 'email']);
+export type OtpChannel = z.infer<typeof OtpChannel>;
+
+export const OtpRequest = z.object({
+  channel: OtpChannel,
+  /** A Bangladesh mobile number as 11 Latin digits, or an email address. */
+  to: z.string().min(3).max(254),
+});
+export type OtpRequest = z.infer<typeof OtpRequest>;
+
+export const OtpRequested = z.object({
+  /** Seconds until the code stops working. */
+  expiresIn: z.number().int().positive(),
+  /** Seconds until another code may be sent. */
+  resendIn: z.number().int().nonnegative(),
+});
+export type OtpRequested = z.infer<typeof OtpRequested>;
+
+export const OtpVerify = OtpRequest.extend({ code: z.string().regex(/^\d{6}$/) });
+export type OtpVerify = z.infer<typeof OtpVerify>;
+
+export const PasswordLogin = z.object({ email: z.email(), password: z.string().min(1).max(200) });
+export type PasswordLogin = z.infer<typeof PasswordLogin>;
+
+export const socialProviders = ['google', 'facebook'] as const;
+export const SocialProvider = z.enum(socialProviders);
+export type SocialProvider = z.infer<typeof SocialProvider>;
+
+export const intents = ['find', 'list', 'both'] as const;
+export const Intent = z.enum(intents);
+export type Intent = z.infer<typeof Intent>;
+
+/** Asked only to match women-only and men-only seats; "unsaid" is a full answer. */
+export const genders = ['woman', 'man', 'unsaid'] as const;
+export const Gender = z.enum(genders);
+export type Gender = z.infer<typeof Gender>;
+
+export const occupations = ['student', 'job', 'other'] as const;
+export const Occupation = z.enum(occupations);
+export type Occupation = z.infer<typeof Occupation>;
+
+export const moveIns = ['now', 'next-month', 'later'] as const;
+export const MoveIn = z.enum(moveIns);
+export type MoveIn = z.infer<typeof MoveIn>;
+
+export const nameMax = 40;
+export const institutionMax = 80;
+
+/** Sign-up step "About you". Adults only during the pilot (master plan §13.2). */
+export const ProfileInput = z.object({
+  firstName: z.string().trim().min(1).max(nameMax),
+  lastName: z.string().trim().max(nameMax),
+  intent: Intent,
+  gender: Gender,
+  occupation: Occupation.nullable(),
+  institution: z.string().trim().max(institutionMax).nullable(),
+  adult: z.literal(true),
+  terms: z.literal(true),
+});
+export type ProfileInput = z.infer<typeof ProfileInput>;
+
+/** Sign-up step "What you're looking for". Every part may stay empty ("Skip for now"). */
+export const PreferencesInput = z.object({
+  categories: z.array(Category),
+  areas: z.array(AreaId),
+  maxBudget: z.number().int().positive().nullable(),
+  moveIn: MoveIn.nullable(),
+  smsAlerts: z.boolean(),
+  emailAlerts: z.boolean(),
+});
+export type PreferencesInput = z.infer<typeof PreferencesInput>;
+
+export const SessionUser = z.object({
+  id: z.string(),
+  firstName: z.string().nullable(),
+  /** Masked for display ("017•••••678"); the full number never comes back to the browser. */
+  phoneMasked: z.string().nullable(),
+  email: z.string().nullable(),
+  intent: Intent.nullable(),
+  /** False until "About you" is saved: the app sends the person back there. */
+  profileComplete: z.boolean(),
+});
+export type SessionUser = z.infer<typeof SessionUser>;
+
+export const Session = z.object({ user: SessionUser.nullable() });
+export type Session = z.infer<typeof Session>;
+
+export const SignedIn = z.object({ user: SessionUser, isNew: z.boolean() });
+export type SignedIn = z.infer<typeof SignedIn>;
+
+export const ProfileSaved = z.object({ user: SessionUser });
+
+/** A 204 No Content answer. */
+export const NoContent = z.object({});
+
+/**
+ * Stable error codes (RFC 9457 problem+json `code`). The UI shows one message per code in
+ * both languages, so the API never has to send display text.
+ */
+export const authErrorCodes = [
+  'INVALID_INPUT',
+  'WRONG_CODE',
+  'CODE_EXPIRED',
+  'TOO_MANY_ATTEMPTS',
+  'RATE_LIMITED',
+  'INVALID_CREDENTIALS',
+  'PROVIDER_CANCELLED',
+  'PROVIDER_FAILED',
+] as const;
+export type AuthErrorCode = (typeof authErrorCodes)[number];
