@@ -1,7 +1,11 @@
 import { setupWorker } from 'msw/browser';
 import { authHandlers } from './handlers/auth';
+import { meHandlers } from './handlers/me';
 
 /** Starts the mock API in the browser. Loaded only when `usingMocks` is true (see lib/api.ts). */
 export async function startMocks(): Promise<void> {
-  await setupWorker(...authHandlers).start({ onUnhandledFrame: 'bypass', quiet: true });
+  await setupWorker(...authHandlers, ...meHandlers).start({
+    onUnhandledFrame: 'bypass',
+    quiet: true,
+  });
 }

@@ -18,7 +18,11 @@ interface ToasterViewProps {
 export default function ToasterView({ regionLabel, ready }: ToasterViewProps) {
   // Sonner's own effect (a child) subscribes first; then queued toasts can be shown.
   useEffect(
-    () => ready((kind, message) => (kind === 'success' ? toast.success(message) : toast(message))),
+    () =>
+      ready((kind, message, action) => {
+        const options = action ? { action: { label: action.label, onClick: action.onClick } } : {};
+        return kind === 'success' ? toast.success(message, options) : toast(message, options);
+      }),
     [ready],
   );
   return (

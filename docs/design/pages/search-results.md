@@ -64,9 +64,40 @@ Below 768 px (checked at 390×844 and 360×780, bn and en); 768 keeps the chip r
   - At 390×844 the heading, freshness line, sample notice, the whole first photo and the card's total show above the pill.
   - At 360×780 the two-line heading pushes the total under the pill. A 2rem heading below 768 would fix this; that is noted for the desktop owner.
 
+## Phase A additions (page 2 of PAGES_PLAN, 11 Dec 2026)
+
+Route grows two parameters: `unknown=1` (include places whose monthly total is only a lower bound) and `shown=40` (how many results are open). Filter links drop `shown`, so a new search starts at the first 20.
+
+| # | Section | User question | Pattern chosen | References (patterns only) |
+|---|---|---|---|---|
+| 3 | Results band | "How many, how fresh, and can I stop checking every day?" | The results header sits in a soft sky→mint band (never-dull ground; cards stay calm on the canvas). Left: count, freshness line, sample notice. Right: **Alert me about new places like these**, a secondary button with a bell. When on: "Alert on · daily by SMS" with a link to change it. | Zillow and Redfin "Save search" (one button by the results count, two frequencies: instant or daily) |
+| 3b | Unknown costs | "Did the budget filter hide places I might afford?" | Only when a budget is set and places were left out because a monthly part is unknown: one line under the freshness line, "3 more places might fit, but their utilities are unknown. Show them", which adds `unknown=1`. When on, those cards say "from ৳…" (existing rule) and the line offers to hide them again. | MASTER_PLAN §10.1 ("include listings with unknown utilities") |
+| 4 | Card: save | "Can I keep this one for later?" | Heart button (44 px) on the photo's top-right corner, `aria-pressed`, label names the place. Optimistic fill with a short scale pop (transform only), "Saved" toast; removing gives "Removed" with **Undo**. Signed out: a small dialog, "Sign in to save places", then sign-in with `next` carrying the intent; the place is saved on return. | Airbnb wishlist heart (corner of the photo, instant fill, toast) |
+| 4b | Card: why it matches | "Why is this one here?" | Only when filters are on: one quiet line with a check, listing the filters it meets, budget first with the headroom ("৳900 under your budget · women only · gas line"). No line without filters: the card already shows freshness and commute. | MASTER_PLAN §10.4 ("why this matches") |
+| 7 | Show more | "Is that all? Can I see more without losing my place?" | Under the list: "Showing 20 of 57" and **Show 20 more** (a real link to `?shown=40`, works without JS, keeps scroll). With JS, focus moves to the first new card and a polite live note says "20 more places shown". New cards rise in once (opacity and transform, off under reduced motion). No infinite scroll. | PAGES_PLAN §4.3; Baymard list-and-map split view research |
+| 8 | End of list | "Now what?" | "That's every place that matches." with the alert button again and a link that drops the most restrictive filter (same rule as the empty state). | PAGES_PLAN §4.3 |
+
+**Dialogs:** alert setup (the search as a sentence, how to reach you: SMS and/or email, only the channels the account has; how often: as they come or once a day; "Turn on alert"), sign-in prompt (for save and alert, says why an account is needed and that nothing else is asked). Both are Radix dialogs loaded only when opened.
+
+**Intents after sign-in:** `?save=<id>` and `?alert=1` on the return URL; the page finishes the action, then removes the parameter with `router.replace` so Back and refresh do not repeat it.
+
+**Back to results:** the page keeps its URL in session storage (`bharaghor.results`) for the listing page's "Back to results" (page 3).
+
+**Endpoints (mocked until the API):** `GET /v1/me/saved`, `PUT /v1/me/saved/{id}`, `DELETE /v1/me/saved/{id}`, `GET /v1/me/alerts`, `POST /v1/me/alerts` (Idempotency-Key on the writes).
+
+**States added:** saving (heart filled, button busy), save failed (heart rolls back, toast says so), signed out (prompt), alert on, alert failed (inline in the dialog, input kept), show-more loading (button busy, list stays), end of list.
+
+**Budget:** the save and alert code is small and loads with the page; the dialogs, the API client (Zod) and the saved list load only when needed. Initial JS stays under 170 KB.
+
 ## Review
 
-To be filled after the build:
-- widths checked: 390, 768, 1024 and 1440, in bn and en;
-- the checklist in `.claude/skills/rent-a-home-design/references/review-checklist.md`;
-- Lighthouse and axe results.
+Phase A build, 11 Dec 2026.
+
+- **Widths:** 1440 and 1024 (main agent), 860, 768, 390, 375 and 360 (phone pass), in bn and en. No horizontal scroll at any of them, including with each dialog open.
+- **axe** (WCAG 2.1 A/AA) in the Playwright tests: results, results in Bangla, the sign-in prompt, the alert dialog and the phone filter sheet. No violations. Lighthouse is not installed; vitals were measured with a throttled Playwright run instead (STATUS.md).
+- **Keyboard:** "Show more" moves focus to the first new card; dialogs opened from code (sign-in prompt, alert) return focus to the button that opened them; the filter sheet returns focus to "Filters".
+- **Checklist** (`review-checklist.md`), items not plainly met:
+  - *One gradient surface per screen:* the results band and the end-of-list block both use a soft two-colour wash (the never-dull rule, PAGES_PLAN §5 asks for the tinted band). They are a full list apart, so one viewport never shows both. Waived.
+  - *Blur placeholders:* card photos come from a remote host and have none; the photo box has a fixed aspect ratio and a tinted background, so nothing shifts (CLS ≤ 0.004). Revisit with the API's media CDN.
+  - *Native-speaker read of the new Bangla strings:* not done yet; the founder should read the `search.alert`, `save`, `prompt`, `why`, `more` and `unknown` strings in `bn.json`.
+  - *Signed-in first paint:* the alert button shows "Alert me…" until the person's alerts load, then "Alert on" if one exists. Accepted: the page is cached for everyone and the switch is a single line.

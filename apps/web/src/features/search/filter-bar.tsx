@@ -67,7 +67,7 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
               className={cn(
                 'relative inline-flex h-9 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted after:absolute after:inset-x-0 after:-inset-y-1 max-md:flex-1 max-md:shrink-0 max-md:justify-center max-md:px-3',
                 active
-                  ? 'bg-surface text-ink shadow-[0_1px_3px_rgb(15_31_52/0.12)]'
+                  ? 'bg-surface text-ink shadow-sm shadow-ink/12'
                   : 'hover:text-ink',
               )}
             >
@@ -119,7 +119,12 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
       <FilterSheet
         locale={locale}
         base={`/${locale}/search`}
-        keep={searchQueryToParams({ type: query.type, has: [], sort: query.sort }).toString()}
+        keep={searchQueryToParams({
+          type: query.type,
+          has: [],
+          sort: query.sort,
+          unknown: query.unknown,
+        }).toString()}
         initial={{
           area: query.area ?? '',
           max: query.max ? String(query.max) : '',

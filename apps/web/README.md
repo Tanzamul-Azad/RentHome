@@ -26,7 +26,7 @@ src/
     (site)/            every other page, with the shared header, footer and page transitions:
                        search, listing/[id], list (intro, place, cost, review, done), signin,
                        safety, about, help, not-found and a catch-all 404
-  features/<name>/     UI and data for one feature: landing, search, listing, list, signin
+  features/<name>/     UI and data for one feature: landing, search, listing, list, auth, saved
   components/          app-wide pieces (header, footer, error view, transitions)
   i18n/                dictionary loading for server components
 ```
@@ -36,10 +36,10 @@ src/
 | Page | Route | Status |
 |---|---|---|
 | Landing (port of `prototype/v4-blend.html`) | `/[lang]` (`/` redirects to `/en`) | built |
-| Search results | `/[lang]/search` | built; data from fixtures |
+| Search results | `/[lang]/search` | built; data from fixtures; pages of 20 (`?shown=`), save hearts and alerts against the mock API |
 | Listing detail | `/[lang]/listing/[id]` | built |
 | Lister flow | `/[lang]/list`, `/list/place`, `/list/cost`, `/list/review`, `/list/done` | built; the draft lives in this browser only (no API yet) |
-| Sign in | `/[lang]/signin?next=…` | built; checks the number, sends no code yet |
+| Sign in and sign up | `/[lang]/signin?step=…&next=…` | built; against the mock API |
 | Trust and safety, About, Help | `/[lang]/safety`, `/about`, `/help` | built |
 
 Each page has a design note in `docs/design/pages/`.
@@ -49,6 +49,7 @@ Each page has a design note in `docs/design/pages/`.
 - Server components by default; a client component only where there is interaction. Filters are links (URL state), so search works without client JavaScript.
 - UI pieces come from `packages/ui`, data shapes from `packages/contracts` and strings from `packages/i18n`.
 - Heavy libraries (MapLibre) load in their own chunk after the list renders.
+- **Saved places and alerts:** `features/saved` holds the heart, the alert button and dialog, and the "Sign in to save" prompt (one host in the site layout). Per-person data loads only once someone is signed in (`user-resource.ts`); saves change at once and roll back if the server says no. A signed-out action returns from sign-in with `?save=<id>` or `?alert=1`, which the page finishes and then removes. Dialogs and the API module (Zod) load on first use.
 - **Landing:** `features/landing` is a port of the approved prototype. `landing.css` is the prototype's CSS scoped under `.landing`; page-state classes (`is-ready`, `no-3d`, `no-map`, `pl-on`…) sit on `<html>` while the landing is mounted and are removed on unmount. `landing-motion.tsx` loads GSAP, Lenis, MapLibre and three after first paint and undoes everything on unmount. Reduced motion and Save-Data get every section at rest, with no video, WebGL or smooth scroll.
 - Check every page at 390, 768, 1024 and 1440 wide, in bn and en, before calling it done. The phone layout is designed on purpose, not squeezed.
 - Budgets: LCP ≤ 2.5 s on mid-range Android over 4G; initial JS ≤ 170 KB gzip; CLS ≤ 0.1.

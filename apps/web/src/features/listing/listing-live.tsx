@@ -4,6 +4,7 @@ import type { Locale } from '@renthome/i18n/locales';
 import { EvidenceChip } from '@renthome/ui/evidence-chip';
 import { FreshChip } from '@renthome/ui/fresh-chip';
 import { Skeleton } from '@renthome/ui/skeleton';
+import { SavedIntents } from '@/features/saved/intents';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ListingCard } from '../search/listing-card';
 import { findListing, nearbyListings } from './data';
@@ -119,10 +120,19 @@ export async function NearbyListings({ id, locale, t }: LiveProps) {
       <h2 id="nearby-heading" className="text-2xl font-normal tracking-[-0.02em]">
         {t.detail.more}
       </h2>
+      <SavedIntents t={t.search.save} />
       <ul className="mt-6 grid gap-4 xl:grid-cols-2">
         {nearby.map((other) => (
           <li key={other.id}>
-            <ListingCard listing={other} locale={locale} t={t.listing} now={now} priority={false} />
+            <ListingCard
+              listing={other}
+              locale={locale}
+              t={t.listing}
+              results={t.search}
+              now={now}
+              priority={false}
+              why={[]}
+            />
           </li>
         ))}
       </ul>

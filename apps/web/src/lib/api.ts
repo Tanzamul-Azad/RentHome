@@ -73,7 +73,7 @@ export interface Schema<T> {
 }
 
 interface Options<T> {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   schema: Schema<T>;
   idempotencyKey?: string;

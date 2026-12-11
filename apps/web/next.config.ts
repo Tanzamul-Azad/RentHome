@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   transpilePackages: ['@renthome/ui', '@renthome/i18n', '@renthome/contracts'],
   images: {
+    // AVIF first (about a third smaller than WebP on photos), WebP for browsers without it.
+    formats: ['image/avif', 'image/webp'],
+    // 60 for listing-card photos (small on screen, the search page's LCP); 75 elsewhere.
+    qualities: [60, 75],
     // Sample listing photos while data comes from fixtures. The API's media CDN is added here later.
     remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
   },

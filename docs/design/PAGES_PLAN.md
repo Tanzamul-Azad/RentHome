@@ -269,7 +269,7 @@ The page-level `ErrorView` (exists) gains: an offline variant, a "Go to home" se
 |---|---|
 | All | Replace copied button classes with `Button`; move list-flow fields to the shared `Field` set; add the `BackBar` on deeper pages on phone. |
 | Landing | Tab bar on phone (as on other pages); language switch reachable in the first screen on phone. |
-| Search | `ShowMore` pagination with `?shown=`; save hearts; "Alert me about new places like these"; one-line "why it matches" on cards (master plan §10.4); "Include places with unknown utilities" toggle (§10.1); warm canvas and a tinted header band in the never-dull style while cards stay calm. |
+| Search | Done (11 Dec 2026): `ShowMore` pagination with `?shown=`; save hearts; "Alert me about new places like these"; one-line "why it matches" on cards (master plan §10.4); "Show them" for places with unknown costs (§10.1); a tinted header band while cards stay calm. |
 | Listing | Back to results (§4.4); save and share in the gallery corner; photo viewer route; report link at the end ("Something wrong with this listing?"); "Never pay advance before visiting" note beside contact (§14.5); similar places at the end; unavailable variant. |
 | Sign in | Code step (`OtpInput`), 60 s resend timer, "Change number", attempts left, 429 countdown, first-time name step, Cloudflare Turnstile before sending (master plan §13.1). |
 | List flow | Grow to 8 steps (§6.4.2); `AutosaveStatus`; `ErrorSummary`; "I don't know yet" on money fields; review "Edit" returns to review; submit enabled with the summary instead of disabled; `done` page shows the review timeline ("We check within 2 working days" only once ops agree on a time). |
@@ -461,7 +461,7 @@ New libraries need the founder's yes before install (CLAUDE.md §5). Proposed, i
 |---|---|---|---|
 | Accessible dialog, sheet, popover, menu, tabs, checkbox, radio, switch, tooltip | shadcn/ui (Radix primitives) | Already "Adopt" in RESOURCES.md; copied in as source | Phase A |
 | Toasts | `sonner` (via shadcn) | Small, accessible, stacks well on phone | Phase A |
-| Bottom sheet with drag | `vaul` (via shadcn Drawer) | Swipe to close on phone; Radix dialog underneath. Not installed yet: sign-in's dialogs are Radix sheets without drag; add it with the search filter sheet (page 2) | Phase A, page 2 |
+| Bottom sheet with drag | `vaul` (via shadcn Drawer) | Swipe to close on phone; Radix dialog underneath. Not installed: sign-in's dialogs are Radix sheets and the search filter sheet is a native `<dialog>`; add it only if a sheet needs swipe-to-close | Phase A, page 2 |
 | OTP field | `input-otp` (via shadcn) | One input with SMS autofill and paste | Phase A |
 | Forms | none: React 19 actions + Zod | Smallest JS; works before hydration | Phase A |
 | Server state, cache, retries | `@tanstack/react-query` | Planned in master plan §15; retries, optimistic save, pagination | Phase B |

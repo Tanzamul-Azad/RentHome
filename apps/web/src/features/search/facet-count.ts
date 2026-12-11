@@ -5,6 +5,8 @@
 export interface Facet {
   area: string;
   monthly: number;
+  /** The monthly total is a lower bound: a part is unknown. */
+  partial: boolean;
   women: boolean;
   features: readonly string[];
 }
@@ -20,12 +22,16 @@ export interface SheetChoice {
 export const noChoice: SheetChoice = { area: '', max: '', women: false, has: [] };
 
 /** Mirrors the server's matching in data.ts for the filters the sheet controls. */
-export function countMatches(facets: readonly Facet[], choice: SheetChoice): number {
+export function countMatches(
+  facets: readonly Facet[],
+  choice: SheetChoice,
+  includeUnknown: boolean,
+): number {
   const max = Number(choice.max);
   return facets.filter(
     (facet) =>
       (!choice.area || facet.area === choice.area) &&
-      (!max || facet.monthly <= max) &&
+      (!max || (facet.monthly <= max && (includeUnknown || !facet.partial))) &&
       (!choice.women || facet.women) &&
       choice.has.every((feature) => facet.features.includes(feature)),
   ).length;

@@ -17,7 +17,7 @@ export function SearchLayout({ filters, map, children }: SearchLayoutProps) {
         id="main"
         className="mx-auto w-[min(1440px,100%-32px)] pb-28 md:w-[min(1440px,100%-48px)] lg:pb-16"
       >
-        <div className="pt-3 pb-5 md:py-5">{filters}</div>
+        <div className="pt-3 pb-4 md:py-5">{filters}</div>
         <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
           <section id="results" aria-labelledby="results-heading" data-results>
             {children}

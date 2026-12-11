@@ -1,24 +1,21 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { mockAccounts } from '../src/mocks/accounts';
+import { expectNoAxeViolations } from './axe';
 
 /*
  * Sign-in and sign-up against the mock API (development server, src/mocks). Every screen is also
  * checked with axe for WCAG 2.1 A/AA problems.
  */
 
-async function expectNoAxeViolations(page: Page) {
-  // Measure the settled screen, not a dialog halfway through fading in.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-}
-
 const main = (page: Page) => page.getByRole('main');
 
-test('a new renter signs up with a phone number and lands on their first search', async ({ page }) => {
+test('a new renter signs up with a phone number and lands on their first search', async ({
+  page,
+}) => {
   await page.goto('/en/signin');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sign in or create an account');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Sign in or create an account',
+  );
   await expectNoAxeViolations(page);
 
   // Nothing typed: the field says what is wrong and takes focus.
@@ -74,7 +71,9 @@ test('a new renter signs up with a phone number and lands on their first search'
   await expect(page.getByText('Welcome to bharaghor, Rafi')).toBeVisible();
 });
 
-test('a returning account signs in with email and password and goes back to the page it came from', async ({ page }) => {
+test('a returning account signs in with email and password and goes back to the page it came from', async ({
+  page,
+}) => {
   await page.goto('/en/signin?next=%2Fen%2Fhelp');
   await main(page).getByRole('button', { name: 'Continue with email' }).click();
   await expect(page).toHaveURL(/step=email/);
@@ -126,7 +125,9 @@ test('too many requests counts down and blocks the button', async ({ page }) => 
   await expect(main(page).getByRole('button', { name: 'Continue', exact: true })).toBeEnabled();
 });
 
-test('the phone tab bar steps aside so the form has the bottom of the screen', async ({ page }, info) => {
+test('the phone tab bar steps aside so the form has the bottom of the screen', async ({
+  page,
+}, info) => {
   test.skip(info.project.name !== 'phone', 'The tab bar exists only below 1024 px.');
   await page.goto('/en/help');
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
@@ -141,7 +142,9 @@ test('the Bangla page has no accessibility problems', async ({ page }) => {
   await expectNoAxeViolations(page);
 });
 
-test('a number typed and sent before the page is ready is kept and sent once it is', async ({ page }) => {
+test('a number typed and sent before the page is ready is kept and sent once it is', async ({
+  page,
+}) => {
   // A slow phone: the scripts arrive well after the form is on screen.
   await page.route('**/_next/static/chunks/**', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -159,7 +162,9 @@ test('Back and Forward move between steps', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Continue with email');
   await page.goBack();
   await expect(page).toHaveURL(/\/en\/signin$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sign in or create an account');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Sign in or create an account',
+  );
   await page.goForward();
   await expect(page).toHaveURL(/step=email/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Continue with email');

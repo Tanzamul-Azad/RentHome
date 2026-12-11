@@ -1,13 +1,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ViewTransition } from 'react';
-import { Mars, Venus } from 'lucide-react';
+import { CircleCheck, Mars, Venus } from 'lucide-react';
 import { blocks, costOf, type ListingCard as Listing } from '@renthome/contracts';
 import { fill, formatAgo, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import { EvidenceChip } from '@renthome/ui/evidence-chip';
 import { FreshChip } from '@renthome/ui/fresh-chip';
+import { SaveButton } from '@/features/saved/save-button';
 import type { Dictionary } from '@/i18n/dictionary';
 import { featureIcon } from '../listing/feature-icons';
 
@@ -15,12 +16,16 @@ interface ListingCardProps {
   listing: Listing;
   locale: Locale;
   t: Dictionary['listing'];
+  /** The heart and the "why it matches" line. */
+  results: Pick<Dictionary['search'], 'save' | 'why'>;
   now: Date;
-  /** The first cards are above the fold: load their photos eagerly for LCP. */
+  /** The first card is above the fold: load its photo first, for LCP. */
   priority: boolean;
+  /** Why this place matches the filters; empty when there is nothing to say. */
+  why: readonly string[];
 }
 
-export function ListingCard({ listing, locale, t, now, priority }: ListingCardProps) {
+export function ListingCard({ listing, locale, t, results, now, priority, why }: ListingCardProps) {
   const cost = costOf(listing);
   const taka = (value: number) => formatTaka(value, locale);
   const block = blocks[listing.block].name[locale];
@@ -50,7 +55,11 @@ export function ListingCard({ listing, locale, t, now, priority }: ListingCardPr
   const moveIn =
     cost.moveIn === null || listing.advanceMonths === null
       ? t.moveInUnknown
-      : `${fill(t.moveIn, { amount: taka(cost.moveIn) })} · ${fill(t.moveInAdvance, { n: formatNumber(listing.advanceMonths, locale) })}`;
+      : `${fill(t.moveIn, { amount: taka(cost.moveIn) })} · ${
+          listing.advanceMonths === 1
+            ? t.moveInAdvanceOne
+            : fill(t.moveInAdvance, { n: formatNumber(listing.advanceMonths, locale) })
+        }`;
 
   const GenderIcon = listing.gender === 'female' ? Venus : Mars;
 
@@ -59,7 +68,7 @@ export function ListingCard({ listing, locale, t, now, priority }: ListingCardPr
       data-block={listing.block}
       className="relative grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface p-2 hover:border-line-strong data-[linked=true]:border-navy md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-5 xl:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)]"
     >
-      <div className="relative aspect-[4/3] self-start overflow-hidden rounded-md bg-subtle">
+      <div className="relative aspect-[4/3] self-start overflow-hidden rounded-md bg-subtle max-md:aspect-[16/10]">
         <ViewTransition name={`photo-${listing.id}`} share="morph" default="none">
           <div className="absolute inset-0">
             <Image
@@ -68,6 +77,7 @@ export function ListingCard({ listing, locale, t, now, priority }: ListingCardPr
               fill
               sizes="(min-width: 1280px) 280px, (min-width: 768px) 240px, calc(100vw - 48px)"
               priority={priority}
+              quality={60}
               className="object-cover"
             />
           </div>
@@ -76,6 +86,12 @@ export function ListingCard({ listing, locale, t, now, priority }: ListingCardPr
           className="absolute top-2.5 left-2.5"
           pulse={fresh}
           label={fill(t.confirmed, { ago: formatAgo(confirmedAt, now, locale) })}
+        />
+        <SaveButton
+          id={listing.id}
+          place={title}
+          t={results.save}
+          className="absolute top-2 right-2"
         />
       </div>
 
@@ -98,7 +114,7 @@ export function ListingCard({ listing, locale, t, now, priority }: ListingCardPr
         </p>
 
         <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[2rem] leading-none font-normal tracking-[-0.02em] tabular-nums">
+          <span className="text-[2rem] leading-none font-normal tracking-[-0.02em] tabular-nums max-md:text-[1.75rem]">
             {total}
           </span>
           <span className="text-[13px] text-muted">
@@ -122,8 +138,17 @@ export function ListingCard({ listing, locale, t, now, priority }: ListingCardPr
           ))}
         </p>
         <p className="mt-1 text-[13px] tabular-nums">{moveIn}</p>
+        {why.length > 0 && (
+          <p className="mt-3 flex items-start gap-1.5 text-[13px] font-medium text-navy max-md:mt-2.5">
+            <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+            <span>
+              <span className="sr-only">{results.why.label}: </span>
+              {why.join(', ')}
+            </span>
+          </p>
+        )}
 
-        <ul className="mt-4 flex flex-wrap gap-1.5">
+        <ul className="mt-4 flex flex-wrap gap-1.5 max-md:mt-3">
           {listing.checks.map((check) => (
             <li key={check.kind}>
               <EvidenceChip

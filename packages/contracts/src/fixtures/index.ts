@@ -1,5 +1,6 @@
 import type { ListingDetail } from '../detail';
 import type { ListingCard } from '../listing';
+import { generateListings } from './generated';
 
 /**
  * Synthetic listings for building the UI before the API exists.
@@ -12,12 +13,12 @@ const DAY = 24 * HOUR;
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=1200&q=80&auto=format&fit=crop`;
 
-type Seed = Omit<ListingCard, 'confirmedAt' | 'checks'> & {
+export type Seed = Omit<ListingCard, 'confirmedAt' | 'checks'> & {
   confirmedAgo: number;
   checks: { kind: ListingCard['checks'][number]['kind']; ago: number }[];
 };
 
-const seeds: Seed[] = [
+const curated: Seed[] = [
   {
     id: 's-101',
     category: 'seat',
@@ -173,6 +174,10 @@ const seeds: Seed[] = [
   },
 ];
 
+const covers = [...new Set(curated.map((seed) => seed.photoUrl))];
+const generated = generateListings(covers);
+const seeds: Seed[] = [...curated, ...generated.seeds];
+
 export function sampleListings(now: Date): ListingCard[] {
   const at = (ago: number) => new Date(now.getTime() - ago).toISOString();
   return seeds.map(({ confirmedAgo, checks, ...rest }) => ({
@@ -182,7 +187,7 @@ export function sampleListings(now: Date): ListingCard[] {
   }));
 }
 
-type Extra = Omit<ListingDetail, keyof ListingCard | 'photos' | 'availableFrom'> & {
+export type Extra = Omit<ListingDetail, keyof ListingCard | 'photos' | 'availableFrom'> & {
   /** Extra photos after the cover, from the gallery pool. */
   more: (keyof typeof pool)[];
   availableInDays: number;
@@ -207,6 +212,7 @@ const poolKind: Record<keyof typeof pool, ListingDetail['photos'][number]['kind'
 const name = (bn: string, en: string) => ({ bn, en });
 
 const extras: Record<string, Extra> = {
+  ...generated.extras,
   's-101': {
     floor: 4,
     floors: 6,

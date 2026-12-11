@@ -70,6 +70,11 @@ export function localDigits(text: string, locale: Locale): string {
 }
 
 /** Fills {name} placeholders in a message. */
+/** "A, B and C" in the page's language. */
+export function listFormat(locale: Locale): Intl.ListFormat {
+  return new Intl.ListFormat(locale, { type: 'conjunction' });
+}
+
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) => {
     const value = values[key];

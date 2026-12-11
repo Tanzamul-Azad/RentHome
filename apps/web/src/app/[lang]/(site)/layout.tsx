@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { TabBar, TabBarView } from '@/components/tab-bar';
+import { SignInPromptHost } from '@/features/saved/sign-in-prompt-host';
 import { getDictionary } from '@/i18n/dictionary';
 
 /** Every page except the landing: shared header, footer and phone tab bar that stay in place between routes. */
@@ -21,6 +22,7 @@ export default async function SiteLayout({ children }: LayoutProps<'/[lang]'>) {
       <Suspense fallback={<TabBarView locale={locale} t={t.nav.tabs} pathname={null} />}>
         <TabBar locale={locale} t={t.nav.tabs} />
       </Suspense>
+      <SignInPromptHost locale={locale} t={t.search.prompt} />
     </>
   );
 }

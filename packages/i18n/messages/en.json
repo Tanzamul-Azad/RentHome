@@ -43,6 +43,82 @@
       "blockOne": "{block}: 1 place, {amount}",
       "open": "Map",
       "close": "Close map"
+    },
+    "alert": {
+      "button": "Alert me about new places like these",
+      "on": "Alert on",
+      "onDetail": "{frequency}, by {channels}",
+      "change": "Change",
+      "title": "Get told about new places like these",
+      "body": "We’ll message you when a new place matches this search:",
+      "channels": "How to reach you",
+      "sms": "SMS to {phone}",
+      "email": "Email to {email}",
+      "smsShort": "SMS",
+      "emailShort": "email",
+      "noChannel": "Choose at least one way to reach you.",
+      "frequency": "How often",
+      "instant": "As they come",
+      "instantHint": "A message soon after each new match is confirmed.",
+      "daily": "Once a day",
+      "dailyHint": "One message a day listing every new match.",
+      "submit": "Turn on alert",
+      "submitting": "Turning on…",
+      "done": "Alert on. We’ll tell you about new places like these.",
+      "failed": "Couldn’t turn the alert on. Your choices are kept; try again.",
+      "close": "Close",
+      "things": {
+        "all": "Places",
+        "seat": "Seats",
+        "room": "Rooms",
+        "mess": "Mess seats",
+        "flat": "Flats"
+      },
+      "inArea": "in {area}",
+      "anyArea": "in Rampura, Banasree and Aftabnagar",
+      "upTo": "up to {amount} a month",
+      "women": "women only",
+      "with": "with {features}",
+      "errorPrefix": "Error:",
+      "sentence": "{things} {where}"
+    },
+    "save": {
+      "label": "Save {place}",
+      "saved": "Saved",
+      "removed": "Removed from saved",
+      "undo": "Undo",
+      "failed": "Couldn’t save that. Check your connection and try again.",
+      "removeFailed": "Couldn’t remove that. Try again."
+    },
+    "prompt": {
+      "saveTitle": "Sign in to save places",
+      "saveBody": "Saved places stay with your account, on this phone and any other. It takes a minute: your number and a code.",
+      "alertTitle": "Sign in to get alerts",
+      "alertBody": "We need your number or email to tell you about new places. It takes a minute.",
+      "continue": "Sign in or create an account",
+      "notNow": "Not now",
+      "close": "Close"
+    },
+    "why": {
+      "label": "Why it matches",
+      "under": "{amount} under your budget",
+      "atBudget": "Within your budget",
+      "mayFit": "May fit your budget: a cost is unknown",
+      "women": "Women only"
+    },
+    "more": {
+      "showing": "Showing {shown} of {total}",
+      "button": "Show {n} more",
+      "loading": "Showing more…",
+      "added": "{n} more places shown",
+      "end": "That’s every place that matches."
+    },
+    "unknown": {
+      "hiddenOne": "1 more place might fit, but one of its monthly costs is unknown.",
+      "hiddenMany": "{n} more places might fit, but a monthly cost is unknown.",
+      "show": "Show them",
+      "shown": "Including places with an unknown monthly cost; their totals are a lower bound.",
+      "hide": "Hide them"
     }
   },
   "listing": {
@@ -58,7 +134,7 @@
     "utilities": "utilities about {amount}",
     "utilitiesUnknown": "utilities unknown",
     "moveIn": "To move in: {amount}",
-    "moveInAdvance": "{n} months advance",
+    "moveInAdvance": "{n} months’ advance",
     "moveInUnknown": "To move in: advance not stated yet",
     "commute": "{min} min to {place}",
     "photoAlt": "Photo of the {category} in {block}",
@@ -76,6 +152,7 @@
       "meals": "Meals included",
       "wifi": "Wi-Fi"
     },
-    "places": { "ewu": "EWU", "gulshan1": "Gulshan 1", "motijheel": "Motijheel" }
+    "places": { "ewu": "EWU", "gulshan1": "Gulshan 1", "motijheel": "Motijheel" },
+    "moveInAdvanceOne": "1 month’s advance"
   }
 }

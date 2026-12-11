@@ -18,6 +18,11 @@ interface DialogContentProps {
   /** Buttons at the bottom; on phones they stack full width. */
   actions?: ReactNode;
   className?: string;
+  /**
+   * Where focus goes on close when the dialog was opened from code rather than a DialogTrigger
+   * (a heart that first asks to sign in). Without it focus would fall to the page.
+   */
+  returnFocusTo?: HTMLElement | null;
 }
 
 /**
@@ -31,6 +36,7 @@ export function DialogContent({
   children,
   actions,
   className,
+  returnFocusTo,
 }: DialogContentProps) {
   return (
     <Primitive.Portal>
@@ -38,6 +44,11 @@ export function DialogContent({
       <Primitive.Content
         // Without a description, tell Radix so on purpose (it warns otherwise).
         {...(description ? {} : { 'aria-describedby': undefined })}
+        onCloseAutoFocus={(event) => {
+          if (!returnFocusTo?.isConnected) return;
+          event.preventDefault();
+          returnFocusTo.focus();
+        }}
         className={cn(
           'fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-lg bg-surface px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-float',
           'data-[state=open]:animate-rise-in focus:outline-none',
@@ -47,7 +58,9 @@ export function DialogContent({
       >
         <div className="flex items-start gap-4">
           <div className="flex-1">
-            <Primitive.Title className="text-xl leading-snug tracking-[-0.01em]">{title}</Primitive.Title>
+            <Primitive.Title className="text-xl leading-snug tracking-[-0.01em]">
+              {title}
+            </Primitive.Title>
             {description ? (
               <Primitive.Description className="mt-1.5 text-[15px] text-muted">
                 {description}
@@ -63,7 +76,10 @@ export function DialogContent({
         </div>
         {children && <div className="mt-5">{children}</div>}
         {actions && (
-          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">{actions}</div>
+          // On phones the actions stay at the bottom of a long sheet, so they are never below the fold.
+          <div className="sticky bottom-0 -mx-5 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] mt-6 flex flex-col-reverse gap-2.5 border-t border-line bg-surface px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:p-0">
+            {actions}
+          </div>
         )}
       </Primitive.Content>
     </Primitive.Portal>

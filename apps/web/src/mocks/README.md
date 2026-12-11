@@ -11,14 +11,25 @@ A production build without either never loads this folder. When an endpoint ship
 
 All values live in `accounts.ts`.
 
-| To try | Enter |
-|---|---|
+| To try                                         | Enter                                                    |
+| ---------------------------------------------- | -------------------------------------------------------- |
 | Sign in as a new person (sign-up steps follow) | any valid number, e.g. `01812345678`, then code `123456` |
-| Sign in as a returning person (no sign-up) | `01711111111` or `returning@example.com`, code `123456` |
-| Email and password | `returning@example.com` / `bharaghor-test-only` |
-| Wrong code (tries left, then a 5-minute lock) | any other 6 digits |
-| Expired code | `000000` |
-| "Too many requests" when sending a code | `01700000000` |
-| Google or Facebook | the buttons sign in as a new person |
+| Sign in as a returning person (no sign-up)     | `01711111111` or `returning@example.com`, code `123456`  |
+| Email and password                             | `returning@example.com` / `bharaghor-test-only`          |
+| Wrong code (tries left, then a 5-minute lock)  | any other 6 digits                                       |
+| Expired code                                   | `000000`                                                 |
+| "Too many requests" when sending a code        | `01700000000`                                            |
+| Google or Facebook                             | the buttons sign in as a new person                      |
 
 Session state is kept in this tab's `localStorage` (`mock.session`); clear it to sign out.
+
+## Saved places and alerts (`handlers/me.ts`)
+
+| Endpoint                           | Mock behaviour                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| `GET /v1/me/saved`                 | `{ ids }`, newest first                                                            |
+| `PUT` / `DELETE /v1/me/saved/{id}` | 204; kept per person in `mock.saved.<userId>`                                      |
+| `GET /v1/me/alerts`                | `{ alerts }`                                                                       |
+| `POST /v1/me/alerts`               | 201 with the alert; one alert per search (`query`), kept in `mock.alerts.<userId>` |
+
+Every one answers 401 `NOT_SIGNED_IN` without a session. Shared helpers (`read`, `write`, `problem`) are in `store.ts`.

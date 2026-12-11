@@ -27,6 +27,15 @@ Last updated: 11 Dec 2026. Update this file at the end of every working session.
   - Tests: Vitest unit tests (`pnpm --filter @renthome/web test`) and Playwright journeys with axe at desktop and phone sizes (`pnpm --filter @renthome/web e2e`), all passing. They include a slow-network journey (typing and tapping Continue before the scripts arrive keeps the number and sends it) and Back/Forward between steps.
   - The page is static: the step is read from the address in the browser, so the first HTML is the real phone form. Later steps, the API client and Zod load on demand and are fetched in the background while the person types.
   - Measured on the production build (11 Dec 2026), initial JS gzip, `noModule` polyfills excluded: landing 146 KB, sign-in 165, help 153, about 159, safety 153, listing 160, search 167, list 167 (budget 170). Sign-in on a throttled phone (4G, CPU ×4): LCP 1.0–1.2 s, CLS under 0.01. To stay under budget, shared code avoids the `@renthome/contracts` root (Zod), the account menu loads only when signed in, and Sonner loads when idle.
+- **Search results (page 2 of PAGES_PLAN Phase A, 11 Dec 2026):** `/[lang]/search`.
+  - A tinted results band (count, freshness, sample notice, "Alert me about new places like these"), pages of 20 with a real "Show 20 more" link (`?shown=40`; focus moves to the first new card and the count is read out), and an end-of-list block with the best filter to drop.
+  - A budget search leaves out places whose total is only a lower bound and says how many ("9 more places might fit… Show them", `?unknown=1`). Each card says why it matches ("৳1,000 under your budget"), never claiming a place with an unknown cost is within budget.
+  - Save hearts: instant, rolled back if the server refuses, "Removed" with Undo, safe against a tap before the saved list has loaded. Signed out, a heart or the alert button opens "Sign in to save places" and the action finishes after sign-in (`?save=<id>`, `?alert=1`).
+  - Alerts: channels the account has (SMS, email), instant or daily; the band then shows "Alert on · Once a day, by SMS".
+  - Mock endpoints for `/v1/me/saved` and `/v1/me/alerts` (see `apps/web/src/mocks/README.md`). 48 more seeded sample listings (deterministic, reusing the curated photos) so paging can be seen.
+  - Phone pass: compact band and cards, full-width actions; dialog actions stay pinned to the bottom of tall sheets. The phone filter sheet now loads on first open.
+  - Tests: Vitest for fixtures, matching, paging, sentences, why-it-matches and saving; Playwright with axe for paging, unknown costs, save and Undo, sign-in return, alerts and the phone sheet, at desktop and phone sizes. All pass.
+  - Production build: search initial JS 168.6 KB gzip (budget 170). Throttled phone (4G, CPU ×4): LCP 1.8 s (en and bn), CLS ≤ 0.004. Card photos are AVIF at quality 60 and only the first is high priority.
 - **Backend:** planned in Django (ADR 0005); `apps/api` holds the module READMEs only.
 
 - **Visual uplift (11 Dec 2026):**
@@ -38,9 +47,10 @@ Last updated: 11 Dec 2026. Update this file at the end of every working session.
 
 ## Next steps, in order
 
-The detailed plan for every page not built yet, and for the shared buttons, forms, pagination, back-and-forth and retry rules, is [design/PAGES_PLAN.md](design/PAGES_PLAN.md). Phase A is approved and under way: page 1 (sign in and sign up) is built; page 2 (search results: pagination, save, alerts) is next.
+The detailed plan for every page not built yet, and for the shared buttons, forms, pagination, back-and-forth and retry rules, is [design/PAGES_PLAN.md](design/PAGES_PLAN.md). Phase A is approved and under way: pages 1 (sign in and sign up) and 2 (search results: pagination, save, alerts) are built; page 3 (listing detail: back to results, save and share, report) is next.
 
-1. Run axe and Lighthouse on the pages other than sign-in (sign-in has axe in its tests; Lighthouse itself is not installed). The JS budget per route is measured above; search and list are within 4 KB of it.
+1. Run axe and Lighthouse on the pages other than sign-in and search (those have axe in their tests; Lighthouse itself is not installed). The JS budget per route is measured above; search and list are within 3 KB of it.
+   - The landing page's LCP is about 10 s on a throttled phone: the hero video's poster is a 2560 px JPEG fetched from Pexels. Serve a sized, compressed poster from our own origin.
 2. Scaffold `apps/api` in Django (identity, geo, inventory first) and the `infra/docker` compose file. Then replace the fixtures with the API, set `usingSampleData` to false in `apps/web/src/features/search/data.ts`, connect sign-in to django-allauth (SMS gateway, Google and Facebook apps, email sender, Turnstile) and save list-flow drafts to the API.
 3. Add CI (`.github/workflows`): lint, typecheck and test are already wired through Turborepo.
 4. Before launch:

@@ -23,6 +23,10 @@ export const SearchQuery = z.object({
     )
     .catch([]),
   sort: z.enum(sorts).catch('fresh'),
+  /** Include places whose monthly total is only a lower bound (a part is unknown). */
+  unknown: z.literal('1').optional().catch(undefined),
+  /** How many results are open; rounded to whole pages where it is used. */
+  shown: z.coerce.number().int().positive().max(1000).optional().catch(undefined),
 });
 export type SearchQuery = z.infer<typeof SearchQuery>;
 
@@ -35,4 +39,4 @@ export function parseSearchQuery(params: RawParams): SearchQuery {
   return SearchQuery.parse(first);
 }
 
-export { searchQueryToParams } from './search-params';
+export { PAGE_SIZE, searchQueryToParams } from './search-params';

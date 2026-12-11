@@ -11,6 +11,7 @@ export async function sheetFacets(query: SearchQuery): Promise<Facet[]> {
   return findListings(base, new Date()).map((listing) => ({
     area: blocks[listing.block].area,
     monthly: costOf(listing).monthly,
+    partial: costOf(listing).monthlyIsPartial,
     women: listing.gender === 'female',
     features: listing.features,
   }));

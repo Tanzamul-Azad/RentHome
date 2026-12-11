@@ -62,10 +62,16 @@
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-fade-in: fade-in 200ms var(--ease-soft);
   --animate-rise-in: rise-in 320ms var(--ease-soft);
+  --animate-pop: pop 320ms var(--ease-soft);
 
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes pop {
+    40% {
+      transform: scale(1.25);
     }
   }
   @keyframes rise-in {
