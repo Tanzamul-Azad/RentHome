@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V3 · Poster to Proof — Rent-a-Home prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/shared.css">
+<style>
+:root{
+  --display:'Fraunces',serif; --body:'Switzer',system-ui,sans-serif; --display-weight:300; --display-tracking:-0.03em;
+  --bg:#FAF7F2; --surface:#fff; --ink:#14202F; --muted:#6B6A6F; --line:#E9E2D8; --line-strong:#CFC5B7;
+  --primary:#14202F; --on-primary:#fff; --accent:#6B1428; --on-accent:#fff; --subtle:#F3EDE4; --on-subtle:#4A2A1F;
+  --glow:rgba(107,20,40,.45); --spot:rgba(107,20,40,.05); --cursor:#6B1428; --plaster:#EFE9E1;
+  --num-font:'Fraunces',serif; --num-weight:300;
+}
+.display{font-variation-settings:"SOFT" 50,"WONK" 0}
+.display em,.it{font-weight:300}
+.h2{font-size:clamp(36px,4.8vw,70px);line-height:1}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:50;padding:18px 0;transition:background .4s,backdrop-filter .4s}
+.nav.solid{background:rgba(250,247,242,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--display);font-size:25px;font-weight:400;letter-spacing:-.03em}
+.brand em{color:var(--accent);font-weight:300}
+.nav nav{display:flex;gap:28px;font-size:14px;font-weight:500}
+.nav .btn{height:44px}
+@media (max-width:860px){.nav nav{display:none}.nav .btn{height:40px;padding:0 16px;font-size:14px}}
+
+/* 1 · hero: arch video + highlighted headline */
+.hero{min-height:100svh;padding:110px 0 40px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;min-height:calc(100svh - 150px)}
+.hero-h{font-size:clamp(46px,6.2vw,96px);line-height:1.02}
+.hero-h .w{display:inline-block}
+.mark{position:relative;display:inline-block;white-space:nowrap;padding:0 .08em}
+.mark::before{content:"";position:absolute;left:0;right:0;bottom:.08em;height:.42em;background:var(--mk,#EAD7D9);z-index:-1;transform:scaleX(var(--s,0));transform-origin:left;border-radius:.08em}
+.mark.g{--mk:#D6EEDF}.mark.b{--mk:#DCE5F1}
+.hero-sub{margin-top:28px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.arch-wrap{position:relative;justify-self:end;width:100%;max-width:470px}
+.arch{position:relative;width:100%;aspect-ratio:3/4.2;border-radius:999px 999px 28px 28px;overflow:hidden;box-shadow:0 50px 90px -50px rgba(20,32,47,.6)}
+.arch video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arch .fresh{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
+.arch-note{position:absolute;left:-46px;top:38%;z-index:5;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 24px 50px -24px rgba(20,32,47,.45);font-size:13px;width:200px}
+.arch-note b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.hero .search{margin-top:36px;max-width:640px}
+.hero .search .fields{grid-template-columns:1.2fr 1fr auto}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:36px}.arch-wrap{justify-self:center;max-width:340px}.arch-note{left:-10px}.hero .search .fields{grid-template-columns:1fr 1fr}}
+
+/* 2 · full-bleed cinematic expand */
+.expand{height:100vh;position:relative;overflow:hidden}
+.expand-media{position:absolute;inset:0;clip-path:inset(20% 30% 20% 30% round 400px 400px 28px 28px)}
+.expand-media img{width:100%;height:100%;object-fit:cover;transform:scale(1.3)}
+.expand-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,32,47,.55),transparent 55%)}
+.expand-t{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-family:var(--display);font-weight:300;font-size:clamp(36px,5.6vw,88px);letter-spacing:-.03em;line-height:1;padding:0 24px;z-index:4;margin:0}
+.expand-t em{font-style:italic}
+
+/* 3 · drag before/after */
+.ba-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:center}
+.ba{position:relative;aspect-ratio:16/11;border-radius:28px;overflow:hidden;user-select:none;touch-action:pan-y;cursor:ew-resize;box-shadow:0 40px 80px -40px rgba(20,32,47,.5)}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ba .poster{filter:grayscale(1) sepia(.35) contrast(1.4) brightness(1.05)}
+.ba .poster-tag{position:absolute;left:8%;top:12%;background:#F4E6B8;color:#3a2b10;font-family:'Courier New',monospace;font-weight:700;padding:14px 16px;transform:rotate(-4deg);box-shadow:0 10px 20px -8px rgba(0,0,0,.45);font-size:15px;line-height:1.35}
+.ba .proof{clip-path:inset(0 0 0 var(--cut,50%))}
+.ba .chips{position:absolute;right:16px;top:16px;display:grid;gap:8px;justify-items:end;clip-path:inset(0 0 0 0)}
+.ba .chips .ev{background:#fff;font-size:13px;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.ba .knob{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:#fff;transform:translateX(-1px);z-index:3}
+.ba .knob::after{content:"⟷";position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;color:var(--ink);box-shadow:0 12px 30px -8px rgba(0,0,0,.45)}
+.ba .lab{position:absolute;bottom:16px;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;background:rgba(20,32,47,.72);color:#fff;z-index:2}
+.ba .lab.a{left:16px}.ba .lab.b{right:16px}
+@media (max-width:900px){.ba-grid{grid-template-columns:1fr;gap:32px}}
+
+/* 4 · parallax gallery */
+.gallery{background:var(--plaster);overflow:hidden}
+.gcols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;height:130vh;overflow:hidden;margin-top:48px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
+.gcol{display:grid;gap:18px;align-content:start}
+.gcol figure{margin:0;border-radius:20px;overflow:hidden;position:relative;transition:opacity .5s,filter .5s}
+.gcol figure img{width:100%;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.gcol figure figcaption{position:absolute;left:14px;bottom:12px;color:#fff;font-size:13px;font-weight:500;text-shadow:0 2px 10px rgba(0,0,0,.5);transform:translateY(8px);opacity:0;transition:all .5s}
+.gcols:hover figure{opacity:.45;filter:saturate(.6)}
+.gcols figure:hover{opacity:1;filter:none}
+.gcols figure:hover img{transform:scale(1.06)}
+.gcols figure:hover figcaption{opacity:1;transform:none}
+@media (max-width:760px){.gcols{grid-template-columns:repeat(2,1fr);height:110vh}.gcol:nth-child(3){display:none}}
+
+/* 5 · listings grid */
+.cards .card .ph{aspect-ratio:4/5}
+
+/* 6 · owners: chat writes itself as you scroll */
+.owners-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.phone{width:min(360px,100%);margin-inline:auto;border-radius:44px;background:#fff;border:1px solid var(--line);padding:18px 16px 22px;box-shadow:0 50px 90px -50px rgba(20,32,47,.55)}
+.phone .top{display:flex;align-items:center;gap:10px;padding:6px 6px 14px;border-bottom:1px solid var(--line)}
+.phone .av{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:18px}
+.phone .top small{display:block;color:var(--muted);font-size:12px}
+.chat{display:grid;gap:10px;padding:16px 4px 4px;min-height:330px;align-content:start}
+.bub{max-width:80%;padding:10px 14px;border-radius:18px;font-size:14.5px;line-height:1.4}
+.bub.in{background:var(--subtle);border-bottom-left-radius:6px}
+.bub.out{background:var(--ink);color:#fff;justify-self:end;border-bottom-right-radius:6px}
+.bub.sys{justify-self:center;background:none;color:#0B7A50;font-size:13px;font-weight:500;padding:4px}
+.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes ty{50%{transform:translateY(-4px);opacity:.4}}
+@media (max-width:900px){.owners-grid{grid-template-columns:1fr;gap:40px}}
+
+/* 7 · footer reveal */
+.finale{position:relative;height:100vh;overflow:hidden;color:#fff}
+.finale img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.finale::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,32,47,.15),rgba(20,32,47,.55))}
+.finale .inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:30px}
+.finale h2{font-family:var(--display);font-weight:300;font-size:clamp(56px,10vw,170px);letter-spacing:-.04em;line-height:.92;margin:0}
+.finale .btn--primary{background:#fff;color:var(--ink)}
+footer{padding:28px 0;font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="cursor"><span>View</span></div>
+
+<header class="nav" id="nav"><div class="wrap">
+  <a class="brand" href="#">bhara<em>ghor</em></a>
+  <nav><a href="#proof">Proof</a><a href="#rooms">Rooms</a><a href="#owners">Owners</a></nav>
+  <a class="btn btn--primary" href="#owners" style="--btn-hover:#6B1428" data-magnetic>List your place</a>
+</div></header>
+
+<!-- 1 · Hero -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="meta hero-in"><i></i>Rampura · Banasree · for students &amp; first jobs</p>
+      <h1 class="display hero-h" style="margin-top:22px">
+        <span class="w">Rooms</span> <span class="w">with</span> <span class="w mark">owner&nbsp;permission,</span>
+        <span class="w mark b">real&nbsp;photos</span> <span class="w">and</span> <span class="w mark g"><em>today’s</em>&nbsp;date.</span>
+      </h1>
+      <div class="search hero-in" id="search">
+        <div class="tabs" id="tabs"><span class="pill"></span><button class="on">Seat</button><button>Room</button><button>Mess</button><button>Flat</button></div>
+        <div class="fields">
+          <div class="f"><label>Near</label><span>East West University</span></div>
+          <div class="f"><label>Budget</label><span>Up to ৳7,000</span></div>
+          <a class="btn btn--primary go" href="#rooms" data-magnetic>Search</a>
+        </div>
+      </div>
+    </div>
+    <div class="arch-wrap" id="archWrap"><div class="arch" id="arch" data-cursor="Dhaka, now">
+      <video id="heroVid" muted autoplay loop playsinline preload="auto"></video>
+      <span class="fresh"><span class="dot"></span>23 confirmed this morning</span>
+      </div><div class="arch-note hero-in" id="note"><span class="meta">Move-in total</span><b class="num">৳18,600</b><span style="color:var(--muted)">rent + bills + advance</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Cinematic expand -->
+<section class="expand cine" id="expand">
+  <div class="expand-media" id="exMedia"><img id="exImg" alt="Dense Dhaka rooftops with gardens"></div>
+  <h2 class="expand-t" id="exT">Dhaka moves fast. <em>So do rooms.</em></h2>
+</section>
+
+<!-- 3 · Drag: poster vs proof -->
+<section class="section" id="proof">
+  <div class="wrap ba-grid">
+    <div>
+      <h2 class="h2" data-reveal="lines">Drag from the poster <em class="it">to the proof.</em></h2>
+      <p class="lede" data-fade style="margin-top:20px">Same building. One side is what you get today. The other is what we check before it goes live.</p>
+    </div>
+    <div class="ba" id="ba" data-cursor="Move">
+      <img class="poster" id="baA" alt="">
+      <div class="poster-tag">TO-LET<br>1 seat. Call<br>01XXX-XXXXXX</div>
+      <img class="proof" id="baB" alt="Cream apartment building under a blue sky">
+      <div class="chips proof" style="position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut,50%))"><div style="position:absolute;right:16px;top:16px;display:grid;gap:8px;justify-items:end"><span class="ev">✓ Owner permission · 7 Dec</span><span class="ev">✓ Confirmed today 9:10</span><span class="ev">✓ ৳5,800 + ৳1,200 bills</span></div></div>
+      <span class="knob"></span><span class="lab a">Poster</span><span class="lab b">Proof</span>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Parallax gallery -->
+<section class="section gallery">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="h2" data-reveal="lines">Ordinary Dhaka, <em class="it">photographed well.</em></h2><p class="lede" data-fade>Hover a photo.</p></div>
+    <div class="gcols" id="gcols">
+      <div class="gcol" data-speed="-18"></div>
+      <div class="gcol" data-speed="10"></div>
+      <div class="gcol" data-speed="-30"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Listings -->
+<section class="section" id="rooms">
+  <div class="wrap">
+    <div class="sec-head"><h2 class="h2" data-reveal="lines">Confirmed <em class="it">this morning.</em></h2><a class="link" href="#" data-fade>See all 23 →</a></div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<!-- 6 · Owners -->
+<section class="section" id="owners" style="background:linear-gradient(180deg,var(--bg),var(--plaster))">
+  <div class="wrap owners-grid">
+    <div>
+      <h2 class="h2" data-reveal="lines">Owners confirm by SMS. <em class="it">One tap.</em></h2>
+      <p class="lede" data-fade style="margin-top:20px">No app to install. A weekly message keeps the listing alive, or takes it down the minute it’s rented.</p>
+      <a class="btn btn--primary" href="#" style="margin-top:30px;--btn-hover:#6B1428" data-magnetic data-fade>List free on WhatsApp</a>
+    </div>
+    <div class="phone" id="phone">
+      <div class="top"><span class="av">b</span><div><b style="font-weight:600">bharaghor</b><small>SMS · Rampura seat, 3rd floor</small></div></div>
+      <div class="chat" id="chat">
+        <div class="bub in">Is your Rampura seat still vacant? Reply 1 for yes, 2 if rented.</div>
+        <div class="bub out">1</div>
+        <div class="bub sys">✓ Confirmed · shown to tenants as “today 9:10”</div>
+        <div class="bub in">A student near EWU saved it. Share a visit time?</div>
+        <div class="bub out">Friday 5 pm is fine</div>
+        <div class="bub in" id="typing"><span class="typing"><i></i><i></i><i></i></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap" style="display:grid;grid-template-columns:1fr 1.4fr;gap:60px">
+    <h2 class="h2" data-reveal="lines">Questions, <em class="it">answered.</em></h2>
+    <div class="faq" data-fade>
+      <details><summary>What does “confirmed” mean?</summary><p>The owner told us it is still vacant, at the date and time shown.</p></details>
+      <details><summary>Do you charge tenants?</summary><p>Searching and messaging are free during the pilot.</p></details>
+      <details><summary>Are female-only seats checked?</summary><p>Yes. We confirm the rule with the owner and show it on the card.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Finale -->
+<section class="finale cine" id="finale">
+  <img id="finImg" alt="Sun setting over the Dhaka skyline">
+  <div class="inner"><h2 data-reveal="chars">Home, <em>confirmed.</em></h2><a class="btn btn--primary" href="#" data-magnetic>Find my room</a></div>
+</section>
+<footer><div class="wrap"><span>bharaghor · made in Dhaka</span><span>About · Privacy · Terms · Help</span><span>Photos: Unsplash · Video: Pexels</span></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+<script src="shared/shared.js"></script>
+<script src="shared/audit.js"></script>
+<script>
+const {U,vid} = RAH;
+const small = innerWidth < 900;
+heroVid.poster = U('photo-1767330854970-2d5b44fae382',1000);
+heroVid.src = small ? vid.rickshawSm : vid.rickshaw;
+exImg.src = U('photo-1794862545413-be2796a20a86',2200);
+baA.src = U('photo-1568205331515-a08934777f39',1600); baB.src = baA.src;
+finImg.src = U('photo-1674801378927-406edef8f3a0',2200);
+RAH.renderCards(cards, RAH.listings.slice(0,4)); RAH.tabs(tabs);
+
+// Gallery
+const G = [
+ ['photo-1794862545413-be2796a20a86','Rooftop gardens, Rampura'],['photo-1722607760671-0b3555fe53eb','A room someone calls home'],['photo-1732347211762-7dcb2f1a5fc8','Laundry day by the window'],
+ ['photo-1767330854970-2d5b44fae382','The ride to class'],['photo-1741243412498-ac2a2bf9728b','The view from a 6th floor'],['photo-1725779333925-1df900a8e1bb','Desk, bed, window'],
+ ['photo-1566668094559-20bae87c4855','Evening over the roofs'],['photo-1697899131342-2f311347f1c5','Study corner'],['photo-1794646255627-f556214ee834','Banasree blocks'],
+ ['photo-1674801378927-406edef8f3a0','Golden hour, Dhaka'],['photo-1784886330082-a628b99fae8a','First desk of a first job'],['photo-1794645865475-75989c17589c','Windows, windows']
+];
+const cols = document.querySelectorAll('.gcol');
+G.forEach(([id,cap],i)=>{ cols[i%3].insertAdjacentHTML('beforeend',`<figure data-cursor="Look"><img src="${U(id,700)}" alt="${cap}" loading="lazy" style="aspect-ratio:${[4/5,1,3/4,4/3][i%4]};object-fit:cover"><figcaption>${cap}</figcaption></figure>`); });
+
+// Drag before/after
+const ba = document.getElementById('ba');
+let drag = false;
+const setCut = x => { const r = ba.getBoundingClientRect(); ba.style.setProperty('--cut', gsap.utils.clamp(0,100,(x-r.left)/r.width*100)+'%'); };
+ba.addEventListener('pointerdown',e=>{drag=true;ba.setPointerCapture(e.pointerId);setCut(e.clientX);gsap.killTweensOf(cutObj);});
+ba.addEventListener('pointermove',e=>{ if (drag || e.pointerType==='mouse') { gsap.killTweensOf(cutObj); setCut(e.clientX); } });
+addEventListener('pointerup',()=>drag=false);
+const cutObj = {v:50};
+
+addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('solid',scrollY>40),{passive:true});
+
+RAH.start(() => {
+  // Intro: words rise, highlights sweep under the key phrases
+  const tl = gsap.timeline({defaults:{ease:'expo.out'}});
+  tl.from('.hero-h .w',{yPercent:60,opacity:0,filter:'blur(10px)',duration:1.3,stagger:.06},.2)
+    .to('.mark',{'--s':1,duration:.9,stagger:.25,ease:'power3.inOut'},1.1)
+    .from('#arch',{clipPath:'inset(100% 0 0 0 round 999px 999px 28px 28px)',duration:1.8,ease:'expo.inOut'},0)
+    .from('#heroVid',{scale:1.4,duration:2.4,ease:'power3.out'},0)
+    .from('.hero-in',{y:24,opacity:0,duration:1.1,stagger:.12},.8)
+    .from('.nav .wrap>*',{y:-20,opacity:0,duration:1,stagger:.08},.5);
+  gsap.to('#note',{y:-14,duration:2.8,ease:'sine.inOut',yoyo:true,repeat:-1});
+  gsap.to('#archWrap',{yPercent:-8,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+
+  // Expand: the arch opens to full screen, line lands over the photo
+  const ex = gsap.timeline({scrollTrigger:{trigger:'#expand',start:'top top',end:'+=170%',pin:true,scrub:.7}});
+  ex.to('#exMedia',{clipPath:'inset(0% 0% 0% 0% round 0px 0px 0px 0px)',ease:'power2.inOut',duration:2},0)
+    .to('#exImg',{scale:1,ease:'power2.out',duration:2.4},0)
+    .from('#exT',{yPercent:60,opacity:0,filter:'blur(12px)',duration:1},1.4)
+    .to({}, {duration:.6});
+
+  // Before/after: auto hint sweep when it comes into view
+  ScrollTrigger.create({trigger:'#ba',start:'top 65%',once:true,onEnter(){
+    gsap.timeline().to(cutObj,{v:85,duration:1.1,ease:'power3.inOut',onUpdate:()=>ba.style.setProperty('--cut',cutObj.v+'%')})
+      .to(cutObj,{v:22,duration:1.3,ease:'power3.inOut',onUpdate:()=>ba.style.setProperty('--cut',cutObj.v+'%')})
+      .to(cutObj,{v:50,duration:1,ease:'power3.inOut',onUpdate:()=>ba.style.setProperty('--cut',cutObj.v+'%')});
+  }});
+
+  // Gallery: columns travel at different speeds
+  document.querySelectorAll('.gcol').forEach(c=>gsap.fromTo(c,{yPercent:0},{yPercent:+c.dataset.speed,ease:'none',scrollTrigger:{trigger:'.gallery',start:'top bottom',end:'bottom top',scrub:true}}));
+
+  // Cards: 3D deal-in
+  gsap.from('#cards .card',{y:90,rotateX:-25,opacity:0,duration:1.3,stagger:.1,ease:'expo.out',scrollTrigger:{trigger:'#cards',start:'top 82%',once:true}});
+
+  // Chat writes itself as you scroll
+  const bubs = gsap.utils.toArray('#chat .bub');
+  gsap.set(bubs,{opacity:0,y:16,scale:.96});
+  const ch = gsap.timeline({scrollTrigger:{trigger:'#phone',start:'top 75%',end:'bottom 45%',scrub:.6}});
+  bubs.forEach((b,i)=>ch.to(b,{opacity:1,y:0,scale:1,duration:.5,transformOrigin:b.classList.contains('out')?'right bottom':'left bottom'},i*.6));
+
+  // Finale: photo settles, letters rise
+  gsap.fromTo('#finImg',{scale:1.25},{scale:1,ease:'none',scrollTrigger:{trigger:'#finale',start:'top bottom',end:'bottom bottom',scrub:true}});
+});
+</script>
+</body>
+</html>
