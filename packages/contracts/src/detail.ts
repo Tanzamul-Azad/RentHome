@@ -1,0 +1,58 @@
+import { z } from 'zod';
+import { CommutePlace, ListingCard } from './listing';
+
+export const photoKinds = ['room', 'building', 'view', 'common'] as const;
+export const PhotoKind = z.enum(photoKinds);
+export type PhotoKind = z.infer<typeof PhotoKind>;
+
+export const houseRules = [
+  'no_smoking',
+  'guests_daytime',
+  'no_pets',
+  'cooking_allowed',
+  'quiet_hours',
+] as const;
+export const HouseRule = z.enum(houseRules);
+export type HouseRule = z.infer<typeof HouseRule>;
+
+export const listerKinds = ['owner', 'manager', 'tenant'] as const;
+export const ListerKind = z.enum(listerKinds);
+export type ListerKind = z.infer<typeof ListerKind>;
+
+export const travelModes = ['walk', 'rickshaw', 'bus'] as const;
+export const TravelMode = z.enum(travelModes);
+export type TravelMode = z.infer<typeof TravelMode>;
+
+const count = z.number().int().nonnegative();
+
+/**
+ * The public detail of one vacant unit. Still no address, house number, precise location or phone:
+ * those are revealed only to a signed-in renter after an explicit request.
+ */
+export const ListingDetail = ListingCard.extend({
+  photos: z.array(z.object({ url: z.url(), kind: PhotoKind })).min(1),
+  floor: count,
+  floors: z.number().int().positive(),
+  bathroom: z.enum(['attached', 'shared']),
+  /** For seats: how many people share the room, including the new renter. */
+  roomShare: z.number().int().positive().nullable(),
+  sizeSqft: z.number().int().positive().nullable(),
+  availableFrom: z.iso.date(),
+  minStayMonths: z.number().int().positive().nullable(),
+  /** 24-hour "HH:MM"; null when the building has no gate time. */
+  gateClosesAt: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .nullable(),
+  rules: z.array(HouseRule),
+  lister: z.object({
+    kind: ListerKind,
+    firstName: z.object({ bn: z.string(), en: z.string() }),
+    sinceYear: z.number().int(),
+    repliesWithinHours: z.number().int().positive().nullable(),
+  }),
+  commutes: z
+    .array(z.object({ to: CommutePlace, minutes: z.number().int().positive(), mode: TravelMode }))
+    .min(1),
+});
+export type ListingDetail = z.infer<typeof ListingDetail>;

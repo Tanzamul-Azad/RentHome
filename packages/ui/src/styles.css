@@ -1,0 +1,110 @@
+/*
+ * bharaghor design tokens (Option E, "Midnight & Off-white"), taken from the landing prototype.
+ * Components use these names only, never literal colours. Import after `@import "tailwindcss"`.
+ */
+@theme static {
+  /* A warm off-white page with white cards on it, never a full-white site */
+  --color-canvas: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-ink: #0f1f34;
+  --color-muted: #5e6a7c;
+  --color-line: #e6e9ef;
+  --color-line-strong: #c9cdd6;
+  --color-navy: #1a3358;
+  --color-accent: #6b1428;
+  --color-subtle: #eeeae3;
+  --color-on-subtle: #1a3358;
+  --color-tint-sky: #e6eef8;
+  --color-tint-warm: #f7ebe4;
+  --color-tint-mint: #e3f1e8;
+  --color-tint-plaster: #efe8dd;
+  --color-accent-soft: #f5e4e8;
+  /* Studio bands (heroes, calls to action, footer): midnight ground with soft text */
+  --color-midnight: #0f1f34;
+  --color-midnight-2: #18304f;
+  --color-on-midnight: #f6f4ef;
+  --color-on-midnight-muted: #a9b7ca;
+  /* A lit window in the Dhaka drawings */
+  --color-lamp: #f4c35a;
+  --color-fresh-bg: #e7f6ef;
+  --color-fresh-ink: #0b7a50;
+  --color-fresh-dot: #12a26b;
+
+  /* Map palette: a warm Dhaka-afternoon base under the grey tiles (same as the landing map). */
+  --color-map-land: #f3eee4;
+  --color-map-residential: #ece5d8;
+  --color-map-park: #cfe5c3;
+  --color-map-wood: #c3dcb4;
+  --color-map-water: #a9cbe8;
+  --color-map-waterway: #9cc0e0;
+  --color-map-road: #ffffff;
+  --color-map-road-major: #fbe3b8;
+  --color-map-building: #e4dccd;
+
+  --font-sans: 'General Sans', var(--font-bangla), system-ui, sans-serif;
+  --font-serif: var(--font-accent), Georgia, serif;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-float: 0 24px 60px -28px rgb(15 31 52 / 0.35);
+  --shadow-rest: 0 1px 0 rgb(15 31 52 / 0.04);
+
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-fresh-pulse: fresh-pulse 2.2s ease-out 3;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes fresh-pulse {
+    from {
+      transform: scale(0.4);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1.8);
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  :lang(bn) {
+    line-height: 1.65;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

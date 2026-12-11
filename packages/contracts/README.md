@@ -2,12 +2,16 @@
 
 Data shapes for the frontend, kept in sync with the Django API.
 
-Planned contents:
-- Zod schemas for every request and response (public DTOs are explicit allowlists).
-- Enums: listing type (seat, room, mess, flat), states, reason codes, error `code` values (RFC 9457).
-- The TypeScript types and client generated from the Django API's OpenAPI 3.1 document (drf-spectacular).
-- Sample data (fixtures) used by the web app until the API exists.
+| File | What |
+|---|---|
+| `src/listing.ts` | `ListingCard`, the public projection of a vacant unit in search. It has no address and no phone. Unknown money parts are `null` (shown as unknown, never as zero). |
+| `src/areas.ts` | Areas and blocks with approximate centroids. A block is the most precise location the public UI shows. |
+| `src/search.ts` | `SearchQuery` (URL filters, lenient parsing), `parseSearchQuery` and `searchQueryToParams`. |
+| `src/cost.ts` | `costOf`: true monthly total, whether it is partial, and the cash needed to move in. |
+| `src/fixtures/` | Synthetic sample listings (`sampleListings(now)`), used until the API exists. Photos are stock placeholders, never presented as real. |
 
-Rules:
+Later, the TypeScript types and client will be generated from the Django API's OpenAPI 3.1 document (drf-spectacular) and checked in CI.
+
+**Rules:**
 - If a field is not in a public schema here, it must never appear in a public response. A contract test enforces this.
 - Changing a schema is a breaking change unless it only adds optional fields. Note it in the PR.

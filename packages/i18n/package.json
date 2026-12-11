@@ -1,0 +1,20 @@
+{
+  "name": "@renthome/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./messages/*": "./messages/*.json",
+    "./format": "./src/format.ts",
+    "./locales": "./src/locales.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types src/format.test.ts"
+  },
+  "devDependencies": {
+    "@renthome/config": "workspace:*",
+    "typescript": "^5",
+    "@types/node": "^22"
+  }
+}

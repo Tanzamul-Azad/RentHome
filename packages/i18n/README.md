@@ -1,9 +1,19 @@
 # packages/i18n
 
-Message catalogues and formatters for `bn` (default) and `en`, used through next-intl.
+Messages and formatters for `bn` (default) and `en`.
 
-Planned contents:
-- `messages/bn.json`, `messages/en.json`, with the same keys in both (CI fails on a missing key).
-- Formatters: money with lakh grouping (৳১,২০,০০০ / BDT 1,20,000), Bangla numerals in `bn`, relative time ("৬ ঘণ্টা আগে কনফার্ম" / "Confirmed 6 h ago").
+| Export | What |
+|---|---|
+| `@renthome/i18n/messages/bn`, `/en` | Message catalogues. Both files must have the same keys; the web app types its dictionary from `en.json`. |
+| `messages/site.bn`, `/site.en` | Strings for every page other than search and the landing (listing, list flow, sign-in, safety, about, help, not-found). |
+| `messages/landing.bn`, `/landing.en` | Landing page only; loaded by `getLandingDictionary()`. `*word*` marks the accent word in a headline. |
+| `messages/error.bn`, `/error.en` | Error-boundary text, imported by the client error view. |
+| `@renthome/i18n/locales` | `locales`, `defaultLocale`, `isLocale`. |
+| `@renthome/i18n/format` | `formatTaka` (৳ with lakh grouping and Bangla digits in `bn`), `formatNumber`, `formatAgo` ("৬ ঘণ্টা আগে"), `formatShortDate` (Asia/Dhaka), `fill` (fills `{placeholders}`). |
 
-Rules: Bangla strings run 20 to 40 percent longer than English, so test layouts with Bangla first. Never split Bangla text by character; use grapheme clusters or words.
+Run `pnpm --filter @renthome/i18n test`.
+
+**Rules:**
+- Bangla strings run 20–40% longer than English, so test layouts with Bangla first.
+- Never split Bangla text by character; split by grapheme cluster or by word.
+- Numbers inside messages go through `formatNumber`, so `bn` shows Bangla digits.

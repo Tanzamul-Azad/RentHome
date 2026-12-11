@@ -1,0 +1,66 @@
+import type { Locale } from './locales';
+
+/** bn uses Bangla digits; both locales use lakh grouping (1,20,000). */
+const numberLocale: Record<Locale, string> = { bn: 'bn-BD', en: 'en-IN' };
+const timeZone = 'Asia/Dhaka';
+
+export function formatNumber(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(numberLocale[locale], { maximumFractionDigits: 0 }).format(value);
+}
+
+/** A year without grouping: "2026" / "২০২৬". */
+export function formatYear(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(numberLocale[locale], { useGrouping: false }).format(value);
+}
+
+export function formatTaka(value: number, locale: Locale): string {
+  return `৳${formatNumber(value, locale)}`;
+}
+
+/** "6 hours ago" / "৬ ঘণ্টা আগে". Minutes under an hour, hours under two days, then days. */
+export function formatAgo(from: Date, now: Date, locale: Locale): string {
+  const minutes = Math.max(0, Math.round((now.getTime() - from.getTime()) / 60_000));
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  if (minutes < 60) return rtf.format(-Math.max(1, minutes), 'minute');
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return rtf.format(-hours, 'hour');
+  return rtf.format(-Math.round(hours / 24), 'day');
+}
+
+/** "7 Dec" / "৭ ডিসে". */
+export function formatShortDate(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(numberLocale[locale], {
+    day: 'numeric',
+    month: 'short',
+    timeZone,
+  }).format(date);
+}
+
+/** A wall-clock time from "HH:MM": "10:30 pm" / "রাত ১০:৩০". Not tied to a date or time zone. */
+export function formatClock(hhmm: string, locale: Locale): string {
+  const [hours = 0, minutes = 0] = hhmm.split(':').map(Number);
+  return new Intl.DateTimeFormat(numberLocale[locale], {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'UTC',
+  }).format(Date.UTC(2000, 0, 1, hours, minutes));
+}
+
+/** A calendar date from "YYYY-MM-DD", read as a Dhaka date. */
+export function formatDay(isoDate: string, locale: Locale): string {
+  return formatShortDate(new Date(`${isoDate}T12:00:00+06:00`), locale);
+}
+
+/** Bangla digits to Latin ("০১৭" to "017"), for reading numbers people type. */
+export function toLatinDigits(text: string): string {
+  return text.replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - 0x09e6));
+}
+
+/** Fills {name} placeholders in a message. */
+export function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => {
+    const value = values[key];
+    return value === undefined ? match : String(value);
+  });
+}

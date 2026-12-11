@@ -1,0 +1,363 @@
+{
+  "nav": {
+    "label": "Main",
+    "skip": "Skip to content",
+    "find": "Find a place",
+    "list": "List your place",
+    "safety": "How we check",
+    "help": "Help",
+    "about": "About",
+    "signin": "Sign in",
+    "tabs": {
+      "label": "Sections",
+      "home": "Home",
+      "search": "Search",
+      "list": "List a place",
+      "help": "Help"
+    }
+  },
+  "footer": {
+    "tagline": "Vacant seats, rooms and mess in Rampura and Banasree. Checked, current, with the full monthly cost.",
+    "renters": "For renters",
+    "listers": "For listers",
+    "company": "bharaghor",
+    "report": "Report a listing",
+    "pilot": "Pilot in Rampura and Banasree, Dhaka.",
+    "language": "Language"
+  },
+  "detail": {
+    "metaTitle": "{category} in {block}, {amount} a month · bharaghor",
+    "metaDescription": "{category} in {block}: {amount} a month all in. See when it was last confirmed vacant, what was checked and the full move-in cost.",
+    "back": "Back to results",
+    "photoOf": "Photo {n} of {total}",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "sample": "Sample listing with stock photos, for design review.",
+    "photoKind": {
+      "room": "The room",
+      "building": "The building",
+      "view": "The view",
+      "common": "Shared space"
+    },
+    "cost": {
+      "title": "What you pay",
+      "rent": "Rent",
+      "service": "Service charge",
+      "utilities": "Utilities, estimate",
+      "unknown": "Not stated yet",
+      "none": "None",
+      "monthly": "Every month",
+      "moveIn": "To move in",
+      "moveInBasis": "{n} months advance plus the first month",
+      "advanceUnknown": "The lister has not stated the advance yet.",
+      "partial": "Total so far. It is complete once the lister states every part."
+    },
+    "availability": {
+      "confirmed": "The lister confirmed it is vacant {ago}.",
+      "now": "Available now",
+      "from": "Available from {date}",
+      "minStay": "Minimum stay {n} months",
+      "noMinStay": "No minimum stay stated"
+    },
+    "checks": {
+      "title": "What we checked",
+      "owner_permission": "The owner gave written permission to list this place.",
+      "site_visit": "Our team visited the building and saw the room.",
+      "photos_on_site": "These photos were taken on site.",
+      "phone": "The lister's phone number was verified.",
+      "how": "How we check"
+    },
+    "facts": {
+      "title": "The place",
+      "floor": "Floor {floor} of {floors}",
+      "bathAttached": "Attached bathroom",
+      "bathShared": "Shared bathroom",
+      "share": "{n} people share the room",
+      "size": "About {n} sq ft",
+      "gate": "Gate closes at {time}",
+      "noGate": "No gate time"
+    },
+    "rules": {
+      "title": "House rules",
+      "no_smoking": "No smoking",
+      "guests_daytime": "Guests in the daytime only",
+      "no_pets": "No pets",
+      "cooking_allowed": "Cooking allowed",
+      "quiet_hours": "Quiet after 11 pm"
+    },
+    "included": "Included",
+    "commute": {
+      "title": "Getting around",
+      "line": "{min} min {mode} to {place}",
+      "walk": "on foot",
+      "rickshaw": "by rickshaw",
+      "bus": "by bus",
+      "note": "Estimates at usual hours."
+    },
+    "location": {
+      "title": "Where it is",
+      "body": "In {block}. The house number is shared after you message the lister and they accept a visit."
+    },
+    "lister": {
+      "title": "Listed by",
+      "owner": "Owner",
+      "manager": "Manager",
+      "tenant": "Current tenant",
+      "since": "On bharaghor since {year}",
+      "replies": "Usually replies within {n} hours",
+      "repliesOne": "Usually replies within an hour",
+      "repliesUnknown": "Reply time not known yet"
+    },
+    "contact": {
+      "message": "Message {name}",
+      "phone": "Show phone number",
+      "note": "Sign in with your phone number to message the lister. Your number stays hidden until you choose to share it.",
+      "free": "Free for renters. Never pay before you visit."
+    },
+    "safety": {
+      "title": "Before you pay",
+      "visit": "See the place in person before you pay anything.",
+      "receipt": "Pay the advance only against a written receipt.",
+      "hold": "Never pay to hold a place you have not seen.",
+      "report": "Report this listing"
+    },
+    "more": "More vacant places nearby",
+    "notFound": {
+      "title": "This listing is no longer here.",
+      "body": "It may have been rented out or taken down by the lister.",
+      "back": "See places vacant now"
+    }
+  },
+  "signin": {
+    "metaTitle": "Sign in · bharaghor",
+    "title": "Sign in with your *phone*",
+    "body": "We send a 6-digit code by SMS. There is no password.",
+    "phone": "Mobile number",
+    "hint": "11 digits, starting with 01",
+    "invalid": "Enter an 11-digit number that starts with 01.",
+    "submit": "Send code",
+    "privacy": "Listers never see your number unless you choose to share it.",
+    "notLive": "Sign-in opens at launch. Nothing you type here is sent yet.",
+    "notLiveDone": "Thanks. Sign-in is not open yet, so no code was sent. You can keep browsing every listing without an account.",
+    "continue": "Keep browsing",
+    "back": "Back",
+    "panelTitle": "No account needed to look around",
+    "panelPoints": [
+      "Every listing, its checks and its full cost are open to everyone.",
+      "Sign in only to save places or message a lister.",
+      "One code by SMS. No password to remember."
+    ]
+  },
+  "list": {
+    "metaTitle": "List your place · bharaghor",
+    "intro": {
+      "title": "List a *vacant* seat, room or mess",
+      "body": "Free during the pilot. Renters see exactly what you enter, with the full monthly cost.",
+      "steps": "Three short steps",
+      "step1": "The place: type, block, floor and who it is for.",
+      "step2": "The cost: rent, service charge, utilities and advance.",
+      "step3": "Check it, then we visit once before it goes live.",
+      "weekly": "After that, one SMS a week: reply 1 if it is still free, 2 if it is taken.",
+      "start": "Start",
+      "resume": "Continue your draft",
+      "draftNote": "Your draft is saved on this device only.",
+      "smsFrom": "bharaghor",
+      "smsReply": "1",
+      "smsWhen": "Every Friday",
+      "perks": [
+        "Free during the pilot",
+        "Your number stays hidden until a renter asks",
+        "One SMS a week keeps it current"
+      ]
+    },
+    "progress": "Step {n} of {total}",
+    "stepNames": {
+      "place": "The place",
+      "cost": "The cost",
+      "review": "Check and send"
+    },
+    "place": {
+      "category": "What are you renting out?",
+      "block": "Which block is it in?",
+      "blockHint": "Only the block is shown to renters, never the house.",
+      "floor": "Floor",
+      "floors": "Floors in the building",
+      "gender": "Who is it for?",
+      "genderAny": "Anyone",
+      "features": "What does it have?"
+    },
+    "cost": {
+      "rent": "Monthly rent",
+      "service": "Service charge each month",
+      "utilities": "Utilities each month, about",
+      "advance": "Advance, in months",
+      "unknownHint": "Leave it empty if you do not know yet. Renters will see “not stated”.",
+      "preview": "Renters will see",
+      "perMonth": "a month, all in",
+      "moveIn": "To move in",
+      "partial": "Service charge or utilities not stated, so renters see a starting price, not the full total."
+    },
+    "review": {
+      "title": "Check what renters will see",
+      "edit": "Edit",
+      "missing": "Not filled in",
+      "next": "What happens next",
+      "visit": "We call you to book one visit, check the place and take the photos.",
+      "live": "It goes live after the visit, with the date we checked it.",
+      "submit": "Send for a visit",
+      "notLive": "Listing opens at launch. Your draft stays saved on this device."
+    },
+    "done": {
+      "title": "Your draft is saved",
+      "body": "Listing opens at launch. When it does, we will ask for your phone number to book the visit. Nothing was sent yet.",
+      "search": "See how listings look",
+      "home": "Back to home"
+    },
+    "next": "Next",
+    "back": "Back",
+    "required": "Choose one to continue.",
+    "amountInvalid": "Enter an amount in taka, digits only."
+  },
+  "safetyPage": {
+    "metaTitle": "How we check listings · bharaghor",
+    "title": "How we check *every* listing",
+    "lead": "A listing shows a check only when it happened, and always with its date. There is no bare “verified” badge.",
+    "checksTitle": "The four checks",
+    "names": {
+      "owner_permission": "Owner permission",
+      "site_visit": "Visited",
+      "photos_on_site": "Photos on site",
+      "phone": "Phone verified"
+    },
+    "owner_permission": "The owner signs or confirms by OTP that the place may be listed. A manager or tenant can list only with that consent.",
+    "site_visit": "A person from our team visits the building, sees the room and checks the facts on the listing.",
+    "photos_on_site": "Photos are taken on that visit. We never use edited or AI-made photos of a listing.",
+    "phone": "The lister's phone number is verified with a one-time code.",
+    "freshTitle": "Freshness",
+    "freshBody": "Every week the lister gets one SMS. Reply 1 means still free, 2 means taken. The time of the last reply is the “Confirmed” time you see. No reply for 7 days, and the listing is hidden until they answer.",
+    "costTitle": "The full cost",
+    "costBody": "We never show “negotiable” or “call for price”. You see rent plus every monthly charge, and the cash you need to move in. A part the lister has not stated is marked unknown.",
+    "privacyTitle": "Privacy",
+    "privacyBody": "We never show the exact address, the house number or a precise map pin. Phone numbers stay hidden until you choose to share yours.",
+    "reportTitle": "When something is wrong",
+    "reportBody": "Tap “Report this listing” on any listing. We hide it the same day while we check, and the lister loses the Confirmed time until we do.",
+    "cta": "See places vacant now",
+    "flowLive": "Goes live, every check named and dated",
+    "demoTitle": "What a renter sees",
+    "demoPlace": "Seat in a shared room, Banasree",
+    "ctaTitle": "Every check has a name and a date. Look for them."
+  },
+  "about": {
+    "metaTitle": "About bharaghor",
+    "title": "Renting a seat in Dhaka should not be a *gamble*",
+    "lead": "Students and young workers spend weeks walking lanes, calling numbers on To-Let signs and finding the room already taken. bharaghor lists only places that are vacant now, checked by a person, with the full cost.",
+    "pilotTitle": "Where we are",
+    "pilotBody": "We are piloting in Rampura and Banasree, with Aftabnagar next. Family flats come after that.",
+    "principlesTitle": "What we promise",
+    "p1": "What you see is real and current.",
+    "p2": "Every listing shows who checked it and when.",
+    "p3": "The full monthly cost, never “negotiable”.",
+    "p4": "Free for renters, free for listers during the pilot.",
+    "cta": "Find a place",
+    "receipt": {
+      "label": "How a cost shows",
+      "rent": "Seat rent",
+      "service": "Service charge",
+      "utilities": "Utilities",
+      "total": "Every month"
+    },
+    "freeNote": "to search, compare and contact",
+    "areasTitle": "The pilot map",
+    "areasLive": "Live now",
+    "areasNext": "Next",
+    "areaNames": [
+      "Rampura",
+      "Banasree",
+      "Aftabnagar"
+    ],
+    "ctaTitle": "See what is vacant this week.",
+    "freshExample": "Confirmed 6 h ago"
+  },
+  "help": {
+    "metaTitle": "Help · bharaghor",
+    "title": "Questions, *answered*",
+    "lead": "The things people ask before they move in.",
+    "topics": {
+      "renting": "Renting",
+      "money": "Money",
+      "safety": "Safety",
+      "listers": "Listers"
+    },
+    "reportTitle": "Report a listing",
+    "reportBody": "Open the listing and tap “Report this listing”. We hide it the same day while we check.",
+    "faq": [
+      {
+        "topic": "renting",
+        "q": "What does “Confirmed 2 h ago” mean?",
+        "a": "The owner or caretaker answered our check at that time and said the place is still free. If they do not answer for 7 days, the listing is hidden until they do."
+      },
+      {
+        "topic": "renting",
+        "q": "Can I visit before I pay anything?",
+        "a": "Yes, always. Book a visit, see the room and meet the owner. Pay only after that, and ask for a money receipt."
+      },
+      {
+        "topic": "renting",
+        "q": "What if the room is already taken when I get there?",
+        "a": "Report the listing. We hide it the same day, and the owner loses the Confirmed time until we check again."
+      },
+      {
+        "topic": "money",
+        "q": "Do renters pay bharaghor anything?",
+        "a": "No. Searching, saving and contacting listers is free. We never ask you to send money to us, or to an owner before a visit."
+      },
+      {
+        "topic": "money",
+        "q": "What is in the monthly total?",
+        "a": "Rent plus everything charged every month: service charge, gas, electricity, water, Wi-Fi and, for a mess, meals. Each listing shows what is included."
+      },
+      {
+        "topic": "money",
+        "q": "How much advance is normal?",
+        "a": "Often one month for a seat or mess and two for a room, but owners differ. Each listing shows the exact amount asked."
+      },
+      {
+        "topic": "safety",
+        "q": "Are “women only” seats really women only?",
+        "a": "The label appears only when the owner confirms it and we see it on our visit. Gate time and guest rules are on the listing."
+      },
+      {
+        "topic": "safety",
+        "q": "Who sees my phone number?",
+        "a": "Only the lister you contact, and only after you choose to share it. It is never shown on the site."
+      },
+      {
+        "topic": "safety",
+        "q": "Why don’t you show the exact address?",
+        "a": "To protect owners and the people living there. You see the block; the house number comes with a confirmed visit."
+      },
+      {
+        "topic": "listers",
+        "q": "Is listing free?",
+        "a": "Yes, during the pilot. We visit once before it goes live."
+      },
+      {
+        "topic": "listers",
+        "q": "How much work is it each week?",
+        "a": "One SMS. Reply 1 if the place is still free, 2 if it is taken. That reply is the time renters see."
+      }
+    ],
+    "reportCta": "Find the listing"
+  },
+  "notFound": {
+    "metaTitle": "Page not found · bharaghor",
+    "title": "This page does not exist.",
+    "body": "The link may be old or mistyped.",
+    "home": "Go to the home page",
+    "search": "See places vacant now"
+  },
+  "art": {
+    "toLet": "To-Let",
+    "street": "A Dhaka lane: six-storey blocks, balconies, water tanks and a rickshaw"
+  }
+}

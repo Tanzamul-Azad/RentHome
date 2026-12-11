@@ -1,0 +1,12 @@
+{
+  "page": {
+    "title": "This page did not load.",
+    "body": "Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "search": {
+    "title": "The list did not load.",
+    "body": "Check your connection and try again.",
+    "retry": "Try again"
+  }
+}

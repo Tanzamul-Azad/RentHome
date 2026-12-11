@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fill, formatAgo, formatClock, formatDay, formatNumber, formatTaka } from './format.ts';
+
+test('lakh grouping in both locales', () => {
+  assert.equal(formatNumber(120000, 'en'), '1,20,000');
+  assert.equal(formatNumber(120000, 'bn'), '১,২০,০০০');
+});
+
+test('taka sign with Bangla digits', () => {
+  assert.equal(formatTaka(6500, 'bn'), '৳৬,৫০০');
+  assert.equal(formatTaka(6500, 'en'), '৳6,500');
+});
+
+test('relative time picks minutes, hours, then days', () => {
+  const now = new Date('2026-12-11T12:00:00Z');
+  const ago = (ms: number) => new Date(now.getTime() - ms);
+  assert.equal(formatAgo(ago(20 * 60_000), now, 'en'), '20 minutes ago');
+  assert.equal(formatAgo(ago(6 * 3_600_000), now, 'en'), '6 hours ago');
+  assert.equal(formatAgo(ago(3 * 86_400_000), now, 'en'), '3 days ago');
+});
+
+test('clock times and calendar days', () => {
+  assert.equal(formatClock('22:30', 'en'), '10:30 pm');
+  assert.match(formatClock('22:30', 'bn'), /১০:৩০/);
+  assert.equal(formatDay('2026-12-15', 'en'), '15 Dec');
+});
+
+test('fill keeps unknown placeholders', () => {
+  assert.equal(fill('{n} places in {area}', { n: 3 }), '3 places in {area}');
+});
