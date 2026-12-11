@@ -1,0 +1,144 @@
+@import 'tailwindcss';
+@import '@renthome/ui/styles.css';
+
+@source '../../../../packages/ui/src';
+
+/* Page transitions (React <ViewTransition>, see components/page-transition.tsx).
+   Only opacity and transform-family properties move. Durations follow the motion tokens. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: 120ms ease-in both vt-fade reverse;
+}
+::view-transition-new(.page) {
+  --vt-y: 10px;
+  animation:
+    200ms var(--ease-soft) 80ms both vt-fade,
+    320ms var(--ease-soft) both vt-rise;
+}
+
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    120ms ease-in both vt-fade reverse,
+    320ms var(--ease-soft) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    200ms var(--ease-soft) 80ms both vt-fade,
+    320ms var(--ease-soft) both vt-slide;
+}
+::view-transition-old(.nav-forward) {
+  --vt-x: -32px;
+}
+::view-transition-new(.nav-forward) {
+  --vt-x: 32px;
+}
+::view-transition-old(.nav-back) {
+  --vt-x: 32px;
+}
+::view-transition-new(.nav-back) {
+  --vt-x: -32px;
+}
+
+/* A listing photo grows from its card into the detail page. */
+::view-transition-group(.morph) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-soft);
+}
+
+/* The header stays put while the page under it changes. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vt-rise {
+  from {
+    translate: 0 var(--vt-y);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--vt-x) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Content pages: a quiet dot texture for hero and band grounds. */
+@utility dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, currentColor 14%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 18px 18px;
+}
+
+/* Sections rise in as they scroll into view. CSS only, opacity and transform, off for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+
+  /* The Dhaka drawings: windows light one by one and the rickshaw rolls in, once. */
+  .street-lamp {
+    animation: lamp-on 320ms var(--ease-soft) both;
+    animation-delay: calc(400ms + var(--i, 0) * 70ms);
+  }
+  .street-ride {
+    animation: ride-in 1.4s var(--ease-soft) 300ms both;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes lamp-on {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ride-in {
+  from {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
+}

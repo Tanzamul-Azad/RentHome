@@ -1,0 +1,90 @@
+import Link from 'next/link';
+import { Suspense } from 'react';
+import type { Locale } from '@renthome/i18n/locales';
+import type { Dictionary } from '@/i18n/dictionary';
+import { LanguageLink, LanguageLinkFallback } from './language-link';
+import styles from './site-footer.module.css';
+
+interface SiteFooterProps {
+  locale: Locale;
+  t: Dictionary;
+}
+
+export function SiteFooter({ locale, t }: SiteFooterProps) {
+  const languageProps = {
+    locale,
+    label: t.common.switchLanguage,
+    title: t.common.switchLanguageLabel,
+    className: 'inline-flex min-h-11 items-center hover:text-on-midnight',
+  };
+  const columns = [
+    {
+      title: t.footer.renters,
+      links: [
+        { href: `/${locale}/search`, label: t.nav.find },
+        { href: `/${locale}/safety`, label: t.nav.safety },
+        { href: `/${locale}/help`, label: t.nav.help },
+      ],
+    },
+    {
+      title: t.footer.listers,
+      links: [
+        { href: `/${locale}/list`, label: t.nav.list },
+        { href: `/${locale}/help#report`, label: t.footer.report },
+      ],
+    },
+    {
+      title: t.footer.company,
+      links: [
+        { href: `/${locale}/about`, label: t.nav.about },
+        { href: `/${locale}/signin`, label: t.nav.signin },
+      ],
+    },
+  ];
+
+  return (
+    <footer
+      className={`relative mt-16 bg-linear-160 from-midnight to-midnight-2 text-on-midnight md:mt-24 ${styles.footer}`}
+    >
+      <div aria-hidden="true" className="dots absolute inset-0 opacity-40" />
+      <div className="relative mx-auto grid w-[min(1440px,100%-32px)] grid-cols-2 gap-x-6 gap-y-8 py-10 sm:grid-cols-3 md:w-[min(1440px,100%-48px)] md:gap-10 md:py-14 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+        <div className="col-span-full max-w-sm lg:col-span-1">
+          <Link
+            href={`/${locale}`}
+            className="inline-flex h-11 items-center text-lg font-semibold tracking-[-0.03em]"
+          >
+            bhara<i className="font-serif text-[1.2em] font-normal text-lamp">ghor</i>
+          </Link>
+          <p className="mt-2 text-sm text-on-midnight-muted">{t.footer.tagline}</p>
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-midnight-2 px-3 py-1.5 text-[13px] text-on-midnight-muted">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-fresh-dot" />
+            {t.footer.pilot}
+          </p>
+        </div>
+        {columns.map((column) => (
+          <nav key={column.title} aria-label={column.title}>
+            <h2 className="text-[13px] text-on-midnight-muted">{column.title}</h2>
+            <ul className="mt-2">
+              {column.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-11 items-center text-sm text-on-midnight/90 hover:text-on-midnight hover:underline"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="relative mx-auto flex w-[min(1440px,100%-32px)] items-center justify-between border-t border-on-midnight/15 py-4 text-[13px] text-on-midnight-muted md:w-[min(1440px,100%-48px)]">
+        <span>© 2026 bharaghor</span>
+        <Suspense fallback={<LanguageLinkFallback {...languageProps} />}>
+          <LanguageLink {...languageProps} />
+        </Suspense>
+      </div>
+    </footer>
+  );
+}

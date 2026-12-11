@@ -1,0 +1,33 @@
+/* Price marker at a block's centre. Colour states switch instantly; only transform animates. */
+/* MapLibre positions markers absolutely; that also anchors the hit area below. */
+.price {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 500 13px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+}
+.price::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+.price[data-active='true'],
+.price:hover {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: var(--color-canvas);
+}
+
+/* Zoom buttons reach the 44 px touch target on touch screens. */
+@media (pointer: coarse) {
+  .map :global(.maplibregl-ctrl-group button) {
+    width: 44px;
+    height: 44px;
+  }
+}

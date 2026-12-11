@@ -1,0 +1,46 @@
+import type { Viewport } from 'next';
+import { Instrument_Serif, Noto_Sans_Bengali } from 'next/font/google';
+import { locales } from '@renthome/i18n/locales';
+import { getLocale } from '@/i18n/dictionary';
+import '../globals.css';
+
+const bangla = Noto_Sans_Bengali({
+  subsets: ['bengali'],
+  weight: ['400', '500', '600'],
+  variable: '--font-bangla',
+});
+const accent = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-accent',
+});
+
+/** Lets fixed bottom bars pad for the iPhone home indicator with env(safe-area-inset-bottom). */
+export const viewport: Viewport = { viewportFit: 'cover' };
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
+  const locale = await getLocale();
+  return (
+    // The landing's preloader gate adds a class to <html> before hydration (see preloader-gate.tsx).
+    <html
+      lang={locale}
+      className={`${bangla.variable} ${accent.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* General Sans (ITF Free Font License) is not on Google Fonts; self-host it before launch. */}
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
+        />
+      </head>
+      <body className="min-h-dvh">{children}</body>
+    </html>
+  );
+}

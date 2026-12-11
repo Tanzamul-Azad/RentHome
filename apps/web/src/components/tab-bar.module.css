@@ -1,0 +1,4 @@
+/* A listing page has its own bottom bar (price and contact), so the tabs step aside while it is there. */
+:global(html):has([data-bottom-bar='contact']) .bar {
+  display: none;
+}

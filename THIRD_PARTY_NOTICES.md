@@ -15,12 +15,30 @@ Add a row in the same pull request that adds the dependency or asset.
 | General Sans (Fontshare) | Display and body type | ITF Free Font License |
 | Instrument Serif (Google Fonts) | Accent serif | SIL Open Font License 1.1 |
 
+## Web app (`apps/web`, `packages/*`; installed from npm)
+
+| Item | Use | Licence |
+|---|---|---|
+| Next.js 16, React 19 | Framework | MIT |
+| Tailwind CSS 4 | Styling | MIT |
+| Zod 4 | Data schemas | MIT |
+| MapLibre GL JS 5 | Search map, landing areas map | BSD-3-Clause |
+| OpenFreeMap tiles (positron), OpenStreetMap data | Map tiles | OpenFreeMap terms; data © OpenStreetMap contributors, ODbL |
+| GSAP 3 (ScrollTrigger, SplitText) | Landing scroll story | GreenSock standard "no charge" licence |
+| Lenis | Landing smooth scrolling | MIT |
+| three.js | Landing 3D "How we check" chapter | MIT |
+| lucide-react | Icons | ISC |
+| clsx, tailwind-merge | Class names | MIT |
+| Noto Sans Bengali, Instrument Serif (self-hosted by `next/font`) | Bangla text, wordmark | SIL Open Font License 1.1 |
+| General Sans (Fontshare CDN for now) | Latin text | ITF Free Font License |
+| Turborepo, Prettier, ESLint, TypeScript | Tooling | MIT / MIT / MIT / Apache-2.0 |
+
 ## Media
 
 | Item | Use | Licence |
 |---|---|---|
 | Pexels video 39790832 (aerial Dhaka at sunset) | Landing hero | Pexels licence (free use, attribution appreciated) |
-| Unsplash photos (rooms, buildings, window chapter) | Landing marketing imagery | Unsplash licence |
+| Unsplash photos (rooms, buildings, window chapter) | Landing marketing imagery; placeholder photos in sample listings (`packages/contracts` fixtures) | Unsplash licence |
 | Poly Haven textures (white_stucco, plastered_wall, concrete_pavement, asphalt_04) and HDRI (qwantani_noon_puresky) | 3D chapter | CC0 |
 
 Listing photos are never stock: they are taken on site.

@@ -1,0 +1,11 @@
+/* Below 1024 px a fixed bar runs along the bottom of the screen: the page keeps room for it at
+   its end, so the footer's last line never sits under it. The contact bar wins where both exist. */
+@media (width < 64rem) {
+  :global(html):has([data-bottom-bar='tabs']) .footer {
+    padding-bottom: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+
+  :global(html):has([data-bottom-bar='contact']) .footer {
+    padding-bottom: calc(4.25rem + 1px + max(0.75rem, env(safe-area-inset-bottom)));
+  }
+}

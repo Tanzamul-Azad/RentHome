@@ -1,0 +1,4 @@
+/* While the phone filter sheet or the full-screen map is open, the page behind it does not scroll. */
+:global(html):has(.modal[open]) {
+  overflow: hidden;
+}
