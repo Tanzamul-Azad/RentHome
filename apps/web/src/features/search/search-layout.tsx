@@ -8,7 +8,7 @@ interface SearchLayoutProps {
 
 /**
  * List and map split (60 / 40) from 1024 px. Below that the list runs full width and the map
- * opens full screen from a floating pill, so the list keeps room at the bottom for it.
+ * opens full screen from the results header.
  */
 export function SearchLayout({ filters, map, children }: SearchLayoutProps) {
   return (

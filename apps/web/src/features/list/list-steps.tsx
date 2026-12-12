@@ -2,7 +2,16 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { Check } from 'lucide-react';
 import type { BlockId, Category, Feature } from '@renthome/contracts';
 import { costOf } from '@renthome/contracts/cost';
@@ -10,8 +19,19 @@ import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
-import { isStarted, parseAmount, saveDraft, useDraft, type Draft } from './draft';
+import { PhotoGuide } from './photo-guide';
+import { formatTotal } from '../listing/format-total';
+import {
+  isStarted,
+  parseAmount,
+  saveDraft,
+  useDraft,
+  useMemoryOnlyDraft,
+  type Draft,
+  type ExtraOption,
+} from './draft';
 
+const ReviewDetails = lazy(() => import('./review-details'));
 export const steps = ['place', 'cost', 'review'] as const;
 export type Step = (typeof steps)[number];
 
@@ -63,30 +83,72 @@ function useHydrated() {
 
 function Progress({ step, t, locale }: { step: Step; t: ListText; locale: Locale }) {
   const index = steps.indexOf(step);
+  const draft = useDraft();
+  const started = isStarted(draft);
+  useEffect(() => {
+    if (started && draft.resume !== step) saveDraft({ resume: step });
+  }, [draft.resume, started, step]);
+  const memoryOnly = useMemoryOnlyDraft();
   return (
     <div className="mb-10">
-      <p className="text-sm text-muted">
-        {fill(t.list.progress, {
-          n: formatNumber(index + 1, locale),
-          total: formatNumber(steps.length, locale),
-        })}
-      </p>
-      <h1 className="mt-1 text-[2rem] leading-tight tracking-[-0.02em]">
-        {t.list.stepNames[step]}
-      </h1>
-      <ol className="mt-5 grid grid-cols-3 gap-2" aria-label={t.list.metaTitle}>
-        {steps.map((name, i) => (
-          <li key={name}>
-            <span className={cn('block h-1 rounded-full', i <= index ? 'bg-navy' : 'bg-line')} />
-            <span
-              className={cn('mt-2 block text-[13px]', i === index ? 'text-ink' : 'text-muted')}
-              aria-current={i === index ? 'step' : undefined}
-            >
-              {t.list.stepNames[name]}
+      <div className="rounded-lg border border-line bg-tint-sky px-5 py-4 md:px-8 md:py-6">
+        <p className="text-sm text-muted">
+          {fill(t.list.progress, {
+            n: formatNumber(index + 1, locale),
+            total: formatNumber(steps.length, locale),
+          })}
+        </p>
+        <h1 className="title-reveal mt-1 text-[2rem] leading-tight tracking-[-0.02em]">
+          {t.list.stepNames[step]}
+        </h1>
+        <ol className="mt-5 grid grid-cols-3 gap-2" aria-label={t.list.metaTitle}>
+          {steps.map((name, i) => (
+            <li key={name}>
+              <span className={cn('block h-1 rounded-full', i <= index ? 'bg-navy' : 'bg-line')} />
+              <span
+                className={cn('mt-2 block text-[13px]', i === index ? 'text-ink' : 'text-muted')}
+                aria-current={i === index ? 'step' : undefined}
+              >
+                {i < index ? (
+                  <Link
+                    href={`/${locale}/list/${name}${step === 'review' ? '?edit=review' : ''}`}
+                    transitionTypes={['nav-back']}
+                    className="inline-flex min-h-11 items-center gap-1 text-navy underline underline-offset-4"
+                  >
+                    <Check className="motion-check size-4" aria-hidden="true" />
+                    {t.list.stepNames[name]}
+                  </Link>
+                ) : (
+                  <span className="inline-flex min-h-11 items-center">
+                    {t.list.stepNames[name]}
+                  </span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      {started && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 text-sm">
+          {!memoryOnly && (
+            <span className="inline-flex items-center gap-2 text-navy">
+              <Check className="motion-check size-4" aria-hidden="true" />
+              {t.list.review.saved}
             </span>
-          </li>
-        ))}
-      </ol>
+          )}
+          <Link
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+            href={`/${locale}/list`}
+          >
+            {t.list.review.pause}
+          </Link>
+        </div>
+      )}
+      {memoryOnly && (
+        <p role="status" className="mt-3 text-sm text-accent">
+          {t.list.memoryOnly}
+        </p>
+      )}
     </div>
   );
 }
@@ -147,7 +209,7 @@ function Radio<T extends string>({
         onChange={() => onChange(value)}
         className="sr-only"
       />
-      {checked && <Check aria-hidden="true" className="size-4" strokeWidth={2} />}
+      {checked && <Check aria-hidden="true" className="motion-check size-4" strokeWidth={2} />}
       {children}
     </label>
   );
@@ -160,14 +222,46 @@ export function PlaceStep({ locale, t, blocks }: StepProps) {
   const [tried, setTried] = useState(false);
   const p = t.list.place;
   const missing = (value: unknown) => (tried && value === null ? t.list.required : null);
-  const areas = Map.groupBy(blocks, (block) => block.area);
+  const floorInvalid =
+    draft.floors !== null &&
+    (draft.floors < 1 || (draft.floor !== null && draft.floor > draft.floors));
+  const optionChips = (keys: ExtraOption[]) =>
+    keys.map((key) => {
+      const selected = draft.options.includes(key);
+      return (
+        <label className={choice} key={key}>
+          <input
+            type="checkbox"
+            className="sr-only"
+            checked={selected}
+            onChange={() =>
+              saveDraft({
+                options: selected
+                  ? draft.options.filter((v) => v !== key)
+                  : [...draft.options, key],
+              })
+            }
+          />
+          {selected && <Check className="motion-check size-4" aria-hidden="true" />}
+          {p[key]}
+        </label>
+      );
+    });
+  const areas = [...new Set(blocks.map((block) => block.area))];
 
-  const next = () => {
+  const next = (form: HTMLFormElement) => {
     setTried(true);
     if (draft.category && draft.block && draft.gender) {
-      router.push(`/${locale}/list/cost`, { transitionTypes: ['nav-forward'] });
+      if (floorInvalid) {
+        form.querySelector<HTMLInputElement>('[name=floors]')?.focus();
+        return;
+      }
+      const nextStep =
+        new URLSearchParams(location.search).get('edit') === 'review' ? 'review' : 'cost';
+      router.push(`/${locale}/list/${nextStep}`, { transitionTypes: ['nav-forward'] });
     } else {
-      document.querySelector<HTMLElement>('[aria-describedby$="-error"] input')?.focus();
+      const missingField = !draft.category ? 'category' : !draft.block ? 'block' : 'gender';
+      form.querySelector<HTMLInputElement>(`input[name="${missingField}"]`)?.focus();
     }
   };
 
@@ -176,7 +270,7 @@ export function PlaceStep({ locale, t, blocks }: StepProps) {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        next();
+        next(event.currentTarget);
       }}
     >
       <Progress step="place" t={t} locale={locale} />
@@ -195,25 +289,49 @@ export function PlaceStep({ locale, t, blocks }: StepProps) {
           ))}
         </Field>
         <Field legend={p.block} hint={p.blockHint} error={missing(draft.block)}>
-          {[...areas].map(([area, options]) => (
+          {areas.map((area) => (
             <div key={area} className="w-full">
               <p className="mb-2 text-[13px] text-muted">{area}</p>
               <div className="flex flex-wrap gap-2">
-                {options.map((option) => (
-                  <Radio
-                    key={option.id}
-                    name="block"
-                    value={option.id}
-                    checked={draft.block === option.id}
-                    onChange={(block) => saveDraft({ block })}
-                  >
-                    {option.name}
-                  </Radio>
-                ))}
+                {blocks
+                  .filter((option) => option.area === area)
+                  .map((option) => (
+                    <Radio
+                      key={option.id}
+                      name="block"
+                      value={option.id}
+                      checked={draft.block === option.id}
+                      onChange={(block) => saveDraft({ block })}
+                    >
+                      {option.name}
+                    </Radio>
+                  ))}
               </div>
             </div>
           ))}
         </Field>
+        <fieldset className="border-t border-line pt-6">
+          <legend className="sr-only">{p.floor}</legend>
+          <div className="grid max-w-md grid-cols-2 gap-4">
+            <NumberField
+              label={p.floor}
+              value={draft.floor}
+              onChange={(floor) => saveDraft({ floor })}
+            />
+            <NumberField
+              name="floors"
+              invalid={floorInvalid}
+              label={p.floors}
+              value={draft.floors}
+              onChange={(floors) => saveDraft({ floors })}
+            />
+          </div>
+          {floorInvalid && (
+            <p id="floor-error" role="alert" className="mt-2 text-sm text-accent">
+              {p.floorError}
+            </p>
+          )}
+        </fieldset>
         <Field legend={p.gender} error={missing(draft.gender)}>
           {genders.map((value) => (
             <Radio
@@ -227,21 +345,19 @@ export function PlaceStep({ locale, t, blocks }: StepProps) {
             </Radio>
           ))}
         </Field>
-        <fieldset className="border-t border-line pt-6">
-          <legend className="sr-only">{p.floor}</legend>
-          <div className="grid max-w-md grid-cols-2 gap-4">
-            <NumberField
-              label={p.floor}
-              value={draft.floor}
-              onChange={(floor) => saveDraft({ floor })}
+        <Field legend={p.residents}>{optionChips(['student', 'worker', 'family'])}</Field>
+        <Field legend={p.rules}>
+          {optionChips(['smoke', 'guests'])}
+          <label className="mt-2 block w-full max-w-xs text-sm">
+            {p.gate}
+            <input
+              className={cn(input, 'mt-1')}
+              type="time"
+              value={draft.gate}
+              onChange={(e) => saveDraft({ gate: e.target.value })}
             />
-            <NumberField
-              label={p.floors}
-              value={draft.floors}
-              onChange={(floors) => saveDraft({ floors })}
-            />
-          </div>
-        </fieldset>
+          </label>
+        </Field>
         <Field legend={p.features}>
           {features.map((feature) => {
             const on = draft.features.includes(feature);
@@ -259,23 +375,34 @@ export function PlaceStep({ locale, t, blocks }: StepProps) {
                   }
                   className="sr-only"
                 />
-                {on && <Check aria-hidden="true" className="size-4" strokeWidth={2} />}
+                {on && <Check aria-hidden="true" className="motion-check size-4" strokeWidth={2} />}
                 {t.features[feature]}
               </label>
             );
           })}
+          {optionChips(['water', 'guard', 'parking', 'roof'])}
         </Field>
       </div>
+      <details className="motion-reveal mt-6 rounded-md bg-tint-sky px-5 open:pb-5">
+        <summary className="min-h-12 cursor-pointer py-3 font-medium text-navy">
+          {t.list.photos.title}
+        </summary>
+        <PhotoGuide photos={t.list.photos} compact />
+      </details>
       <StepActions back={{ href: `/${locale}/list`, label: t.list.back }} next={t.list.next} />
     </form>
   );
 }
 
 function NumberField({
+  name,
+  invalid,
   label,
   value,
   onChange,
 }: {
+  name?: string;
+  invalid?: boolean;
   label: string;
   value: number | null;
   onChange: (value: number | null) => void;
@@ -289,6 +416,9 @@ function NumberField({
       <input
         id={id}
         inputMode="numeric"
+        name={name}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? 'floor-error' : undefined}
         value={value ?? ''}
         onChange={(event) => {
           const parsed = parseAmount(event.target.value);
@@ -340,14 +470,21 @@ function CostForm({ locale, t }: StepProps) {
   const errorOf = (field: (typeof amountFields)[number]) => {
     const value = parsed(field.key);
     if (value === 'invalid') return t.list.amountInvalid;
-    if (tried && field.required && value === null) return t.list.required;
+    if (field.required && (value === 0 || (tried && value === null))) return c.positive;
+    if (field.key === 'advanceMonths' && value !== null && value > 99) return c.advanceError;
     return null;
   };
 
-  const submit = () => {
+  const submit = (form: HTMLFormElement) => {
     setTried(true);
-    if (amountFields.some((field) => parsed(field.key) === 'invalid') || parsed('rent') === null)
+    const invalid = amountFields.find((field) => {
+      const value = parsed(field.key);
+      return !!errorOf(field) || (field.required && value === null);
+    });
+    if (invalid) {
+      form.querySelector<HTMLInputElement>(`input[name="${invalid.key}"]`)?.focus();
       return;
+    }
     router.push(`/${locale}/list/review`, { transitionTypes: ['nav-forward'] });
   };
 
@@ -356,7 +493,7 @@ function CostForm({ locale, t }: StepProps) {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        submit();
+        submit(event.currentTarget);
       }}
     >
       <Progress step="cost" t={t} locale={locale} />
@@ -365,23 +502,50 @@ function CostForm({ locale, t }: StepProps) {
           {amountFields.map((field) => {
             const error = errorOf(field);
             return (
-              <AmountInput
-                key={field.key}
-                label={c[field.label]}
-                hint={field.required ? undefined : c.unknownHint}
-                error={error}
-                taka={field.key !== 'advanceMonths'}
-                value={text[field.key] ?? ''}
-                onChange={(value) => {
-                  setText((old) => ({ ...old, [field.key]: value }));
-                  const amount = parseAmount(value);
-                  if (amount !== 'invalid') saveDraft({ [field.key]: amount });
-                }}
-              />
+              <div key={field.key}>
+                <AmountInput
+                  name={field.key}
+                  label={c[field.label]}
+                  hint={field.required ? undefined : c.unknownHint}
+                  error={error}
+                  taka={field.key !== 'advanceMonths'}
+                  value={text[field.key] ?? ''}
+                  onChange={(value) => {
+                    setText((old) => ({ ...old, [field.key]: value }));
+                    const amount = parseAmount(value);
+                    const valid =
+                      amount !== 'invalid' &&
+                      (!field.required || amount !== 0) &&
+                      (field.key !== 'advanceMonths' || !amount || amount <= 99);
+                    saveDraft({ [field.key]: valid ? amount : null });
+                  }}
+                />
+                {!field.required && (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 items-center gap-2 text-sm text-navy underline underline-offset-4"
+                    onClick={() => {
+                      setText((old) => ({ ...old, [field.key]: '' }));
+                      saveDraft({ [field.key]: null });
+                    }}
+                  >
+                    {!text[field.key] && (
+                      <Check className="motion-check size-4" aria-hidden="true" />
+                    )}
+                    {c.unknown}
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
-        <CostPreview draft={draft} locale={locale} t={t} />
+        {amountFields.some((field) => !!errorOf(field)) ? (
+          <p className="self-start rounded-md bg-tint-warm p-5 text-accent" role="alert">
+            {c.invalid}
+          </p>
+        ) : (
+          <CostPreview draft={draft} locale={locale} t={t} />
+        )}
       </div>
       <StepActions
         back={{ href: `/${locale}/list/place`, label: t.list.back }}
@@ -392,6 +556,7 @@ function CostForm({ locale, t }: StepProps) {
 }
 
 function AmountInput({
+  name,
   label,
   hint,
   error,
@@ -399,6 +564,7 @@ function AmountInput({
   value,
   onChange,
 }: {
+  name: string;
   label: string;
   hint: string | undefined;
   error: string | null;
@@ -420,6 +586,7 @@ function AmountInput({
         )}
         <input
           id={id}
+          name={name}
           inputMode="numeric"
           autoComplete="off"
           value={value}
@@ -450,11 +617,14 @@ function CostPreview({ draft, locale, t }: { draft: Draft; locale: Locale; t: Li
   return (
     <aside
       aria-live="polite"
-      className="self-start rounded-lg border border-line bg-surface p-6 lg:sticky lg:top-24"
+      className="self-start rounded-lg border border-line border-t-4 border-t-navy bg-surface p-6 shadow-rest lg:sticky lg:top-24"
     >
       <p className="text-sm text-muted">{c.preview}</p>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-        <span className="text-[2.5rem] leading-none tracking-[-0.03em] tabular-nums">
+        <span
+          key={cost?.monthly}
+          className="motion-value text-[2.5rem] leading-none tracking-[-0.03em] tabular-nums break-words"
+        >
           {cost
             ? cost.monthlyIsPartial
               ? fill(t.from, { amount: formatTaka(cost.monthly, locale) })
@@ -466,10 +636,47 @@ function CostPreview({ draft, locale, t }: { draft: Draft; locale: Locale; t: Li
         </span>
       </p>
       {cost?.monthlyIsPartial && <p className="mt-3 text-[13px] text-muted">{c.partial}</p>}
-      <p className="mt-4 text-[15px] tabular-nums">
-        {c.moveIn}: {cost?.moveIn != null ? formatTaka(cost.moveIn, locale) : t.unknown}
-      </p>
+      <dl className="mt-5 border-t border-dashed border-line-strong pt-4 text-[15px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <dt className="text-muted">{c.moveIn}</dt>
+          <dd key={cost?.moveIn} className="motion-value font-medium tabular-nums">
+            {cost?.moveIn != null
+              ? formatTotal(cost.moveIn, cost.monthlyIsPartial, locale, t.from)
+              : t.unknown}
+          </dd>
+        </div>
+      </dl>
     </aside>
+  );
+}
+
+export function DraftResult({ locale, t }: Pick<StepProps, 'locale' | 't'>) {
+  const draft = useDraft();
+  const hydrated = useHydrated();
+  const memoryOnly = useMemoryOnlyDraft();
+  const done = t.list.done;
+  const started = isStarted(draft);
+  const title = started && !memoryOnly ? done.title : done.draft;
+  return (
+    <div className="mx-auto my-10 grid max-w-5xl gap-8 rounded-xl bg-tint-sky p-6 md:my-16 md:p-10 lg:grid-cols-[1fr_20rem]">
+      <div>
+        <h1 className="text-[2.5rem] leading-tight tracking-[-0.03em]">
+          {hydrated ? title : done.draft}
+        </h1>
+        <p className="mt-4 max-w-prose text-lg text-muted">
+          {memoryOnly ? t.list.memoryOnly : done.body}
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href={`/${locale}/list/${started ? 'review' : 'place'}`} className={primaryButton}>
+            {started ? t.list.review.edit : t.list.intro.start}
+          </Link>
+          <Link href={`/${locale}/search`} className={secondaryButton}>
+            {done.search}
+          </Link>
+        </div>
+      </div>
+      {started && <CostPreview draft={draft} locale={locale} t={t} />}
+    </div>
   );
 }
 
@@ -482,12 +689,27 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
   const taka = (value: number | null) => (value === null ? t.unknown : formatTaka(value, locale));
   const block = blocks.find((option) => option.id === draft.block);
   const cost = draft.rent === null ? null : costOf({ ...draft, rent: draft.rent });
-  const ready = draft.category && draft.block && draft.gender && draft.rent !== null;
+  const validPlace =
+    draft.category &&
+    block &&
+    draft.gender &&
+    (draft.floors === null ||
+      (draft.floors > 0 && (draft.floor === null || draft.floor <= draft.floors)));
+  const validCost =
+    draft.rent !== null &&
+    draft.rent > 0 &&
+    (draft.advanceMonths === null || draft.advanceMonths <= 99);
+  const ready = validPlace && validCost;
+  const [attempt, setAttempt] = useState(0);
+  const alert = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (attempt) alert.current?.focus();
+  }, [attempt]);
 
   const sections = [
     {
       title: t.list.stepNames.place,
-      href: `/${locale}/list/place`,
+      href: `/${locale}/list/place?edit=review`,
       rows: [
         [t.list.place.category, draft.category ? t.categories[draft.category] : missing],
         [t.list.place.block, block ? `${block.name}, ${block.area}` : missing],
@@ -507,8 +729,28 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
         ],
         [
           t.list.place.features,
-          draft.features.length ? draft.features.map((f) => t.features[f]).join(', ') : t.unknown,
+          [
+            ...draft.features.map((key) => t.features[key]),
+            ...draft.options
+              .filter((k) => ['water', 'guard', 'parking', 'roof'].includes(k))
+              .map((k) => t.list.place[k]),
+          ].join(', ') || t.unknown,
         ],
+        [
+          t.list.place.residents,
+          draft.options
+            .filter((k) => ['student', 'worker', 'family'].includes(k))
+            .map((k) => t.list.place[k])
+            .join(', ') || t.unknown,
+        ],
+        [
+          t.list.place.rules,
+          draft.options
+            .filter((k) => ['smoke', 'guests'].includes(k))
+            .map((k) => t.list.place[k])
+            .join(', ') || t.unknown,
+        ],
+        [t.list.place.gate, draft.gate || t.unknown],
       ],
     },
     {
@@ -539,11 +781,32 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (ready) router.push(`/${locale}/list/done`, { transitionTypes: ['nav-forward'] });
+        if (!ready) {
+          setAttempt((n) => n + 1);
+          return;
+        }
+        router.push(`/${locale}/list/done`, { transitionTypes: ['nav-forward'] });
       }}
     >
       <Progress step="review" t={t} locale={locale} />
-      <p className="-mt-6 text-lg text-muted">{r.title}</p>
+      {attempt > 0 && !ready && (
+        <div ref={alert} tabIndex={-1} role="alert" className="mb-6 rounded-md bg-tint-warm p-5">
+          <p>{r.incomplete}</p>
+          {sections.map(
+            (section, i) =>
+              (i === 0 ? !validPlace : !validCost) && (
+                <Link
+                  key={section.href}
+                  href={section.href}
+                  className="mr-5 inline-flex min-h-11 items-center underline"
+                >
+                  {section.title}
+                </Link>
+              ),
+          )}
+        </div>
+      )}
+      <p className="text-lg text-muted">{r.title}</p>
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
         <div className="flex flex-col gap-10">
           {sections.map((section) => (
@@ -586,6 +849,9 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
           </ol>
         </aside>
       </div>
+      <Suspense fallback={<div className="mt-8 h-60 animate-pulse rounded-md bg-subtle" />}>
+        <ReviewDetails t={t} locale={locale} />
+      </Suspense>
       <p className="mt-10 text-sm text-muted">{r.notLive}</p>
       <div className="mt-4 flex items-center justify-between gap-4 border-t border-line pt-6">
         <Link
@@ -595,36 +861,10 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
         >
           {t.list.back}
         </Link>
-        <button
-          type="submit"
-          disabled={!ready}
-          className={cn(primaryButton, 'disabled:bg-line-strong')}
-        >
+        <button type="submit" className={primaryButton}>
           {r.submit}
         </button>
       </div>
     </form>
-  );
-}
-
-/** On the intro page: "Start", or "Continue your draft" when one is saved on this device. */
-export function StartButton({
-  locale,
-  start,
-  resume,
-}: {
-  locale: Locale;
-  start: string;
-  resume: string;
-}) {
-  const draft = useDraft();
-  return (
-    <Link
-      href={`/${locale}/list/place`}
-      transitionTypes={['nav-forward']}
-      className={primaryButton}
-    >
-      {isStarted(draft) ? resume : start}
-    </Link>
   );
 }

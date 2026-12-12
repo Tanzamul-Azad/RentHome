@@ -5,7 +5,7 @@ import type { Dictionary } from '@/i18n/dictionary';
 
 /**
  * Why a place is in these results, for the filters that are not obvious from the card: the budget
- * (with the room left under it) and women-only. Empty when neither filter is on.
+ * (with the room left under it) and audience. Empty when neither filter is on.
  */
 export function whyItMatches(
   listing: ListingCard,
@@ -22,5 +22,6 @@ export function whyItMatches(
     else reasons.push(t.atBudget);
   }
   if (query.women) reasons.push(t.women);
+  else if (query.men) reasons.push(t.men);
   return reasons;
 }

@@ -1,10 +1,10 @@
 {
   "landing": {
-    "metaTitle": "bharaghor · Vacant seats, rooms and mess in Rampura and Banasree",
-    "metaDescription": "Seats, rooms and mess near your campus in Dhaka. Each one visited by a person, dated this week, with the full move-in cost.",
+    "metaTitle": "bharaghor · Vacant seats, rooms, mess and flats in Rampura and Banasree",
+    "metaDescription": "Find a seat, room, mess or flat in Dhaka. See monthly costs, move-in costs and the last check.",
     "nav": {
       "label": "Landing page",
-      "rooms": "Rooms",
+      "rooms": "Places",
       "how": "How we check",
       "areas": "Areas",
       "owners": "For owners",
@@ -19,56 +19,47 @@
       "place": "Rampura, Dhaka",
       "coords": "23.76° N, 90.42° E",
       "now": "now",
-      "body": "Seats, rooms and mess near your campus. Each one visited by a person, dated this week, with the full move-in cost.",
-      "types": ["Seat", "Room", "Mess", "Flat"],
-      "near": "Near",
-      "nearValue": "East West University",
-      "budget": "Budget",
-      "budgetValue": "Up to {amount}",
+      "body": "Find a seat, room, mess or flat. See monthly costs, move-in costs and the last check.",
       "for": "For",
-      "forValue": "Women",
-      "moveIn": "Move in",
-      "moveInValue": "January",
       "search": "Search"
     },
     "deck": {
-      "title": "Confirmed *this morning.*",
-      "hint": "Hover a card to see what was checked",
-      "hintPhone": "Swipe to see them all. Each card shows what was checked.",
-      "more": "See all {n} places vacant now",
-      "peek": "{n} checks on record",
+      "title": "Available *now*",
+      "more": "See all {n}",
+      "previous": "Previous place",
+      "next": "Next place",
       "cursor": "View"
     },
     "statement": {
-      "a": "Every place here was",
-      "b": "checked by a person,",
-      "c": "dated,",
-      "d": "and confirmed again",
-      "e": "this week. No dead numbers. No “already rented.”"
+      "a": "See who",
+      "b": "checked the place,",
+      "c": "when,",
+      "d": "and when the owner",
+      "e": "last confirmed it was vacant."
     },
     "how": {
-      "canvas": "A clay model of a six-storey residential building in Dhaka, turning as you scroll",
+      "canvas": "A six-storey building in Dhaka opens to show a furnished room as you scroll.",
       "fallback": "Residential buildings in Dhaka",
       "tag": "To-Let",
       "bubble": "Is your seat still vacant? Reply 1 for yes.",
-      "focus": "Owner confirmed 6 h ago",
+      "focus": "Example · Confirmed 6 h ago",
       "cost": "To move in",
       "steps": [
         {
-          "title": "It starts with a *real* building.",
-          "body": "We list the area and the block, never the exact address or house number."
+          "title": "Find the *block.*",
+          "body": "See the neighbourhood and nearby landmarks. The house number stays private."
         },
         {
-          "title": "Free rooms *light up.*",
-          "body": "We ask the owner which rooms are vacant today. Only those go live."
+          "title": "Which rooms are *vacant?*",
+          "body": "The owner tells us what’s available. Each listing shows when they last confirmed it."
         },
         {
-          "title": "A person steps *inside.*",
-          "body": "Every room is visited and photographed as it is. Owners re-confirm by SMS each week."
+          "title": "See *inside the room.*",
+          "body": "During a visit, a reviewer takes photos of the room and checks the facilities."
         },
         {
-          "title": "You see the *full cost.*",
-          "body": "Rent, service charge and advance, added up before you leave home."
+          "title": "What will it *cost?*",
+          "body": "See the monthly rent and bills, then check how much you’ll need on move-in day."
         }
       ]
     },
@@ -122,35 +113,35 @@
         "Typical at this budget: a room with attached bath, or a small studio."
       ]
     },
-    "gallery": {
-      "title": "Photographed *as it is.*",
-      "lede": "No filters on listing photos. Ever.",
-      "cursor": "Look",
-      "captions": [
-        "Rooftop gardens",
-        "A room someone calls home",
-        "Laundry by the window",
-        "The ride to class",
-        "View from a sixth floor",
-        "Desk, bed, window",
-        "Evening over the roofs",
-        "Study corner",
-        "Apartment blocks",
-        "Golden hour, Dhaka",
-        "First desk of a first job",
-        "Windows, windows"
-      ]
+    "feedback": {
+      "label": "Your search experience",
+      "title": "What helped? *What got in the way?*",
+      "prompt": "Could you tell how big the room was from the photos? Was a bill missing from the costs? Tell us in your own words.",
+      "field": "Your feedback",
+      "placeholder": "Write a few words…",
+      "private": "Drafts stay in this browser and are never sent. Leave out phone numbers and addresses.",
+      "save": "Save draft",
+      "copy": "Copy feedback",
+      "remove": "Delete",
+      "saved": "Draft saved in this browser.",
+      "restored": "Previous draft loaded.",
+      "copied": "Feedback copied.",
+      "copyError": "Select the text and copy it manually.",
+      "storageError": "This browser cannot save your draft. Copy your text to keep it.",
+      "deleted": "Draft deleted.",
+      "deleteError": "Could not delete your draft.",
+      "empty": "Write something first."
     },
     "owners": {
       "title": "Have a free room? *List it in a few steps.*",
       "steps": [
         "Tell us the place and the full cost.",
         "We visit once and note your permission.",
-        "Each week, reply 1 to keep it live."
+        "Reply when asked whether the room is still vacant."
       ],
       "cta": "List your place",
       "sms": "Example SMS exchange",
-      "smsTitle": "Weekly check",
+      "smsTitle": "Example vacancy check",
       "messages": [
         "Is your Rampura seat still vacant? Reply 1 for yes, 2 if it is rented.",
         "1",
@@ -183,8 +174,8 @@
           "body": "Before it goes live"
         },
         {
-          "title": "Dated every week",
-          "body": "Owners confirm by SMS"
+          "title": "Confirmation date",
+          "body": "See when the owner last replied"
         },
         {
           "title": "Full cost up front",
@@ -206,8 +197,6 @@
       "areasTitle": "Areas",
       "company": "Company",
       "companyLinks": ["About", "How we check", "Help and FAQ", "Sign in"],
-      "nextLabel": "Coming next",
-      "next": "Family flats in Rampura and Banasree, then apartments to rent and buy across Dhaka.",
       "copyright": "© 2026 bharaghor · Dhaka, Bangladesh",
       "credits": "Pilot: listings, dates and prices are sample data. Photos: Unsplash · Video: Pexels (aerial Dhaka at sunset)"
     }

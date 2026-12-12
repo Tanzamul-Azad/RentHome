@@ -81,7 +81,7 @@ const curated: Seed[] = [
     advanceMonths: 2,
     commute: { minutes: 15, to: 'ewu' },
     features: ['ips', 'wifi'],
-    photoUrl: photo('1787784543094-38d1ad52db3a'),
+    photoUrl: photo('1722607760671-0b3555fe53eb'),
     confirmedAgo: 20 * HOUR,
     checks: [
       { kind: 'owner_permission', ago: 5 * DAY },
@@ -114,7 +114,7 @@ const curated: Seed[] = [
     advanceMonths: 1,
     commute: { minutes: 6, to: 'ewu' },
     features: ['meals', 'wifi'],
-    photoUrl: photo('1732347211762-7dcb2f1a5fc8'),
+    photoUrl: photo('1787784543094-38d1ad52db3a'),
     confirmedAgo: 1 * HOUR,
     checks: [
       { kind: 'site_visit', ago: 1 * DAY },
@@ -165,7 +165,7 @@ const curated: Seed[] = [
     advanceMonths: 2,
     commute: { minutes: 8, to: 'ewu' },
     features: ['ips', 'wifi'],
-    photoUrl: photo('1725779333925-1df900a8e1bb'),
+    photoUrl: photo('1622751050423-603a73f1d0bf'),
     confirmedAgo: 12 * HOUR,
     checks: [
       { kind: 'photos_on_site', ago: 3 * DAY },
@@ -404,13 +404,22 @@ const extras: Record<string, Extra> = {
   },
 };
 
+// Match the Dhaka calendar used by the listing and the saved comparison, including after local midnight.
+export function sampleAvailableFrom(id: string, now: Date) {
+  const days = extras[id]?.availableInDays;
+  return days === undefined
+    ? null
+    : new Date(now.getTime() + 6 * HOUR + days * DAY).toISOString().slice(0, 10);
+}
+
 /** One sample listing with its detail, or null when the id is unknown. */
 export function sampleListing(id: string, now: Date): ListingDetail | null {
   const card = sampleListings(now).find((l) => l.id === id);
   const extra = extras[id];
   if (!card || !extra) return null;
   const { more, availableInDays, ...rest } = extra;
-  const available = new Date(now.getTime() + availableInDays * DAY);
+  const available = sampleAvailableFrom(id, now);
+  if (!available) return null;
   return {
     ...card,
     ...rest,
@@ -418,7 +427,7 @@ export function sampleListing(id: string, now: Date): ListingDetail | null {
       { url: card.photoUrl, kind: 'room' },
       ...more.map((key) => ({ url: pool[key], kind: poolKind[key] })),
     ],
-    availableFrom: available.toISOString().slice(0, 10),
+    availableFrom: available,
   };
 }
 

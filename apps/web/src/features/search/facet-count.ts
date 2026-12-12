@@ -7,7 +7,8 @@ export interface Facet {
   monthly: number;
   /** The monthly total is a lower bound: a part is unknown. */
   partial: boolean;
-  women: boolean;
+  gender: string;
+  date: string | null;
   features: readonly string[];
 }
 
@@ -15,11 +16,12 @@ export interface Facet {
 export interface SheetChoice {
   area: string;
   max: string;
-  women: boolean;
+  audience: string;
+  by: string;
   has: string[];
 }
 
-export const noChoice: SheetChoice = { area: '', max: '', women: false, has: [] };
+export const noChoice: SheetChoice = { area: '', max: '', audience: '', by: '', has: [] };
 
 /** Mirrors the server's matching in data.ts for the filters the sheet controls. */
 export function countMatches(
@@ -32,7 +34,8 @@ export function countMatches(
     (facet) =>
       (!choice.area || facet.area === choice.area) &&
       (!max || (facet.monthly <= max && (includeUnknown || !facet.partial))) &&
-      (!choice.women || facet.women) &&
+      (!choice.audience || facet.gender === choice.audience) &&
+      (!choice.by || (facet.date !== null && facet.date <= choice.by)) &&
       choice.has.every((feature) => facet.features.includes(feature)),
   ).length;
 }
@@ -42,7 +45,9 @@ export function sheetHref(base: string, keep: string, choice: SheetChoice): stri
   const params = new URLSearchParams(keep);
   if (choice.area) params.set('area', choice.area);
   if (choice.max) params.set('max', choice.max);
-  if (choice.women) params.set('women', '1');
+  if (choice.audience === 'female') params.set('women', '1');
+  if (choice.audience === 'male') params.set('men', '1');
+  if (choice.by) params.set('by', choice.by);
   if (choice.has.length > 0) params.set('has', choice.has.join(','));
   const query = params.toString();
   return query ? `${base}?${query}` : base;

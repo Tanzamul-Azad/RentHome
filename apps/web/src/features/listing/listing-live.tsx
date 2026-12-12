@@ -4,7 +4,6 @@ import type { Locale } from '@renthome/i18n/locales';
 import { EvidenceChip } from '@renthome/ui/evidence-chip';
 import { FreshChip } from '@renthome/ui/fresh-chip';
 import { Skeleton } from '@renthome/ui/skeleton';
-import { SavedIntents } from '@/features/saved/intents';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ListingCard } from '../search/listing-card';
 import { findListing, nearbyListings } from './data';
@@ -43,7 +42,7 @@ export async function ListingStatus({ id, locale, t }: LiveProps) {
   const confirmedAt = new Date(listing.confirmedAt);
   const ago = formatAgo(confirmedAt, now, locale);
   const fresh = now.getTime() - confirmedAt.getTime() < 24 * 3_600_000;
-  const availableNow = Date.parse(`${listing.availableFrom}T23:59:59+06:00`) <= now.getTime();
+  const availableNow = Date.parse(`${listing.availableFrom}T00:00:00+06:00`) <= now.getTime();
 
   return (
     <div className="mt-3">
@@ -120,7 +119,6 @@ export async function NearbyListings({ id, locale, t }: LiveProps) {
       <h2 id="nearby-heading" className="text-2xl font-normal tracking-[-0.02em]">
         {t.detail.more}
       </h2>
-      <SavedIntents t={t.search.save} />
       <ul className="mt-6 grid gap-4 xl:grid-cols-2">
         {nearby.map((other) => (
           <li key={other.id}>

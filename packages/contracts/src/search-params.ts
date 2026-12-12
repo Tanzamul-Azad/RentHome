@@ -15,6 +15,8 @@ export function searchQueryToParams(query: SearchQuery): URLSearchParams {
   if (query.area) params.set('area', query.area);
   if (query.max) params.set('max', String(query.max));
   if (query.women) params.set('women', query.women);
+  else if (query.men) params.set('men', '1');
+  if (query.by) params.set('by', query.by);
   if (query.has.length > 0) params.set('has', query.has.join(','));
   if (query.sort !== 'fresh') params.set('sort', query.sort);
   if (query.unknown) params.set('unknown', query.unknown);

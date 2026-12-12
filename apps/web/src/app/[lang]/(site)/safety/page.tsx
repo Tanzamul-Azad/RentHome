@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Clock3, ReceiptText, LockKeyhole, Flag, ArrowUpRight, Check } from 'lucide-react';
 import { checkKinds } from '@renthome/contracts';
 import { formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
 import { EvidenceChip } from '@renthome/ui/evidence-chip';
@@ -26,22 +28,10 @@ export default async function SafetyPage() {
   const { locale, t } = await getDictionary();
   const s = t.safetyPage;
   const rules = [
-    { title: s.freshTitle, body: s.freshBody, ground: 'bg-linear-135 from-tint-mint to-tint-sky' },
-    {
-      title: s.costTitle,
-      body: s.costBody,
-      ground: 'bg-linear-135 from-tint-warm to-tint-plaster',
-    },
-    {
-      title: s.privacyTitle,
-      body: s.privacyBody,
-      ground: 'bg-linear-135 from-tint-sky to-tint-mint',
-    },
-    {
-      title: s.reportTitle,
-      body: s.reportBody,
-      ground: 'bg-linear-135 from-tint-warm to-accent-soft',
-    },
+    { title: s.freshTitle, body: s.freshBody, icon: Clock3 },
+    { title: s.costTitle, body: s.costBody, icon: ReceiptText },
+    { title: s.privacyTitle, body: s.privacyBody, icon: LockKeyhole },
+    { title: s.reportTitle, body: s.reportBody, icon: Flag },
   ];
 
   return (
@@ -77,56 +67,66 @@ export default async function SafetyPage() {
         }
       />
 
-      <section aria-labelledby="checks-heading" className="mt-16 md:mt-24">
-        <h2 id="checks-heading" className="text-[1.75rem] tracking-[-0.02em] md:text-[2.25rem]">
-          {s.checksTitle}
-        </h2>
-        <div className="relative mt-10">
-          <span
-            aria-hidden="true"
-            className="absolute top-12 right-[10%] left-12 hidden h-px bg-navy/30 xl:block"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-10 left-[41px] w-px bg-navy/30 md:hidden"
-          />
-          <ol className="relative grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-            {checkKinds.map((kind, i) => (
-              <li
-                key={kind}
-                className="reveal relative flex gap-4 rounded-lg border border-line bg-surface p-5 md:flex-col md:p-6"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navy text-canvas tabular-nums md:size-12 md:text-lg">
-                  {formatNumber(i + 1, locale)}
-                </span>
-                <div className="flex min-w-0 flex-col items-start gap-3 md:items-stretch md:gap-4">
-                  <EvidenceChip label={s.names[kind]} />
-                  <p className="text-[16px] text-muted">{s[kind]}</p>
-                </div>
-              </li>
-            ))}
-            <li className="reveal relative flex items-center gap-4 rounded-lg bg-fresh-bg p-5 text-fresh-ink md:col-span-2 md:p-6 xl:col-span-1 xl:flex-col xl:items-start xl:justify-between">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-fresh-dot text-canvas md:size-12">
-                <span aria-hidden="true" className="size-3 rounded-full bg-canvas" />
-              </span>
-              <p className="text-lg tracking-[-0.01em] md:text-xl">{s.flowLive}</p>
-            </li>
-          </ol>
+      <section
+        aria-labelledby="checks-heading"
+        className="mx-auto my-16 grid max-w-6xl gap-9 lg:my-24 lg:grid-cols-[2fr_3fr] lg:gap-16"
+      >
+        <div>
+          <h2 id="checks-heading" className="text-3xl tracking-tight md:text-5xl">
+            {s.checksTitle}
+          </h2>
+          <p className="mt-4 max-w-xs text-muted">{s.timeline}</p>
         </div>
+        <ol className="relative">
+          {checkKinds.map((kind, i) => (
+            <li
+              key={kind}
+              className="reveal relative flex gap-5 pb-9 before:absolute before:inset-y-0 before:left-5 before:border-l before:border-line-strong sm:gap-7"
+            >
+              <span className="relative grid size-10 shrink-0 place-items-center rounded-full border border-line-strong bg-canvas text-navy tabular-nums">
+                {formatNumber(i + 1, locale)}
+              </span>
+              <div className="flex-1">
+                <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3">
+                  <h3 className="text-xl font-medium tracking-tight">{s.names[kind]}</h3>
+                  <time dateTime={exampleDates[i]?.toISOString()} className="text-sm text-muted">
+                    {formatShortDate(exampleDates[i]!, locale)}
+                  </time>
+                </div>
+                <p className="mt-1 max-w-prose text-muted">{s[kind]}</p>
+              </div>
+            </li>
+          ))}
+          <li className="flex items-center gap-5 text-lg text-fresh-ink sm:gap-7">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-fresh-bg">
+              <Check aria-hidden="true" size={22} />
+            </span>
+            {s.flowLive}
+          </li>
+        </ol>
       </section>
-
-      <div className="mt-16 grid gap-4 md:mt-24 md:grid-cols-2">
-        {rules.map((rule) => (
-          <section
-            key={rule.title}
-            className={`reveal rounded-lg p-5 sm:p-6 md:p-10 ${rule.ground}`}
-          >
-            <h2 className="text-2xl tracking-[-0.02em] md:text-[1.75rem]">{rule.title}</h2>
-            <p className="mt-3 max-w-[56ch] text-[17px] text-muted">{rule.body}</p>
+      <div className="mx-auto max-w-6xl divide-y divide-line-strong border-y border-line-strong">
+        {rules.map(({ title, body, icon: Icon }) => (
+          <section key={title} className="reveal grid gap-3 py-7 lg:grid-cols-[2fr_3fr] lg:gap-16">
+            <h2 className="flex items-start gap-4 text-2xl tracking-tight">
+              <Icon className="mt-1 shrink-0 text-navy" strokeWidth={1.5} aria-hidden="true" />
+              {title}
+            </h2>
+            <div className="max-w-prose text-[17px] text-muted">
+              <p>{body}</p>
+              {Icon === Flag && (
+                <Link
+                  href={`/${locale}/help#report`}
+                  className="mt-2 inline-flex min-h-11 items-center gap-2 text-accent underline underline-offset-4"
+                >
+                  {t.help.reportTitle}
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </Link>
+              )}
+            </div>
           </section>
         ))}
       </div>
-
       <CtaBand
         title={plain(s.ctaTitle)}
         href={`/${locale}/search`}

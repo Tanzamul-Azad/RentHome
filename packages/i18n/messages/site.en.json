@@ -2,6 +2,7 @@
   "nav": {
     "label": "Main",
     "skip": "Skip to content",
+    "saved": "Saved places",
     "find": "Find a place",
     "list": "List your place",
     "safety": "How we check",
@@ -9,6 +10,7 @@
     "about": "About",
     "signin": "Sign in",
     "tabs": {
+      "saved": "Shortlist",
       "label": "Sections",
       "home": "Home",
       "search": "Search",
@@ -20,7 +22,8 @@
       "menu": "Your account",
       "signOut": "Sign out",
       "signedOut": "You're signed out",
-      "finish": "Finish sign-up"
+      "finish": "Finish sign-up",
+      "host": "Owner dashboard"
     }
   },
   "footer": {
@@ -32,10 +35,44 @@
     "pilot": "Pilot in Rampura and Banasree, Dhaka.",
     "language": "Language"
   },
+  "saved": {
+    "title": "Saved places",
+    "compare": "Compare places",
+    "compareTitle": "Compare places",
+    "choose": "Choose two places to compare.",
+    "selected": "{n} of 2 selected",
+    "pick": "Compare",
+    "picked": "Selected",
+    "clear": "Clear selection",
+    "change": "Change places",
+    "recent": "Recently saved",
+    "signIn": "Sign in to see the places you’ve saved and compare them side by side.",
+    "empty": "Tap the heart on a place to keep it here. Come back to compare costs and travel times.",
+    "missing": "Choose two places that are still in your saved list.",
+    "error": "Your saved places couldn’t load. Check your connection and try again.",
+    "retry": "Try again",
+    "unavailable": "No longer available",
+    "remove": "Remove from saved",
+    "loading": "Loading saved places",
+    "route": "{min} min {mode}",
+    "confirmation": "Last confirmed",
+    "timing": "Availability",
+    "other": "Find more places",
+    "partial": "“From” means some costs are still unknown.",
+    "oneMore": "Save one more place to compare the two.",
+    "noRoute": "Time unknown"
+  },
   "detail": {
+    "jump": {
+      "label": "On this listing",
+      "cost": "Costs",
+      "checks": "Checks",
+      "area": "Area"
+    },
     "metaTitle": "{category} in {block}, {amount} a month · bharaghor",
-    "metaDescription": "{category} in {block}: {amount} a month all in. See when it was last confirmed vacant, what was checked and the full move-in cost.",
+    "metaDescription": "{category} in {block}, {amount} a month. See the cost breakdown, any unknown charges and when the place was last confirmed vacant.",
     "back": "Back to results",
+    "searchArea": "Find places in this area",
     "photoOf": "Photo {n} of {total}",
     "prevPhoto": "Previous photo",
     "nextPhoto": "Next photo",
@@ -116,9 +153,8 @@
       "repliesUnknown": "Reply time not known yet"
     },
     "contact": {
-      "message": "Message {name}",
-      "phone": "Show phone number",
-      "note": "Sign in with your phone number to message the lister. Your number stays hidden until you choose to share it.",
+      "viewCosts": "View costs",
+      "sample": "This is a sample listing. Messaging and phone numbers are unavailable.",
       "free": "Free for renters. Never pay before you visit."
     },
     "safety": {
@@ -133,7 +169,15 @@
       "title": "This listing is no longer here.",
       "body": "It may have been rented out or taken down by the lister.",
       "back": "See places vacant now"
-    }
+    },
+    "allPhotos": "All {n} photos",
+    "expand": "View full screen",
+    "close": "Close",
+    "share": "Share listing",
+    "copied": "Listing link copied",
+    "copy": "Copy link",
+    "openShare": "Share with another app",
+    "manual": "Select the link and copy it."
   },
   "auth": {
     "metaTitle": "Sign in or create an account · bharaghor",
@@ -147,7 +191,7 @@
     },
     "start": {
       "title": "Sign in or create an *account*",
-      "body": "One account to save places, message listers and list your own place.",
+      "body": "Save places to compare later, or list a room of your own.",
       "phone": "Mobile number",
       "phoneHint": "11 digits, starting with 01. We send a 6-digit code by SMS.",
       "phoneEmpty": "Enter your mobile number.",
@@ -159,10 +203,12 @@
       "facebook": "Continue with Facebook",
       "email": "Continue with email",
       "redirecting": "Opening {provider}…",
-      "terms": "By continuing you agree to our {terms} and {privacy}.",
-      "termsLink": "Terms",
-      "privacyLink": "Privacy Policy",
-      "privacy": "Listers never see your number unless you choose to share it."
+      "terms": "Before continuing, read the {terms} and {privacy}.",
+      "termsLink": "Demo terms",
+      "privacyLink": "Privacy notes",
+      "privacy": "Listers never see your number unless you choose to share it.",
+      "termsNote": "Use fictional details in this demo. No tenancy or visit is arranged here. Full terms will be published before launch.",
+      "privacyNote": "Test sessions, saved places, alerts and listing drafts use browser storage. Clear site data to remove local copies. The full privacy policy is pending."
     },
     "code": {
       "title": "Enter the *code*",
@@ -246,7 +292,7 @@
       "institutionTooLong": "Keep it under 80 letters.",
       "adult": "I'm 18 or older",
       "adultEmpty": "During the pilot, bharaghor is for adults only.",
-      "terms": "I agree to the {terms} and the {privacy}",
+      "terms": "I agree to the demo terms and have read the privacy notes.",
       "termsEmpty": "Please agree to continue.",
       "save": "Continue",
       "saving": "Saving…",
@@ -258,7 +304,7 @@
       "body": "We open your first search with these answers. You can change them any time.",
       "types": "Type of place",
       "areas": "Areas",
-      "areasHint": "The pilot covers Rampura, Banasree and Aftabnagar.",
+      "areasHint": "Pilot areas are Rampura and Banasree. Aftabnagar is included for preview.",
       "budget": "Total monthly budget",
       "budgetHint": "Rent plus service charge and bills, the number we show on every listing.",
       "budgetAny": "Any",
@@ -312,8 +358,8 @@
     "panel": {
       "startTitle": "No account needed to look around",
       "startPoints": [
-        "Every listing, its checks and its full cost are open to everyone.",
-        "Sign in only to save places or message a lister.",
+        "See the rent, advance and dates of each check.",
+        "Sign in to save a place or set up alerts.",
         "Use your phone, email, Google or Facebook."
       ],
       "codeTitle": "One code, no password",
@@ -321,41 +367,59 @@
       "smsFrom": "bharaghor",
       "smsText": "Your bharaghor code is ●●●●●●. It works for 5 minutes. Never share it.",
       "smsWhen": "now",
-      "profileTitle": "What your answers unlock",
+      "profileTitle": "Your first search",
       "profilePoints": [
-        "Only places you can actually take",
-        "Your first search, ready to open",
-        "A message when a matching place opens up"
+        "Start with the areas and budget you choose",
+        "Change your filters whenever you like",
+        "Choose whether to get alerts for new matches"
       ]
     }
   },
   "list": {
     "metaTitle": "List your place · bharaghor",
+    "photos": {
+      "title": "Photos that help renters decide",
+      "body": "Use daylight and photograph the actual space. Keep people, documents and house numbers out of frame.",
+      "shots": [
+        {
+          "title": "The whole room",
+          "body": "Stand in the doorway so the window and open floor space are visible."
+        },
+        {
+          "title": "The bed and study space",
+          "body": "Show the bed with any desk or storage that comes with the seat."
+        },
+        {
+          "title": "Shared spaces",
+          "body": "Take separate photos of the kitchen and bathroom."
+        }
+      ]
+    },
     "intro": {
-      "title": "List a *vacant* seat, room or mess",
+      "title": "List a *vacant* seat, room, mess or flat",
       "body": "Free during the pilot. Renters see exactly what you enter, with the full monthly cost.",
       "steps": "Three short steps",
       "step1": "The place: type, block, floor and who it is for.",
       "step2": "The cost: rent, service charge, utilities and advance.",
-      "step3": "Check it, then we visit once before it goes live.",
-      "weekly": "After that, one SMS a week: reply 1 if it is still free, 2 if it is taken.",
+      "step3": "Add photos and contact preferences, then check your draft.",
+      "weekly": "Example reminder — reply 1 if still vacant or 2 if rented.",
       "start": "Start",
       "resume": "Continue your draft",
       "draftNote": "Your draft is saved on this device only.",
       "smsFrom": "bharaghor",
       "smsReply": "1",
-      "smsWhen": "Every Friday",
+      "smsWhen": "Example message",
       "perks": [
         "Free during the pilot",
-        "Your number stays hidden until a renter asks",
-        "One SMS a week keeps it current"
+        "You choose whether renters can ask for your number",
+        "Confirm availability by SMS at launch"
       ]
     },
     "progress": "Step {n} of {total}",
     "stepNames": {
       "place": "The place",
       "cost": "The cost",
-      "review": "Check and send"
+      "review": "Review draft"
     },
     "place": {
       "category": "What are you renting out?",
@@ -365,18 +429,35 @@
       "floors": "Floors in the building",
       "gender": "Who is it for?",
       "genderAny": "Anyone",
-      "features": "What does it have?"
+      "features": "What does it have?",
+      "floorError": "Floor cannot be higher than the building. Enter at least one storey.",
+      "residents": "Suitable for",
+      "student": "Students",
+      "worker": "Working people",
+      "family": "Families",
+      "rules": "House rules",
+      "smoke": "No smoking",
+      "guests": "Daytime guests only",
+      "gate": "Gate closes at (optional)",
+      "water": "24-hour water",
+      "guard": "Security guard",
+      "parking": "Parking",
+      "roof": "Rooftop access"
     },
     "cost": {
-      "rent": "Monthly rent",
+      "rent": "Monthly rent, including compulsory meals",
       "service": "Service charge each month",
-      "utilities": "Utilities each month, about",
+      "utilities": "Utilities, including gas (estimate)",
       "advance": "Advance, in months",
       "unknownHint": "Leave it empty if you do not know yet. Renters will see “not stated”.",
       "preview": "Renters will see",
       "perMonth": "a month, all in",
       "moveIn": "To move in",
-      "partial": "Service charge or utilities not stated, so renters see a starting price, not the full total."
+      "partial": "Service charge or utilities not stated, so renters see a starting price, not the full total.",
+      "unknown": "I don’t know yet",
+      "invalid": "Check the highlighted fields to see the updated cost.",
+      "positive": "Enter monthly rent above zero.",
+      "advanceError": "Enter the advance in whole months, up to two digits."
     },
     "review": {
       "title": "Check what renters will see",
@@ -385,10 +466,36 @@
       "next": "What happens next",
       "visit": "We call you to book one visit, check the place and take the photos.",
       "live": "It goes live after the visit, with the date we checked it.",
-      "submit": "Send for a visit",
-      "notLive": "Listing opens at launch. Your draft stays saved on this device."
+      "submit": "Finish draft",
+      "notLive": "This saves your draft only. It does not upload photos, publish a listing or book a visit.",
+      "incomplete": "Complete the missing details to finish your draft.",
+      "right": "Your right to list",
+      "owner": "I own this place",
+      "agent": "I represent the owner",
+      "permission": "The owner will need to confirm by SMS before publication. No SMS is sent from this draft.",
+      "contact": "Availability & contact",
+      "date": "Available from",
+      "reveal": "Allow renters to request my number",
+      "whatsapp": "Allow WhatsApp enquiries",
+      "call": "Best time to call",
+      "local": "Draft only. These preferences do not reveal a phone number.",
+      "prep": "Before publishing",
+      "ready": "Ready for a future review. No listing has been published.",
+      "later": "You can finish a draft and fill these in later.",
+      "photos": "Room photos",
+      "add": "Choose photos",
+      "photoHint": "Preview 4–15 different photos of the actual place. JPEG, PNG or WebP, up to 8 MB each. Photos stay in this tab only and disappear on reload.",
+      "photoError": "Some photos were skipped. Check the format, size and count, and avoid duplicates.",
+      "cover": "Cover photo",
+      "pick": "Set as cover",
+      "remove": "Remove photo {n}",
+      "image": "Room photo {n}",
+      "count": "{n} of 15 photos",
+      "saved": "Draft saved on this device",
+      "pause": "Finish later"
     },
     "done": {
+      "draft": "Your listing draft",
       "title": "Your draft is saved",
       "body": "Listing opens at launch. When it does, we will ask for your phone number to book the visit. Nothing was sent yet.",
       "search": "See how listings look",
@@ -397,13 +504,14 @@
     "next": "Next",
     "back": "Back",
     "required": "Choose one to continue.",
+    "memoryOnly": "This browser could not save your draft. Keep this tab open. Reloading or closing it will lose these changes.",
     "amountInvalid": "Enter an amount in taka, digits only."
   },
   "safetyPage": {
     "metaTitle": "How we check listings · bharaghor",
     "title": "How we check *every* listing",
     "lead": "A listing shows a check only when it happened, and always with its date. There is no bare “verified” badge.",
-    "checksTitle": "The four checks",
+    "checksTitle": "How we check a place",
     "names": {
       "owner_permission": "Owner permission",
       "site_visit": "Visited",
@@ -415,18 +523,19 @@
     "photos_on_site": "Photos are taken on that visit. We never use edited or AI-made photos of a listing.",
     "phone": "The lister's phone number is verified with a one-time code.",
     "freshTitle": "Freshness",
-    "freshBody": "Every week the lister gets one SMS. Reply 1 means still free, 2 means taken. The time of the last reply is the “Confirmed” time you see. No reply for 7 days, and the listing is hidden until they answer.",
+    "freshBody": "This is when the lister last confirmed the vacancy. Sample listings show example times.",
     "costTitle": "The full cost",
     "costBody": "We never show “negotiable” or “call for price”. You see rent plus every monthly charge, and the cash you need to move in. A part the lister has not stated is marked unknown.",
     "privacyTitle": "Privacy",
     "privacyBody": "We never show the exact address, the house number or a precise map pin. Phone numbers stay hidden until you choose to share yours.",
     "reportTitle": "When something is wrong",
-    "reportBody": "Tap “Report this listing” on any listing. We hide it the same day while we check, and the lister loses the Confirmed time until we do.",
+    "reportBody": "Use Report on the listing and choose a reason. You can try the demo form without opening a real case.",
     "cta": "See places vacant now",
     "flowLive": "Goes live, every check named and dated",
     "demoTitle": "What a renter sees",
     "demoPlace": "Seat in a shared room, Banasree",
-    "ctaTitle": "Every check has a name and a date. Look for them."
+    "ctaTitle": "Every check has a name and a date. Look for them.",
+    "timeline": "Example timeline for one listing"
   },
   "about": {
     "metaTitle": "About bharaghor",
@@ -434,14 +543,14 @@
     "lead": "Students and young workers spend weeks walking lanes, calling numbers on To-Let signs and finding the room already taken. bharaghor lists only places that are vacant now, checked by a person, with the full cost.",
     "pilotTitle": "Where we are",
     "pilotBody": "We are piloting in Rampura and Banasree, with Aftabnagar next. Family flats come after that.",
-    "principlesTitle": "What we promise",
+    "principlesTitle": "What renters can check",
     "p1": "What you see is real and current.",
     "p2": "Every listing shows who checked it and when.",
     "p3": "The full monthly cost, never “negotiable”.",
     "p4": "Free for renters, free for listers during the pilot.",
     "cta": "Find a place",
     "receipt": {
-      "label": "How a cost shows",
+      "label": "A sample monthly bill",
       "rent": "Seat rent",
       "service": "Service charge",
       "utilities": "Utilities",
@@ -466,12 +575,12 @@
       "listers": "Listers"
     },
     "reportTitle": "Report a listing",
-    "reportBody": "Open the listing and tap “Report this listing”. We hide it the same day while we check.",
+    "reportBody": "Tell us what went wrong. Demo reports do not reach a review team.",
     "faq": [
       {
         "topic": "renting",
         "q": "What does “Confirmed 2 h ago” mean?",
-        "a": "The owner or caretaker answered our check at that time and said the place is still free. If they do not answer for 7 days, the listing is hidden until they do."
+        "a": "This is when the lister last confirmed the vacancy. Sample listings show example times."
       },
       {
         "topic": "renting",
@@ -481,7 +590,7 @@
       {
         "topic": "renting",
         "q": "What if the room is already taken when I get there?",
-        "a": "Report the listing. We hide it the same day, and the owner loses the Confirmed time until we check again."
+        "a": "Use Report on the listing and choose a reason. You can try the demo form without opening a real case."
       },
       {
         "topic": "money",
@@ -520,11 +629,37 @@
       },
       {
         "topic": "listers",
-        "q": "How much work is it each week?",
-        "a": "One SMS. Reply 1 if the place is still free, 2 if it is taken. That reply is the time renters see."
+        "q": "How will I confirm a vacancy?",
+        "a": "When reminders launch, reply to the SMS to confirm whether the place is still free."
       }
     ],
-    "reportCta": "Find the listing"
+    "reportCta": "Try reporting",
+    "reportForm": {
+      "listing": "Listing",
+      "choose": "Select a listing",
+      "reason": "What happened?",
+      "reasons": {
+        "taken": "Already rented",
+        "incorrect": "Wrong price or details",
+        "scam": "Suspected scam",
+        "harassment": "Harassment",
+        "other": "Other"
+      },
+      "note": "Details (optional)",
+      "hint": "Leave out names, phone numbers and addresses.",
+      "required": "Select a listing and one reason.",
+      "done": "Demo reference {id}. No live case was opened.",
+      "again": "Start over",
+      "back": "Back to listing",
+      "failed": "Your text is still here. Try again.",
+      "offline": "You are offline. Keep this tab open and retry when connected.",
+      "sending": "Checking…",
+      "unavailable": "Reports will open at launch."
+    },
+    "browse": "Browse by topic",
+    "search": "Search questions and answers",
+    "clear": "Clear search",
+    "noMatch": "No results. Try another word or clear the search."
   },
   "notFound": {
     "metaTitle": "Page not found · bharaghor",
@@ -536,5 +671,67 @@
   "art": {
     "toLet": "To-Let",
     "street": "A Dhaka lane: six-storey blocks, balconies, water tanks and a rickshaw"
+  },
+  "workspace": {
+    "owner": "Owner dashboard",
+    "admin": "Review desk",
+    "demo": "Demo",
+    "notice": "Sample listings and stock photos. Changes stay in this browser.",
+    "memory": "Storage unavailable. Changes last until you leave this page.",
+    "listings": "My places",
+    "enquiries": "Enquiries",
+    "verification": "Checks",
+    "queue": "Review queue",
+    "reports": "Reports",
+    "history": "Decisions",
+    "all": "All",
+    "live": "Vacant",
+    "hidden": "Hidden",
+    "review": "In review",
+    "rented": "Rented",
+    "add": "List a place",
+    "month": "Monthly total",
+    "last": "Last confirmed",
+    "confirm": "Still vacant",
+    "rent": "Mark rented",
+    "reopen": "Make available",
+    "expired": "Confirmation overdue",
+    "reminder": "Is this place still vacant?",
+    "explain": "Confirm it is vacant to show this listing again.",
+    "preview": "View sample",
+    "updated": "Availability updated",
+    "undo": "Undo",
+    "empty": "No places in this view.",
+    "done": "Mark handled",
+    "question1": "Could I visit after work tomorrow evening?",
+    "question2": "Is the electricity bill included in the rent?",
+    "caughtUp": "No open enquiries.",
+    "pending": "Pending",
+    "search": "Search by place or area",
+    "noCases": "Nothing here to review.",
+    "noMatches": "No results for this search.",
+    "back": "Back to list",
+    "noHistory": "Your decisions will appear here.",
+    "reason": "Reason for requesting changes",
+    "required": "Enter a reason first.",
+    "blocked": "Owner permission is missing. Request changes before approval.",
+    "approve": "Approve",
+    "revise": "Request changes",
+    "dismiss": "Dismiss report",
+    "hide": "Suspend listing",
+    "saved": "Decision saved",
+    "details": "Review evidence",
+    "report": "Reported issue",
+    "noPrivate": "Demo only. Leave out personal details.",
+    "clear": "Clear search",
+    "next": "Confirm by",
+    "handled": "Enquiry handled",
+    "outcome": {
+      "approve": "Approved",
+      "revise": "Changes requested",
+      "hide": "Listing suspended",
+      "dismiss": "Report dismissed"
+    },
+    "reportReason": "Reason for your decision"
   }
 }

@@ -5,7 +5,9 @@ import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
 import { locales, type Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { findListingShell, listingIds } from '../listing/data';
+import { LandingSearch, TranslatedSearch } from './landing-search';
 import { Emph } from './emph';
+import { LandingFeedback } from './landing-feedback';
 import { LandingDeck } from './landing-deck';
 import { commuteMinutes } from './landing-media';
 import { LandingMotion } from './landing-motion';
@@ -15,6 +17,7 @@ import './landing.css';
 interface LandingProps {
   locale: Locale;
   t: LandingDictionary;
+  searchParams: PageProps<'/[lang]'>['searchParams'];
 }
 
 /** Vacant places per area, from the same listings search shows. */
@@ -37,10 +40,9 @@ const trustIcons = [
   <path key="shield" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
 ];
 
-export function LandingPage({ locale, t }: LandingProps) {
+export function LandingPage({ locale, t, searchParams }: LandingProps) {
   const l = t.landing;
   const vacant = vacantByArea();
-  const total = listingIds().length;
   const other = locales.find((code) => code !== locale) ?? locale;
   const number = (value: number) => formatNumber(value, locale);
   const href = (path: string) => `/${locale}${path}`;
@@ -73,6 +75,16 @@ export function LandingPage({ locale, t }: LandingProps) {
             <a href="#areas">{l.nav.areas}</a>
             <a href="#owners">{l.nav.owners}</a>
           </nav>
+          <button
+            className="mobile-language"
+            type="submit"
+            form={`search-${locale}`}
+            formAction={`/${other}`}
+            lang={other}
+            title={t.common.switchLanguageLabel}
+          >
+            {t.common.switchLanguage}
+          </button>
           <Link className="btn btn--primary" href={href('/list')}>
             {l.nav.listFree}
           </Link>
@@ -83,6 +95,22 @@ export function LandingPage({ locale, t }: LandingProps) {
         {/* 1 · Hero: can I find something for me? */}
         <section className="hero" id="top" data-tint="white">
           <div className="stage-in cine" id="stageIn">
+            <picture>
+              <source
+                media="(max-aspect-ratio: 1/1)"
+                srcSet="/landing/dhaka-sunset-portrait.webp"
+              />
+              <img
+                className="hero-poster"
+                src="/landing/dhaka-sunset-1280.webp"
+                srcSet="/landing/dhaka-sunset-1280.webp 1280w, /landing/dhaka-sunset-1920.webp 1920w"
+                sizes="100vw"
+                width="1920"
+                height="1080"
+                fetchPriority="high"
+                alt=""
+              />
+            </picture>
             <video id="heroVid" muted autoPlay loop playsInline preload="auto" />
             <div className="shade" />
           </div>
@@ -127,46 +155,9 @@ export function LandingPage({ locale, t }: LandingProps) {
               </div>
             </div>
             <div className="wrap">
-              <div className="search" id="search">
-                <div className="tabs" id="tabs">
-                  <span className="pill" />
-                  {l.hero.types.map((label, i) => (
-                    <button
-                      key={label}
-                      type="button"
-                      data-type={['seat', 'room', 'mess', 'flat'][i]}
-                      className={i === 0 ? 'on' : undefined}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div className="fields">
-                  <div className="f">
-                    <label>{l.hero.near}</label>
-                    <span>{l.hero.nearValue}</span>
-                  </div>
-                  <div className="f">
-                    <label>{l.hero.budget}</label>
-                    <span>{fill(l.hero.budgetValue, { amount: formatTaka(7000, locale) })}</span>
-                  </div>
-                  <div className="f">
-                    <label>{l.hero.for}</label>
-                    <span>{l.hero.forValue}</span>
-                  </div>
-                  <div className="f">
-                    <label>{l.hero.moveIn}</label>
-                    <span>{l.hero.moveInValue}</span>
-                  </div>
-                  <Link
-                    className="btn btn--primary go"
-                    id="heroGo"
-                    href={href('/search?type=seat&max=7000&women=1')}
-                  >
-                    <span className="go-t">{l.hero.search}</span>
-                  </Link>
-                </div>
-              </div>
+              <Suspense fallback={<LandingSearch locale={locale} t={t} />}>
+                <TranslatedSearch locale={locale} t={t} searchParams={searchParams} />
+              </Suspense>
             </div>
           </div>
         </section>
@@ -177,20 +168,10 @@ export function LandingPage({ locale, t }: LandingProps) {
             <h2 className="h2" data-reveal="words">
               <Emph text={l.deck.title} />
             </h2>
-            <p className="meta" data-fade data-phone={l.deck.hintPhone}>
-              {l.deck.hint}
-            </p>
           </div>
-          <div className="deck" id="deckEl">
-            <Suspense>
-              <LandingDeck locale={locale} t={t} />
-            </Suspense>
-          </div>
-          <div className="wrap deck-more">
-            <Link className="btn-more" href={href('/search')}>
-              {fill(l.deck.more, { n: number(total) })} <span aria-hidden="true">→</span>
-            </Link>
-          </div>
+          <Suspense fallback={<div className="wrap deck-skeleton" aria-busy="true" />}>
+            <LandingDeck locale={locale} t={t} />
+          </Suspense>
         </section>
 
         {/* 3 · Can I trust it? */}
@@ -217,32 +198,6 @@ export function LandingPage({ locale, t }: LandingProps) {
             <div className="how-fallback">
               {/* eslint-disable-next-line @next/next/no-img-element -- shown only when 3D is off */}
               <img id="howImg" alt={l.how.fallback} />
-            </div>
-            <div className="float paper" data-speed=".5" style={{ left: '7%', top: '16%' }}>
-              {l.how.tag}
-            </div>
-            <div className="float paper" data-speed=".25" style={{ left: '46%', bottom: '6%' }}>
-              {l.how.tag}
-            </div>
-            <div className="float token" data-speed=".4" style={{ right: '7%', top: '14%' }}>
-              <svg
-                width="26"
-                height="26"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
-                <path d="m21 2-9.6 9.6" />
-                <circle cx="7.5" cy="15.5" r="5.5" />
-              </svg>
-            </div>
-            <div className="float bubble" data-speed=".6" style={{ left: '8%', bottom: '16%' }}>
-              {l.how.bubble}
             </div>
             {[0, 1, 2].map((i) => (
               <div key={i} className="anchor" id={`aTag${i}`}>
@@ -282,10 +237,10 @@ export function LandingPage({ locale, t }: LandingProps) {
                     {number(i + 1)} / {number(0)}
                     {number(4)}
                   </span>
-                  <h3 data-reveal="lines">
+                  <h3>
                     <Emph text={step.title} className="" />
                   </h3>
-                  <p data-fade>{step.body}</p>
+                  <p>{step.body}</p>
                 </div>
               </div>
             </div>
@@ -410,7 +365,7 @@ export function LandingPage({ locale, t }: LandingProps) {
               </p>
             </div>
             <div className="map-card" id="mapCard">
-              <div id="map" aria-label={l.areas.map} />
+              <div id="map" role="region" aria-label={l.areas.map} />
               <div className="map-legend" aria-hidden="true">
                 <span>
                   <i className="lg-dot" />
@@ -484,24 +439,7 @@ export function LandingPage({ locale, t }: LandingProps) {
           </div>
         </section>
 
-        {/* 8 · Gallery */}
-        <section className="section" id="gallery" data-tint="plaster">
-          <div className="wrap">
-            <div className="sec-head">
-              <h2 className="h2" data-reveal="words">
-                <Emph text={l.gallery.title} />
-              </h2>
-              <p className="lede" data-fade>
-                {l.gallery.lede}
-              </p>
-            </div>
-            <div className="gcols" id="gcols">
-              <div className="gcol" data-speed="-18" />
-              <div className="gcol" data-speed="10" />
-              <div className="gcol" data-speed="-30" />
-            </div>
-          </div>
-        </section>
+        <LandingFeedback t={l.feedback} />
 
         {/* 9 · Owners: how do I list? */}
         <section className="section" id="owners" data-tint="mint">
@@ -510,7 +448,7 @@ export function LandingPage({ locale, t }: LandingProps) {
               <h2 className="h2" data-reveal="lines">
                 <Emph text={l.owners.title} />
               </h2>
-              <ol data-fade>
+              <ol data-fade tabIndex={0}>
                 {l.owners.steps.map((step, i) => (
                   <li key={step}>
                     <span>
@@ -630,9 +568,15 @@ export function LandingPage({ locale, t }: LandingProps) {
                       {code === 'bn' ? 'বাংলা' : 'English'}
                     </span>
                   ) : (
-                    <Link key={code} href={`/${other}`} lang={code} hrefLang={code}>
-                      {code === 'bn' ? 'বাংলা' : 'English'}
-                    </Link>
+                    <button
+                      key={code}
+                      type="submit"
+                      form={`search-${locale}`}
+                      formAction={`/${other}`}
+                      lang={code}
+                    >
+                      {t.common.switchLanguage}
+                    </button>
                   ),
                 )}
               </div>
@@ -651,6 +595,7 @@ export function LandingPage({ locale, t }: LandingProps) {
                 title={l.footer.renters}
                 links={[
                   [l.footer.rentersLinks[0], href('/search')],
+                  [t.saved.title, href('/me/saved')],
                   [l.footer.rentersLinks[1], '#budget'],
                   [l.footer.rentersLinks[2], href('/safety')],
                 ]}
@@ -681,10 +626,6 @@ export function LandingPage({ locale, t }: LandingProps) {
               />
             </div>
           </div>
-          <p className="foot-next">
-            <span>{l.footer.nextLabel}</span>
-            {l.footer.next}
-          </p>
           <div className="foot-legal">
             <span>{l.footer.copyright}</span>
             <span>{l.footer.credits}</span>
@@ -705,8 +646,6 @@ export function LandingPage({ locale, t }: LandingProps) {
           soon: l.areas.soon,
           minutes: l.areas.minutes,
           kinds: l.budget.kinds,
-          captions: l.gallery.captions,
-          look: l.gallery.cursor,
         }}
       />
     </div>

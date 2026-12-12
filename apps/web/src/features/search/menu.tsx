@@ -51,7 +51,7 @@ export function Menu({
   };
 
   return (
-    <details ref={details} onKeyDown={closeOnEscape} className="group relative">
+    <details ref={details} onKeyDown={closeOnEscape} className="motion-menu group relative">
       <summary
         ref={summary}
         className={cn(

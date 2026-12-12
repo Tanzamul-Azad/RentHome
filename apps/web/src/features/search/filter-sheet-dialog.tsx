@@ -34,6 +34,7 @@ export default function FilterSheetDialog({
   initial,
   facets,
   areas,
+  audiences,
   budgets,
   features,
   text,
@@ -119,15 +120,29 @@ export default function FilterSheetDialog({
               </Choice>
             ))}
           </Group>
+          <Group legend={text.audience}>
+            {audiences.map((option) => (
+              <Choice
+                key={option.value}
+                type="radio"
+                name="audience"
+                checked={choice.audience === option.value}
+                onChange={() => setChoice((c) => ({ ...c, audience: option.value }))}
+              >
+                {option.label}
+              </Choice>
+            ))}
+          </Group>
+          <label className="mt-5 block text-sm font-medium">
+            {text.by}
+            <input
+              type="date"
+              value={choice.by}
+              onChange={(e) => setChoice({ ...choice, by: e.target.value })}
+              className="mt-2 block h-12 w-full min-w-0 rounded-sm border border-line-strong px-3 text-base"
+            />
+          </label>
           <Group legend={text.features}>
-            <Choice
-              type="checkbox"
-              name="women"
-              checked={choice.women}
-              onChange={() => setChoice((c) => ({ ...c, women: !c.women }))}
-            >
-              {text.women}
-            </Choice>
             {features.map((option) => (
               <Choice
                 key={option.value}
@@ -154,7 +169,11 @@ export default function FilterSheetDialog({
             type="submit"
             className="h-12 min-w-0 flex-1 rounded-full bg-ink px-5 text-sm font-medium text-canvas"
           >
-            <span aria-live="polite">{showLabel}</span>
+            <span aria-live="polite">
+              <span className="motion-count inline-block" key={count}>
+                {showLabel}
+              </span>
+            </span>
           </button>
         </footer>
       </form>
@@ -189,7 +208,7 @@ function Choice({ type, name, checked, onChange, children }: ChoiceProps) {
       )}
     >
       <input type={type} name={name} checked={checked} onChange={onChange} className="sr-only" />
-      {checked && <Check aria-hidden="true" className="size-4" strokeWidth={2} />}
+      {checked && <Check aria-hidden="true" className="motion-check size-4" strokeWidth={2} />}
       {children}
     </label>
   );

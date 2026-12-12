@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import { formatNumber, formatTaka } from '@renthome/i18n/format';
-import { EvidenceChip } from '@renthome/ui/evidence-chip';
-import { FreshChip } from '@renthome/ui/fresh-chip';
-import { CtaBand } from '@/components/cta-band';
 import { DhakaStreet } from '@/components/dhaka-street';
 import { PageHero } from '@/components/page-hero';
 import { PageMain } from '@/components/page-main';
-import { galleryPhotos, unsplash } from '@/features/landing/landing-media';
+import { areas, areaIds } from '@renthome/contracts';
 import { getDictionary } from '@/i18n/dictionary';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,143 +35,110 @@ export default async function AboutPage() {
         art={<DhakaStreet tone="midnight" label={t.art.street} toLet={t.art.toLet} />}
       />
 
-      <section aria-labelledby="promise-heading" className="mt-16 md:mt-24">
-        <h2 id="promise-heading" className="text-[1.75rem] tracking-[-0.02em] md:text-[2.25rem]">
-          {a.principlesTitle}
-        </h2>
-        <ol className="mt-8 grid gap-4 md:grid-cols-6">
-          <PromiseCard
-            n={formatNumber(1, locale)}
-            text={a.p1}
-            className="bg-linear-135 from-tint-mint to-tint-sky md:col-span-3"
+      <section
+        aria-labelledby="promise-heading"
+        className="mx-auto my-14 grid max-w-6xl gap-9 md:my-24 lg:grid-cols-[2fr_3fr] lg:gap-20"
+      >
+        <div>
+          <h2 id="promise-heading" className="text-3xl tracking-tight md:text-5xl">
+            {a.principlesTitle}
+          </h2>
+          <Link
+            href={`/${locale}/safety`}
+            className="mt-3 inline-flex min-h-11 items-center gap-2 text-navy underline underline-offset-4"
           >
-            <FreshChip label={a.freshExample} pulse />
-          </PromiseCard>
-          <PromiseCard
-            n={formatNumber(2, locale)}
-            text={a.p2}
-            className="bg-linear-135 from-tint-sky to-tint-mint md:col-span-3"
-          >
-            <div className="flex flex-wrap gap-2">
-              {Object.values(t.safetyPage.names).map((name) => (
-                <EvidenceChip key={name} label={name} />
-              ))}
-            </div>
-          </PromiseCard>
-          <PromiseCard
-            n={formatNumber(3, locale)}
-            text={a.p3}
-            className="bg-surface md:col-span-3 lg:col-span-4"
-          >
-            <dl className="w-full max-w-sm rounded-md border border-line bg-canvas p-4 text-[15px]">
-              <p className="text-[13px] text-muted">{a.receipt.label}</p>
-              {(['rent', 'service', 'utilities'] as const).map((part) => (
-                <div key={part} className="mt-2 flex justify-between gap-4">
-                  <dt className="text-muted">{a.receipt[part]}</dt>
-                  <dd className="tabular-nums">{formatTaka(exampleCost[part], locale)}</dd>
-                </div>
-              ))}
-              <div className="mt-3 flex justify-between gap-4 border-t border-dashed border-line-strong pt-3 font-medium">
-                <dt>{a.receipt.total}</dt>
-                <dd className="tabular-nums">{formatTaka(total, locale)}</dd>
-              </div>
-            </dl>
-          </PromiseCard>
-          <PromiseCard
-            n={formatNumber(4, locale)}
-            text={a.p4}
-            className="bg-linear-135 from-tint-warm to-accent-soft md:col-span-3 lg:col-span-2"
-          >
-            <p>
-              <span className="block text-[3.5rem] leading-none font-light tracking-[-0.04em] text-accent tabular-nums">
-                {formatTaka(0, locale)}
-              </span>
-              <span className="mt-2 block text-sm text-muted">{a.freeNote}</span>
-            </p>
-          </PromiseCard>
-        </ol>
+            {t.nav.safety}
+            <ArrowUpRight aria-hidden="true" size={18} />
+          </Link>
+        </div>
+        <div>
+          <ol className="divide-y divide-line-strong border-y border-line-strong">
+            {[a.p1, a.p2, a.p3, a.p4].map((promise, i) => (
+              <li
+                className="reveal grid grid-cols-[3rem_1fr] items-baseline py-5 sm:grid-cols-[5rem_1fr]"
+                key={promise}
+              >
+                <span className="text-sm text-accent tabular-nums">
+                  {formatNumber(0, locale)}
+                  {formatNumber(i + 1, locale)}
+                </span>
+                <p className="text-xl leading-snug tracking-tight md:text-2xl">{promise}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 flex items-center gap-3 text-muted">
+            <span className="text-3xl text-accent tabular-nums">{formatTaka(0, locale)}</span>
+            {a.freeNote}
+          </p>
+        </div>
       </section>
-
+      <section className="relative isolate overflow-hidden rounded-lg bg-midnight p-4 sm:p-10 lg:p-16">
+        <Image
+          src="/sample/photo-1725779333925-1df900a8e1bb.avif"
+          fill
+          sizes="100vw"
+          alt=""
+          className="-z-10 object-cover object-center"
+        />
+        <div className="mt-36 w-full max-w-sm bg-surface p-6 shadow-float sm:mt-0 sm:ml-auto md:p-9">
+          <h2 id="receipt-label" className="mb-6 text-xl">
+            {a.receipt.label}
+          </h2>
+          <dl aria-labelledby="receipt-label">
+            {(['rent', 'service', 'utilities'] as const).map((part) => (
+              <div key={part} className="mt-3 flex justify-between gap-4">
+                <dt className="text-muted">{a.receipt[part]}</dt>
+                <dd className="tabular-nums">{formatTaka(exampleCost[part], locale)}</dd>
+              </div>
+            ))}
+            <div className="mt-5 flex items-baseline justify-between gap-4 border-t border-dashed border-line-strong pt-4">
+              <dt>{a.receipt.total}</dt>
+              <dd className="text-3xl font-medium tabular-nums">{formatTaka(total, locale)}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
       <section
         aria-labelledby="pilot-heading"
-        className="reveal mt-16 grid overflow-hidden rounded-xl bg-linear-135 from-tint-plaster to-tint-warm md:mt-24 lg:grid-cols-2"
+        className="mx-auto my-16 grid max-w-6xl gap-8 lg:my-24 lg:grid-cols-2 lg:gap-20"
       >
-        <div className="p-5 sm:p-6 md:p-12">
-          <h2 id="pilot-heading" className="text-[1.75rem] tracking-[-0.02em] md:text-[2.25rem]">
+        <div>
+          <h2 className="text-3xl tracking-tight md:text-4xl" id="pilot-heading">
             {a.pilotTitle}
           </h2>
-          <p className="mt-4 max-w-[52ch] text-[17px] text-muted">{a.pilotBody}</p>
-          <ul aria-label={a.areasTitle} className="mt-8 flex flex-wrap gap-3">
-            {a.areaNames.map((area, i) => {
-              const live = i < 2;
-              return (
-                <li
-                  key={area}
-                  className={
-                    live
-                      ? 'inline-flex items-center gap-2 rounded-full bg-navy py-2 pr-4 pl-3 text-[15px] text-canvas'
-                      : 'inline-flex items-center gap-2 rounded-full border border-dashed border-line-strong py-2 pr-4 pl-3 text-[15px]'
-                  }
-                >
-                  <span
-                    aria-hidden="true"
-                    className={
-                      live
-                        ? 'size-2 rounded-full bg-fresh-dot'
-                        : 'size-2 rounded-full bg-line-strong'
-                    }
-                  />
-                  {area}
-                  <span className={live ? 'text-[13px] text-canvas/70' : 'text-[13px] text-muted'}>
-                    {live ? a.areasLive : a.areasNext}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <p className="mt-4 max-w-md text-lg text-muted">{a.pilotBody}</p>
+          <Link
+            className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-6 text-canvas hover:bg-ink"
+            href={`/${locale}/search`}
+          >
+            {a.cta}
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
         </div>
-        <div className="relative min-h-56 sm:min-h-64 lg:min-h-full">
-          <Image
-            src={unsplash(galleryPhotos[6] ?? '', 1200)}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-          />
-        </div>
+        <ul
+          aria-label={a.areasTitle}
+          className="divide-y divide-line-strong border-y border-line-strong"
+        >
+          {areaIds.map((id, i) => (
+            <li key={id}>
+              <Link
+                className="group flex min-h-16 items-center gap-4 py-4 text-lg hover:text-accent md:text-2xl"
+                href={`/${locale}/search?area=${id}`}
+              >
+                {areas[id][locale]}
+                <span className="ml-auto text-sm text-muted">
+                  {i < 2 ? a.areasLive : a.areasNext}
+                </span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  size={20}
+                  className="motion-safe:transition-transform group-hover:-translate-y-0.5"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
-
-      <CtaBand
-        title={a.ctaTitle}
-        href={`/${locale}/search`}
-        label={a.cta}
-        art={<DhakaStreet tone="midnight" label={t.art.street} toLet={t.art.toLet} />}
-      />
     </PageMain>
-  );
-}
-
-interface PromiseCardProps {
-  n: string;
-  text: string;
-  className: string;
-  children: ReactNode;
-}
-
-function PromiseCard({ n, text, className, children }: PromiseCardProps) {
-  return (
-    <li
-      className={`reveal flex flex-col justify-between gap-6 rounded-lg border border-line/60 p-5 sm:p-6 md:min-h-64 md:gap-8 md:p-8 ${className}`}
-    >
-      <div className="flex gap-4">
-        <span className="text-[2.25rem] leading-none font-light text-navy/40 tabular-nums md:text-[2.5rem]">
-          {n}
-        </span>
-        <p className="max-w-[28ch] pt-1 text-[1.15rem] tracking-[-0.01em] sm:text-xl md:text-2xl">
-          {text}
-        </p>
-      </div>
-      <div>{children}</div>
-    </li>
   );
 }

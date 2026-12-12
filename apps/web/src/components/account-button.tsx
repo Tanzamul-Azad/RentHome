@@ -15,21 +15,29 @@ interface AccountButtonProps {
   t: Dictionary['nav']['account'];
   /** The page to return to after signing in (the current page). */
   pathname: string | null;
+  query: string;
 }
 
 /**
  * Signed out (or not known yet): "Sign in", which brings people back to this page afterwards.
  * Signed in: their initial and first name, opening a small menu.
  */
-export function AccountButton({ locale, signInLabel, t, pathname }: AccountButtonProps) {
+export function AccountButton({ locale, signInLabel, t, pathname, query }: AccountButtonProps) {
   const user = useSession();
 
   if (!user) {
-    const onSignIn = pathname?.startsWith(`/${locale}/signin`);
-    const next = pathname && !onSignIn && pathname !== `/${locale}` ? `?next=${encodeURIComponent(pathname)}` : '';
+    const signIn = `/${locale}/signin`;
+    const onSignIn = pathname === signIn;
+    const current = pathname && `${pathname}${query ? `?${query}` : ''}`;
+    const href =
+      onSignIn && current
+        ? current
+        : current && pathname !== `/${locale}`
+          ? `${signIn}?next=${encodeURIComponent(current)}`
+          : signIn;
     return (
       <Link
-        href={`/${locale}/signin${next}`}
+        href={href}
         aria-current={onSignIn ? 'page' : undefined}
         className={`${pill} bg-navy text-canvas hover:bg-ink`}
       >

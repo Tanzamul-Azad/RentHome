@@ -2,17 +2,16 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { CircleHelp, Info } from 'lucide-react';
 import {
-  blocks,
-  costOf,
   PAGE_SIZE,
   parseSearchQuery,
+  searchQueryToParams,
   type ListingCard as Listing,
   type SearchQuery,
 } from '@renthome/contracts';
 import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { AlertButton } from '@/features/saved/alert-button';
-import { RememberResults, SavedIntents } from '@/features/saved/intents';
+import { SavedIntents } from '@/features/saved/intents';
 import type { Dictionary } from '@/i18n/dictionary';
 import {
   bestFilterToDrop,
@@ -24,10 +23,10 @@ import {
 import { FilterBar } from './filter-bar';
 import { searchHref } from './href';
 import { ListingCard } from './listing-card';
-import { MapPanel } from './map-panel';
+import { MapPanel, MobileMap } from './map-panel';
 import { ResultsFooter } from './results-footer';
 import { alertQuery, searchSentence } from './search-sentence';
-import type { MapBlock } from './map-types';
+import { mapBlocks } from './map-blocks';
 import { SearchLayout } from './search-layout';
 import { whyItMatches } from './why-it-matches';
 
@@ -43,25 +42,28 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
   const now = new Date();
   const listings = findListings(query, now);
   const hidden = hiddenByUnknown(query, now);
+  const blocks = mapBlocks(listings, locale, t, query);
   const open = openCount(query, listings.length);
   const lastPage = open - (Math.ceil(open / PAGE_SIZE) - 1) * PAGE_SIZE;
   const alert = { query: alertQuery(query), sentence: searchSentence(query, locale, t) };
+  const source = searchQueryToParams(query);
+  source.set('from', 'results');
+  const listingQuery = `?${source}`;
 
   return (
     <SearchLayout
-      filters={<FilterBar locale={locale} query={query} t={t} />}
-      map={<MapPanel blocks={mapBlocks(listings, locale, t)} text={t.search.map} />}
+      filters={<FilterBar now={now} locale={locale} query={query} t={t} />}
+      map={<MapPanel blocks={blocks} text={t.search.map} />}
     >
-      <RememberResults href={searchHref(locale, query, { shown: query.shown })} />
       <SavedIntents t={t.search.save} />
       {listings.length === 0 ? (
         <EmptyState locale={locale} query={query} now={now} hidden={hidden} alert={alert} t={t} />
       ) : (
         <>
-          <header className="mb-4 rounded-lg bg-linear-135 from-tint-sky to-tint-mint px-5 py-6 max-md:mb-3 max-md:p-4 md:px-7">
+          <header className="border-b border-line-strong pt-2 pb-5 md:pt-3 md:pb-6">
             <h1
               id="results-heading"
-              className="text-[2rem] leading-tight font-normal tracking-[-0.03em] max-md:text-[1.625rem] md:text-[2.5rem]"
+              className="title-reveal text-[1.875rem] leading-tight font-medium tracking-[-0.035em] md:text-[2.5rem]"
             >
               {listings.length === 1
                 ? t.search.headingOne
@@ -80,26 +82,34 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
                 {t.search.sample}
               </p>
             )}
-            <AlertButton
-              {...alert}
-              locale={locale}
-              t={t.search.alert}
-              answersRequests
-              className="mt-5 max-md:mt-3"
-            />
+            <div className="mt-3 flex items-start gap-2 md:mt-5">
+              <MobileMap blocks={blocks} text={t.search.map} />
+              <AlertButton
+                {...alert}
+                locale={locale}
+                t={t.search.alert}
+                answersRequests
+                className="min-w-0 max-md:flex-1"
+              />
+            </div>
           </header>
           <UnknownCosts locale={locale} query={query} hidden={hidden} t={t.search.unknown} />
           <ol
             aria-labelledby="results-heading"
-            className="mt-6 flex flex-col gap-4 max-md:mt-4 max-md:gap-3"
+            className="mt-6 flex flex-col gap-6 max-md:mt-4 max-md:gap-5"
           >
             {listings.slice(0, open).map((listing, i) => {
               const fresh = open > PAGE_SIZE && i >= open - lastPage;
               return (
                 <li
                   key={listing.id}
+                  id={'result-' + listing.id}
                   data-result-index={i}
-                  className={fresh ? 'animate-rise-in [animation-fill-mode:both]' : undefined}
+                  className={
+                    fresh
+                      ? 'scroll-mt-24 animate-rise-in [animation-fill-mode:both]'
+                      : 'scroll-mt-24'
+                  }
                   style={
                     fresh
                       ? { animationDelay: `${Math.min(i - (open - lastPage), 5) * 50}ms` }
@@ -107,6 +117,7 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
                   }
                 >
                   <ListingCard
+                    source={listingQuery}
                     listing={listing}
                     locale={locale}
                     t={t.listing}
@@ -245,33 +256,13 @@ function freshnessLine(listings: Listing[], now: Date, locale: Locale, t: Dictio
     : fill(t.search.withinDays, { n: formatNumber(days, locale) });
 }
 
-function mapBlocks(listings: Listing[], locale: Locale, t: Dictionary): MapBlock[] {
-  const byBlock = Map.groupBy(listings, (l) => l.block);
-  return [...byBlock].map(([id, items]) => {
-    const amount = formatTaka(Math.min(...items.map((l) => costOf(l).monthly)), locale);
-    const block = blocks[id];
-    const name = block.name[locale];
-    return {
-      id,
-      center: block.center,
-      price: amount,
-      label:
-        items.length === 1
-          ? fill(t.search.map.blockOne, { block: name, amount })
-          : fill(t.search.map.block, {
-              block: name,
-              count: formatNumber(items.length, locale),
-              amount,
-            }),
-    };
-  });
-}
-
 function filterName(key: string, query: SearchQuery, locale: Locale, t: Dictionary): string {
   if (key === 'type' && query.type) return t.search.type[query.type];
   if (key === 'area') return t.search.area.label;
   if (key === 'max' && query.max)
     return fill(t.search.budget.upTo, { amount: formatTaka(query.max, locale) });
+  if (key === 'men') return t.search.menOnly;
+  if (key === 'by') return t.search.availableBy;
   if (key === 'women') return t.search.womenOnly;
   return t.listing.features[key as keyof Dictionary['listing']['features']];
 }

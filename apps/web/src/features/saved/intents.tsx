@@ -6,16 +6,6 @@ import { useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { requestAlertDialog } from './alerts-store';
 
-export const RESULTS_KEY = 'bharaghor.results';
-
-/** Keeps this results page's address for the listing page's "Back to results". */
-export function RememberResults({ href }: { href: string }) {
-  useEffect(() => {
-    sessionStorage.setItem(RESULTS_KEY, href);
-  }, [href]);
-  return null;
-}
-
 /**
  * Finishes what someone started before signing in: `?save=<id>` saves that place, `?alert=1`
  * opens the alert dialog. The parameter is then removed, so Back and reload do not repeat it.

@@ -67,6 +67,27 @@ describe('a tap before the saved list has loaded', () => {
     await vi.waitFor(() => expect(api.fetchSaved).toHaveBeenCalledOnce());
     deliver({ ids: ['s-101'] });
     await vi.waitFor(() => expect(savedPlaces.get().status).toBe('ready'));
-    expect(ids().sort()).toEqual(['s-101', 's-105']);
+    expect(ids()).toEqual(['s-105', 's-101']);
   });
+});
+
+it('keeps an earlier account’s failed removal out of the next shortlist', async () => {
+  api.fetchSaved
+    .mockResolvedValueOnce({ ids: ['s-101'] })
+    .mockResolvedValueOnce({ ids: ['s-104'] });
+  savedPlaces.follow('u-a');
+  await vi.waitFor(() => expect(ids()).toEqual(['s-101']));
+  let fail: () => void = () => undefined;
+  api.deleteSaved.mockReturnValue(
+    new Promise<void>((_, reject) => {
+      fail = () => reject(new Error('offline'));
+    }),
+  );
+  const removing = setSaved('s-101', false);
+  savedPlaces.follow('u-b');
+  await vi.waitFor(() => expect(ids()).toEqual(['s-104']));
+  fail();
+  await expect(removing).rejects.toThrow('offline');
+  expect(ids()).toEqual(['s-104']);
+  savedPlaces.follow(null);
 });

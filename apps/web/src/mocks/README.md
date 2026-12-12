@@ -33,3 +33,7 @@ Session state is kept in this tab's `localStorage` (`mock.session`); clear it to
 | `POST /v1/me/alerts`               | 201 with the alert; one alert per search (`query`), kept in `mock.alerts.<userId>` |
 
 Every one answers 401 `NOT_SIGNED_IN` without a session. Shared helpers (`read`, `write`, `problem`) are in `store.ts`.
+
+## Listing reports (`handlers/report.ts`)
+
+`POST /api/v1/reports` validates a sample listing, a reason, an optional short note and an idempotency key. Reusing the key returns the same `DEMO-` reference. The handler stores no report content and creates no staff case. Without mocks the form explains that reporting is unavailable.

@@ -1,12 +1,9 @@
 {
-  "page": {
-    "title": "This page did not load.",
-    "body": "Check your connection and try again.",
-    "retry": "Try again"
-  },
-  "search": {
-    "title": "The list did not load.",
-    "body": "Check your connection and try again.",
-    "retry": "Try again"
-  }
+  "page": "This page did not load.",
+  "search": "The list did not load.",
+  "body": "Check your connection and try again.",
+  "retry": "Try again",
+  "offline": "You’re offline. Reconnect and try again.",
+  "home": "Go home",
+  "reference": "Error code"
 }

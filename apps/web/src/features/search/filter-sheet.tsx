@@ -23,7 +23,8 @@ export interface SheetText {
   area: string;
   budget: string;
   features: string;
-  women: string;
+  audience: string;
+  by: string;
   clear: string;
   showOne: string;
   showMany: string;
@@ -37,6 +38,7 @@ export interface FilterSheetProps {
   keep: string;
   initial: SheetChoice;
   facets: Facet[];
+  audiences: SheetOption[];
   areas: SheetOption[];
   budgets: SheetOption[];
   features: SheetOption[];
@@ -65,7 +67,11 @@ export function FilterSheet(props: FilterSheetProps) {
   }, []);
 
   const active =
-    (initial.area ? 1 : 0) + (initial.max ? 1 : 0) + (initial.women ? 1 : 0) + initial.has.length;
+    (initial.area ? 1 : 0) +
+    (initial.max ? 1 : 0) +
+    (initial.audience ? 1 : 0) +
+    (initial.by ? 1 : 0) +
+    initial.has.length;
 
   return (
     <>

@@ -25,7 +25,7 @@ src/
     page.tsx           the landing page (its own nav and footer)
     (site)/            every other page, with the shared header, footer and page transitions:
                        search, listing/[id], list (intro, place, cost, review, done), signin,
-                       safety, about, help, not-found and a catch-all 404
+                       me/saved, me/saved/compare, safety, about, help, not-found and a catch-all 404
   features/<name>/     UI and data for one feature: landing, search, listing, list, auth, saved
   components/          app-wide pieces (header, footer, error view, transitions)
   i18n/                dictionary loading for server components
@@ -37,6 +37,7 @@ src/
 |---|---|---|
 | Landing (port of `prototype/v4-blend.html`) | `/[lang]` (`/` redirects to `/en`) | built |
 | Search results | `/[lang]/search` | built; data from fixtures; pages of 20 (`?shown=`), save hearts and alerts against the mock API |
+| Saved places and comparison | `/[lang]/me/saved`, `/[lang]/me/saved/compare` | built with account-specific mock saves and sample inventory. Pick two places to compare. |
 | Listing detail | `/[lang]/listing/[id]` | built |
 | Lister flow | `/[lang]/list`, `/list/place`, `/list/cost`, `/list/review`, `/list/done` | built; the draft lives in this browser only (no API yet) |
 | Sign in and sign up | `/[lang]/signin?step=…&next=…` | built; against the mock API |

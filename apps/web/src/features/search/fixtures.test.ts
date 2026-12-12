@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { samplePhoto } from '../listing/sample-photo';
 import { describe, expect, it } from 'vitest';
 import { ListingCard, ListingDetail } from '@renthome/contracts';
 import { sampleListing, sampleListingIds, sampleListings } from '@renthome/contracts/fixtures';
@@ -20,6 +22,34 @@ describe('sample listings', () => {
       expect(detail, id).not.toBeNull();
       expect(ListingDetail.safeParse(detail).success, id).toBe(true);
     }
+  });
+
+  it('ships each demo gallery image locally and leaves other media untouched', () => {
+    const photos = new Set(
+      sampleListingIds.flatMap((id) => sampleListing(id, now)!.photos.map((photo) => photo.url)),
+    );
+    for (const url of photos) {
+      const path = samplePhoto(url);
+      expect(path).toMatch(/^\/sample\//);
+      expect(existsSync('public' + path), path).toBe(true);
+    }
+    const original = 'https://example.com/owner.jpg';
+    expect(samplePhoto(original)).toBe(original);
+  });
+
+  it('keeps the freshest five covers distinct and common-area shots out of covers', () => {
+    const recent = [...listings]
+      .sort((a, b) => Date.parse(b.confirmedAt) - Date.parse(a.confirmedAt))
+      .slice(0, 5);
+    expect(new Set(recent.map((l) => l.photoUrl)).size).toBe(5);
+    const shared = new Set(
+      sampleListingIds.flatMap((id) =>
+        sampleListing(id, now)!
+          .photos.filter((photo) => photo.kind !== 'room')
+          .map((photo) => photo.url),
+      ),
+    );
+    for (const l of listings) expect(shared.has(l.photoUrl), l.id).toBe(false);
   });
 
   it('come out the same on every run, so pages and tests are stable', () => {

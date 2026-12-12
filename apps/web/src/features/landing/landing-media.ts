@@ -1,9 +1,11 @@
+import { samplePhoto } from '../listing/sample-photo';
+
 /**
  * Landing scene media, as chosen for the approved prototype. None of these are listing photos: they are
- * atmosphere (Unsplash photos, a Pexels aerial clip), and the gallery captions describe the picture only.
+ * atmosphere for the landing and information pages (Unsplash photos, a Pexels aerial clip).
  */
 export const unsplash = (id: string, width = 900) =>
-  `https://images.unsplash.com/${id}?w=${width}&q=80&auto=format&fit=crop`;
+  samplePhoto(`https://images.unsplash.com/${id}?w=${width}&q=80&auto=format&fit=crop`);
 
 /** Pexels 39790832, aerial Dhaka at sunset: every size offered, smallest first, as [width, url]. */
 export const heroFiles: [number, string][] = [
@@ -12,8 +14,6 @@ export const heroFiles: [number, string][] = [
   [1920, 'https://videos.pexels.com/video-files/39790832/16969384_1920_1080_60fps.mp4'],
   [2560, 'https://videos.pexels.com/video-files/39790832/16969386_2560_1440_60fps.mp4'],
 ];
-export const heroPoster = (width: number) =>
-  `https://images.pexels.com/videos/39790832/4k-dhaka-city-4k-drone-video-dhaka-4k-drone-dhaka-city-4k-drone-39790832.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
 
 export const scenePhotos = {
   statementA: 'photo-1722607760671-0b3555fe53eb',
@@ -23,7 +23,7 @@ export const scenePhotos = {
   howFallback: 'photo-1794645865475-75989c17589c',
 };
 
-/** Gallery photos in caption order (captions live in the landing messages). */
+/** Original prototype order. About and List still reference their assigned frames. */
 export const galleryPhotos = [
   'photo-1794862545413-be2796a20a86',
   'photo-1722607760671-0b3555fe53eb',

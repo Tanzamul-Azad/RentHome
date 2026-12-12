@@ -2,11 +2,11 @@
 
 ## Sign in (`/[lang]/signin?next=…`)
 
-**Job:** confirm a Bangladeshi mobile number before contact. Accepts Bangla digits and `+880`; checks `01[3-9]` and 11 digits. `next` may only point inside the site, in the same language. Until SMS codes exist, it says plainly that no code is sent, then returns to the page the renter came from.
+**Job:** confirm a Bangladeshi mobile number before contact. Accepts Bangla digits and `+880`; checks `01[3-9]` and 11 digits. `next` may only point inside the site, in the same language. The [sign-in flow](auth.md) uses simulated codes in development.
 
 ## Trust and safety (`/[lang]/safety`)
 
-**Job:** explain each check behind the evidence chips (owner permission, site visit, photos on site, phone), then four plain sections: freshness (the weekly SMS), the full cost (never "negotiable"), privacy (no exact address or pin) and what happens when a renter reports a listing.
+**Job:** explain each check behind the evidence chips (owner permission, site visit, photos on site, phone), then four plain sections: freshness (a sample reminder), the full cost (never "negotiable"), privacy (no exact address or pin) and what happens when a renter reports a listing.
 
 ## About (`/[lang]/about`)
 
@@ -14,7 +14,7 @@
 
 ## Help (`/[lang]/help`)
 
-**Job:** answer questions by topic (`<details>`, FAQPage structured data) and say how to report a listing (`#report`, linked from the landing and footers).
+**Job:** answer questions by topic (`<details>`, FAQPage structured data) and accept a demo report at `#report`. A listing link preselects the place. A reason is required. The optional note survives an offline retry while the form stays open. No moderation deadline is promised.
 
 ## Visual design (11 Dec 2026, founder rule: never dull)
 
@@ -37,3 +37,15 @@ The founder found these pages plain and mostly white. They now follow the design
 - **References:**
   - Pattern searches on Dribbble and Pinterest (real-estate about pages, help-centre FAQ layouts, split OTP sign-in screens, host-onboarding intros) were used for layout patterns only: bento promise grids, floating FAQ cards, split sign-in with a brand panel.
   - Most shots could not be opened directly, so no single design was followed.
+
+The shared page heading and lead enter in sequence. Reduced motion renders both in their final positions immediately. Use a single existing tint or the midnight background behind the Dhaka illustration.
+
+## About, Safety and Help · 12 December 2026
+
+- A renter needs to understand the promise, see the checks, find an answer or report a problem.
+- Pair the costs with the promise on About. Use dates as the spine of Safety. Group Help by question topic.
+- Prefer ruled sections and native disclosures. Keep the existing report form and anchor links.
+- Use existing brand tokens, Bengali type, navy and off-white with a single visual focus per section.
+- Preserve loading, empty, offline, unavailable and sample states. Check keyboard navigation and both languages on phones.
+
+Patterns reviewed from [Design Monks · About](https://www.designmonks.co/about), [Dribbble · Trust Center](https://dribbble.com/shots/19126815-Trust-Center), [Dribbble · Help Centre](https://dribbble.com/search/help-centre-page), [Design Monks · Contact](https://www.designmonks.co/contact), [Design Monks · Dwelio](https://www.designmonks.co/projects/dwelio-a-modern-real-estate-experience). Reference assets stay on the original sites.

@@ -25,13 +25,12 @@ export function AuthAside({ step, t, art }: AuthAsideProps) {
   return (
     <aside
       className={cn(
-        'relative flex-col justify-between overflow-hidden rounded-xl bg-linear-160 from-midnight to-midnight-2 text-on-midnight',
+        'relative flex-col justify-between overflow-hidden rounded-xl bg-midnight text-on-midnight',
         step === 'start' ? 'order-first flex lg:order-none' : 'hidden lg:flex',
       )}
     >
-      <div aria-hidden="true" className="dots absolute inset-0 opacity-60" />
-      <div key={step} className="relative animate-fade-in px-5 pt-5 sm:px-8 sm:pt-6 lg:p-14">
-        <h2 className="text-lg leading-snug tracking-[-0.01em] sm:text-xl lg:text-[1.75rem] lg:leading-tight lg:tracking-[-0.02em]">
+      <div key={step} className="relative lead-reveal px-5 pt-5 sm:px-8 sm:pt-6 lg:p-14">
+        <h2 className="text-lg leading-snug text-balance tracking-[-0.01em] sm:text-xl lg:text-[1.75rem] lg:leading-tight lg:tracking-[-0.02em]">
           {title}
         </h2>
         {code && <p className="mt-3 text-[17px] text-on-midnight-muted">{t.codeBody}</p>}
@@ -39,7 +38,11 @@ export function AuthAside({ step, t, art }: AuthAsideProps) {
           <ul className="mt-6 hidden flex-col gap-4 lg:flex">
             {points.map((point) => (
               <li key={point} className="flex gap-3 text-[17px] text-on-midnight-muted">
-                <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-fresh-dot" strokeWidth={2.2} />
+                <Check
+                  aria-hidden="true"
+                  className="mt-1 size-4 shrink-0 text-fresh-dot"
+                  strokeWidth={2.2}
+                />
                 {point}
               </li>
             ))}

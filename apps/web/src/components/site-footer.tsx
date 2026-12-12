@@ -22,6 +22,7 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
       title: t.footer.renters,
       links: [
         { href: `/${locale}/search`, label: t.nav.find },
+        { href: `/${locale}/me/saved`, label: t.saved.title },
         { href: `/${locale}/safety`, label: t.nav.safety },
         { href: `/${locale}/help`, label: t.nav.help },
       ],
@@ -30,6 +31,7 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
       title: t.footer.listers,
       links: [
         { href: `/${locale}/list`, label: t.nav.list },
+        { href: `/${locale}/host`, label: t.nav.account.host },
         { href: `/${locale}/help#report`, label: t.footer.report },
       ],
     },

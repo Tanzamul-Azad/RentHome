@@ -30,6 +30,7 @@ export interface UserResource<T> {
 export function userResource<T>(fetcher: () => Promise<T>, empty: T): UserResource<T> {
   const initial: ResourceState<T> = { owner: null, data: empty, status: 'idle' };
   let state = initial;
+  let request = 0;
   // Changes made before the data has arrived, replayed on top of it so an early tap is never lost.
   let pending: ((data: T) => T)[] = [];
   const listeners = new Set<() => void>();
@@ -48,6 +49,8 @@ export function userResource<T>(fetcher: () => Promise<T>, empty: T): UserResour
     initial,
     follow(owner) {
       if (owner === state.owner && (state.status === 'loading' || state.status === 'ready')) return;
+      const currentRequest = ++request;
+      if (state.owner !== null && owner !== state.owner) pending = [];
       if (!owner) {
         pending = [];
         if (state.owner !== null) set(initial);
@@ -56,12 +59,12 @@ export function userResource<T>(fetcher: () => Promise<T>, empty: T): UserResour
       set({ owner, data: empty, status: 'loading' });
       fetcher()
         .then((data) => {
-          if (state.owner !== owner) return;
+          if (request !== currentRequest) return;
           const merged = pending.reduce((current, change) => change(current), data);
           pending = [];
           set({ owner, data: merged, status: 'ready' });
         })
-        .catch(() => state.owner === owner && set({ owner, data: empty, status: 'failed' }));
+        .catch(() => request === currentRequest && set({ owner, data: empty, status: 'failed' }));
     },
     update(change) {
       if (state.status !== 'ready') pending.push(change);
@@ -79,5 +82,5 @@ export function useUserResource<T>(
   useEffect(() => {
     if (owner !== undefined) resource.follow(owner);
   }, [resource, owner]);
-  return current;
+  return current.owner === owner ? current : resource.initial;
 }

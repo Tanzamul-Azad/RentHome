@@ -18,6 +18,8 @@ const accent = Instrument_Serif({
   variable: '--font-accent',
 });
 
+const generalSans = 'https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap';
+
 /** Lets fixed bottom bars pad for the iPhone home indicator with env(safe-area-inset-bottom). */
 export const viewport: Viewport = { viewportFit: 'cover' };
 
@@ -36,12 +38,23 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: preloaderDecision }} />
-        {/* General Sans (ITF Free Font License) is not on Google Fonts; self-host it before launch. */}
+        {/* Let the page paint in the local fallback even when the font provider is slow. */}
         <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
         <link
+          id="general-sans"
           rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
+          href={generalSans}
+          media="print"
+          suppressHydrationWarning
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var link=document.getElementById('general-sans');if(link.sheet){link.media='all'}else{link.addEventListener('load',function(){link.media='all'},{once:true})}})()`,
+          }}
+        />
+        <noscript>
+          <link rel="stylesheet" href={generalSans} />
+        </noscript>
       </head>
       <body className="min-h-dvh">
         {children}

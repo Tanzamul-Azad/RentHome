@@ -23,7 +23,15 @@ export function searchSentence(query: SearchQuery, locale: Locale, t: Dictionary
   });
   const rest = [
     query.max ? fill(a.upTo, { amount: formatTaka(query.max, locale) }) : null,
-    query.women ? a.women : null,
+    query.women ? a.women : query.men ? t.search.menOnly : null,
+    query.by
+      ? fill(t.search.byDate, {
+          date: new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+            dateStyle: 'medium',
+            timeZone: 'Asia/Dhaka',
+          }).format(new Date(query.by)),
+        })
+      : null,
     query.has.length > 0
       ? fill(a.with, {
           features: listFormat(locale).format(query.has.map((key) => t.listing.features[key])),

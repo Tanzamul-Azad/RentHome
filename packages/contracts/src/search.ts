@@ -11,6 +11,8 @@ export const SearchQuery = z.object({
   type: Category.optional().catch(undefined),
   area: AreaId.optional().catch(undefined),
   max: z.coerce.number().int().positive().optional().catch(undefined),
+  by: z.iso.date().optional().catch(undefined),
+  men: z.literal('1').optional().catch(undefined),
   women: z.literal('1').optional().catch(undefined),
   has: z
     .string()
@@ -36,7 +38,14 @@ export function parseSearchQuery(params: RawParams): SearchQuery {
   const first = Object.fromEntries(
     Object.entries(params).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]),
   );
-  return SearchQuery.parse(first);
+  // A native single-select on the landing submits one field. Keep existing saved URLs valid.
+  if (first.audience === 'female' || first.audience === 'male') {
+    first.women = first.audience === 'female' ? '1' : undefined;
+    first.men = first.audience === 'male' ? '1' : undefined;
+  }
+  const query = SearchQuery.parse(first);
+  if (query.women) delete query.men;
+  return query;
 }
 
 export { PAGE_SIZE, searchQueryToParams } from './search-params';

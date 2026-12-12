@@ -147,7 +147,7 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
       data-bottom-bar="none"
       className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:mt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]"
     >
-      <section className="rounded-xl bg-surface p-5 shadow-rest sm:p-8 md:p-12 lg:p-14">
+      <section className="px-1 py-5 sm:p-8 md:p-12 lg:py-14 lg:pr-16 lg:pl-7">
         <div className="max-w-xl">
           {back && (
             <button
@@ -173,13 +173,21 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
             </div>
           )}
           <h1
+            key={`heading-${step}`}
             ref={heading}
             tabIndex={-1}
-            className="text-[2rem] leading-tight tracking-[-0.03em] outline-none sm:text-[2.25rem] md:text-[2.5rem]"
+            className="title-reveal text-[2.125rem] leading-tight font-medium tracking-[-0.035em] text-balance outline-none sm:text-[2.4rem] md:text-[2.875rem]"
           >
-            <Marked text={copy.title} />
+            <Marked
+              text={copy.title}
+              className="rotate-0 bg-transparent px-0 text-accent en-accent"
+            />
           </h1>
-          {copy.body && <p className="mt-3 text-muted">{copy.body}</p>}
+          {copy.body && (
+            <p key={copy.title} className="lead-reveal mt-3 text-muted">
+              {copy.body}
+            </p>
+          )}
 
           {step === 'start' && (
             <StartStep

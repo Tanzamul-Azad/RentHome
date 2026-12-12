@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CircleHelp, House, HousePlus, Search, type LucideIcon } from 'lucide-react';
+import { CircleHelp, Heart, House, HousePlus, Search, type LucideIcon } from 'lucide-react';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import styles from './tab-bar.module.css';
@@ -11,6 +11,7 @@ export interface TabBarText {
   label: string;
   home: string;
   search: string;
+  saved: string;
   list: string;
   help: string;
 }
@@ -25,6 +26,7 @@ function tabs(locale: Locale, t: TabBarText): Tab[] {
   return [
     { href: `/${locale}`, label: t.home, icon: House },
     { href: `/${locale}/search`, label: t.search, icon: Search },
+    { href: `/${locale}/me/saved`, label: t.saved, icon: Heart },
     { href: `/${locale}/list`, label: t.list, icon: HousePlus },
     { href: `/${locale}/help`, label: t.help, icon: CircleHelp },
   ];
@@ -64,7 +66,7 @@ export function TabBarView({ locale, t, pathname }: TabBarProps & { pathname: st
         'fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden',
       )}
     >
-      <ul className="mx-auto grid h-14 max-w-lg grid-cols-4">
+      <ul className="mx-auto grid h-14 max-w-lg grid-cols-5">
         {tabs(locale, t).map(({ href, label, icon: Icon }) => (
           <li key={href} className="min-w-0">
             <Link

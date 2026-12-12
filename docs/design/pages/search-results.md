@@ -7,7 +7,7 @@
 - Nusrat, a student who needs a female-only seat.
 - A young job holder looking for a room.
 
-**Route:** `/[lang]/search?type=&max=&gender=&has=&sort=`. Every filter lives in the URL, so a search can be shared and the list renders on the server with no client JavaScript.
+**Route:** `/[lang]/search?type=&area=&max=&women=&men=&by=&has=&sort=`. Every filter lives in the URL, so a search can be shared and the list renders on the server with no client JavaScript.
 
 ## Sections, in the order users ask
 
@@ -101,3 +101,21 @@ Phase A build, 11 Dec 2026.
   - *Blur placeholders:* card photos come from a remote host and have none; the photo box has a fixed aspect ratio and a tinted background, so nothing shifts (CLS ≤ 0.004). Revisit with the API's media CDN.
   - *Native-speaker read of the new Bangla strings:* not done yet; the founder should read the `search.alert`, `save`, `prompt`, `why`, `more` and `unknown` strings in `bn.json`.
   - *Signed-in first paint:* the alert button shows "Alert me…" until the person's alerts load, then "Alert on" if one exists. Accepted: the page is cached for everyone and the switch is a single line.
+
+## Filter and map behaviour
+
+The landing submits `audience` through a native select. Search normalizes it to one of `women=1`, `men=1` or neither. `by` is an inclusive move-in day in Dhaka. The phone count, alert description and results use the same filters. A grouped price or a single partial price reads “from” in the marker and its accessible name. When tiles cannot load, offer retry and the same block links. Choosing a block opens enough results to reach it.
+
+## Listing presentation
+
+Use the warm page background with a thin divider between results. The photo and save control lead the row. Give the place name, commute, monthly figure and move-in cost distinct lines. Keep checks with their dates and small ticks in the text flow. Show amenities without surrounding each one with another pill. Use more line height and normal letter spacing for Bangla. Keep the alert action and sample disclosure next to the result count.
+
+## Catalogue review · 12 December 2026
+
+- Keep the horizontal rows and URL filters. Put the phone map beside the alert action so it cannot obscure prices.
+- Give photography the most space. Keep the existing text hierarchy and avoid a second decorative frame.
+- Use the current navy, off-white, display type, Bengali face and image radii.
+- Reuse ListingPhoto, the shared transition, cost formatting, existing filters and native dialog.
+- Preserve the layout while loading. Keep missing images explicit, partial totals marked, sample notices visible and navigation usable when requests fail.
+
+References reviewed for patterns only. [TripBooking](https://www.tripbooking.ai/) carries the selected destination into results. [Windy Terrace](https://sharetrip.net/hotel-deals/windy-terrace/HSTHC050d4e45bf2d4cb8a71dd7ef61908396) shows five views and a photo count. [Havenlist](https://dribbble.com/shots/27841231-Property-Details-Page-for-Real-Estate-Platform-Havenlist) keeps the selected photo recognisable. [Homely](https://www.pinterest.com/pin/1108378158346843198/) pairs mobile discovery with map and details. [HouseMade](https://dribbble.com/shots/27622383-HouseMade-Real-Estate-Property-Details-Page) groups essentials with the next action. No reference assets imported.

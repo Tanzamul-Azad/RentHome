@@ -17,6 +17,7 @@ function isUser(value: unknown): value is SessionUser {
   return (
     isText(user.id) &&
     isTextOrNull(user.firstName) &&
+    (user.avatarPath === undefined || isTextOrNull(user.avatarPath)) &&
     isTextOrNull(user.phoneMasked) &&
     isTextOrNull(user.email) &&
     (user.intent === null || intents.includes(user.intent)) &&

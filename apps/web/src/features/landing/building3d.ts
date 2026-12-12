@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-unused-expressions -- ported prototype module, see below */
-// @ts-nocheck -- ported unchanged from the approved prototype (prototype/shared/building3d.js), apart from
-// HDRLoader replacing the deprecated RGBELoader. A typed rewrite belongs with the landing's next design pass.
-// A clay architectural model of an ordinary Dhaka residential block.
+// @ts-nocheck -- legacy prototype scene graph with dynamically assembled groups. New modelling helpers live in typed architecture.ts.
 // Ground-floor parking on pilotis, sunshades over every window, grilled balconies,
 // a stair room and black water tanks on the roof. Each floor is its own group so
 // the model can assemble, open one flat like a cabinet and split into floors. Landing page only: loaded after
@@ -10,21 +8,23 @@
 // Realism: CC0 photo-scanned textures and a sky HDRI from Poly Haven (polyhaven.com, CC0), hotlinked;
 // ambient occlusion on desktop. Phone gets the light set (colour maps only, a procedural environment, no AO).
 import * as THREE from 'three';
+import { batchArchitecture, furnishRoom, surface } from './architecture';
 const PH = 'https://dl.polyhaven.org/file/ph-assets/';
 
 export function mountBuilding(canvas, S, opts = {}) {
+  let disposed = false;
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
     alpha: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, opts.mobile ? 1.5 : 2)); // performance budget, DESIGN_DIRECTION 4.5.1
+  renderer.setPixelRatio(Math.min(devicePixelRatio, opts.mobile ? 1.25 : 1.6)); // performance budget, DESIGN_DIRECTION 4.5.1
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xedf2f9, 30, 74); // far street melts into the page tint
@@ -32,43 +32,99 @@ export function mountBuilding(canvas, S, opts = {}) {
 
   const hemi = new THREE.HemisphereLight(0xeef3fa, 0xe8e0d4, 1.5);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffefd9, 2.4);
+  const sun = new THREE.DirectionalLight(0xffe2be, 2.75);
   const pmrem = new THREE.PMREMGenerator(renderer);
   // phone: upload each photo texture and compile the environment-lit shaders in idle time, while the
   // reader is still above the chapter; otherwise all of it lands in the first visible frame (a ~100 ms stall mid-scroll)
-  const idle = (cb) => (window.requestIdleCallback || setTimeout)(cb);
-  const preTex = opts.mobile ? (t) => idle(() => renderer.initTexture(t)) : undefined;
-  const useEnv = (t) => {
-    scene.environment = t;
-    scene.environmentIntensity = 0.75;
-    hemi.intensity = 0.55;
-    if (opts.mobile) idle(() => renderer.compileAsync(scene, camera));
+  const idle = (cb) =>
+    (window.requestIdleCallback || setTimeout)(() => {
+      if (!disposed) cb();
+    });
+  let environment = null;
+  const useEnv = (target) => {
+    environment = target;
+    scene.environment = target.texture;
+    scene.environmentIntensity = 0.58;
+    hemi.intensity = 0.84;
+    idle(() => renderer.compileAsync(scene, camera));
   };
-  if (new URLSearchParams(location.search).get('env') === '0') {
-  } else if (opts.mobile)
-    import('three/addons/environments/RoomEnvironment.js').then(({ RoomEnvironment }) =>
-      useEnv(pmrem.fromScene(new RoomEnvironment(), 0.04).texture),
-    );
-  else
-    import('three/addons/loaders/HDRLoader.js').then(({ HDRLoader }) =>
-      new HDRLoader().load(PH + 'HDRIs/hdr/1k/qwantani_noon_puresky_1k.hdr', (hdr) => {
-        useEnv(pmrem.fromEquirectangular(hdr).texture);
-        hdr.dispose();
-      }),
-    );
-  const tl = new THREE.TextureLoader();
-  tl.setCrossOrigin('anonymous');
-  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  if (new URLSearchParams(location.search).get('env') !== '0') {
+    if (opts.mobile) {
+      void import('three/addons/environments/RoomEnvironment.js')
+        .then(({ RoomEnvironment }) => {
+          if (disposed) return;
+          const studio = new RoomEnvironment();
+          useEnv(pmrem.fromScene(studio, 0.04));
+          studio.dispose();
+        })
+        .catch(() => {
+          /* Hemisphere and sun remain available. */
+        });
+    } else {
+      void import('three/addons/loaders/HDRLoader.js')
+        .then(({ HDRLoader }) =>
+          new HDRLoader().load(
+            PH + 'HDRIs/hdr/1k/qwantani_noon_puresky_1k.hdr',
+            (hdr) => {
+              if (!disposed) useEnv(pmrem.fromEquirectangular(hdr));
+              hdr.dispose();
+            },
+            undefined,
+            () => {},
+          ),
+        )
+        .catch(() => {
+          /* Keep the daylight rig if the HDR is unavailable. */
+        });
+    }
+  }
+  const aniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  const scans = new Map();
+  const bases = new Map();
+  const images = new THREE.ImageLoader();
+  images.setCrossOrigin('anonymous');
+  // Keep a complete texture bound while the optional remote image is loading. Never sample
+  // an empty GPU texture (black diffuse maps and broken normals on a slow connection).
   const ph = (id, kind, rx, ry = rx) => {
-    const t = tl.load(`${PH}Textures/jpg/1k/${id}/${id}_${kind}_1k.jpg`, preTex);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(rx, ry);
-    t.anisotropy = aniso;
-    if (kind === 'diff') t.colorSpace = THREE.SRGBColorSpace;
-    return t;
+    const name = id + '-' + kind;
+    const key = name + '-' + rx + '-' + ry;
+    if (scans.has(key)) return scans.get(key);
+    let record = bases.get(name);
+    if (!record) {
+      const base =
+        kind === 'diff'
+          ? surface(id)
+          : new THREE.Texture(new ImageData(new Uint8ClampedArray([128, 128, 255, 255]), 1, 1));
+      base.wrapS = base.wrapT = THREE.RepeatWrapping;
+      base.anisotropy = aniso;
+      record = { base, maps: [] };
+      bases.set(name, record);
+      images.load(
+        `${PH}Textures/jpg/1k/${id}/${id}_${kind}_1k.jpg`,
+        (image) => {
+          if (disposed) return;
+          idle(() => {
+            record.base.source = new THREE.Source(image);
+            for (const texture of record.maps) {
+              texture.source = record.base.source;
+              texture.needsUpdate = true;
+              renderer.initTexture(texture);
+            }
+          });
+        },
+        undefined,
+        () => {
+          /* Keep the locally textured material. */
+        },
+      );
+    }
+    const texture = record.base.clone();
+    texture.repeat.set(rx, ry);
+    texture.needsUpdate = true;
+    record.maps.push(texture);
+    scans.set(key, texture);
+    return texture;
   };
-  // a photo-scanned material; normals only on desktop (they are the heavy files)
-  // k lifts a photo's own brightness to the tone we want (the scans average 130-215 of 255)
   const scan = (id, hex, k, rx, ry = rx, rough = 0.92) =>
     new THREE.MeshStandardMaterial({
       color: new THREE.Color(hex).multiplyScalar(k),
@@ -76,15 +132,15 @@ export function mountBuilding(canvas, S, opts = {}) {
       map: ph(id, 'diff', rx, ry),
       ...(opts.mobile
         ? {}
-        : { normalMap: ph(id, 'nor_gl', rx, ry), normalScale: new THREE.Vector2(0.8, 0.8) }),
+        : { normalMap: ph(id, 'nor_gl', rx, ry), normalScale: new THREE.Vector2(0.52, 0.52) }),
     });
-  sun.position.set(-9, 15, 11);
+  sun.position.set(-12, 13, 10);
   sun.castShadow = true;
   sun.shadow.mapSize.set(opts.mobile ? 1024 : 2048, opts.mobile ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 17, bottom: -9, near: 1, far: 70 });
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.02;
-  sun.shadow.radius = 5;
+  sun.shadow.radius = 3;
   scene.add(sun);
   const rim = new THREE.DirectionalLight(0xd6e2f4, 0.8);
   rim.position.set(11, 5, -8);
@@ -158,14 +214,9 @@ export function mountBuilding(canvas, S, opts = {}) {
   const B = new THREE.Group();
   root.add(B);
   const roomWall = new THREE.MeshStandardMaterial({ color: 0xf6ebdd, roughness: 0.9 });
-  const wood = new THREE.MeshStandardMaterial({ color: 0xc59b72, roughness: 0.7 });
-  const linen = new THREE.MeshStandardMaterial({ color: 0xfbf8f3, roughness: 0.95 });
-  const rugMat = new THREE.MeshStandardMaterial({ color: 0xb86a4e, roughness: 1 });
-  const lampMat = new THREE.MeshStandardMaterial({
-    color: 0xffe2b0,
-    emissive: 0xffb25a,
-    emissiveIntensity: 0,
-  });
+  const trim = new THREE.MeshStandardMaterial({ color: 0xb4a08b, roughness: 0.84 });
+  const shutter = new THREE.MeshStandardMaterial({ color: 0x5b6c68, roughness: 0.8 });
+  let lamp;
   const add = (geo, mat, x, y, z, parent = B) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -259,6 +310,18 @@ export function mountBuilding(canvas, S, opts = {}) {
     const sx = face === 'R' ? x + off : face === 'L' ? x - off : x;
     const sz = face === 'F' ? z + off : face === 'K' ? z - off : z;
     add(s, clay, sx, y + 0.38, sz, parent);
+    // Projecting sill and a fine metal reveal catch the afternoon sun.
+    add(along ? box(1.01, 0.038, 0.146) : box(0.146, 0.038, 0.97), trim, x, y - 0.325, z, parent);
+    for (const side of [-1, 1]) {
+      add(
+        along ? box(0.037, 0.64, 0.084) : box(0.084, 0.64, 0.037),
+        metal,
+        x + (along ? side * 0.46 : 0),
+        y,
+        z + (along ? 0 : side * 0.43),
+        parent,
+      );
+    }
   };
 
   const y0 = P + G;
@@ -297,39 +360,8 @@ export function mountBuilding(canvas, S, opts = {}) {
       );
       add(box(0.02, hb - 0.02, CD), roomWall, cx0 + CW - 0.011, yb + hb / 2, D / 2 - CD / 2, FG);
       add(box(0.02, hb - 0.02, CD), roomWall, cx0 + 0.07, yb + hb / 2, D / 2 - CD / 2, FG);
-      // furniture: bed, desk, lamp, chair, shelf, rug
-      add(box(0.62, 0.16, 1.08), wood, cx0 + 0.42, yb + 0.08, cz0 + 0.6, FG);
-      add(box(0.58, 0.08, 1.02), linen, cx0 + 0.42, yb + 0.2, cz0 + 0.6, FG);
-      add(box(0.46, 0.06, 0.18), linen, cx0 + 0.42, yb + 0.27, cz0 + 0.16, FG);
-      add(box(0.6, 0.03, 0.32), wood, cx0 + CW - 0.36, yb + 0.42, cz0 + 0.2, FG);
-      for (const [lx, lz] of [
-        [-0.27, -0.13],
-        [0.27, -0.13],
-        [-0.27, 0.13],
-        [0.27, 0.13],
-      ])
-        add(box(0.025, 0.41, 0.025), wood, cx0 + CW - 0.36 + lx, yb + 0.205, cz0 + 0.2 + lz, FG);
-      add(
-        new THREE.CylinderGeometry(0.012, 0.012, 0.22, 8),
-        tankMat,
-        cx0 + CW - 0.2,
-        yb + 0.55,
-        cz0 + 0.14,
-        FG,
-      );
-      add(
-        new THREE.ConeGeometry(0.07, 0.08, 20, 1, true),
-        lampMat,
-        cx0 + CW - 0.2,
-        yb + 0.68,
-        cz0 + 0.14,
-        FG,
-      );
-      add(box(0.24, 0.24, 0.24), wood, cx0 + CW - 0.36, yb + 0.12, cz0 + 0.5, FG);
-      add(box(0.05, 0.03, 0.6), wood, cx0 + CW - 0.05, yb + 0.66, cz0 + 0.8, FG);
-      add(box(0.12, 0.12, 0.08), rugMat, cx0 + CW - 0.1, yb + 0.73, cz0 + 0.65, FG);
-      add(box(0.9, 0.012, 0.7), rugMat, cx0 + 0.95, yb + 0.006, cz0 + 1.05, FG);
-      roomLight = new THREE.PointLight(0xffc27a, 0, 3.2, 1.6);
+      lamp = furnishRoom(FG, cx0, yb, cz0);
+      roomLight = new THREE.PointLight(0xffe3bf, 0, 2.46, 1.7);
       roomLight.position.set(cx0 + CW / 2, yb + hb - 0.25, cz0 + CD / 2);
       FG.add(roomLight);
       roomAnchor = new THREE.Object3D();
@@ -354,17 +386,50 @@ export function mountBuilding(canvas, S, opts = {}) {
     add(box(0.86, 0.86, 0.05), glass, 1.65, y + 0.12 + 0.45, D / 2 + 0.02, FG);
     add(box(1.32, 0.07, 0.58), clay, 1.65, y + 0.155, D / 2 + 0.29, FG);
     add(box(1.32, 0.36, 0.06), accent, 1.65, y + 0.37, D / 2 + 0.55, FG);
-    // a potted plant on every balcony, an AC unit on alternate floors
-    add(new THREE.CylinderGeometry(0.07, 0.055, 0.14, 12), pot, 2.12, y + 0.26, D / 2 + 0.38, FG);
-    add(
-      new THREE.IcosahedronGeometry(f % 2 ? 0.16 : 0.13, 2),
-      f % 2 ? leafA : leafB,
-      2.12,
-      y + 0.42,
-      D / 2 + 0.38,
-      FG,
-    );
-    if (f % 2 === 0) add(box(0.2, 0.28, 0.44), acMat, W / 2 + 0.12, y + 0.42, 0, FG);
+    // Vary the balcony planting, rails, drainage and sun screens across the floors.
+    add(box(1.36, 0.04, 0.094), trim, 1.65, y + 0.555, D / 2 + 0.55, FG);
+    add(box(0.064, 1, 0.068), trim, 0.81, y + 0.62, D / 2 + 0.018, FG);
+    add(box(0.064, 1, 0.068), trim, -0.73, y + 0.62, D / 2 + 0.018, FG);
+    add(box(0.061, 1, 0.062), metal, W / 2 + 0.043, y + 0.62, 1.59, FG);
+    for (const side of [-1, 1]) {
+      add(box(0.035, 0.79, 0.035), metal, 1.65 + side * 0.64, y + 0.585, D / 2 + 0.55, FG);
+      add(box(0.035, 0.035, 0.55), metal, 1.65 + side * 0.64, y + 0.97, D / 2 + 0.274, FG);
+    }
+    for (let j = 0; j < (f % 2 ? 2 : 1); j++) {
+      const px = 1.65 + (j ? -0.45 : 0.45) * (f % 3 ? 1 : -1);
+      add(new THREE.CylinderGeometry(0.095, 0.06, 0.187, 14), pot, px, y + 0.285, D / 2 + 0.37, FG);
+      for (let k = 0; k < 9; k++) {
+        const angle = k * 2.4 + f;
+        const length = 0.15 + 0.048 * Math.cos(angle * 3);
+        const leaf = add(
+          new THREE.SphereGeometry(1, 6, 4),
+          k % 2 ? leafB : leafA,
+          px + 0.08 * Math.sin(angle),
+          y + 0.49 + length * 0.6,
+          D / 2 + 0.35 + 0.08 * Math.cos(angle),
+          FG,
+        );
+        leaf.scale.set(0.044, length, 0.038);
+        leaf.rotation.set(0.67 * Math.cos(angle), 0, -0.7 * Math.sin(angle));
+      }
+    }
+    if (f % 2 === 0) {
+      add(box(0.185, 0.29, 0.44), acMat, W / 2 + 0.11, y + 0.42, 0, FG);
+      const fan = add(
+        new THREE.CylinderGeometry(0.115, 0.115, 0.022, 18),
+        metal,
+        W / 2 + 0.21,
+        y + 0.42,
+        0,
+        FG,
+      );
+      fan.rotation.z = Math.PI / 2;
+      for (let k = -2; k <= 2; k++)
+        add(box(0.012, 0.012, 0.21), acMat, W / 2 + 0.226, y + 0.42 + k * 0.037, 0, FG);
+    } else {
+      for (let i = 0; i < 6; i++)
+        add(box(0.165, 0.028, 0.72), shutter, W / 2 + 0.1, y + 0.66 + 0.066 * i, -0.91, FG);
+    }
     for (let b = 0; b < 7; b++)
       add(box(0.025, 0.42, 0.025), tankMat, 1.65 - 0.6 + b * 0.2, y + 0.76, D / 2 + 0.55, FG);
     add(box(1.32, 0.03, 0.04), tankMat, 1.65, y + 0.97, D / 2 + 0.55, FG);
@@ -390,8 +455,21 @@ export function mountBuilding(canvas, S, opts = {}) {
     add(box(w, 0.48, d), clay, x, yr + 0.36, z, RG);
   add(box(1.5, 1.05, 1.35), clay, -1.25, yr + 0.12 + 0.525, -0.7, RG);
   const tankY = yr + 0.12 + 1.05;
-  for (const x of [-1.62, -0.88])
-    add(new THREE.CylinderGeometry(0.31, 0.31, 0.62, 28), tankMat, x, tankY + 0.31, -0.7, RG);
+  add(box(1.68, 0.062, 1.51), trim, -1.25, tankY, -0.7, RG);
+  add(box(0.46, 0.81, 0.07), shutter, -1.19, yr + 0.52, 0.003, RG);
+  for (const x of [-1.62, -0.88]) {
+    add(new THREE.CylinderGeometry(0.3, 0.3, 0.62, 28), tankMat, x, tankY + 0.34, -0.7, RG);
+    add(new THREE.CylinderGeometry(0.155, 0.245, 0.07, 24), tankMat, x, tankY + 0.678, -0.7, RG);
+    for (let k = 0; k < 5; k++)
+      add(
+        new THREE.CylinderGeometry(0.315, 0.315, 0.033, 24),
+        tankMat,
+        x,
+        tankY + 0.096 + k * 0.121,
+        -0.7,
+        RG,
+      );
+  }
   for (let k = 0; k < 4; k++)
     add(box(0.015, 0.015, 2.2), tankMat, 0.9 + k * 0.32, yr + 0.62, 0.2, RG); // clothesline
 
@@ -728,19 +806,27 @@ export function mountBuilding(canvas, S, opts = {}) {
   }
   rick.rotation.y = Math.PI; // rickshaw rides the far lane, the other way
 
+  batchArchitecture(root, new Set(Object.values(vacant)));
   B.position.y = 0;
   const target = new THREE.Vector3(0, 5.2, 0);
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-  canvas.parentElement.addEventListener('pointermove', (e) => {
+  const stage = canvas.parentElement;
+  const follow = (e) => {
+    if (e.pointerType !== 'mouse') return;
     const r = canvas.getBoundingClientRect();
     pointer.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
     pointer.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
-  });
-
+  };
+  const reset = () => {
+    pointer.tx = pointer.ty = 0;
+  };
+  stage.addEventListener('pointermove', follow);
+  stage.addEventListener('pointerleave', reset);
   let w = 0,
     h = 0,
     composer = null;
   const resize = () => {
+    if (disposed || !canvas.clientWidth || !canvas.clientHeight) return;
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     renderer.setSize(w, h, false);
@@ -757,33 +843,39 @@ export function mountBuilding(canvas, S, opts = {}) {
       import('three/addons/postprocessing/RenderPass.js'),
       import('three/addons/postprocessing/GTAOPass.js'),
       import('three/addons/postprocessing/OutputPass.js'),
-    ]).then(([{ EffectComposer }, { RenderPass }, { GTAOPass }, { OutputPass }]) => {
-      const c = new EffectComposer(renderer);
-      c.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-      c.addPass(new RenderPass(scene, camera));
-      const ao = new GTAOPass(scene, camera, w, h);
-      ao.blendIntensity = 0.9;
-      ao.updateGtaoMaterial({
-        radius: 0.45,
-        distanceExponent: 1.4,
-        thickness: 1.2,
-        scale: 1,
-        samples: 12,
+    ])
+      .then(([{ EffectComposer }, { RenderPass }, { GTAOPass }, { OutputPass }]) => {
+        if (disposed) return;
+        const c = new EffectComposer(renderer);
+        c.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+        c.addPass(new RenderPass(scene, camera));
+        const ao = new GTAOPass(scene, camera, w, h);
+        ao.blendIntensity = 0.9;
+        ao.updateGtaoMaterial({
+          radius: 0.45,
+          distanceExponent: 1.4,
+          thickness: 1.2,
+          scale: 1,
+          samples: 6,
+        });
+        ao.updatePdMaterial({
+          lumaPhi: 10,
+          depthPhi: 2,
+          normalPhi: 3,
+          radius: 6,
+          rings: 2,
+          samples: 6,
+        });
+        c.addPass(ao);
+        c.addPass(new OutputPass());
+        composer = c;
+        resize();
+      })
+      .catch(() => {
+        /* Render directly on unsupported devices. */
       });
-      ao.updatePdMaterial({
-        lumaPhi: 10,
-        depthPhi: 2,
-        normalPhi: 3,
-        radius: 6,
-        rings: 2,
-        samples: 12,
-      });
-      c.addPass(ao);
-      c.addPass(new OutputPass());
-      composer = c;
-      resize();
-    });
-  new ResizeObserver(resize).observe(canvas);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
   resize();
 
   const focus = vacant['F-3-0'];
@@ -805,28 +897,47 @@ export function mountBuilding(canvas, S, opts = {}) {
     last = performance.now(),
     t0 = 0;
 
+  const disposePasses = () => {
+    if (!composer) return;
+    for (const pass of composer.passes) pass.dispose?.();
+    composer.dispose();
+    composer = null;
+  };
+  const movingWindows = Object.values(vacant);
+  const tintLayers = Array.from(document.querySelectorAll('.tints i'));
+  let previousAngle = NaN,
+    previousBuild = NaN,
+    previousOpen = NaN,
+    previousSpread = NaN;
+  renderer.shadowMap.autoUpdate = false;
   let running = false,
     raf = 0;
   const frame = () => {
     raf = running ? requestAnimationFrame(frame) : 0;
-    pointer.x += (pointer.tx - pointer.x) * 0.06;
-    pointer.y += (pointer.ty - pointer.y) * 0.06;
+    if (disposed || document.hidden || !w || !h) return;
+    const now = performance.now();
+    const interval = now - last;
+    const dt = Math.min(0.06, interval / 1000);
+    const weight = 1 - Math.exp(-5.2 * dt);
+    pointer.x += (pointer.tx - pointer.x) * weight;
+    pointer.y += (pointer.ty - pointer.y) * weight;
     const dive = ease(S.dive || 0),
       build = S.build ?? 1,
       ex = ease(S.explode || 0);
     root.rotation.y = S.rot + pointer.x * 0.14 * (1 - dive);
-    const now = performance.now(),
-      dt = Math.min(0.05, (now - last) / 1000);
+
     last = now;
     t0 += dt;
-    rise.forEach((g, i) => {
-      g.scale.y =
-        (g.userData.s ??= g.scale.x) * Math.max(0.001, ease(build * 1.6 - 0.15 - (i % 6) * 0.06));
-    });
+    if (build < 1 || frame.prevBuild !== 1)
+      rise.forEach((g, i) => {
+        g.scale.y =
+          (g.userData.s ??= g.scale.x) * Math.max(0.001, ease(build * 1.6 - 0.15 - (i % 6) * 0.06));
+      });
+    frame.prevBuild = build;
     cng.position.set(((t0 * 1.7 + 6) % 36) - 18, 0, RZ - 0.7);
     rick.position.set(18 - ((t0 * 0.65) % 36), 0, RZ + 0.75);
     if ((tick++ & 15) === 0) {
-      const on = [...document.querySelectorAll('.tints i.on')].pop();
+      const on = tintLayers.findLast((el) => el.classList.contains('on'));
       if (on) fogTo.setStyle(getComputedStyle(on).backgroundColor);
     }
     scene.fog.color.lerp(fogTo, 0.08);
@@ -837,19 +948,22 @@ export function mountBuilding(canvas, S, opts = {}) {
     });
     floors[FF].position.z = ex * 1.15;
     hinge.rotation.y = -ease(S.open || 0) * 1.78;
-    roomLight.intensity = ease(S.open || 0) * 5;
-    lampMat.emissiveIntensity = ease(S.open || 0) * 2.2;
+    roomLight.intensity = ease(S.open || 0) * 1.48;
+    lamp.intensity = ease(S.open || 0) * 0.115;
     const vfov = THREE.MathUtils.degToRad(camera.fov),
       tv = Math.tan(vfov / 2);
     const fitH = (6.4 + ex * 2.2) / tv;
     const fitW = 4.6 / (tv * camera.aspect);
     const Rb = Math.max(fitH, fitW) * S.zoom * (opts.mobile ? 1.1 : 1);
-    const Rd = Math.max(1.5 / tv, 1.45 / (tv * camera.aspect));
-    const R = lerp(Rb, Rd, dive);
+    const Rd = Math.max(1.31 / tv, 1.18 / (tv * camera.aspect));
+    const R = Rb * Math.pow(Rd / Rb, dive);
     // phone: the narrow frame puts the camera much further back, so the fog follows it; otherwise the
     // main block itself would sit deep in the haze. The falloff is shorter than on desktop, so the
     // neighbours a few metres behind already fade toward the page tint and the block stays the subject.
-    if (opts.mobile) {
+    if (!opts.mobile) {
+      scene.fog.near = R + 1;
+      scene.fog.far = R + 22;
+    } else {
       scene.fog.near = R + 1;
       scene.fog.far = R + 12;
     }
@@ -865,7 +979,7 @@ export function mountBuilding(canvas, S, opts = {}) {
     );
     camera.lookAt(target);
     // phone: the text panel sits at the bottom, so the model is framed in the space above it
-    const sx = -(S.shift || 0) * w * 0.2,
+    const sx = -(S.shift || 0) * w * (0.2 + 0.024 * dive),
       sy = opts.mobile ? h * 0.09 : 0;
     if (sx || sy) camera.setViewOffset(w, h, sx, sy, w, h);
     else camera.clearViewOffset();
@@ -874,6 +988,21 @@ export function mountBuilding(canvas, S, opts = {}) {
       const boost = vacant[k] === focus ? 1 + S.focus * 0.8 : 1 - S.focus * 0.45;
       m.emissive.copy(warm).multiplyScalar(S.glow * 1.5 * boost);
     }
+    // The sun is fixed. Reuse the shadow atlas between geometry changes instead
+    // of rendering the whole street twice on every frame of a stationary camera.
+    if (
+      Math.abs(root.rotation.y - previousAngle) > 0.002 ||
+      build !== previousBuild ||
+      S.open !== previousOpen ||
+      ex !== previousSpread ||
+      tick % 5 === 0
+    ) {
+      renderer.shadowMap.needsUpdate = true;
+      previousAngle = root.rotation.y;
+      previousBuild = build;
+      previousOpen = S.open;
+      previousSpread = ex;
+    }
     composer ? composer.render() : renderer.render(scene, camera);
     // safety net for weaker GPUs: if the AO pass keeps frames slow (median over 40 visible frames > 22 ms), drop it
     if (composer && !frame.done && !document.hidden) {
@@ -881,8 +1010,7 @@ export function mountBuilding(canvas, S, opts = {}) {
       if (frame.ft.length === 40) {
         const m = frame.ft.sort((x, y) => x - y)[20];
         if (m > 22) {
-          composer.dispose();
-          composer = null;
+          disposePasses();
         }
         frame.ft = null;
         frame.done = true;
@@ -894,7 +1022,7 @@ export function mountBuilding(canvas, S, opts = {}) {
         room: project(roomAnchor),
         cost: project(costAnchor),
         roof: project(roofAnchor),
-        vacant: Object.keys(vacant).map((k) => project(vacant[k])),
+        vacant: movingWindows.map(project),
       });
   };
   const setRunning = (on) => {
@@ -909,10 +1037,31 @@ export function mountBuilding(canvas, S, opts = {}) {
   frame();
   // dispose: stop drawing for good and free the GPU context, so a remount never shares the canvas with a stale scene
   const dispose = () => {
+    disposed = true;
     visibility.disconnect();
+    observer.disconnect();
+    stage.removeEventListener('pointermove', follow);
+    stage.removeEventListener('pointerleave', reset);
     setRunning(false);
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
+    disposePasses();
+    const resources = new Set(scans.values());
+    scene.traverse((object) => {
+      if (!object.isMesh) return;
+      resources.add(object.geometry);
+      if (object.isInstancedMesh) resources.add(object);
+      for (const material of [object.material, object.customDepthMaterial].flat().filter(Boolean)) {
+        resources.add(material);
+        if (material.map) resources.add(material.map);
+        if (material.normalMap) resources.add(material.normalMap);
+      }
+    });
+    resources.forEach((item) => item.dispose());
+    sun.shadow.dispose();
+    environment?.dispose();
+    pmrem.dispose();
+    if (window.__b3d?.renderer === renderer) delete window.__b3d;
     renderer.dispose();
   };
   return { setRunning, dispose };

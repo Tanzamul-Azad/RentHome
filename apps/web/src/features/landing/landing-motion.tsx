@@ -6,19 +6,10 @@ import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LandingMap, MapText } from './landing-map';
-import {
-  commuteMinutes,
-  galleryPhotos,
-  heroFiles,
-  heroPoster,
-  scenePhotos,
-  unsplash,
-} from './landing-media';
+import { commuteMinutes, heroFiles, scenePhotos, unsplash } from './landing-media';
 
 export interface LandingMotionText extends MapText {
   kinds: string[];
-  captions: string[];
-  look: string;
 }
 
 interface LandingMotionProps {
@@ -65,13 +56,13 @@ function coverMap(bw: number, bh: number, nw: number, nh: number, px = 0.5, py =
  */
 export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
   useEffect(() => {
-    const page = document.querySelector<HTMLElement>('.landing');
+    const page = document.querySelector<HTMLElement>(`.landing[lang="${locale}"]`);
     if (!page) return;
     const root = document.documentElement;
     const disposers: (() => void)[] = [];
     let alive = true;
     const byId = <T extends HTMLElement = HTMLElement>(id: string) =>
-      document.getElementById(id) as T | null;
+      page.querySelector<T>(`#${id}`);
     const on = (target: EventTarget, type: string, fn: EventListener) => {
       target.addEventListener(type, fn);
       disposers.push(() => target.removeEventListener(type, fn));
@@ -89,6 +80,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     };
     const added = new Set<string>();
     const flag = (name: string) => {
+      if (!alive) return;
       root.classList.add(name);
       added.add(name);
     };
@@ -101,7 +93,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     const calm = reduce || !!connection?.saveData;
     const small = innerWidth < 860;
     const webgl = 'WebGLRenderingContext' in window;
-    if (reduce) flag('no-motion');
+    if (calm) flag('no-motion');
     if (touch) flag('touch');
 
     // Preloader (first landing visit in a session only; the inline gate decided before paint)
@@ -113,7 +105,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       const bar = page.querySelector<HTMLElement>('.pl-bar b');
       let finished = false;
       const finish = () => {
-        if (finished) return;
+        if (finished || !alive) return;
         finished = true;
         bar?.style.setProperty('--p', '1');
         const timer = setTimeout(
@@ -157,9 +149,12 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       let pick = files.findIndex(([width]) => width >= need * 0.9);
       if (pick < 0) pick = files.length - 1;
       if (/(^|-)2g|3g/.test(connection?.effectiveType ?? '')) pick = Math.max(0, pick - 1);
-      heroVid.poster = heroPoster(Math.min(2560, Math.round(need / 160) * 160 || 1600));
       const file = files[pick];
-      if (!calm && file) heroVid.src = file[1];
+      if (!calm && file) {
+        on(heroVid, 'playing', () => heroVid.classList.add('playing'));
+        on(heroVid, 'error', () => heroVid.classList.remove('playing'));
+        heroVid.src = file[1];
+      }
     }
 
     // The dateline shows the real time in Dhaka
@@ -262,63 +257,6 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       }),
     );
     observe(win, ([entry]) => win?.classList.toggle('live', !!entry?.isIntersecting));
-
-    // Search tabs: the pill slides to the chosen type, and Search carries it
-    const tabs = byId('tabs');
-    const go = byId<HTMLAnchorElement>('heroGo');
-    if (tabs) {
-      const pill = tabs.querySelector<HTMLElement>('.pill');
-      const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')];
-      const move = (button: HTMLButtonElement) => {
-        if (pill) {
-          pill.style.left = `${button.offsetLeft}px`;
-          pill.style.width = `${button.offsetWidth}px`;
-        }
-        buttons.forEach((b) => {
-          b.classList.toggle('on', b === button);
-          b.setAttribute('aria-pressed', String(b === button));
-        });
-        if (go && button.dataset.type) {
-          const url = new URL(go.href);
-          url.searchParams.set('type', button.dataset.type);
-          go.href = url.pathname + url.search;
-        }
-      };
-      buttons.forEach((button) => on(button, 'click', () => move(button)));
-      void document.fonts.ready.then(
-        () => alive && move(buttons.find((b) => b.classList.contains('on')) ?? buttons[0]!),
-      );
-    }
-
-    // Deck on phones: a swipe row, so the hint changes
-    if (small) {
-      const hint = page.querySelector<HTMLElement>('.deck-head .meta');
-      if (hint?.dataset.phone) hint.textContent = hint.dataset.phone;
-    }
-
-    // Gallery
-    const columns = [...page.querySelectorAll<HTMLElement>('.gcol')];
-    galleryPhotos.forEach((photo, i) => {
-      const caption = text.captions[i] ?? '';
-      const figure = document.createElement('figure');
-      figure.dataset.cursor = text.look;
-      const img = document.createElement('img');
-      Object.assign(img, {
-        src: unsplash(photo, 700),
-        alt: caption,
-        loading: 'lazy',
-        decoding: 'async',
-      });
-      img.width = 700;
-      img.height = [875, 700, 933, 525][i % 4]!;
-      img.style.aspectRatio = String([4 / 5, 1, 3 / 4, 4 / 3][i % 4]);
-      figure.append(
-        img,
-        Object.assign(document.createElement('figcaption'), { textContent: caption }),
-      );
-      columns[i % 3]?.append(figure);
-    });
-    disposers.push(() => columns.forEach((column) => column.replaceChildren()));
 
     // Budget: rent plus bills plus two months' advance
     const rent = byId<HTMLInputElement>('rent');
@@ -436,7 +374,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     // Map: loaded when the reader gets close, never on Save-Data or without WebGL
     const mapCard = byId('mapCard');
     const mapEl = byId('map');
-    if (connection?.saveData || !webgl) flag('no-map');
+    if (calm || !webgl) flag('no-map');
     else {
       const io = observe(
         mapCard,
@@ -495,19 +433,31 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
         c: byId('aCost'),
       };
       let panelHeight = 0;
-      const measure = () =>
-        (panelHeight = Math.max(
+      const bounds = new Map<HTMLElement, { width: number; height: number }>();
+      const measure = () => {
+        for (const el of [...anchors.t, anchors.f, anchors.c]) {
+          if (el) bounds.set(el, { width: el.offsetWidth, height: el.offsetHeight });
+        }
+        panelHeight = Math.max(
           ...[...page.querySelectorAll<HTMLElement>('.how-txt')].map((el) => el.offsetHeight),
-        ));
+        );
+      };
       const place = (el: HTMLElement | null, x: number, y: number, opacity: number) => {
         if (!el) return;
         let [a, b] = [x, y];
         if (small) {
-          a = Math.max(10, Math.min(innerWidth - el.offsetWidth - 10, x));
-          b = Math.max(104, Math.min(innerHeight - panelHeight - 24 - el.offsetHeight, y));
+          a = Math.max(10, Math.min(innerWidth - (bounds.get(el)?.width ?? 0) - 10, x));
+          b = Math.max(
+            104,
+            Math.min(innerHeight - panelHeight - 24 - (bounds.get(el)?.height ?? 0), y),
+          );
         }
-        el.style.transform = `translate(${a}px,${b}px)`;
-        el.style.opacity = String(opacity);
+        const alpha = opacity.toFixed(2);
+        if (el.style.opacity !== alpha) el.style.opacity = alpha;
+        if (opacity > 0.001) {
+          const transform = `translate(${a.toFixed(1)}px, ${b.toFixed(1)}px)`;
+          if (el.style.transform !== transform) el.style.transform = transform;
+        }
       };
       const load3d = () => {
         if (loaded || !canvas || !alive) return;
@@ -527,7 +477,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
                   anchors.t[k] ?? null,
                   q.x + 10,
                   q.y - 34,
-                  S.glow * (1 - S.dive) * (1 - S.cost * (small ? 1 : 0.7)),
+                  S.glow * (1 - S.dive) * (1 - S.cost),
                 ),
               );
             place(anchors.f, p.room.x - 90, p.room.y - (small ? 150 : 190), S.focus);
@@ -541,13 +491,15 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
           .catch(() => flag('no-3d'));
       };
       observe(byId('how'), ([entry]) => entry?.isIntersecting && load3d(), { rootMargin: '900px' });
-      const idle = setTimeout(
-        () => ('requestIdleCallback' in window ? requestIdleCallback(load3d) : load3d()),
-        2500,
-      );
-      disposers.push(() => clearTimeout(idle));
     }
     disposers.push(() => building?.dispose());
+
+    const disposePage = () => {
+      alive = false;
+      for (const dispose of disposers.reverse()) dispose();
+      root.classList.remove(...added, 'pl-on');
+    };
+    if (calm) return disposePage;
 
     // Motion: GSAP (ScrollTrigger, SplitText) and Lenis, after first paint
     void Promise.all([
@@ -563,46 +515,40 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       disposers.push(() => ctx.revert());
 
       // FAQ: one smooth open and close (320 ms, height only)
-      if (!calm)
-        faqItems.forEach((item) => {
-          const summary = item.querySelector('summary');
-          const answer = item.querySelector<HTMLElement>('.ans');
-          if (!summary || !answer) return;
-          on(summary, 'click', (event) => {
-            event.preventDefault();
-            if (item.open)
-              gsap.to(answer, {
-                height: 0,
+      faqItems.forEach((item) => {
+        const summary = item.querySelector('summary');
+        const answer = item.querySelector<HTMLElement>('.ans');
+        if (!summary || !answer) return;
+        on(summary, 'click', (event) => {
+          event.preventDefault();
+          if (item.open)
+            gsap.to(answer, {
+              height: 0,
+              duration: 0.32,
+              ease: 'power2.inOut',
+              onComplete: () => {
+                item.open = false;
+                answer.style.height = '';
+              },
+            });
+          else {
+            item.open = true;
+            gsap.fromTo(
+              answer,
+              { height: 0 },
+              {
+                height: 'auto',
                 duration: 0.32,
-                ease: 'power2.inOut',
-                onComplete: () => {
-                  item.open = false;
-                  answer.style.height = '';
-                },
-              });
-            else {
-              item.open = true;
-              gsap.fromTo(
-                answer,
-                { height: 0 },
-                {
-                  height: 'auto',
-                  duration: 0.32,
-                  ease: 'power2.out',
-                  onComplete: () => void (answer.style.height = ''),
-                },
-              );
-            }
-          });
+                ease: 'power2.out',
+                onComplete: () => void (answer.style.height = ''),
+              },
+            );
+          }
         });
+      });
       on(faqTopics ?? page, 'click', () => ScrollTrigger.refresh());
 
-      if (reduce) {
-        flag('is-ready');
-        return;
-      }
-
-      const lenis = new Lenis({ lerp: 0.09 });
+      const lenis = new Lenis({ lerp: 0.135, smoothWheel: true });
       lenis.on('scroll', ScrollTrigger.update);
       const drive = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(drive);
@@ -650,21 +596,13 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
         disposers.push(() => clearInterval(rotate));
       }
 
-      // Grain, cursor and the card spotlight (steady: no tilt, no magnetic buttons)
+      // Keep pointer work independent of layout reads.
       const grain = document.createElement('div');
       grain.className = 'grain';
       grain.setAttribute('aria-hidden', 'true');
       page.append(grain);
       disposers.push(() => grain.remove());
       if (!touch) {
-        on(document, 'pointermove', (event) => {
-          const e = event as PointerEvent;
-          const card = (e.target as HTMLElement).closest<HTMLElement>('.card');
-          if (!card) return;
-          const r = card.getBoundingClientRect();
-          card.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-          card.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-        });
         const cursor = page.querySelector<HTMLElement>('.cursor');
         const label = cursor?.querySelector('span');
         if (cursor && label) {
@@ -685,7 +623,6 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       void Promise.all([document.fonts.ready, ready]).then(() =>
         ctx.add(() => {
           if (!alive) return;
-          flag('is-ready');
 
           // Text reveals: every [data-reveal] rises out of a mask
           page.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
@@ -718,37 +655,43 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
           });
 
           // Hero intro: the frame opens, the words rise (Bangla by word, never by letter), the tag arrives
-          const lead = SplitText.create('.hero-h .t', {
-            type: locale === 'bn' ? 'words' : 'chars,words',
-            mask: 'words',
-          });
-          gsap
-            .timeline({ defaults: { ease: 'expo.out' } })
-            .from(
-              '#stageIn',
-              { clipPath: 'inset(46% 26% 46% 26% round 28px)', duration: 1.7, ease: 'expo.inOut' },
-              0,
-            )
-            .from('#heroVid', { scale: 1.15, duration: 2.4, ease: 'power3.out' }, 0)
-            .from(
-              locale === 'bn' ? lead.words : lead.chars,
-              {
-                yPercent: 110,
-                duration: 1,
-                stagger: locale === 'bn' ? 0.08 : 0.02,
-                ease: 'power4.out',
-              },
-              0.8,
-            )
-            .from('.rot', { opacity: 0, y: 30, duration: 1.1 }, 1.15)
-            .from(
-              '.hero-in',
-              { y: 12, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power4.out' },
-              1.2,
-            )
-            .from('.dl-rule', { scaleX: 0, duration: 1.1, ease: 'expo.inOut' }, 1.3)
-            .from('.nav .wrap', { opacity: 0, duration: 0.8 }, 0.9)
-            .from('#search', { y: 20, opacity: 0, duration: 0.9, ease: 'power4.out' }, 1.3);
+          if (!small) {
+            const lead = SplitText.create('.hero-h .t', {
+              type: locale === 'bn' ? 'words' : 'chars,words',
+              mask: 'words',
+            });
+            gsap
+              .timeline({ defaults: { ease: 'expo.out' } })
+              .from(
+                '#stageIn',
+                {
+                  clipPath: 'inset(46% 26% 46% 26% round 28px)',
+                  duration: 1.7,
+                  ease: 'expo.inOut',
+                },
+                0,
+              )
+              .from('#heroVid', { scale: 1.15, duration: 2.4, ease: 'power3.out' }, 0)
+              .from(
+                locale === 'bn' ? lead.words : lead.chars,
+                {
+                  yPercent: 110,
+                  duration: 1,
+                  stagger: locale === 'bn' ? 0.08 : 0.02,
+                  ease: 'power4.out',
+                },
+                0.8,
+              )
+              .from('.rot', { opacity: 0, y: 30, duration: 1.1 }, 1.15)
+              .from(
+                '.hero-in',
+                { y: 12, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power4.out' },
+                1.2,
+              )
+              .from('.dl-rule', { scaleX: 0, duration: 1.1, ease: 'expo.inOut' }, 1.3)
+              .from('.nav .wrap', { opacity: 0, duration: 0.8 }, 0.9)
+              .from('.hero .search', { y: 20, opacity: 0, duration: 0.9, ease: 'power4.out' }, 1.3);
+          }
           gsap
             .timeline({
               scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.5 },
@@ -762,49 +705,118 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
             .to('#heroVid', { scale: 1.12, ease: 'none' }, 0)
             .to('.hero-copy', { yPercent: -18, opacity: 0, ease: 'none' }, 0);
 
-          // Deck: a pinned pile that fans out on desktop, a swipe row on phones
-          const cards = gsap.utils.toArray<HTMLElement>('#deckEl .card');
-          const mid = (cards.length - 1) / 2;
-          if (small)
-            gsap.from(cards, {
-              x: 56,
-              opacity: 0,
-              duration: 0.8,
-              ease: 'power4.out',
-              stagger: 0.08,
-              scrollTrigger: { trigger: '#deckEl', start: 'top 85%', once: true },
-            });
-          else if (cards.length) {
-            const deck = gsap.timeline({
-              scrollTrigger: {
-                trigger: '#deck',
-                start: 'top top',
-                end: '+=220%',
-                pin: true,
-                scrub: 0.7,
-              },
-            });
-            cards.forEach((card, i) => {
-              gsap.set(card, { y: innerHeight, rotation: gsap.utils.random(-6, 6), zIndex: i });
-              deck.to(
-                card,
-                { y: -i * 6, rotation: (i - mid) * 2.2, duration: 1, ease: 'power3.out' },
-                i * 0.45,
-              );
-            });
-            const spread = Math.min(310, innerWidth / (cards.length + 0.6));
-            deck.to(
-              cards,
+          // Keep the deck slots stable across filters. Revert transforms and pinning
+          // on a breakpoint change so the phone row remains natively scrollable.
+          const deck = byId('deck');
+          const rail = byId('deckEl');
+          if (deck && rail) {
+            const media = gsap.matchMedia();
+            media.add(
               {
-                x: (i) => (i - mid) * spread,
-                y: (i) => Math.abs(i - mid) * 26,
-                rotation: (i) => (i - mid) * 5,
-                duration: 1.6,
-                ease: 'power2.inOut',
+                desktop: '(min-width: 1100px) and (min-height: 760px)',
+                compact: '(max-width: 1099.98px), (max-height: 759.98px)',
+                reduced: '(prefers-reduced-motion: reduce)',
               },
-              cards.length * 0.45 + 0.3,
+              (context) => {
+                const cards = Array.from(rail.children);
+                if (context.conditions?.reduced || !cards.length) return;
+                if (!context.conditions?.desktop) {
+                  gsap.from(cards, {
+                    x: 56,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power4.out',
+                    stagger: 0.08,
+                    scrollTrigger: { trigger: rail, start: 'top 90%', once: true },
+                    clearProps: 'transform,opacity',
+                  });
+                  return;
+                }
+                deck.classList.add('deck-animated');
+                rail.scrollLeft = 0;
+                const mid = (cards.length - 1) / 2;
+                const fan = gsap.timeline({
+                  scrollTrigger: {
+                    trigger: deck,
+                    start: 'top top',
+                    end: '+=130%',
+                    pin: true,
+                    scrub: 0.5,
+                    invalidateOnRefresh: true,
+                  },
+                });
+                cards.forEach((card, i) => {
+                  if (i === 0) {
+                    // The first cover arrives before pinning, so the section is never blank on entry.
+                    gsap.fromTo(
+                      card,
+                      { y: 160, rotation: -10 },
+                      {
+                        y: 0,
+                        rotation: -mid * 2.2,
+                        ease: 'power2.out',
+                        scrollTrigger: {
+                          trigger: deck,
+                          start: 'top 65%',
+                          end: 'top top',
+                          scrub: 0.3,
+                        },
+                      },
+                    );
+                    return;
+                  }
+                  fan.fromTo(
+                    card,
+                    {
+                      y: () => innerHeight,
+                      rotation: i % 2 ? 5 : -5,
+                    },
+                    {
+                      y: -i * 6,
+                      rotation: (i - mid) * 2.2,
+                      duration: 1,
+                      ease: 'power3.out',
+                    },
+                    (i - 1) * 0.36,
+                  );
+                });
+                fan.to(
+                  cards,
+                  {
+                    x: (i) => (i - mid) * Math.min(310, innerWidth / (cards.length + 0.65)),
+                    y: (i) => Math.abs(i - mid) * 23,
+                    rotation: (i) => (i - mid) * 5,
+                    duration: 1.6,
+                    ease: 'power2.inOut',
+                  },
+                  (cards.length - 1) * 0.36 + 0.3,
+                );
+                fan.to({}, { duration: 0.75 });
+                // A keyboard visitor or a direct anchor should reach the open cards.
+                const reveal = () => {
+                  const trigger = fan.scrollTrigger;
+                  if (trigger && fan.progress() < 0.83)
+                    lenis.scrollTo(trigger.end - 1, { immediate: true });
+                };
+                const skip = page.querySelector('a[href="#deck"]');
+                const jump = (event: Event) => {
+                  event.preventDefault();
+                  const trigger = fan.scrollTrigger;
+                  if (trigger) lenis.scrollTo(trigger.end - 1);
+                };
+                const categories = deck.querySelector('.catalogue-types');
+                categories?.addEventListener('click', reveal);
+                rail.addEventListener('focusin', reveal);
+                skip?.addEventListener('click', jump);
+                return () => {
+                  categories?.removeEventListener('click', reveal);
+                  rail.removeEventListener('focusin', reveal);
+                  skip?.removeEventListener('click', jump);
+                  deck.classList.remove('deck-animated');
+                };
+              },
             );
-            deck.to({}, { duration: 0.6 });
+            disposers.push(() => media.revert());
           }
 
           // Statement: words fill in as you read
@@ -841,11 +853,12 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
           gsap.to(S, {
             build: 1,
             ease: 'none',
-            scrollTrigger: { trigger: '#how', start: 'top 90%', end: 'top 5%', scrub: 0.6 },
+            scrollTrigger: { trigger: '#how', start: 'top 90%', end: 'top 5%', scrub: 0.34 },
           });
+          flag('how-story');
           const how = gsap.timeline({
             defaults: { ease: 'power2.inOut' },
-            scrollTrigger: { trigger: '#how', start: 'top top', end: 'bottom bottom', scrub: 0.9 },
+            scrollTrigger: { trigger: '#how', start: 'top top', end: 'bottom bottom', scrub: 0.45 },
           });
           const bars = page.querySelectorAll('.how-progress b');
           if (small) {
@@ -860,21 +873,6 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
             bars.forEach((bar, k) =>
               how.to(bar, { scaleX: 1, ease: 'none', duration: 43.5 }, k * 43.5),
             );
-            gsap.utils
-              .toArray<HTMLElement>('.how-step')
-              .slice(0, -1)
-              .forEach((step) =>
-                gsap.to(step.querySelector('.how-txt'), {
-                  opacity: 0,
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: step,
-                    start: 'bottom bottom-=14',
-                    end: 'bottom 80%',
-                    scrub: true,
-                  },
-                }),
-              );
           } else {
             how
               .to(S, { rot: -0.2, zoom: 1.04, duration: 40 }, 0)
@@ -888,26 +886,23 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
               how.to(bar, { scaleX: 1, ease: 'none', duration: 60 }, k * 60),
             );
           }
-          page.querySelectorAll<HTMLElement>('.float').forEach((el) => {
-            const speed = Number(el.dataset.speed);
-            gsap.fromTo(
-              el,
-              { y: 220 * speed, rotateX: 6, rotateY: -8 },
-              {
-                y: -220 * speed,
-                rotateX: -4,
-                rotateY: 8,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: '#how',
-                  start: 'top bottom',
-                  end: 'bottom top',
-                  scrub: true,
-                },
-              },
-            );
+          // One caption at a time, on the same timeline as the camera. On phones
+          // the view stays clear above the tabs, even when scrolling backwards.
+          const captions = page.querySelectorAll<HTMLElement>('.how-txt');
+          const cuts = small ? [0, 39, 84, 136] : [0, 56, 113, 199];
+          captions.forEach((caption, i) => {
+            const at = cuts[i] ?? 0;
+            if (i)
+              how.fromTo(
+                caption,
+                { opacity: 0, y: 12 },
+                { opacity: 1, y: 0, duration: 7, ease: 'power2.out' },
+                at,
+              );
+            const next = cuts[i + 1];
+            if (next)
+              how.to(caption, { opacity: 0, y: -9, duration: 6, ease: 'power1.in' }, next - 6);
           });
-
           // Window: push into the city, one window opens into a room
           const w = gsap.timeline({
             scrollTrigger: {
@@ -945,24 +940,6 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
             scrollTrigger: { trigger: '#winPin', start: 'top 70%', once: true },
           });
 
-          // Gallery columns drift at different speeds; the SMS exchange arrives line by line
-          if (!small)
-            columns.forEach((column) =>
-              gsap.fromTo(
-                column,
-                { yPercent: 0 },
-                {
-                  yPercent: Number(column.dataset.speed),
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: '#gcols',
-                    start: 'top bottom',
-                    end: 'bottom top',
-                    scrub: true,
-                  },
-                },
-              ),
-            );
           gsap.from('#sms .msg', {
             opacity: 0,
             y: 16,
@@ -977,11 +954,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       );
     });
 
-    return () => {
-      alive = false;
-      for (const dispose of disposers.reverse()) dispose();
-      root.classList.remove(...added, 'pl-on');
-    };
+    return disposePage;
   }, [locale, text, vacant]);
 
   return null;

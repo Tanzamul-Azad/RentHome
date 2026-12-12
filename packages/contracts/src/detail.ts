@@ -48,6 +48,8 @@ export const ListingDetail = ListingCard.extend({
   lister: z.object({
     kind: ListerKind,
     firstName: z.object({ bn: z.string(), en: z.string() }),
+    /** Optional public thumbnail supplied by the account holder. */
+    avatarPath: z.string().regex(/^\/media\/avatars\/[a-z0-9_-]+\.(?:webp|avif|jpe?g|png)$/i).nullish(),
     sinceYear: z.number().int(),
     repliesWithinHours: z.number().int().positive().nullable(),
   }),
