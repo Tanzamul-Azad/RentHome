@@ -10,6 +10,7 @@ export interface HeaderNavText {
   label: string;
   find: string;
   saved: string;
+  pricing: string;
   list: string;
   safety: string;
   help: string;
@@ -28,7 +29,7 @@ function links(locale: Locale, t: HeaderNavText) {
   return [
     { href: `/${locale}/search`, label: t.find },
     { href: `/${locale}/me/saved`, label: t.saved },
-    { href: `/${locale}/list`, label: t.list },
+    { href: `/${locale}#pricing`, label: t.pricing },
     { href: `/${locale}/safety`, label: t.safety },
     { href: `/${locale}/help`, label: t.help },
   ];
@@ -37,7 +38,10 @@ function links(locale: Locale, t: HeaderNavText) {
 const isCurrent = (pathname: string | null, href: string) =>
   pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
 
-/** Main links and the account button on wide screens; below 1024 px the tab bar carries the links. */
+/**
+ * Main links on wide screens (below 1024 px the tab bar carries them), then the same three actions on
+ * every page: language, "List your place" and the account.
+ */
 export function HeaderNav(props: HeaderNavProps) {
   return <HeaderNavView {...props} pathname={usePathname()} query={useSearchParams().toString()} />;
 }
@@ -73,6 +77,13 @@ export function HeaderNavView({
 
       <div className="ml-auto flex items-center gap-2">
         {languageSwitch}
+        <Link
+          href={`/${locale}/list`}
+          aria-current={isCurrent(pathname, `/${locale}/list`) ? 'page' : undefined}
+          className="hidden h-11 items-center rounded-full border border-navy px-4 text-sm font-medium text-navy hover:bg-tint-sky aria-[current=page]:bg-tint-sky md:inline-flex"
+        >
+          {t.list}
+        </Link>
         <AccountButton
           locale={locale}
           signInLabel={t.signin}

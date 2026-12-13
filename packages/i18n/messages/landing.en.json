@@ -20,6 +20,7 @@
       "coords": "23.76° N, 90.42° E",
       "now": "now",
       "body": "Find a seat, room, mess or flat. See monthly costs, move-in costs and the last check.",
+      "kind": "What are you looking for?",
       "for": "For",
       "search": "Search"
     },
@@ -113,24 +114,16 @@
         "Typical at this budget: a room with attached bath, or a small studio."
       ]
     },
-    "feedback": {
-      "label": "Your search experience",
-      "title": "What helped? *What got in the way?*",
-      "prompt": "Could you tell how big the room was from the photos? Was a bill missing from the costs? Tell us in your own words.",
-      "field": "Your feedback",
-      "placeholder": "Write a few words…",
-      "private": "Drafts stay in this browser and are never sent. Leave out phone numbers and addresses.",
-      "save": "Save draft",
-      "copy": "Copy feedback",
-      "remove": "Delete",
-      "saved": "Draft saved in this browser.",
-      "restored": "Previous draft loaded.",
-      "copied": "Feedback copied.",
-      "copyError": "Select the text and copy it manually.",
-      "storageError": "This browser cannot save your draft. Copy your text to keep it.",
-      "deleted": "Draft deleted.",
-      "deleteError": "Could not delete your draft.",
-      "empty": "Write something first."
+    "voices": {
+      "label": "In their own words",
+      "title": "They moved in. *Here is how it went.*",
+      "lede": "People who found a seat, room or mess through bharaghor. A quote appears only with the person’s written permission, with the month they moved in.",
+      "sample": "Design preview: these quotes are samples, not real people. Real quotes appear here only with permission.",
+      "moved": "Moved in {month}",
+      "of": "Story {n} of {total}",
+      "stories": "Stories from people who moved in",
+      "prev": "Previous story",
+      "next": "Next story"
     },
     "owners": {
       "title": "Have a free room? *List it in a few steps.*",
@@ -199,6 +192,54 @@
       "companyLinks": ["About", "How we check", "Help and FAQ", "Sign in"],
       "copyright": "© 2026 bharaghor · Dhaka, Bangladesh",
       "credits": "Pilot: listings, dates and prices are sample data. Photos: Unsplash · Video: Pexels (aerial Dhaka at sunset)"
+    },
+    "pricing": {
+      "label": "Plans and pricing",
+      "title": "Free to find, free to list. *Pay only for extra reach.*",
+      "lede": "One account for renting, listing or both. Sign in with your phone; no card needed.",
+      "free": "Free",
+      "soon": "Coming soon",
+      "example": "Example",
+      "renter": {
+        "who": "For renters",
+        "tagline": "Find a place and move in",
+        "perks": [
+          "Every checked place, with its full monthly cost",
+          "Shortlist places and get alerts for new ones",
+          "A verified profile owners can trust"
+        ],
+        "chips": ["Phone checked · {date}", "ID checked · {date}"],
+        "chipsNote": "Owners see these when you message them. Your ID itself is never shown.",
+        "cta": "Create a free account"
+      },
+      "owner": {
+        "who": "For owners",
+        "tagline": "List a room and fill it",
+        "perks": [
+          "List seats, rooms, mess and flats",
+          "We visit once and note your permission",
+          "An owner dashboard and SMS vacancy checks"
+        ],
+        "cta": "List your place free",
+        "chips": ["Owner permission · {date}", "Visited · {date}"],
+        "chipsNote": "Renters see each check on your listing, with its date."
+      },
+      "pro": {
+        "who": "Owner Pro",
+        "tagline": "More renters, less chasing",
+        "perks": [
+          "Boost a place to the top of its area",
+          "A printed To-Let board with a QR code",
+          "Fair-rent guide for your area",
+          "Tools for several places and mess"
+        ],
+        "price": "Price announced at launch",
+        "sample": "How a boosted place shows",
+        "sponsored": "Sponsored",
+        "fresh": "Confirmed 2 h ago",
+        "note": "Boosted places are always labelled Sponsored and still need a fresh confirmation.",
+        "cta": "Tell me when it opens"
+      }
     }
   }
 }

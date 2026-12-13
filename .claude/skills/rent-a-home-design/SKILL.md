@@ -28,7 +28,7 @@ This skill is the house standard. Where it conflicts with a general design skill
 ## 1. Brand essentials
 
 - Promise: **"what you see is real and current."** Premium craft applied to everyday Dhaka: architecture-studio layering, atmosphere and type, but the subject is ordinary buildings, rooftops, mess rooms and real students. Never luxury imagery. Landing pages are cinematic; app screens are calm and fast, with depth.
-- Canvas is cool off-white; primary is navy/blue (from the colour option locked in DESIGN_DIRECTION §4.1; until locked, use **Option E "Midnight & Off-white"** tokens: off-white canvas, navy `#1A3358` primary, midnight `#0F1F34` ink, maroon `#6B1428` accent); one warm accent used rarely. App surfaces stay light; midnight "studio" sections are for the landing page.
+- The page is white on every screen, as on the landing; the palette is locked (ADR 0007): navy `#1A3358` primary, midnight `#0F1F34` ink and studio panels, maroon `#6B1428` as the one accent. Hierarchy comes from grouping: each kind of information sits on its own ground (a tint, a midnight panel or a bordered white card), never as plain text on one ground.
 - Signatures: the **To-Let tag** (freshness/status), the **freshness pulse** (only for < 24 h confirmations, ≤ 3 cycles), **big Bangla type**, **custom Dhaka icons**, real Dhaka photography.
 - English is the default language (ADR 0006); Bangla is a full second language, one tap away. Every string has `bn` and `en` versions, and Bangla typography rules still apply. Never hard-code UI text.
 
@@ -48,7 +48,7 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
 
 - **Gather references first, per page.** Before designing or restyling a page, collect 4–6 references for that page type from Dribbble, Pinterest, Mobbin and benchmark sites, focusing on layout patterns and colour themes. Note them in the page's design note in `docs/design/pages/`. Borrow patterns, never copy a design, its art or its copy.
 - **Ground:**
-  - The page sits on the warm off-white canvas, never pure white; cards are white on it.
+  - The page is white (ADR 0007); cards are white with a hairline border, and colour comes from section grounds and panels.
   - Each section gets a ground of its own: a tint (`tint-sky`, `tint-warm`, `tint-mint`, `tint-plaster`), a midnight studio band, or a real photo.
   - Alternate them so neighbouring sections differ.
 - **Every section has a visual device**, not only text, chosen from:

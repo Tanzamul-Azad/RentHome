@@ -1,16 +1,18 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { areaIds, areas as areaNames, blocks, type AreaId } from '@renthome/contracts';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
+import { fill, formatMonth, formatNumber, formatTaka } from '@renthome/i18n/format';
 import { locales, type Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { findListingShell, listingIds } from '../listing/data';
 import { LandingSearch, TranslatedSearch } from './landing-search';
 import { Emph } from './emph';
-import { LandingFeedback } from './landing-feedback';
 import { LandingDeck } from './landing-deck';
 import { commuteMinutes } from './landing-media';
 import { LandingMotion } from './landing-motion';
+import { LandingPricing } from './landing-pricing';
+import { LandingVoices, type VoiceCard } from './landing-voices';
+import { landingVoices } from './voices';
 import { PreloaderGate } from './preloader-gate';
 import './landing.css';
 
@@ -30,6 +32,25 @@ function vacantByArea(): Record<AreaId, number> {
   return counts;
 }
 
+/** Quotes as display strings for one language; empty in production until real ones exist. */
+function voiceCards(locale: Locale, t: LandingDictionary): { cards: VoiceCard[]; sample: boolean } {
+  const { voices, sample } = landingVoices();
+  const cards = voices.map((voice) => ({
+    id: voice.id,
+    name: voice.name[locale],
+    initial: [...voice.name[locale]][0] ?? '',
+    role: voice.role[locale],
+    quote: voice.quote[locale],
+    place: fill(t.listing.categoryIn, {
+      category: t.listing.category[voice.category],
+      block: blocks[voice.block].name[locale],
+    }),
+    moved: fill(t.landing.voices.moved, { month: formatMonth(voice.movedIn, locale) }),
+    photo: voice.photo,
+  }));
+  return { cards, sample };
+}
+
 const trustIcons = [
   <path key="check" d="M20 6 9 17l-5-5" />,
   <g key="calendar">
@@ -43,6 +64,7 @@ const trustIcons = [
 export function LandingPage({ locale, t, searchParams }: LandingProps) {
   const l = t.landing;
   const vacant = vacantByArea();
+  const voices = voiceCards(locale, t);
   const other = locales.find((code) => code !== locale) ?? locale;
   const number = (value: number) => formatNumber(value, locale);
   const href = (path: string) => `/${locale}${path}`;
@@ -63,33 +85,6 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
       <div className="cursor" aria-hidden="true">
         <span>{l.deck.cursor}</span>
       </div>
-
-      <header className="nav">
-        <div className="wrap">
-          <a className="brand" href="#top" aria-label={l.nav.home}>
-            bhara<i>ghor</i>
-          </a>
-          <nav aria-label={l.nav.label}>
-            <a href="#deck">{l.nav.rooms}</a>
-            <a href="#how">{l.nav.how}</a>
-            <a href="#areas">{l.nav.areas}</a>
-            <a href="#owners">{l.nav.owners}</a>
-          </nav>
-          <button
-            className="mobile-language"
-            type="submit"
-            form={`search-${locale}`}
-            formAction={`/${other}`}
-            lang={other}
-            title={t.common.switchLanguageLabel}
-          >
-            {t.common.switchLanguage}
-          </button>
-          <Link className="btn btn--primary" href={href('/list')}>
-            {l.nav.listFree}
-          </Link>
-        </div>
-      </header>
 
       <main id="main">
         {/* 1 · Hero: can I find something for me? */}
@@ -439,7 +434,15 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
           </div>
         </section>
 
-        <LandingFeedback t={l.feedback} />
+        {/* 8 · Did it work for people like me? Only real, permitted quotes in production. */}
+        {voices.cards.length > 0 && (
+          <LandingVoices
+            t={l.voices}
+            locale={locale}
+            voices={voices.cards}
+            sample={voices.sample}
+          />
+        )}
 
         {/* 9 · Owners: how do I list? */}
         <section className="section" id="owners" data-tint="mint">
@@ -476,6 +479,8 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
             </div>
           </div>
         </section>
+
+        <LandingPricing locale={locale} t={t} />
 
         <section className="section wrap faq-sec" id="faq" data-tint="white">
           <div className="faqg">

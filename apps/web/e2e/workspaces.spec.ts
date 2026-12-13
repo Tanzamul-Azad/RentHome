@@ -5,7 +5,7 @@ test('owner can confirm, undo, mark rented and restore a sample on this device',
   page,
 }) => {
   await page.goto('/en/host');
-  const prompt = page.locator('main section');
+  const prompt = page.locator('main section').filter({ hasText: 'Is this place still vacant?' });
   await expect(prompt).toContainText('Is this place still vacant?');
   await expectNoAxeViolations(page);
   await prompt.getByRole('button', { name: 'Still vacant' }).click();
@@ -89,7 +89,7 @@ test('owner actions stay usable when the browser declines storage', async ({ pag
     };
   });
   await page.goto('/en/host');
-  const prompt = page.locator('main section');
+  const prompt = page.locator('main section').filter({ hasText: 'Is this place still vacant?' });
   await prompt.getByRole('button', { name: 'Still vacant' }).click();
   await expect(page.locator('main').getByRole('alert')).toContainText('Storage unavailable');
   await page.getByRole('button', { name: 'Undo' }).click();

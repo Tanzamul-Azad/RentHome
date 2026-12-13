@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectNoAxeViolations } from './axe';
 
 test('the mixed row includes a flat, keeps covers distinct and carries the chosen category into search', async ({
   page,
@@ -68,27 +69,21 @@ test('the selected image opens directly and stays selected after closing', async
   }
 });
 
-test('a private feedback draft can be edited, restored and removed', async ({ page }) => {
+test('development shows labelled sample quotes that can be stepped through', async ({ page }) => {
+  // Production renders the section only once real, permitted quotes exist (see voices.ts).
+  test.skip(!!process.env.CI, 'The CI server is a production build, which has no sample quotes');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en');
-  const section = page.locator('#feedback');
-  const field = section.getByRole('textbox');
-  const save = section.getByRole('button', { name: 'Save draft' });
-  await save.click();
-  await expect(section.getByRole('status')).toContainText('Write something');
-  await field.fill('First draft');
-  await save.click();
-  await expect(section.getByRole('status')).toContainText('Draft saved');
-  await field.fill('Second draft');
-  await save.click();
-  await page.reload();
-  await expect(field).toHaveValue('Second draft');
-  await section.getByRole('button', { name: 'Delete' }).click();
-  await expect(section.getByRole('status')).toContainText('Draft deleted');
-  await page.reload();
-  await expect(page.locator('html')).toHaveClass(/no-motion/);
-  await expect(field).toHaveValue('');
-  await expect(page.locator('#gallery, .foot-next')).toHaveCount(0);
+  const section = page.locator('#voices');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toContainText('these quotes are samples, not real people');
+  const next = section.getByRole('button', { name: 'Next story' });
+  const previous = section.getByRole('button', { name: 'Previous story' });
+  await expect(previous).toBeDisabled();
+  await next.click();
+  await expect(section.locator('.voice[data-active="true"]')).toContainText('Rafi H.');
+  await expect(previous).toBeEnabled();
+  await expectNoAxeViolations(page);
 });
 
 test('desktop deck stacks and fans out before filtering', async ({ page, isMobile }) => {

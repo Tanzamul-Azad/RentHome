@@ -1,5 +1,6 @@
+import { ChevronDown, MapPin, UsersRound, WalletMinimal, type LucideIcon } from 'lucide-react';
 import Form from 'next/form';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import {
   areaIds,
   areas as areaNames,
@@ -17,7 +18,7 @@ interface SearchProps {
   t: LandingDictionary;
 }
 
-/** The translated landing reads the submitted form, including explicit "any" budget and audience. */
+/** The translated landing reads the submitted form; with nothing submitted every choice is "any". */
 export async function TranslatedSearch({
   locale,
   t,
@@ -30,17 +31,13 @@ export async function TranslatedSearch({
 export function LandingSearch({ locale, t, params = {} }: SearchProps & { params?: Params }) {
   const l = t.landing;
   const query = parseSearchQuery(params);
-  const max = params.max === '' ? '' : (budgetSteps.find((step) => step === query.max) ?? 7000);
-  const audience = query.men
-    ? 'male'
-    : query.women || (params.audience === undefined && params.women === undefined)
-      ? 'female'
-      : '';
+  const max = budgetSteps.find((step) => step === query.max) ?? '';
+  const audience = query.men ? 'male' : query.women ? 'female' : '';
   return (
     <Form className="search" id={`search-${locale}`} action={`/${locale}/search`}>
       <Fragment key={`${query.type ?? 'seat'}:${query.area ?? ''}:${max}:${audience}`}>
         <fieldset className="tabs" id="tabs">
-          <legend className="sr-only">{t.list.place.category}</legend>
+          <legend className="sr-only">{l.hero.kind}</legend>
           {categories.map((category) => (
             <label key={category}>
               <input
@@ -55,8 +52,7 @@ export function LandingSearch({ locale, t, params = {} }: SearchProps & { params
           ))}
         </fieldset>
         <div className="fields">
-          <div className="f">
-            <label htmlFor="hero-area">{t.search.area.label}</label>
+          <Field id="hero-area" icon={MapPin} label={t.search.area.label}>
             <select id="hero-area" name="area" defaultValue={query.area ?? ''}>
               <option value="">{t.search.area.all}</option>
               {areaIds.map((area) => (
@@ -65,9 +61,8 @@ export function LandingSearch({ locale, t, params = {} }: SearchProps & { params
                 </option>
               ))}
             </select>
-          </div>
-          <div className="f">
-            <label htmlFor="hero-budget">{t.search.budget.label}</label>
+          </Field>
+          <Field id="hero-budget" icon={WalletMinimal} label={t.search.budget.label}>
             <select id="hero-budget" name="max" defaultValue={max}>
               <option value="">{t.search.budget.any}</option>
               {budgetSteps.map((max) => (
@@ -76,20 +71,46 @@ export function LandingSearch({ locale, t, params = {} }: SearchProps & { params
                 </option>
               ))}
             </select>
-          </div>
-          <div className="f">
-            <label htmlFor="hero-for">{l.hero.for}</label>
+          </Field>
+          <Field id="hero-for" icon={UsersRound} label={l.hero.for}>
             <select id="hero-for" name="audience" defaultValue={audience}>
               <option value="">{t.list.place.genderAny}</option>
               <option value="female">{t.search.womenOnly}</option>
               <option value="male">{t.search.menOnly}</option>
             </select>
-          </div>
+          </Field>
           <button type="submit" className="btn btn--primary go" id="heroGo">
             <span className="go-t">{l.hero.search}</span>
           </button>
         </div>
       </Fragment>
     </Form>
+  );
+}
+
+/**
+ * One search segment: the select covers the whole segment, so a tap anywhere opens it.
+ * Browsers with customizable selects get the designed list (landing.css); others keep their own.
+ */
+function Field({
+  id,
+  icon: Icon,
+  label,
+  children,
+}: {
+  id: string;
+  icon: LucideIcon;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="f">
+      <span className="f-ic" aria-hidden="true">
+        <Icon size={18} strokeWidth={1.75} />
+      </span>
+      <label htmlFor={id}>{label}</label>
+      {children}
+      <ChevronDown className="f-chev" size={18} aria-hidden="true" />
+    </div>
   );
 }

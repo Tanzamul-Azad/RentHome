@@ -147,8 +147,8 @@
     "menOnly": "শুধু ছেলেদের",
     "availableBy": "ওঠার শেষ তারিখ",
     "byDate": "{date}-এর মধ্যে খালি",
-    "applyDate": "তারিখ দিন",
-    "clearDate": "তারিখ মুছুন"
+    "applied": "চালু থাকা ফিল্টার",
+    "removeFilter": "{filter} সরান"
   },
   "listing": {
     "category": {

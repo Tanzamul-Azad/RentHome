@@ -4,6 +4,7 @@ import { blocks, checkKinds, costOf } from '@renthome/contracts';
 import { sampleListing } from '@renthome/contracts/fixtures';
 import { fill, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
 import { DhakaStreet } from '@/components/dhaka-street';
+import { SiteHeader } from '@/components/site-header';
 import { getDictionary } from '@/i18n/dictionary';
 import { formatTotal } from '@/features/listing/format-total';
 import { samplePhoto } from '@/features/listing/sample-photo';
@@ -37,6 +38,8 @@ async function workspaceData({ role }: Props) {
           block: blocks[item.block].name[locale],
         }),
         amount: formatTotal(cost.monthly, cost.monthlyIsPartial, locale, t.listing.from),
+        monthly: cost.monthly,
+        partial: cost.monthlyIsPartial,
         rent: formatTaka(item.rent, locale),
         confirmedAt: item.confirmedAt,
         photos: item.photos.map((p, i) => ({
@@ -62,7 +65,14 @@ async function workspaceData({ role }: Props) {
     locale,
     rows,
     now: now.getTime(),
-    t: { ...t.workspace, ...t.common, unavailable: t.listing.photoUnavailable, skip: t.nav.skip },
+    t: {
+      ...t.workspace,
+      ...t.common,
+      unavailable: t.listing.photoUnavailable,
+      skip: t.nav.skip,
+      from: t.listing.from,
+    },
+    header: <SiteHeader locale={locale} t={t} />,
     skyline: (
       <DhakaStreet label={t.art.street} toLet={t.art.toLet} tone="midnight" className="w-full" />
     ),

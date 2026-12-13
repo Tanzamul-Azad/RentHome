@@ -12,6 +12,11 @@ interface MenuProps {
   align?: 'start' | 'end';
   /** Phone: an icon stands in for the visible prefix, which stays for screen readers. */
   compact?: boolean;
+  /**
+   * chip: a filled pill. field: a two-line segment inside the search bar (label over value).
+   * quiet: text with an icon, for sort, so it never reads as a filter.
+   */
+  variant?: 'chip' | 'field' | 'quiet';
   children: ReactNode;
 }
 
@@ -25,6 +30,7 @@ export function Menu({
   active,
   align = 'start',
   compact = false,
+  variant = 'chip',
   children,
 }: MenuProps) {
   const details = useRef<HTMLDetailsElement>(null);
@@ -55,20 +61,33 @@ export function Menu({
       <summary
         ref={summary}
         className={cn(
-          chipBase,
-          chipState(active),
           'cursor-pointer list-none [&::-webkit-details-marker]:hidden',
-          compact && 'h-11 px-3.5',
+          variant === 'chip' && [chipBase, chipState(active), compact && 'h-11 px-3.5'],
+          variant === 'field' &&
+            'relative flex h-14 min-w-36 items-center justify-between gap-3 rounded-full px-5 text-left hover:bg-subtle group-open:bg-subtle',
+          variant === 'quiet' &&
+            'inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-navy hover:bg-subtle',
         )}
       >
-        {compact && (
+        {(compact || variant === 'quiet') && (
           <ArrowDownUp aria-hidden="true" className="size-4 text-muted" strokeWidth={1.75} />
         )}
-        <span className={compact ? 'sr-only' : 'text-muted'}>{prefix}:</span>
-        {label}
+        {variant === 'field' ? (
+          <span className="grid leading-tight">
+            <span className="text-xs text-muted">{prefix}</span>
+            <span className={cn('text-sm font-medium', active ? 'text-navy' : 'text-ink')}>
+              {label}
+            </span>
+          </span>
+        ) : (
+          <>
+            <span className={compact ? 'sr-only' : 'text-muted'}>{prefix}:</span>
+            {label}
+          </>
+        )}
         <ChevronDown
           aria-hidden="true"
-          className="size-4 group-open:rotate-180"
+          className="size-4 shrink-0 text-muted group-open:rotate-180"
           strokeWidth={1.75}
         />
       </summary>

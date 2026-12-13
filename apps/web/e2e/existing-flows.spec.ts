@@ -134,34 +134,47 @@ test('draft resumes and review edits preserve choices, photo previews stay local
   await expect(main.getByText('0 of 15 photos')).toBeVisible();
 });
 
-test('audience and date survive sorting, map failure still offers the list', async ({
-  page,
-  isMobile,
-}) => {
-  await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
-  await page.goto('/en/search?type=seat');
-  if (isMobile) {
+// The mock API's service worker would fetch the map host itself, past page.route, so it stays off here.
+test.describe('without the mock API worker', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('audience and date survive sorting, map failure still offers the list', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+    await page.goto('/en/search?type=seat');
+    if (!isMobile) {
+      await page.locator('summary').filter({ hasText: 'Who can stay' }).click();
+      await page.getByRole('link', { name: 'Men only', exact: true }).click();
+      await expect(page).toHaveURL(/men=1/);
+    }
     await page.getByRole('button', { name: /^Filters/ }).click();
     const sheet = page.getByRole('dialog');
-    await sheet.getByText('Men only', { exact: true }).click();
+    if (isMobile) await sheet.getByText('Men only', { exact: true }).click();
     await sheet.getByLabel('Move in by').fill('2099-12-31');
     await sheet.getByRole('button', { name: /^Show / }).click();
-  } else {
-    await page.locator('summary').filter({ hasText: 'Who can stay' }).click();
-    await page.getByRole('link', { name: 'Men only', exact: true }).click();
-    await expect(page).toHaveURL(/men=1/);
-    await page.getByLabel('Move in by').fill('2099-12-31');
-    await page.getByRole('button', { name: 'Apply date' }).click();
-  }
-  await expect(page).toHaveURL(/by=2099-12-31/);
-  expect(new URL(page.url()).searchParams.get('men')).toBe('1');
-  await page.locator('summary:visible').filter({ hasText: 'Freshest first' }).click();
-  await page.getByRole('link', { name: 'Lowest total' }).click();
-  await expect(page).toHaveURL(/sort=price/);
-  expect(new URL(page.url()).searchParams.get('by')).toBe('2099-12-31');
-  if (isMobile) await page.getByRole('button', { name: 'Map', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Retry map' })).toBeVisible({ timeout: 15000 });
-  const map = isMobile ? page.getByRole('dialog') : page.locator('aside');
-  await map.locator('a[href*="#result-"]').first().click();
-  await expect(page.locator('article h2 a:focus')).toBeVisible();
+    await expect(page).toHaveURL(/by=2099-12-31/);
+    expect(new URL(page.url()).searchParams.get('men')).toBe('1');
+    await page.locator('summary:visible').filter({ hasText: 'Freshest first' }).click();
+    await page.getByRole('link', { name: 'Lowest total' }).click();
+    await expect(page).toHaveURL(/sort=price/);
+    expect(new URL(page.url()).searchParams.get('by')).toBe('2099-12-31');
+    if (isMobile) await page.getByRole('button', { name: 'Map', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Retry map' })).toBeVisible({ timeout: 15000 });
+    const map = isMobile ? page.getByRole('dialog') : page.locator('aside');
+    await map.locator('a[href*="#result-"]').first().click();
+    await expect(page.locator('article h2 a:focus')).toBeVisible();
+  });
+
+  test('a map whose style loads but whose tiles never arrive is not left blank', async ({
+    page,
+    isMobile,
+  }) => {
+    // Tile requests stay pending, as on a stalled connection: no error event ever fires.
+    await page.route(/tiles\.openfreemap\.org\/planet\/.+/, () => new Promise<void>(() => {}));
+    await page.goto('/en/search?type=seat');
+    if (isMobile) await page.getByRole('button', { name: 'Map', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Retry map' })).toBeVisible({ timeout: 15000 });
+  });
 });

@@ -122,7 +122,7 @@ Taken from a founder-supplied reference (a product shot: off-white jacket, maroo
 
 | Role | Hex | Notes |
 |---|---|---|
-| Canvas | `#F5F5F7` | cool off-white page (not cream) |
+| Canvas | `#FFFFFF` | white page on every screen (ADR 0007) |
 | Surface | `#FFFFFF` | cards, sheets |
 | Off-white tint | `#ECEDF1` | sections, selected rows (from the jacket) |
 | Border | `#DADCE3` | hairlines |
@@ -141,7 +141,7 @@ Gradients:
 - **Silver pedestal** (stage under a featured object, e.g. the QR To-Let board): `linear-gradient(180deg, #D5D8DF 0%, #9EA3AE 100%)`
 
 How to use it:
-- **App surfaces stay light:** off-white canvas, white cards, navy text and buttons. Maroon appears only on the To-Let tag, owner actions and brand marks (≤ 1–2 places per screen).
+- **App surfaces stay light:** white page, white cards with a hairline border, tinted groups, navy text and buttons. Maroon appears only on the To-Let tag, owner actions and brand marks (≤ 1–2 places per screen).
 - **The landing page alternates** midnight "studio" sections with off-white sections. The reference's art direction transfers well: the **QR To-Let board shot like a product** on a silver pedestal against midnight navy, with soft top light.
 - Test risk: navy + maroon can feel formal or "corporate" to 20-year-old students. The preference test must include students, not only the team.
 

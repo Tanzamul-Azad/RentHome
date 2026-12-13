@@ -16,7 +16,7 @@ test('the first-screen language switch keeps the current choices in both directi
   await form.locator('[name="area"]').selectOption('banasree');
   await form.locator('[name="max"]').selectOption('');
   await form.locator('[name="audience"]').selectOption('');
-  await landing.getByRole('button', { name: 'বাংলা', exact: true }).first().click();
+  await page.getByRole('banner').getByRole('button', { name: 'বাংলা', exact: true }).click();
   await expect(page).toHaveURL(/\/bn\?/);
   await expect(form.locator('[value="room"]')).toBeChecked();
   await expect(form.locator('[name="area"]')).toHaveValue('banasree');
@@ -25,7 +25,7 @@ test('the first-screen language switch keeps the current choices in both directi
   await form.locator('[name="area"]').selectOption('aftabnagar');
   await form.locator('[name="max"]').selectOption('10000');
   await form.locator('[name="audience"]').selectOption('male');
-  await landing.getByRole('banner').getByRole('button', { name: 'English' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\?/);
   await expect(form.locator('[name="area"]')).toHaveValue('aftabnagar');
   await form.getByRole('button', { name: 'Search' }).click();
@@ -47,13 +47,12 @@ test('landing navigation uses the shared tabs at compact widths and leaves searc
   const tabs = page.locator('nav[data-bottom-bar="tabs"]');
   if (!isMobile) {
     await expect(tabs).toBeHidden();
-    await expect(page.locator('.mobile-language')).toBeHidden();
     return;
   }
   await expect(tabs).toBeVisible();
   await expect(tabs.getByRole('link')).toHaveCount(5);
   await expect(tabs.locator('[aria-current="page"]')).toHaveAttribute('href', '/bn');
-  await expect(page.locator('.mobile-language')).toBeInViewport();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'English' })).toBeInViewport();
   const submit = page.locator('form.search:visible button.go');
   await expect(submit).toBeInViewport({ ratio: 1 });
   const button = await submit.boundingBox();

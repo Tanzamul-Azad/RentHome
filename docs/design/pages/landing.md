@@ -10,15 +10,16 @@
 
 | # | Section | User question it answers | Pattern chosen | Notes on the port |
 |---|---|---|---|---|
-| 1 | Hero | Can I find something for me here? | Full-bleed aerial video, rotating To-Let word, live Dhaka clock, search card straddling the edge | The search form sends the selected type, area, monthly budget and audience to `/search`. Its native controls also work before hydration. Bangla puts the rotating phrase first ("লুকানো অগ্রিম / বাদ দিন।") so the sentence reads naturally |
+| 1 | Hero | Can I find something for me here? | Full-bleed aerial video, rotating To-Let word, live Dhaka clock, search card straddling the edge | The search form sends the selected type, area, monthly budget and audience to `/search`. Its native controls also work before hydration. Area, Budget and For are segments of one bordered bar, each with an icon, a label and its value. On phones the icon sits small beside the label. The open list is drawn in CSS (`appearance: base-select`): a rounded white panel, 44 px rows, the chosen row on sky with a check. Browsers without that support keep their own picker, and no JavaScript is added (founder review, 13 Dec 2026). Bangla puts the rotating phrase first ("লুকানো অগ্রিম / বাদ দিন।") so the sentence reads naturally |
 | 2 | Deck | What is free right now? | Stack and fan on wide screens, swipe row on smaller screens, category selection and filtered link to results | Up to five distinct sample covers with confirmation times, monthly and move-in figures, and a link to each listing |
 | 3 | Statement | Can I trust it? | Words fill in as you read | As prototype |
 | 4 | How we check | How do you check? | Scroll-driven furnished building (three.js), four steps | `building3d.ts` drives the scene and `architecture.ts` builds the interior, local materials and geometry batches |
 | 5 | Window | What is it like inside? | Zoom into one lit window, into a room, with evidence pins | As prototype |
 | 6 | Areas | Where are rooms free, and how far from campus? | Campus chips, area rows, MapLibre map with approximate zones and moved dots | Counts come from the same sample listings search shows; map pins never mark a building |
 | 7 | Budget | What will it cost in total? | Live calculator: rent + bills + two months' advance | As prototype |
-| 8 | Feedback | Can I share what helped or got in my way? | A single writing space with local save, copy and delete | Private to this browser. Publish quotes only with consent. |
+| 8 | Voices | Did it work for people like me? | Story cards on a midnight panel: a photo of the place beside the quote, the person's initial and role, a dated "Moved in" chip; swipe or step | Real quotes only, each with written permission (`publishedVoices` in `voices.ts`). While that list is empty, production renders no section; development shows labelled samples. No star ratings or counts. |
 | 9 | Owners | How do I list? | Three steps and an example SMS exchange about availability | The CTA opens `/list`. The listing shows the owner's latest confirmation date. |
+| 9b | Pricing | What does it cost, and what do I get? | Two white "Free" plan cards (renters, owners), each with an example of its dated check chips, and one midnight **Owner Pro** card: "Coming soon", "Price announced at launch", four extras, a sample of how a boosted place shows (Sponsored beside the freshness chip), and "Tell me when it opens" | ADR 0008. No invented prices. The renter card's CTA is "Create a free account" (/signin) and the owner card's is "List your place free" |
 | 10 | FAQ | What do people ask first? | Topic filter, smooth open and close | Questions are the help page's FAQ, so both pages say the same thing; "Open help" links to `/help` |
 | 11 | Footer | Where next? | CTA, trust list, link columns, language switch | Every link goes to a real page; Terms, Privacy and Cookie links were dropped until those pages exist |
 
@@ -66,3 +67,23 @@ References reviewed for patterns only. [TripBooking](https://www.tripbooking.ai/
 - Use the existing display and Bangla type, surface, ink, accent and plaster tokens.
 - Follow the [original deck](../../../prototype/v4-blend.html) and the single-quote composition in the [inspiration notes](../INSPIRATION_NOTES.md). TripBooking's review section suggests placement only. Use a single labelled writing area with local actions until real reviews are available.
 - Support reduced motion, no scripts, empty notes, saved notes, blocked storage and clipboard failure. No personal details, invented quotes or review counts.
+
+## Voices references (13 Dec 2026)
+
+- [Alivio testimonial section, Illiyin Studio](https://dribbble.com/shots/27545886-Alivio-AI-Powered-Smart-Home-Platform-Testimonial-Section): pairs each quote with a photo of that person's home. We use the photo of the place they moved into.
+- [Makora Studio testimonials](https://dribbble.com/search/testimonial-section): a horizontal row of tall cards with arrows. We use a snap track with a dimmed next card and step buttons.
+- [PhishAI testimonials, Illiyin Studio](https://dribbble.com/shots/27530480-PhishAI-AI-Cybersecurity-Website-Testimonial-Section): dark studio ground with light cards. We use a midnight blend panel, not a spotlight glow.
+- [Testimonial section, Muhammad Talha](https://dribbble.com/shots/27783408-Testimonial-Section): a focused centre card with side cards quieter. We use the opacity of the cards that are not active.
+- An editorial quote-and-photo split, from the same search: one large quote and one photo per story.
+
+Rules kept: there are no invented quotes in production and no ratings or user counts. The date chip states the move-in month, not a review score.
+
+## Header (13 Dec 2026)
+
+The landing no longer has its own header. It renders the shared `SiteHeader` as a floating glass pill (`variant="float"`), with the same logo, links (Find a place, Saved places, Pricing, How we check, Help), language switch, "List your place" and Sign in as every other page and both dashboards.
+
+On the landing, the language switch submits the hero search to the other language, so choices not yet sent carry over.
+
+Pricing references:
+- [Pricing sections on Dribbble](https://dribbble.com/tags/pricing-section): two calm tiers with one emphasised tier.
+- [Pricing plans on Dribbble](https://dribbble.com/tags/pricing_plan): a "coming soon" ribbon on the emphasised tier.

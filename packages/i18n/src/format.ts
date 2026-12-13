@@ -36,15 +36,44 @@ export function formatShortDate(date: Date, locale: Locale): string {
   }).format(date);
 }
 
+/** The everyday Bangla word where ICU gives a formal one ("রাত্রি" reads as literary). */
+const bnDayPeriod: Record<string, string> = { রাত্রি: 'রাত' };
+
+/** "10:30 pm" / "রাত ১০:৩০": Bangla names the part of the day before the time, never "PM". */
+function formatTime(date: Date | number, locale: Locale, zone: string): string {
+  if (locale === 'en') {
+    return new Intl.DateTimeFormat(numberLocale.en, {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: zone,
+    }).format(date);
+  }
+  const parts = new Intl.DateTimeFormat(numberLocale.bn, {
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: 'h12',
+    dayPeriod: 'short',
+    timeZone: zone,
+  }).formatToParts(date);
+  const period = parts.find((part) => part.type === 'dayPeriod')?.value;
+  const time = parts
+    .filter((part) => part.type !== 'dayPeriod')
+    .map((part) => part.value)
+    .join('')
+    .trim();
+  return period ? `${bnDayPeriod[period] ?? period} ${time}` : time;
+}
+
 /** A wall-clock time from "HH:MM": "10:30 pm" / "রাত ১০:৩০". Not tied to a date or time zone. */
 export function formatClock(hhmm: string, locale: Locale): string {
   const [hours = 0, minutes = 0] = hhmm.split(':').map(Number);
-  return new Intl.DateTimeFormat(numberLocale[locale], {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-    timeZone: 'UTC',
-  }).format(Date.UTC(2000, 0, 1, hours, minutes));
+  return formatTime(Date.UTC(2000, 0, 1, hours, minutes), locale, 'UTC');
+}
+
+/** The time of `date` in Dhaka: "11:49 pm" / "রাত ১১:৪৯". */
+export function formatDhakaTime(date: Date, locale: Locale): string {
+  return formatTime(date, locale, timeZone);
 }
 
 /** A calendar date from "YYYY-MM-DD", read as a Dhaka date. */
@@ -52,10 +81,22 @@ export function formatDay(isoDate: string, locale: Locale): string {
   return formatShortDate(new Date(`${isoDate}T12:00:00+06:00`), locale);
 }
 
+/** A month from "YYYY-MM", read as a Dhaka date: "Nov 2026" / "নভে ২০২৬". */
+export function formatMonth(isoMonth: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(numberLocale[locale], {
+    month: 'short',
+    year: 'numeric',
+    timeZone,
+  }).format(new Date(`${isoMonth}-15T12:00:00+06:00`));
+}
+
 /** A countdown, minutes and two-digit seconds: "1:05" / "১:০৫". */
 export function formatDuration(totalSeconds: number, locale: Locale): string {
   const seconds = Math.max(0, Math.ceil(totalSeconds));
-  const two = new Intl.NumberFormat(numberLocale[locale], { minimumIntegerDigits: 2, useGrouping: false });
+  const two = new Intl.NumberFormat(numberLocale[locale], {
+    minimumIntegerDigits: 2,
+    useGrouping: false,
+  });
   return `${formatNumber(Math.floor(seconds / 60), locale)}:${two.format(seconds % 60)}`;
 }
 
@@ -66,7 +107,9 @@ export function toLatinDigits(text: string): string {
 
 /** Latin digits in a string shown in the page's language ("017" stays "017" in en, "০১৭" in bn). */
 export function localDigits(text: string, locale: Locale): string {
-  return locale === 'bn' ? text.replace(/[0-9]/g, (digit) => String.fromCharCode(0x09e6 + Number(digit))) : text;
+  return locale === 'bn'
+    ? text.replace(/[0-9]/g, (digit) => String.fromCharCode(0x09e6 + Number(digit)))
+    : text;
 }
 
 /** Fills {name} placeholders in a message. */

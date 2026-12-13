@@ -5,14 +5,17 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  Maximize2,
   Flag,
   History,
   ListChecks,
+  Maximize2,
   Search,
+  ShieldAlert,
   X,
 } from 'lucide-react';
 import { formatNumber } from '@renthome/i18n/format';
+import { cn } from '@renthome/ui/cn';
+import { KpiRow } from './kpi';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import { Checks, Cover, primary, secondary, Shell, type Unit } from './shared';
 import type { WorkspaceProps } from './workspace-page';
@@ -73,6 +76,16 @@ export function Reviewer(props: Props) {
       .includes(query.trim().normalize().toLowerCase()),
   );
   const current = results.find((r) => r.id === selected) ?? results[0];
+  const missingPermission = queue.filter(
+    (r) => !r.checks.some((c) => c.kind === 'owner_permission' && c.date),
+  );
+  const number = (n: number) => formatNumber(n, props.locale);
+  const switchTab = (id: Tab) => {
+    setTab(id);
+    search('');
+    select(undefined);
+    setSaved(undefined);
+  };
   const decision = items.find((d) => d.id === current?.id);
   function close() {
     select(undefined);
@@ -89,30 +102,68 @@ export function Reviewer(props: Props) {
       role="admin"
       active={tab}
       memory={memory}
-      select={(id) => {
-        setTab(id);
-        search('');
-        select(undefined);
-        setSaved(undefined);
-      }}
+      select={switchTab}
       nav={[
         { id: 'queue', icon: ListChecks, label: t.queue, count: queue.length },
         { id: 'reports', icon: Flag, label: t.reports, count: flagged.length },
         { id: 'history', icon: History, label: t.history, count: items.length },
       ]}
     >
+      <KpiRow
+        label={t.summary}
+        items={[
+          {
+            id: 'queue',
+            icon: ListChecks,
+            label: t.kpiQueue,
+            value: number(queue.length),
+            hint: t.kpiQueueHint,
+            tone: 'sky',
+            selected: tab === 'queue',
+            onSelect: () => switchTab('queue'),
+          },
+          {
+            id: 'reports',
+            icon: Flag,
+            label: t.kpiReports,
+            value: number(flagged.length),
+            hint: t.kpiReportsHint,
+            tone: 'blush',
+            selected: tab === 'reports',
+            onSelect: () => switchTab('reports'),
+          },
+          {
+            id: 'decided',
+            icon: History,
+            label: t.kpiDecided,
+            value: number(items.length),
+            hint: t.kpiDecidedHint,
+            tone: 'mint',
+            selected: tab === 'history',
+            onSelect: () => switchTab('history'),
+          },
+          {
+            id: 'blocked',
+            icon: ShieldAlert,
+            label: t.kpiBlocked,
+            value: number(missingPermission.length),
+            hint: t.kpiBlockedHint,
+            tone: 'amber',
+          },
+        ]}
+      />
       {saved && (
-        <p role="status" className="mb-4 rounded-sm bg-tint-mint p-3 text-navy">
+        <p role="status" className="mb-4 rounded-sm bg-tint-mint p-3 text-fresh-ink">
           {t.saved} · {rows.find((r) => r.id === saved.id)?.name}
         </p>
       )}
-      <div className="grid items-start gap-6 border-t border-line-strong pt-5 md:grid-cols-[minmax(14rem,32%)_1fr] xl:gap-10">
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(15rem,32%)_1fr] xl:gap-8">
         <div
           tabIndex={-1}
           ref={listRef}
           className={selected && current ? 'hidden outline-none md:block' : 'outline-none'}
         >
-          <div className="mb-4 flex items-center gap-2 rounded-sm border border-line-strong bg-surface px-3 focus-within:border-navy">
+          <div className="mb-3 flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 shadow-rest focus-within:border-navy">
             <Search size={18} aria-hidden="true" className="shrink-0 text-muted" />
             <input
               ref={attachSearch}
@@ -141,31 +192,45 @@ export function Reviewer(props: Props) {
               {query ? t.noMatches : tab === 'history' ? t.noHistory : t.noCases}
             </p>
           )}
-          {results.map((row) => {
-            const record = items.find((d) => d.id === row.id);
-            return (
-              <button
-                type="button"
-                key={row.id}
-                aria-current={row === current ? 'true' : undefined}
-                onClick={() => {
-                  select(row.id);
-                  setSaved(undefined);
-                  requestAnimationFrame(() => detailRef.current?.focus());
-                }}
-                className="group flex w-full items-center gap-3 border-b border-line-strong px-2 py-4 text-left hover:bg-surface md:aria-current:rounded-sm md:aria-current:border-transparent md:aria-current:bg-tint-sky"
-              >
-                <Cover row={row} className="size-16 md:size-12 xl:size-16" />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{row.name}</span>
-                  <span className="mt-1 block text-sm text-navy">
-                    {record ? t.outcome[record.action] : (reports[row.id] ?? row.amount)}
+          <div className="grid gap-2">
+            {results.map((row) => {
+              const record = items.find((d) => d.id === row.id);
+              const report = reports[row.id];
+              return (
+                <button
+                  type="button"
+                  key={row.id}
+                  aria-current={row === current ? 'true' : undefined}
+                  onClick={() => {
+                    select(row.id);
+                    setSaved(undefined);
+                    requestAnimationFrame(() => detailRef.current?.focus());
+                  }}
+                  className="group flex w-full items-center gap-3 rounded-md border border-line bg-surface p-3 text-left shadow-rest hover:border-line-strong md:aria-current:border-navy md:aria-current:bg-tint-sky"
+                >
+                  <Cover row={row} className="size-16 md:size-12 xl:size-16" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{row.name}</span>
+                    <span
+                      className={cn(
+                        'mt-1.5 inline-flex max-w-full rounded-full px-2.5 py-0.5 text-xs font-medium',
+                        record
+                          ? 'bg-tint-mint text-fresh-ink'
+                          : report
+                            ? 'bg-accent-soft text-accent'
+                            : 'bg-subtle text-navy tabular-nums',
+                      )}
+                    >
+                      <span className="truncate">
+                        {record ? t.outcome[record.action] : (report ?? row.amount)}
+                      </span>
+                    </span>
                   </span>
-                </span>
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-            );
-          })}
+                  <ChevronRight size={16} aria-hidden="true" className="text-muted" />
+                </button>
+              );
+            })}
+          </div>
         </div>
         {current && (
           <div
@@ -225,7 +290,7 @@ function Evidence({
     decide({ action, id: row.id, reason: reason.trim(), at: Date.now() });
   }
   return (
-    <article className="motion-safe:animate-fade-in">
+    <article className="rounded-lg border border-line bg-surface p-4 shadow-rest motion-safe:animate-fade-in sm:p-6">
       <header className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-2xl tracking-tight lg:text-3xl">{row.name}</h2>
@@ -234,12 +299,12 @@ function Evidence({
           </p>
         </div>
         <div className="sm:text-right">
-          <p className="text-xl font-medium tabular-nums">{row.amount}</p>
+          <p className="text-2xl font-medium text-navy tabular-nums">{row.amount}</p>
           <p className="text-sm text-muted">{t.month}</p>
         </div>
       </header>
       {report && (
-        <p className="mb-3 bg-warn-bg p-3 text-warn-ink">
+        <p className="mb-3 rounded-sm bg-accent-soft p-3 font-medium text-accent">
           {t.report} · {report}
         </p>
       )}
@@ -338,12 +403,12 @@ function Evidence({
       </div>
       <div className="grid gap-5 xl:grid-cols-2 xl:gap-8">
         <section>
-          <h3 className="font-medium">{t.details}</h3>
+          <h3 className="mb-1 font-medium text-navy">{t.details}</h3>
           <Checks row={row} pending={t.pending} />
         </section>
         {decision ? (
-          <div className="border-t border-line-strong pt-3">
-            <h3 className="font-medium">{t.outcome[decision.action]}</h3>
+          <div className="rounded-md bg-tint-mint p-4 sm:p-5">
+            <h3 className="font-medium text-fresh-ink">{t.outcome[decision.action]}</h3>
             <p className="mt-1 text-sm text-muted">
               {new Intl.DateTimeFormat(locale, {
                 dateStyle: 'medium',
@@ -354,8 +419,11 @@ function Evidence({
             <p className="mt-3 wrap-anywhere whitespace-pre-wrap">{decision.reason}</p>
           </div>
         ) : (
-          <div>
-            {blocked && <p className="mb-3 text-sm text-accent">{t.blocked}</p>}
+          <div className="rounded-md bg-tint-sky p-4 sm:p-5">
+            <h3 className="mb-3 font-medium text-navy">{t.decision}</h3>
+            {blocked && (
+              <p className="mb-3 rounded-sm bg-warn-bg p-3 text-sm text-warn-ink">{t.blocked}</p>
+            )}
             <label htmlFor="reason" className="block font-medium">
               {report ? t.reportReason : t.reason}
             </label>
@@ -385,14 +453,14 @@ function Evidence({
               <button
                 type="button"
                 disabled={blocked}
-                className={primary}
+                className={cn(primary, 'max-sm:flex-1')}
                 onClick={() => submit(report ? 'dismiss' : 'approve')}
               >
                 {report ? t.dismiss : t.approve}
               </button>
               <button
                 type="button"
-                className={secondary}
+                className={cn(secondary, 'max-sm:flex-1')}
                 onClick={() => submit(report ? 'hide' : 'revise')}
               >
                 {report ? t.hide : t.revise}

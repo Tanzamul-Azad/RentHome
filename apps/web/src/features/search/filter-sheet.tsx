@@ -43,14 +43,17 @@ export interface FilterSheetProps {
   budgets: SheetOption[];
   features: SheetOption[];
   text: SheetText;
+  /** Extra classes for the button, which sits in the search bar from 768 px. */
+  className?: string;
 }
 
 /**
- * Phone filters: a button now, and a bottom sheet (loaded on first open, or when the phone is idle)
- * that counts matches as you choose, then navigates once on "Show N places".
+ * Every filter in one place: a button now, and a sheet (loaded on first open, or when a phone is
+ * idle) that counts matches as you choose, then navigates once on "Show N places". It rises from
+ * the bottom on phones and slides in from the right from 768 px.
  */
 export function FilterSheet(props: FilterSheetProps) {
-  const { locale, initial, text } = props;
+  const { locale, initial, text, className } = props;
   const trigger = useRef<HTMLButtonElement>(null);
   // Each open mounts the sheet afresh, starting from the filters in the address.
   const [opened, setOpened] = useState(0);
@@ -80,7 +83,7 @@ export function FilterSheet(props: FilterSheetProps) {
         type="button"
         onClick={() => setOpened((n) => n + 1)}
         aria-haspopup="dialog"
-        className={cn(chipBase, chipState(active > 0), 'h-11 md:hidden')}
+        className={cn(chipBase, chipState(active > 0), 'h-11', className)}
       >
         <SlidersHorizontal aria-hidden="true" className="size-4" strokeWidth={1.75} />
         {text.open}

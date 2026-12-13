@@ -4,6 +4,7 @@
     "skip": "Skip to content",
     "saved": "Saved places",
     "find": "Find a place",
+    "pricing": "Pricing",
     "list": "List your place",
     "safety": "How we check",
     "help": "Help",
@@ -732,6 +733,78 @@
       "hide": "Listing suspended",
       "dismiss": "Report dismissed"
     },
-    "reportReason": "Reason for your decision"
+    "reportReason": "Reason for your decision",
+    "summary": "At a glance",
+    "kpiLive": "Showing to renters",
+    "kpiLiveHint": "Confirmed in the last 48 hours",
+    "kpiHidden": "Need your answer",
+    "kpiHiddenHint": "Hidden until you confirm",
+    "kpiQuestions": "Open questions",
+    "kpiQuestionsHint": "Renters waiting for a reply",
+    "kpiRent": "Monthly totals on show",
+    "kpiRentHint": "Places renters can see now",
+    "hoursLeft": "{n} h left to confirm",
+    "overdue": "Confirmation overdue",
+    "checksDone": "{n} of {total} checks",
+    "questionsPanel": "Latest questions",
+    "seeAll": "See all",
+    "checksPanel": "Checks per place",
+    "kpiQueue": "Waiting for review",
+    "kpiQueueHint": "New listings and edits",
+    "kpiReports": "Open reports",
+    "kpiReportsHint": "Sent by renters",
+    "kpiDecided": "Decided here",
+    "kpiDecidedHint": "Saved in this browser",
+    "kpiBlocked": "Missing owner permission",
+    "kpiBlockedHint": "Cannot be approved yet",
+    "decision": "Your decision",
+    "pageLede": "Renters see a place only while you keep it confirmed. Start with what needs you.",
+    "guideTitle": "Get your places seen",
+    "guideProgress": "{n} of {total} done",
+    "guideHide": "Hide guide",
+    "guideShow": "Setup guide · {n} of {total}",
+    "how": ["You list it", "We check it", "You confirm every 48 h"],
+    "steps": {
+      "add": {
+        "title": "Add your first place",
+        "body": "Photos, the full monthly cost and who can stay. It takes about ten minutes.",
+        "go": "Add a place"
+      },
+      "permission": {
+        "title": "Show you may rent it out",
+        "body": "Send the owner's permission or your agreement. Only our reviewers see it, never renters.",
+        "go": "Open checks"
+      },
+      "visit": {
+        "title": "Let us visit once",
+        "body": "A team member checks the place in person. The visit date shows on your listing.",
+        "go": "Open checks"
+      },
+      "confirm": {
+        "title": "Confirm it is still vacant",
+        "body": "Renters see a place only for 48 hours after you confirm. Tap Still vacant, or reply YES to our SMS.",
+        "go": "Confirm now"
+      },
+      "reply": {
+        "title": "Answer renters' questions",
+        "body": "Quick answers keep renters interested and earn trust.",
+        "go": "Open questions"
+      }
+    },
+    "stepDone": "Done",
+    "needsYou": "Needs you now",
+    "allPlaces": "All your places",
+    "proLabel": "Owner Pro",
+    "soon": "Coming soon",
+    "proTitle": "More renters, less chasing",
+    "proPerks": [
+      "Boost a place to the top of its area",
+      "A printed To-Let board with a QR code",
+      "Fair-rent guide for your area",
+      "Tools for several places and mess"
+    ],
+    "proNote": "Boosted places are always labelled Sponsored and still need a fresh confirmation.",
+    "proNotify": "Tell me when it opens",
+    "proNotified": "We will tell you here when it opens"
   }
 }

@@ -73,12 +73,13 @@ export default function FilterSheetDialog({
       onClick={(event) => event.target === event.currentTarget && close()}
       className={cn(
         styles.modal,
-        'mt-auto w-full max-w-none overflow-hidden rounded-t-lg bg-surface text-ink shadow-float md:hidden',
-        'transition-transform duration-320 ease-soft starting:open:translate-y-full',
+        'mt-auto w-full max-w-none overflow-hidden rounded-t-lg bg-surface text-ink shadow-float',
+        'md:my-0 md:mr-0 md:ml-auto md:h-dvh md:max-h-none md:w-[26rem] md:rounded-none md:rounded-l-lg',
+        'transition-transform duration-320 ease-soft starting:open:translate-y-full md:starting:open:translate-x-full md:starting:open:translate-y-0',
         'backdrop:bg-ink/40 backdrop:transition-opacity backdrop:duration-200 starting:open:backdrop:opacity-0',
       )}
     >
-      <form onSubmit={show} className="flex max-h-[85dvh] flex-col">
+      <form onSubmit={show} className="flex max-h-[85dvh] flex-col md:h-full md:max-h-none">
         <header className="flex items-center justify-between border-b border-line py-1.5 pr-2 pl-4">
           <h2 id={titleId} className="text-lg font-medium">
             {text.open}
@@ -184,7 +185,7 @@ export default function FilterSheetDialog({
 function Group({ legend, children }: { legend: string; children: ReactNode }) {
   return (
     <fieldset className="mt-5">
-      <legend className="text-sm text-muted">{legend}</legend>
+      <legend className="text-sm font-medium">{legend}</legend>
       <div className="mt-2.5 flex flex-wrap gap-2">{children}</div>
     </fieldset>
   );

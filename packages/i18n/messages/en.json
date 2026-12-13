@@ -147,8 +147,8 @@
     "menOnly": "Men only",
     "availableBy": "Move in by",
     "byDate": "Available by {date}",
-    "applyDate": "Apply date",
-    "clearDate": "Clear date"
+    "applied": "Filters on",
+    "removeFilter": "Remove {filter}"
   },
   "listing": {
     "category": {

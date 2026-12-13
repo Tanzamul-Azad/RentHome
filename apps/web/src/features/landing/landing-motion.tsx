@@ -2,7 +2,7 @@
 
 import type { gsap as GsapType } from 'gsap';
 import { useEffect } from 'react';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
+import { fill, formatDhakaTime, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LandingMap, MapText } from './landing-map';
@@ -159,14 +159,8 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
 
     // The dateline shows the real time in Dhaka
     const clock = byId('dhakaNow');
-    const clockFormat = new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
-      timeZone: 'Asia/Dhaka',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
     const tick = () => {
-      if (clock) clock.textContent = clockFormat.format(new Date());
+      if (clock) clock.textContent = formatDhakaTime(new Date(), locale);
     };
     tick();
     const clockTimer = setInterval(tick, 30_000);
@@ -689,7 +683,6 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
                 1.2,
               )
               .from('.dl-rule', { scaleX: 0, duration: 1.1, ease: 'expo.inOut' }, 1.3)
-              .from('.nav .wrap', { opacity: 0, duration: 0.8 }, 0.9)
               .from('.hero .search', { y: 20, opacity: 0, duration: 0.9, ease: 'power4.out' }, 1.3);
           }
           gsap

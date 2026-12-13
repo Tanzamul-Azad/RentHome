@@ -157,3 +157,20 @@ test('the Bangla results page has no accessibility problems', async ({ page }) =
   await expect(results(page).first()).toBeVisible();
   await expectNoAxeViolations(page);
 });
+
+test('on desktop, filters set in the sheet show as chips that remove one at a time', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Phones list filters inside the sheet');
+  await page.goto('/en/search?by=2099-12-31&has=lift,wifi&area=rampura');
+  const applied = page.getByRole('list', { name: 'Filters on' });
+  await expect(applied.getByRole('link', { name: /^Remove / })).toHaveCount(3);
+  await applied.getByRole('link', { name: 'Remove Lift' }).click();
+  await expect(page).not.toHaveURL(/lift/);
+  expect(new URL(page.url()).searchParams.get('has')).toBe('wifi');
+  await applied.getByRole('link', { name: 'Clear all' }).click();
+  await expect(page).not.toHaveURL(/area=|by=|has=/);
+  await expect(applied).toHaveCount(0);
+  await expectNoAxeViolations(page);
+});

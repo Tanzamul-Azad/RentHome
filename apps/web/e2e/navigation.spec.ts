@@ -90,9 +90,14 @@ test('saving the main listing survives sign-in and keeps its shortlist return li
     .click();
   await page.getByLabel('Mobile number').fill(mockAccounts.phone);
   await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
+  // The heart fills at once; reload only after the server has stored the save.
+  const stored = page.waitForResponse(
+    (response) => response.url().includes('/me/saved/') && response.request().method() === 'PUT',
+  );
   await page.getByRole('textbox', { name: '6-digit code' }).pressSequentially(mockAccounts.code);
   await expect(page).toHaveURL(listing);
   await expect(mainHeart).toHaveAttribute('aria-pressed', 'true');
+  expect((await stored).ok()).toBe(true);
   await expect(page.getByRole('main').getByRole('link', { name: 'Saved places' })).toHaveAttribute(
     'href',
     '/en/me/saved',
