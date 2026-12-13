@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 12 Dec 2026. Update this file at the end of every working session.
+Last updated: 13 Dec 2026. Update this file at the end of every working session.
 
 ## Where we are
 
@@ -37,7 +37,17 @@ Last updated: 12 Dec 2026. Update this file at the end of every working session.
   - Phone pass: compact band and cards, full-width actions; dialog actions stay pinned to the bottom of tall sheets. The phone filter sheet now loads on first open.
   - Tests: Vitest for fixtures, matching, paging, sentences, why-it-matches and saving; Playwright with axe for paging, unknown costs, save and Undo, sign-in return, alerts and the phone sheet, at desktop and phone sizes. All pass.
   - Production build: search initial JS 168.6 KB gzip (budget 170). Throttled phone (4G, CPU ×4): LCP 1.8 s (en and bn), CLS ≤ 0.004. Card photos are AVIF at quality 60 and only the first is high priority.
-- **Backend:** planned in Django (ADR 0005); `apps/api` holds the module READMEs only.
+- **Web launch basics (13 Dec 2026):** favicon (`favicon.ico`, SVG icon), Apple touch icon and an install manifest with normal and maskable icons, all from one house mark in the brand navy and maroon. The landing's LCP is 2.0 s on a throttled phone (en and bn), now that the hero poster is a local image.
+- **CI (13 Dec 2026):** `.github/workflows/ci.yml` runs on every pull request and on `main`:
+  - web: lint, typecheck, unit tests, then a production build with the mock API and every Playwright journey (91 pass, 7 skipped on purpose: dev-only previews and one-size checks);
+  - API: ruff, mypy `--strict`, missing-migration check, OpenAPI validation and pytest, in the same Docker image as local development.
+- **Backend (`apps/api`, 13 Dec 2026):** Django 5.2 LTS + DRF on PostGIS, run with `docker compose -f infra/docker/compose.yaml up` (API on http://localhost:8000). See `apps/api/README.md`.
+  - Shared: settings per environment from environment variables, RFC 9457 problem+json errors with the codes the web already handles (404, 405, validation fields, 429 `retryAfter`, 500 with a reference and no internals), `/v1/health`, in-process domain events, OpenAPI at `/schema/`, Django Admin at `/admin/`.
+  - Modules built: `geo` (the pilot areas and blocks, `GET /v1/areas`), `inventory` (listings with independent review and availability states, photos, a private exact location that never leaves the module), `verification` (dated checks for evidence chips), `discovery` (the `discoverable_units` projection and `GET /v1/listings`).
+  - Search reads only the projection, which holds allowlisted fields of approved, available, photographed places and is rewritten in the same transaction as each change. A place leaves search when its last confirmation is older than 14 days (`LISTING_CONFIRM_WINDOW_DAYS`, interim until the availability module).
+  - Filters, budget lower bounds (`hiddenByUnknown`), sorting and paging behave exactly like the web's fixture search: with the sample data both give 57 places, and 23 plus 9 hidden for a ৳7,000 budget.
+  - Sample data: `python manage.py seed_sample` loads `apps/api/seed/sample-listings.json`, which a web unit test exports from the contracts fixtures and keeps in step. It refuses to run with `DEBUG` off unless told.
+  - Checks: 23 pytest tests, ruff, mypy `--strict`, `makemigrations --check`, `spectacular --validate --fail-on-warn` and `check --deploy` all pass.
 
 - **Visual uplift (11 Dec 2026):**
   - English is the default language (ADR 0006).
@@ -103,17 +113,71 @@ Last updated: 12 Dec 2026. Update this file at the end of every working session.
 - Both workspaces use separate browser storage for the demo. Actions do not change public search, publish listings, send enquiries or process real reports. Blocked writes fall back to temporary state. References and scope are in [workspaces](design/pages/workspaces.md).
 - Verification passed for web lint, web/contracts/i18n type checks, production build (167 outputs), 51 web unit tests, 8 formatter tests and 90 Playwright tests with 4 device-specific skips. Checked seven routes in both languages at 390, 768, 1024 and 1440 px plus a 360 px Bengali pass with axe. No page overflow or WCAG 2.1 A/AA axe findings on those 360 px views. Production HTML-linked initial scripts in KiB gzip excluding noModule measured 160.15 About, 154.64 Safety, 159.04 Help, 161.60 List, 168.77 listing detail and 166.52 Host. Physical device checks remain open.
 
+## Review fixes · 13 December 2026
+
+- The landing search starts neutral: any budget and anyone. It used to send a first search as "Women only, up to ৳7,000" because the prototype's display values had become real defaults. Its hidden legend now asks the renter "What are you looking for?" instead of the lister's question.
+- Bangla times name the part of the day before the time ("রাত ১১:৪৯", "সকাল ৮:০০") instead of "PM". This applies to the hero clock and the gate times on listing details (`formatDhakaTime` and `formatClock` in `packages/i18n`).
+- Two map tests failed because the mock API's service worker fetched the map host itself, so Playwright never blocked it. These tests now run with service workers blocked. A new test covers tiles that never arrive. The map component itself was already correct.
+- Lint, type checks, the production build (167 outputs), 51 web and 9 formatter unit tests passed. The full Playwright run passed 90 tests with 4 device-specific skips, and the two new map cases passed on desktop and phone. Checked the landing in bn and en, and search, detail and host at desktop size and at 375 px, in the production build.
+
+## White page, voices and dashboards · 13 December 2026
+
+**Founder review:**
+- the search filters were scattered and looked the same;
+- the app pages were beige, while the brand is maroon, navy and white;
+- different kinds of information sat as plain text on one ground.
+
+**Palette (ADR 0007)**
+- The page is now white everywhere, as on the landing. The tints are cooler.
+- Each kind of information sits on its own ground: tint, midnight panel or bordered card.
+
+**Search filters**, in three levels:
+1. Type tabs, with sort apart on the right.
+2. A search bar (Area | Budget | Who can stay) and one Filters drawer, which is a bottom sheet on phones.
+3. Applied filters as removable chips, with "Clear all".
+
+**Landing voices**
+- The private feedback form became a story section on a midnight panel.
+- Each story has a photo of the place, the quote, the person's initial and a dated "Moved in" chip.
+- Production renders it only once real, permitted quotes are added to `publishedVoices`; until then it shows nothing. Development shows labelled samples. A unit test guards this.
+
+**Owner dashboard**
+- KPI tiles: showing (mint), needs your answer (blush), open questions (sky) and monthly totals on show (midnight).
+- An overdue card, a segmented filter, and unit cards with a status chip and a 48-hour freshness bar.
+- At xl, a side panel with the latest questions and the checks per place.
+
+**Reviewer desk**
+- KPI tiles: queue (sky), reports (blush), decided (mint) and missing owner permission (amber).
+- Queue cards with a status chip, evidence on a white card and the decision on a sky panel.
+
+**Phone pass** (phone-expert subagent)
+- Compact 2×2 KPI tiles, with workspace tabs as a bottom bar.
+- A scrolling segmented filter and a small urgent card.
+- Removable filter chips on phones.
+- Shorter voices cards at 360 wide.
+
+**Checks**
+- lint, typecheck and unit tests (web 53, i18n 10) pass.
+- Playwright: 93 passed, 5 skipped (device-only tests).
+- The production build passes, 167 pages.
+- Initial JS (gzip): landing 166.8 KB, search 169.4 KB, listing 168.3 KB, host 169.3 KB, list 161.1 KB. All are within 170 KB, but search and host are close.
+- Looked at 390 and 1440 in en and bn; the subagent checked 360, 390 and 768.
+- Not run: Lighthouse, and a 1024 visual pass.
+- The landing owner step cards scroll sideways at 390 and 768 with no edge cue; this is not addressed yet.
+
 ## Next steps, in order
 
 The detailed plan for every page not built yet, and for the shared buttons, forms, pagination, back-and-forth and retry rules, is [design/PAGES_PLAN.md](design/PAGES_PLAN.md). Phase A is approved and under way: pages 1 (sign in and sign up) and 2 (search results: pagination, save, alerts) are built; page 3 (listing detail) has return navigation, jump links and save. Sharing and a demo report are now available. Live reporting needs the backend and a staff queue.
 
-1. Run Lighthouse and check first paint and scrolling on a mid-range Android phone with live fonts, map tiles and video. Lighthouse is not installed locally.
-2. Scaffold `apps/api` in Django (identity, geo, inventory first) and the `infra/docker` compose file. Then replace the fixtures with the API, set `usingSampleData` to false in `apps/web/src/features/search/data.ts`, connect sign-in to django-allauth (SMS gateway, Google and Facebook apps, email sender, Turnstile) and save list-flow drafts to the API.
-3. Add CI (`.github/workflows`): lint, typecheck and test are already wired through Turborepo.
-4. Before launch:
+1. Connect search to the API: the web's search data (`apps/web/src/features/search/data.ts`) calls `GET /v1/listings` (and the filter counts the sheet shows), `usingSampleData` becomes false when an API URL is set, and Next proxies `/api` to Django so cookies stay same-origin. Browser tests then run against the API with the seeded sample data.
+2. Identity: accounts and sessions with django-allauth (phone with SMS code, email, Google, Facebook), the session endpoint the web already calls (`/v1/auth/session`), throttles. Needs from the founder: an SMS gateway account, Google and Facebook apps, an email sender and a Cloudflare Turnstile key. Add the idempotency-key store and `expectedVersion` checks with these first writes.
+3. Saved places and alerts on the API (`/v1/me/saved`, `/v1/me/alerts`, shapes already in `packages/contracts/src/me.ts`), then listing detail (`/v1/listings/{id}`) with lister details from identity, then list-flow drafts and the availability module (reconfirm reminders, one-tap SMS links) with Celery and Redis.
+4. Hosting and a production image: pick the provider and region, then add the production Docker stage (gunicorn, static files), managed PostGIS with backups, and deploy from CI.
+5. Run Lighthouse and check first paint and scrolling on a mid-range Android phone with live fonts, map tiles and video. Lighthouse is not installed locally.
+6. Before launch:
    - self-host General Sans (it loads from the Fontshare CDN today) and the landing's Poly Haven textures (hotlinked today);
-   - add Terms, Privacy and Cookie pages, then link them from the footers;
-   - add a favicon and app icons.
+   - Terms, Privacy and Cookie pages with text from counsel, linked from the footers;
+   - decide HSTS preload for the production domain (silenced in `config/settings/prod.py` until then).
 
 ## Open questions for the founder
 

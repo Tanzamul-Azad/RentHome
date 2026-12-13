@@ -1,0 +1,29 @@
+"""Domain events between modules, delivered in-process inside the caller's transaction.
+
+A module publishes facts about its own data ("listing changed"); others subscribe in their
+AppConfig.ready. Handlers run synchronously, so a projection updated by a handler commits or rolls
+back with the change.
+Events for slow or external work (SMS, email) will go through the transactional outbox and Celery.
+"""
+
+from collections import defaultdict
+from collections.abc import Callable
+
+Handler = Callable[[str], None]
+
+_handlers: defaultdict[str, list[Handler]] = defaultdict(list)
+
+
+def subscribe(event: str, handler: Handler) -> None:
+    if handler not in _handlers[event]:
+        _handlers[event].append(handler)
+
+
+def publish(event: str, subject: str) -> None:
+    """`subject` is the public id of the thing that changed; handlers re-read what they need."""
+    for handler in _handlers[event]:
+        handler(subject)
+
+
+LISTING_CHANGED = "inventory.listing_changed"
+CHECKS_CHANGED = "verification.checks_changed"

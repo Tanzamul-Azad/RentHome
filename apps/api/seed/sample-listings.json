@@ -1,0 +1,2667 @@
+{
+  "generatedAt": "2026-12-11T06:00:00.000Z",
+  "listings": [
+    {
+      "id": "s-101",
+      "category": "seat",
+      "block": "east-rampura",
+      "gender": "female",
+      "rent": 5500,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 600,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 12,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-11T04:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-07T06:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-07T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-102",
+      "category": "room",
+      "block": "west-rampura",
+      "gender": "any",
+      "rent": 8500,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 1200,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 25,
+        "to": "gulshan1"
+      },
+      "features": [
+        "ips",
+        "lift",
+        "gas_line"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-11T01:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-02T06:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-05T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-16",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        }
+      ]
+    },
+    {
+      "id": "s-103",
+      "category": "mess",
+      "block": "ulon",
+      "gender": "male",
+      "rent": 4300,
+      "serviceCharge": 0,
+      "utilitiesEstimate": 400,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 18,
+        "to": "ewu"
+      },
+      "features": [
+        "meals",
+        "gas_line"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-10T21:00:00.000Z",
+      "checks": [
+        {
+          "kind": "site_visit",
+          "at": "2026-12-08T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-104",
+      "category": "seat",
+      "block": "banasree-c",
+      "gender": "female",
+      "rent": 6000,
+      "serviceCharge": 500,
+      "utilitiesEstimate": null,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 15,
+        "to": "ewu"
+      },
+      "features": [
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-10T10:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-06T06:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-06T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-21",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-105",
+      "category": "room",
+      "block": "banasree-f",
+      "gender": "any",
+      "rent": 9200,
+      "serviceCharge": 1000,
+      "utilitiesEstimate": 1500,
+      "advanceMonths": null,
+      "commute": {
+        "minutes": 35,
+        "to": "motijheel"
+      },
+      "features": [
+        "lift",
+        "ips",
+        "gas_line"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-10T00:00:00.000Z",
+      "checks": [
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-09T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        }
+      ]
+    },
+    {
+      "id": "s-106",
+      "category": "seat",
+      "block": "aftabnagar",
+      "gender": "female",
+      "rent": 6500,
+      "serviceCharge": 0,
+      "utilitiesEstimate": 500,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 6,
+        "to": "ewu"
+      },
+      "features": [
+        "meals",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-11T05:00:00.000Z",
+      "checks": [
+        {
+          "kind": "site_visit",
+          "at": "2026-12-10T06:00:00.000Z"
+        },
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-03T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        }
+      ]
+    },
+    {
+      "id": "s-107",
+      "category": "mess",
+      "block": "east-rampura",
+      "gender": "female",
+      "rent": 4800,
+      "serviceCharge": 300,
+      "utilitiesEstimate": 350,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 14,
+        "to": "ewu"
+      },
+      "features": [
+        "meals",
+        "gas_line"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-09T06:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-01T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        }
+      ]
+    },
+    {
+      "id": "s-108",
+      "category": "flat",
+      "block": "banasree-c",
+      "gender": "any",
+      "rent": 18000,
+      "serviceCharge": 2000,
+      "utilitiesEstimate": 2500,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 40,
+        "to": "motijheel"
+      },
+      "features": [
+        "lift",
+        "gas_line",
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-08T20:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-29T06:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-11-30T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-31",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-109",
+      "category": "room",
+      "block": "aftabnagar",
+      "gender": "male",
+      "rent": 7800,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 900,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 8,
+        "to": "ewu"
+      },
+      "features": [
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-10T18:00:00.000Z",
+      "checks": [
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-08T06:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-08T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-13",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        }
+      ]
+    },
+    {
+      "id": "s-110",
+      "category": "mess",
+      "block": "east-rampura",
+      "gender": "female",
+      "rent": 3700,
+      "serviceCharge": 300,
+      "utilitiesEstimate": 1400,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 20,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-09T17:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-08T17:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-08T08:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-05T20:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-111",
+      "category": "seat",
+      "block": "west-rampura",
+      "gender": "male",
+      "rent": 6500,
+      "serviceCharge": 300,
+      "utilitiesEstimate": null,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 15,
+        "to": "ewu"
+      },
+      "features": [
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-09T20:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-05T12:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-06T00:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-112",
+      "category": "flat",
+      "block": "ulon",
+      "gender": "any",
+      "rent": 21300,
+      "serviceCharge": 2000,
+      "utilitiesEstimate": null,
+      "advanceMonths": 3,
+      "commute": {
+        "minutes": 30,
+        "to": "gulshan1"
+      },
+      "features": [
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-10T00:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-05T04:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-113",
+      "category": "mess",
+      "block": "banasree-c",
+      "gender": "female",
+      "rent": 3500,
+      "serviceCharge": 0,
+      "utilitiesEstimate": 1000,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 17,
+        "to": "ewu"
+      },
+      "features": [
+        "lift",
+        "meals"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-11-30T20:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-29T06:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-11-30T00:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-114",
+      "category": "seat",
+      "block": "banasree-f",
+      "gender": "female",
+      "rent": 4700,
+      "serviceCharge": null,
+      "utilitiesEstimate": 1000,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 25,
+        "to": "gulshan1"
+      },
+      "features": [
+        "lift",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-08T04:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-05T14:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-05T06:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-04T20:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-115",
+      "category": "mess",
+      "block": "aftabnagar",
+      "gender": "female",
+      "rent": 5000,
+      "serviceCharge": 300,
+      "utilitiesEstimate": 1500,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 10,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "meals",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-07T19:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-03T00:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-116",
+      "category": "seat",
+      "block": "east-rampura",
+      "gender": "female",
+      "rent": 5400,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 800,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 22,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-06T01:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-02T07:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-02T01:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-02T00:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-02T20:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-117",
+      "category": "room",
+      "block": "west-rampura",
+      "gender": "female",
+      "rent": 10000,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 1400,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 15,
+        "to": "ewu"
+      },
+      "features": [
+        "lift"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-04T04:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-30T17:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-03T12:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-02T10:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-118",
+      "category": "room",
+      "block": "ulon",
+      "gender": "any",
+      "rent": 12400,
+      "serviceCharge": 0,
+      "utilitiesEstimate": null,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 18,
+        "to": "ewu"
+      },
+      "features": [
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-11-29T23:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-29T10:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-119",
+      "category": "flat",
+      "block": "banasree-c",
+      "gender": "female",
+      "rent": 18900,
+      "serviceCharge": null,
+      "utilitiesEstimate": 2300,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 30,
+        "to": "gulshan1"
+      },
+      "features": [
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-04T20:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-30T01:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-01T14:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-11-30T22:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-120",
+      "category": "room",
+      "block": "banasree-f",
+      "gender": "female",
+      "rent": 10100,
+      "serviceCharge": 300,
+      "utilitiesEstimate": null,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 26,
+        "to": "ewu"
+      },
+      "features": [
+        "ips",
+        "lift",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-08T12:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-06T12:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-06T09:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-121",
+      "category": "seat",
+      "block": "aftabnagar",
+      "gender": "male",
+      "rent": 4800,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 1300,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 5,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-06T14:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-05T01:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-06T08:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-04T14:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-122",
+      "category": "seat",
+      "block": "east-rampura",
+      "gender": "male",
+      "rent": 6200,
+      "serviceCharge": null,
+      "utilitiesEstimate": 600,
+      "advanceMonths": null,
+      "commute": {
+        "minutes": 25,
+        "to": "gulshan1"
+      },
+      "features": [
+        "lift",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-09T13:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-07T05:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-05T18:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-123",
+      "category": "mess",
+      "block": "west-rampura",
+      "gender": "male",
+      "rent": 5300,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 700,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 30,
+        "to": "gulshan1"
+      },
+      "features": [
+        "gas_line",
+        "meals",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-05T17:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-02T19:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-01T18:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-04T02:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-124",
+      "category": "seat",
+      "block": "ulon",
+      "gender": "female",
+      "rent": 4400,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 1400,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 17,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-01T06:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-30T12:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-11-28T10:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-11-30T04:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-125",
+      "category": "room",
+      "block": "banasree-c",
+      "gender": "any",
+      "rent": 12200,
+      "serviceCharge": 300,
+      "utilitiesEstimate": 1200,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 23,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-05T07:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-02T09:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-04T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-126",
+      "category": "room",
+      "block": "banasree-f",
+      "gender": "female",
+      "rent": 11500,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 500,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 14,
+        "to": "ewu"
+      },
+      "features": [
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-09T08:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-04T14:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-08T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-127",
+      "category": "flat",
+      "block": "aftabnagar",
+      "gender": "any",
+      "rent": 23800,
+      "serviceCharge": 1500,
+      "utilitiesEstimate": 2600,
+      "advanceMonths": null,
+      "commute": {
+        "minutes": 35,
+        "to": "motijheel"
+      },
+      "features": [
+        "gas_line",
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-07T17:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-03T11:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-02T23:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-04T08:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-05T19:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-128",
+      "category": "mess",
+      "block": "east-rampura",
+      "gender": "male",
+      "rent": 3800,
+      "serviceCharge": null,
+      "utilitiesEstimate": null,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 12,
+        "to": "ewu"
+      },
+      "features": [
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-07T14:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-07T05:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-04T05:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-07T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-129",
+      "category": "room",
+      "block": "west-rampura",
+      "gender": "female",
+      "rent": 10100,
+      "serviceCharge": 0,
+      "utilitiesEstimate": null,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 20,
+        "to": "ewu"
+      },
+      "features": [],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-04T07:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-03T05:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-01T01:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-130",
+      "category": "seat",
+      "block": "ulon",
+      "gender": "female",
+      "rent": 3900,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 400,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 12,
+        "to": "ewu"
+      },
+      "features": [
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-08T07:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-06T09:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-07T14:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-06T06:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-131",
+      "category": "mess",
+      "block": "banasree-c",
+      "gender": "male",
+      "rent": 5600,
+      "serviceCharge": 300,
+      "utilitiesEstimate": 1300,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 45,
+        "to": "gulshan1"
+      },
+      "features": [
+        "gas_line",
+        "ips",
+        "meals",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-07T06:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-03T05:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-07T02:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-06T01:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-132",
+      "category": "mess",
+      "block": "banasree-f",
+      "gender": "female",
+      "rent": 3900,
+      "serviceCharge": 500,
+      "utilitiesEstimate": null,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 27,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "ips",
+        "lift",
+        "meals",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-02T08:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-30T09:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-01T14:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-133",
+      "category": "flat",
+      "block": "aftabnagar",
+      "gender": "any",
+      "rent": 22400,
+      "serviceCharge": 1500,
+      "utilitiesEstimate": 2100,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 40,
+        "to": "gulshan1"
+      },
+      "features": [
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-07T23:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-05T11:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-07T21:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-134",
+      "category": "mess",
+      "block": "east-rampura",
+      "gender": "male",
+      "rent": 4500,
+      "serviceCharge": null,
+      "utilitiesEstimate": 1000,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 10,
+        "to": "ewu"
+      },
+      "features": [
+        "ips",
+        "lift",
+        "meals",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-03T21:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-01T04:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-01T18:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-02T03:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-135",
+      "category": "flat",
+      "block": "west-rampura",
+      "gender": "any",
+      "rent": 24700,
+      "serviceCharge": 2000,
+      "utilitiesEstimate": null,
+      "advanceMonths": null,
+      "commute": {
+        "minutes": 30,
+        "to": "motijheel"
+      },
+      "features": [],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-04T14:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-01T12:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-01T10:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-136",
+      "category": "seat",
+      "block": "ulon",
+      "gender": "male",
+      "rent": 4800,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 600,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 16,
+        "to": "ewu"
+      },
+      "features": [
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-02T01:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-28T08:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-137",
+      "category": "seat",
+      "block": "banasree-c",
+      "gender": "male",
+      "rent": 6600,
+      "serviceCharge": 300,
+      "utilitiesEstimate": 300,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 10,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-11-29T23:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-28T16:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-138",
+      "category": "flat",
+      "block": "banasree-f",
+      "gender": "any",
+      "rent": 24600,
+      "serviceCharge": 2500,
+      "utilitiesEstimate": 1900,
+      "advanceMonths": 3,
+      "commute": {
+        "minutes": 25,
+        "to": "motijheel"
+      },
+      "features": [
+        "gas_line",
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-09T07:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-08T02:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-07T06:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-08T10:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-139",
+      "category": "seat",
+      "block": "aftabnagar",
+      "gender": "male",
+      "rent": 4100,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 900,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 30,
+        "to": "gulshan1"
+      },
+      "features": [
+        "gas_line",
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-11-30T01:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-27T05:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-11-28T14:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-11-26T15:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-11-26T23:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-140",
+      "category": "seat",
+      "block": "east-rampura",
+      "gender": "female",
+      "rent": 4900,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 700,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 23,
+        "to": "ewu"
+      },
+      "features": [
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-06T20:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-05T19:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-04T04:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-02T09:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-141",
+      "category": "seat",
+      "block": "west-rampura",
+      "gender": "female",
+      "rent": 5400,
+      "serviceCharge": 300,
+      "utilitiesEstimate": null,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 25,
+        "to": "gulshan1"
+      },
+      "features": [
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-07T17:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-03T12:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-05T09:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-07T01:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-03T08:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-142",
+      "category": "mess",
+      "block": "ulon",
+      "gender": "female",
+      "rent": 3700,
+      "serviceCharge": 0,
+      "utilitiesEstimate": null,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 9,
+        "to": "ewu"
+      },
+      "features": [
+        "meals"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-07T00:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-04T08:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-05T13:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-143",
+      "category": "room",
+      "block": "banasree-c",
+      "gender": "female",
+      "rent": 12300,
+      "serviceCharge": null,
+      "utilitiesEstimate": 1400,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 29,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-03T23:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-29T15:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-144",
+      "category": "mess",
+      "block": "banasree-f",
+      "gender": "female",
+      "rent": 5000,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 900,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 11,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "lift",
+        "meals"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-03T23:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-01T18:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-11-30T04:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-01T16:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-145",
+      "category": "room",
+      "block": "aftabnagar",
+      "gender": "any",
+      "rent": 11600,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 400,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 29,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-06T08:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-04T04:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-03T20:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-04T22:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-146",
+      "category": "room",
+      "block": "east-rampura",
+      "gender": "any",
+      "rent": 10500,
+      "serviceCharge": 800,
+      "utilitiesEstimate": null,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 20,
+        "to": "gulshan1"
+      },
+      "features": [
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-05T03:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-01T13:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-147",
+      "category": "mess",
+      "block": "west-rampura",
+      "gender": "female",
+      "rent": 5200,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 1000,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 25,
+        "to": "ewu"
+      },
+      "features": [
+        "meals",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-02T21:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-29T20:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-11-29T12:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-148",
+      "category": "seat",
+      "block": "ulon",
+      "gender": "female",
+      "rent": 5100,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 900,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 35,
+        "to": "gulshan1"
+      },
+      "features": [
+        "gas_line",
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-04T04:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-30T18:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-11-30T00:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-03T10:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-149",
+      "category": "seat",
+      "block": "banasree-c",
+      "gender": "female",
+      "rent": 5900,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 800,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 18,
+        "to": "ewu"
+      },
+      "features": [],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-02T02:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-29T11:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-11-30T06:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-11-29T13:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-25",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-150",
+      "category": "seat",
+      "block": "banasree-f",
+      "gender": "male",
+      "rent": 4200,
+      "serviceCharge": 300,
+      "utilitiesEstimate": 500,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 20,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-05T16:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-03T04:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-02T03:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-03T07:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-03T13:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-151",
+      "category": "room",
+      "block": "aftabnagar",
+      "gender": "female",
+      "rent": 10300,
+      "serviceCharge": 300,
+      "utilitiesEstimate": 600,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 35,
+        "to": "gulshan1"
+      },
+      "features": [
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-04T09:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-03T04:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-03T13:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1741243412498-ac2a2bf9728b?w=1200&q=80&auto=format&fit=crop",
+          "kind": "view"
+        }
+      ]
+    },
+    {
+      "id": "s-152",
+      "category": "room",
+      "block": "east-rampura",
+      "gender": "any",
+      "rent": 11400,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 400,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 40,
+        "to": "gulshan1"
+      },
+      "features": [
+        "gas_line",
+        "lift",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-03T02:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-01T05:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-11-29T02:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-01T02:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1725779333925-1df900a8e1bb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-153",
+      "category": "mess",
+      "block": "west-rampura",
+      "gender": "female",
+      "rent": 4900,
+      "serviceCharge": 500,
+      "utilitiesEstimate": 1400,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 8,
+        "to": "ewu"
+      },
+      "features": [
+        "meals",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-05T02:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-03T13:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1697899131342-2f311347f1c5?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-154",
+      "category": "mess",
+      "block": "ulon",
+      "gender": "female",
+      "rent": 3400,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 1300,
+      "advanceMonths": null,
+      "commute": {
+        "minutes": 21,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "ips",
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-01T21:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-26T21:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-01T05:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-11-29T22:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1784886330082-a628b99fae8a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-155",
+      "category": "seat",
+      "block": "banasree-c",
+      "gender": "female",
+      "rent": 4400,
+      "serviceCharge": 800,
+      "utilitiesEstimate": 1400,
+      "advanceMonths": 2,
+      "commute": {
+        "minutes": 7,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line",
+        "ips"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-08T14:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-08T12:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-06T10:00:00.000Z"
+        },
+        {
+          "kind": "phone",
+          "at": "2026-12-03T23:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-18",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1722607760671-0b3555fe53eb?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794862545413-be2796a20a86?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-156",
+      "category": "seat",
+      "block": "banasree-f",
+      "gender": "male",
+      "rent": 4800,
+      "serviceCharge": 0,
+      "utilitiesEstimate": 700,
+      "advanceMonths": 1,
+      "commute": {
+        "minutes": 7,
+        "to": "ewu"
+      },
+      "features": [
+        "gas_line"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-06T08:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-12-06T07:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-04T01:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-12-03T02:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-14",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1622751050423-603a73f1d0bf?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794646255627-f556214ee834?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    },
+    {
+      "id": "s-157",
+      "category": "flat",
+      "block": "aftabnagar",
+      "gender": "any",
+      "rent": 19300,
+      "serviceCharge": 2500,
+      "utilitiesEstimate": 2700,
+      "advanceMonths": 3,
+      "commute": {
+        "minutes": 20,
+        "to": "motijheel"
+      },
+      "features": [
+        "wifi"
+      ],
+      "photoUrl": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+      "confirmedAt": "2026-12-04T04:00:00.000Z",
+      "checks": [
+        {
+          "kind": "owner_permission",
+          "at": "2026-11-29T05:00:00.000Z"
+        },
+        {
+          "kind": "site_visit",
+          "at": "2026-12-02T10:00:00.000Z"
+        },
+        {
+          "kind": "photos_on_site",
+          "at": "2026-11-30T04:00:00.000Z"
+        }
+      ],
+      "availableFrom": "2026-12-11",
+      "photos": [
+        {
+          "url": "https://images.unsplash.com/photo-1787784543094-38d1ad52db3a?w=1200&q=80&auto=format&fit=crop",
+          "kind": "room"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1794645865475-75989c17589c?w=1200&q=80&auto=format&fit=crop",
+          "kind": "building"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1732347211762-7dcb2f1a5fc8?w=1200&q=80&auto=format&fit=crop",
+          "kind": "common"
+        }
+      ]
+    }
+  ]
+}
