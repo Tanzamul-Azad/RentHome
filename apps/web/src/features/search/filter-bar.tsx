@@ -24,7 +24,6 @@ import { searchHref } from './href';
 interface FilterBarProps {
   locale: Locale;
   query: SearchQuery;
-  now: Date;
   t: Dictionary;
 }
 
@@ -34,7 +33,7 @@ interface FilterBarProps {
  * the Filters sheet, listed as chips to remove. Sort sits apart on the right. Below 768 px the bar
  * folds into the sheet and sort becomes a compact menu.
  */
-export async function FilterBar({ locale, query, t, now }: FilterBarProps) {
+export async function FilterBar({ locale, query, t }: FilterBarProps) {
   const href = (patch: Partial<SearchQuery>) => searchHref(locale, query, patch);
   const s = t.search;
   const upTo = (max: number) => fill(s.budget.upTo, { amount: formatTaka(max, locale) });
@@ -202,7 +201,7 @@ export async function FilterBar({ locale, query, t, now }: FilterBarProps) {
             by: query.by ?? '',
             has: query.has,
           }}
-          facets={await sheetFacets(query, now)}
+          facets={await sheetFacets(query)}
           audiences={audiences}
           areas={[
             { value: '', label: s.area.all },

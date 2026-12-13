@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { AreaId } from './areas';
-import { Category, Feature } from './listing';
+import { AreaId, BlockId } from './areas';
+import { Category, Feature, ListingCard } from './listing';
 
 export const budgetSteps = [5000, 7000, 10000, 15000] as const;
 export const sorts = ['fresh', 'price'] as const;
@@ -47,5 +47,52 @@ export function parseSearchQuery(params: RawParams): SearchQuery {
   if (query.women) delete query.men;
   return query;
 }
+
+const count = z.number().int().nonnegative();
+
+/** `GET /v1/listings`: one page of matching places. */
+export const SearchResult = z.object({
+  results: z.array(ListingCard),
+  total: count,
+  /** With a budget: how many more places match if unknown costs are included. */
+  hiddenByUnknown: count,
+});
+export type SearchResult = z.infer<typeof SearchResult>;
+
+/** `GET /v1/listings/summary`: about all the places a search matches. */
+export const SearchSummary = z.object({
+  blocks: z.array(
+    z.object({
+      block: BlockId,
+      count: z.number().int().positive(),
+      /** The cheapest monthly total in the block. */
+      monthly: count,
+      /** Every place at that price has an unknown part: the price is a lower bound. */
+      monthlyIsPartial: z.boolean(),
+      /** Position of the block's first place in the results. */
+      firstIndex: count,
+      firstId: z.string(),
+    }),
+  ),
+  oldestConfirmedAt: z.iso.datetime().nullable(),
+  /** For each filter in use (type, area, max, women, men, by or a feature): matches without it. */
+  countsWithout: z.record(z.string(), count),
+});
+export type SearchSummary = z.infer<typeof SearchSummary>;
+
+/** `GET /v1/listings/facets`: one anonymous row per place of a type, for the filter sheet. */
+export const SearchFacets = z.object({
+  facets: z.array(
+    z.object({
+      area: AreaId,
+      monthly: count,
+      monthlyIsPartial: z.boolean(),
+      gender: ListingCard.shape.gender,
+      availableFrom: z.iso.date(),
+      features: z.array(Feature),
+    }),
+  ),
+});
+export type SearchFacets = z.infer<typeof SearchFacets>;
 
 export { PAGE_SIZE, searchQueryToParams } from './search-params';

@@ -27,7 +27,7 @@ Migrations run when the API container starts. The source folder is mounted, so e
 docker compose -f infra/docker/compose.yaml run --rm api sh -c "ruff format --check . && ruff check . && mypy . && python manage.py makemigrations --check --dry-run && python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi.json && pytest"
 ```
 
-**Endpoints so far:** `GET /v1/health`, `GET /v1/areas`, `GET /v1/listings` (search), `/schema/` (OpenAPI 3.1), `/admin/`.
+**Endpoints so far:** `GET /v1/health`, `GET /v1/areas`, `GET /v1/listings` (search), `GET /v1/listings/summary` (map markers, oldest confirmation, counts without each filter), `GET /v1/listings/facets` (anonymous rows for the filter sheet's counts), `/schema/` (OpenAPI 3.1), `/admin/`.
 
 **Sample data:** `seed/sample-listings.json` is written by `apps/web/src/features/search/api-seed.test.ts` from the contracts fixtures (run `pnpm --filter @renthome/web exec vitest -u` after changing them); CI fails if the two drift apart. `seed_sample` shifts every time to today and refuses to run with `DEBUG` off unless given `--allow-production`.
 

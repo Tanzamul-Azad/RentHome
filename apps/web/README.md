@@ -3,7 +3,8 @@
 Renters search here and contact listers; listers add and manage their places. Public pages are server-rendered for SEO and speed.
 
 ```bash
-pnpm --filter @renthome/web dev         # http://localhost:3000 → /en (landing)
+pnpm --filter @renthome/web dev         # http://localhost:3000 → /en (landing); search needs the API:
+                                        # copy .env.example to .env.local and start infra/docker
 pnpm --filter @renthome/web typecheck   # next typegen + tsc
 pnpm --filter @renthome/web lint
 ```
@@ -36,7 +37,7 @@ src/
 | Page | Route | Status |
 |---|---|---|
 | Landing (port of `prototype/v4-blend.html`) | `/[lang]` (`/` redirects to `/en`) | built |
-| Search results | `/[lang]/search` | built; data from fixtures; pages of 20 (`?shown=`), save hearts and alerts against the mock API |
+| Search results | `/[lang]/search` | built; results, map markers and filter counts from the Django API (`API_URL`, see `.env.example`); pages of 20 (`?shown=`); save hearts and alerts against the mock API |
 | Saved places and comparison | `/[lang]/me/saved`, `/[lang]/me/saved/compare` | built with account-specific mock saves and sample inventory. Pick two places to compare. |
 | Listing detail | `/[lang]/listing/[id]` | built |
 | Lister flow | `/[lang]/list`, `/list/place`, `/list/cost`, `/list/review`, `/list/done` | built; the draft lives in this browser only (no API yet) |

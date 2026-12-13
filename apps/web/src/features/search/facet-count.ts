@@ -8,7 +8,8 @@ export interface Facet {
   /** The monthly total is a lower bound: a part is unknown. */
   partial: boolean;
   gender: string;
-  date: string | null;
+  /** The date the place is free from. */
+  date: string;
   features: readonly string[];
 }
 
@@ -23,7 +24,7 @@ export interface SheetChoice {
 
 export const noChoice: SheetChoice = { area: '', max: '', audience: '', by: '', has: [] };
 
-/** Mirrors the server's matching in data.ts for the filters the sheet controls. */
+/** Mirrors the API's search matching for the filters the sheet controls. */
 export function countMatches(
   facets: readonly Facet[],
   choice: SheetChoice,
@@ -35,7 +36,7 @@ export function countMatches(
       (!choice.area || facet.area === choice.area) &&
       (!max || (facet.monthly <= max && (includeUnknown || !facet.partial))) &&
       (!choice.audience || facet.gender === choice.audience) &&
-      (!choice.by || (facet.date !== null && facet.date <= choice.by)) &&
+      (!choice.by || facet.date <= choice.by) &&
       choice.has.every((feature) => facet.features.includes(feature)),
   ).length;
 }

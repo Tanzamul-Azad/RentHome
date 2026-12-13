@@ -5,8 +5,8 @@ import {
   PAGE_SIZE,
   parseSearchQuery,
   searchQueryToParams,
-  type ListingCard as Listing,
   type SearchQuery,
+  type SearchSummary,
 } from '@renthome/contracts';
 import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
@@ -15,9 +15,9 @@ import { SavedIntents } from '@/features/saved/intents';
 import type { Dictionary } from '@/i18n/dictionary';
 import {
   bestFilterToDrop,
-  findListings,
-  hiddenByUnknown,
   openCount,
+  searchListings,
+  searchSummary,
   usingSampleData,
 } from './data';
 import { FilterBar } from './filter-bar';
@@ -40,10 +40,12 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
   const query = parseSearchQuery(await searchParams);
   await connection();
   const now = new Date();
-  const listings = findListings(query, now);
-  const hidden = hiddenByUnknown(query, now);
-  const blocks = mapBlocks(listings, locale, t, query);
-  const open = openCount(query, listings.length);
+  const [{ listings, total, hidden }, summary] = await Promise.all([
+    searchListings(query),
+    searchSummary(query),
+  ]);
+  const blocks = mapBlocks(summary, locale, t, query);
+  const open = openCount(query, total);
   const lastPage = open - (Math.ceil(open / PAGE_SIZE) - 1) * PAGE_SIZE;
   const alert = { query: alertQuery(query), sentence: searchSentence(query, locale, t) };
   const source = searchQueryToParams(query);
@@ -52,12 +54,19 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
 
   return (
     <SearchLayout
-      filters={<FilterBar now={now} locale={locale} query={query} t={t} />}
+      filters={<FilterBar locale={locale} query={query} t={t} />}
       map={<MapPanel blocks={blocks} text={t.search.map} />}
     >
       <SavedIntents t={t.search.save} />
-      {listings.length === 0 ? (
-        <EmptyState locale={locale} query={query} now={now} hidden={hidden} alert={alert} t={t} />
+      {total === 0 ? (
+        <EmptyState
+          locale={locale}
+          query={query}
+          summary={summary}
+          hidden={hidden}
+          alert={alert}
+          t={t}
+        />
       ) : (
         <>
           <header className="border-b border-line-strong pt-2 pb-5 md:pt-3 md:pb-6">
@@ -65,12 +74,12 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
               id="results-heading"
               className="title-reveal text-[1.875rem] leading-tight font-medium tracking-[-0.035em] md:text-[2.5rem]"
             >
-              {listings.length === 1
+              {total === 1
                 ? t.search.headingOne
-                : fill(t.search.headingMany, { n: formatNumber(listings.length, locale) })}
+                : fill(t.search.headingMany, { n: formatNumber(total, locale) })}
             </h1>
             <p className="mt-1 text-ink/75 max-md:text-[14px]">
-              {freshnessLine(listings, now, locale, t)}
+              {freshnessLine(summary, now, locale, t)}
             </p>
             {usingSampleData && (
               <p className="mt-3 inline-flex items-center gap-2 text-[13px] text-ink/75 max-md:mt-2 max-md:items-start max-md:gap-1.5 max-md:text-[12px]">
@@ -133,13 +142,13 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
           <ResultsFooter
             showing={fill(t.search.more.showing, {
               shown: formatNumber(open, locale),
-              total: formatNumber(listings.length, locale),
+              total: formatNumber(total, locale),
             })}
             more={
-              open < listings.length
+              open < total
                 ? {
                     label: fill(t.search.more.button, {
-                      n: formatNumber(Math.min(PAGE_SIZE, listings.length - open), locale),
+                      n: formatNumber(Math.min(PAGE_SIZE, total - open), locale),
                     }),
                     loading: t.search.more.loading,
                     href: searchHref(locale, query, { shown: open + PAGE_SIZE }),
@@ -148,7 +157,7 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
             }
             firstNew={open - lastPage}
             added={fill(t.search.more.added, { n: formatNumber(lastPage, locale) })}
-            end={<EndOfList locale={locale} query={query} now={now} alert={alert} t={t} />}
+            end={<EndOfList locale={locale} query={query} summary={summary} alert={alert} t={t} />}
           />
         </>
       )}
@@ -210,17 +219,17 @@ function UnknownCosts({
 function EndOfList({
   locale,
   query,
-  now,
+  summary,
   alert,
   t,
 }: {
   locale: Locale;
   query: SearchQuery;
-  now: Date;
+  summary: SearchSummary;
   alert: AlertProps;
   t: Dictionary;
 }) {
-  const drop = bestFilterToDrop(query, now);
+  const drop = bestFilterToDrop(query, summary);
   return (
     <div className="rounded-lg bg-linear-135 from-tint-warm to-tint-plaster px-6 py-8 text-center max-md:px-4 max-md:py-6">
       <p className="text-lg max-md:text-[17px]">{t.search.more.end}</p>
@@ -248,8 +257,8 @@ function EndOfList({
   );
 }
 
-function freshnessLine(listings: Listing[], now: Date, locale: Locale, t: Dictionary): string {
-  const oldest = Math.min(...listings.map((l) => Date.parse(l.confirmedAt)));
+function freshnessLine(summary: SearchSummary, now: Date, locale: Locale, t: Dictionary): string {
+  const oldest = summary.oldestConfirmedAt ? Date.parse(summary.oldestConfirmedAt) : now.getTime();
   const days = Math.ceil((now.getTime() - oldest) / 86_400_000);
   return days <= 1
     ? t.search.withinDay
@@ -270,19 +279,19 @@ function filterName(key: string, query: SearchQuery, locale: Locale, t: Dictiona
 function EmptyState({
   locale,
   query,
-  now,
+  summary,
   hidden,
   alert,
   t,
 }: {
   locale: Locale;
   query: SearchQuery;
-  now: Date;
+  summary: SearchSummary;
   hidden: number;
   alert: AlertProps;
   t: Dictionary;
 }) {
-  const drop = bestFilterToDrop(query, now);
+  const drop = bestFilterToDrop(query, summary);
   return (
     <div className="rounded-lg border border-line px-8 py-12 max-md:px-5 max-md:py-8">
       <h1
