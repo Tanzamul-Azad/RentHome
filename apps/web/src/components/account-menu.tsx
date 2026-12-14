@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { LogOut, UserRoundPen } from 'lucide-react';
+import { Building2, LogOut, UserRoundPen } from 'lucide-react';
 import type { SessionUser } from '@renthome/contracts';
 import type { Locale } from '@renthome/i18n/locales';
 import { MenuAction, MenuLink, MenuPopover, MenuSeparator } from '@renthome/ui/menu-popover';
@@ -31,6 +31,12 @@ export default function AccountMenu({ locale, user, t }: AccountMenuProps) {
           <MenuSeparator />
         </>
       )}
+      <MenuLink>
+        <Link href={`/${locale}/host`}>
+          <Building2 aria-hidden="true" className="text-navy" strokeWidth={1.75} />
+          {t.host}
+        </Link>
+      </MenuLink>
       <MenuAction
         onSelect={async () => {
           await signOut();

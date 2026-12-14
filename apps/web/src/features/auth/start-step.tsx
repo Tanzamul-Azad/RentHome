@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
+import { DemoNotes } from './demo-notes';
 import { Mail } from 'lucide-react';
 import type { SignedIn, SocialProvider } from '@renthome/contracts';
 import type { Locale } from '@renthome/i18n/locales';
@@ -9,7 +9,6 @@ import { Button } from '@renthome/ui/button';
 import { Field, normalisePhone, PhoneInput, phoneDigits } from '@renthome/ui/field';
 import { TextDivider } from '@renthome/ui/text-divider';
 import { toast } from '@renthome/ui/toast';
-import { FillNodes } from '@/components/fill-nodes';
 import { ApiError, newIdempotencyKey } from '@/lib/api';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { AuthError, lockedUntil, type ShownError } from './auth-error';
@@ -21,8 +20,6 @@ import { loadAuthApi } from './steps';
 interface StartStepProps {
   t: AuthText;
   locale: Locale;
-  /** The page to come back to after a Google or Facebook round trip. */
-  callbackUrl: string;
   /** An error carried back from a provider (?error=cancelled&provider=google). */
   initialError: ShownError | null;
   initialProvider: string;
@@ -37,7 +34,6 @@ const providerNames: Record<SocialProvider, string> = { google: 'Google', facebo
 export function StartStep({
   t,
   locale,
-  callbackUrl,
   initialError,
   initialProvider,
   onCodeSent,
@@ -91,10 +87,7 @@ export function StartStep({
     setProvider(providerNames[which]);
     try {
       const { startSocial } = await loadAuthApi();
-      const result = await startSocial(which, callbackUrl, newIdempotencyKey());
-      // The real API leaves the page for the provider; only the mock answers here.
-      if (result) onSignedIn(result);
-      else return;
+      onSignedIn(await startSocial(which, newIdempotencyKey()));
     } catch (error) {
       setShown({ error, at: Date.now() });
     }
@@ -122,7 +115,8 @@ export function StartStep({
                 if (digits !== phone) {
                   key.reset();
                   // The limit is per number: a different number may be tried at once.
-                  if (shown?.error instanceof ApiError && shown.error.code === 'RATE_LIMITED') setShown(null);
+                  if (shown?.error instanceof ApiError && shown.error.code === 'RATE_LIMITED')
+                    setShown(null);
                 }
               }}
               enterKeyHint="send"
@@ -183,25 +177,10 @@ export function StartStep({
         </Button>
       </div>
 
-      <p className="mt-6 text-[13px] leading-relaxed text-muted">
-        <FillNodes
-          text={s.terms}
-          values={{
-            terms: (
-              <Link href={`/${locale}/terms`} className="text-ink underline underline-offset-2">
-                {s.termsLink}
-              </Link>
-            ),
-            privacy: (
-              <Link href={`/${locale}/privacy`} className="text-ink underline underline-offset-2">
-                {s.privacyLink}
-              </Link>
-            ),
-          }}
-        />
-      </p>
+      <DemoNotes t={t} locale={locale} />
     </>
   );
 }
 
-const fillProvider = (template: string, provider: string) => template.replace('{provider}', provider);
+const fillProvider = (template: string, provider: string) =>
+  template.replace('{provider}', provider);

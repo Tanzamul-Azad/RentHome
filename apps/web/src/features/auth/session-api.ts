@@ -17,6 +17,7 @@ function isUser(value: unknown): value is SessionUser {
   return (
     isText(user.id) &&
     isTextOrNull(user.firstName) &&
+    (user.avatarPath === undefined || isTextOrNull(user.avatarPath)) &&
     isTextOrNull(user.phoneMasked) &&
     isTextOrNull(user.email) &&
     (user.intent === null || intents.includes(user.intent)) &&
@@ -26,7 +27,8 @@ function isUser(value: unknown): value is SessionUser {
 
 const session: Schema<Session> = {
   safeParse(value) {
-    const user = typeof value === 'object' && value !== null ? (value as { user?: unknown }).user : undefined;
+    const user =
+      typeof value === 'object' && value !== null ? (value as { user?: unknown }).user : undefined;
     if (user === null) return { success: true, data: { user: null } };
     return isUser(user) ? { success: true, data: { user } } : { success: false };
   },

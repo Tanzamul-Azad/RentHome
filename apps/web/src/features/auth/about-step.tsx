@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
-import Link from 'next/link';
+import { DemoNotes } from './demo-notes';
 import { Building2, KeyRound, Search } from 'lucide-react';
 import {
   genders,
@@ -20,7 +20,6 @@ import { Button } from '@renthome/ui/button';
 import { CheckRow, ChoiceCards, ChoiceChips } from '@renthome/ui/choice';
 import { ErrorSummary, type SummaryItem } from '@renthome/ui/error-summary';
 import { Field, FieldMessage, FieldSet, TextInput } from '@renthome/ui/field';
-import { FillNodes } from '@/components/fill-nodes';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { saveProfile } from './auth-api';
 import { AuthError, type ShownError } from './auth-error';
@@ -63,7 +62,13 @@ export function AboutStep({ t, locale, onSaved }: AboutStepProps) {
 
   const checked = attempt > 0;
   const errors = {
-    firstName: !checked ? null : firstName.trim() === '' ? a.firstNameEmpty : firstName.length > nameMax ? a.nameTooLong : null,
+    firstName: !checked
+      ? null
+      : firstName.trim() === ''
+        ? a.firstNameEmpty
+        : firstName.length > nameMax
+          ? a.nameTooLong
+          : null,
     lastName: checked && lastName.length > nameMax ? a.nameTooLong : null,
     intent: checked && !intent ? a.intentEmpty : null,
     gender: checked && !gender ? a.genderEmpty : null,
@@ -112,12 +117,6 @@ export function AboutStep({ t, locale, onSaved }: AboutStepProps) {
     }
   };
 
-  const link = (href: string, label: string) => (
-    <Link href={`/${locale}/${href}`} target="_blank" className="text-navy underline underline-offset-2">
-      {label}
-    </Link>
-  );
-
   return (
     <form noValidate onSubmit={submit} className="mt-8 flex flex-col gap-7">
       {items.length > 1 && (
@@ -129,7 +128,13 @@ export function AboutStep({ t, locale, onSaved }: AboutStepProps) {
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="about-firstName" label={a.firstName} hint={a.nameHint} error={errors.firstName} errorPrefix={t.common.errorPrefix}>
+        <Field
+          id="about-firstName"
+          label={a.firstName}
+          hint={a.nameHint}
+          error={errors.firstName}
+          errorPrefix={t.common.errorPrefix}
+        >
           {(ids) => (
             <TextInput
               {...ids}
@@ -165,7 +170,12 @@ export function AboutStep({ t, locale, onSaved }: AboutStepProps) {
         </Field>
       </div>
 
-      <FieldSet id="about-intent" legend={a.intent} error={errors.intent} errorPrefix={t.common.errorPrefix}>
+      <FieldSet
+        id="about-intent"
+        legend={a.intent}
+        error={errors.intent}
+        errorPrefix={t.common.errorPrefix}
+      >
         <ChoiceCards
           name="intent"
           columns={1}
@@ -181,7 +191,13 @@ export function AboutStep({ t, locale, onSaved }: AboutStepProps) {
         />
       </FieldSet>
 
-      <FieldSet id="about-gender" legend={a.gender} hint={a.genderHint} error={errors.gender} errorPrefix={t.common.errorPrefix}>
+      <FieldSet
+        id="about-gender"
+        legend={a.gender}
+        hint={a.genderHint}
+        error={errors.gender}
+        errorPrefix={t.common.errorPrefix}
+      >
         <ChoiceChips
           name="gender"
           value={gender ? [gender] : []}
@@ -190,7 +206,11 @@ export function AboutStep({ t, locale, onSaved }: AboutStepProps) {
         />
       </FieldSet>
 
-      <FieldSet legend={a.occupation} optional={t.common.optional} errorPrefix={t.common.errorPrefix}>
+      <FieldSet
+        legend={a.occupation}
+        optional={t.common.optional}
+        errorPrefix={t.common.errorPrefix}
+      >
         <ChoiceChips
           name="occupation"
           value={occupation ? [occupation] : []}
@@ -224,17 +244,25 @@ export function AboutStep({ t, locale, onSaved }: AboutStepProps) {
 
       <div className="flex flex-col gap-1 border-t border-line pt-5">
         <div id="about-adult">
-          <CheckRow checked={adult} onChange={setAdult} invalid={!!errors.adult} describedBy="about-adult-msg">
+          <CheckRow
+            checked={adult}
+            onChange={setAdult}
+            invalid={!!errors.adult}
+            describedBy="about-adult-msg"
+          >
             {a.adult}
           </CheckRow>
           <FieldMessage id="about-adult" error={errors.adult} errorPrefix={t.common.errorPrefix} />
         </div>
+        <DemoNotes t={t} locale={locale} />
         <div id="about-terms">
-          <CheckRow checked={terms} onChange={setTerms} invalid={!!errors.terms} describedBy="about-terms-msg">
-            <FillNodes
-              text={a.terms}
-              values={{ terms: link('terms', t.start.termsLink), privacy: link('privacy', t.start.privacyLink) }}
-            />
+          <CheckRow
+            checked={terms}
+            onChange={setTerms}
+            invalid={!!errors.terms}
+            describedBy="about-terms-msg"
+          >
+            {a.terms}
           </CheckRow>
           <FieldMessage id="about-terms" error={errors.terms} errorPrefix={t.common.errorPrefix} />
         </div>

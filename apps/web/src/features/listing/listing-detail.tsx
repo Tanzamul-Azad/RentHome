@@ -1,16 +1,18 @@
+import { samplePhoto } from '@/features/listing/sample-photo';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import {
-  ArrowLeft,
   Bath,
   Bike,
   Building2,
   Bus,
+  ClipboardCheck,
   DoorClosed,
   Flag,
   Footprints,
   MapPin,
   Mars,
+  ReceiptText,
   Ruler,
   Users,
   Venus,
@@ -19,15 +21,19 @@ import {
 import { blocks, type ListingDetail as Listing, type TravelMode } from '@renthome/contracts';
 import { fill, formatClock, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
+import { SaveButton } from '@/features/saved/save-button';
 import type { Dictionary } from '@/i18n/dictionary';
+import { ListingArea } from '../search/map-panel';
 import { usingSampleData } from '../search/data';
 import { ContactPanel, MobileContactBar } from './contact-panel';
 import { featureIcon } from './feature-icons';
+import { ShareListing } from './share-listing';
 import { Gallery } from './gallery';
 
 const modeIcon: Record<TravelMode, LucideIcon> = { walk: Footprints, rickshaw: Bike, bus: Bus };
 
 interface ListingDetailViewProps {
+  resultsLink: ReactNode;
   listing: Listing;
   locale: Locale;
   t: Dictionary;
@@ -39,6 +45,7 @@ interface ListingDetailViewProps {
 
 /** The part of a listing that does not change with time, so it can be prerendered and morph in instantly. */
 export function ListingDetailView({
+  resultsLink,
   listing,
   locale,
   t,
@@ -78,36 +85,70 @@ export function ListingDetailView({
 
   return (
     <>
-      <Link
-        href={`/${locale}/search`}
-        transitionTypes={['nav-back']}
-        className="inline-flex min-h-11 items-center gap-2 py-2 text-sm text-muted hover:text-ink"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        {d.back}
-      </Link>
+      {resultsLink}
 
       <div className="mt-2 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-x-12 lg:gap-y-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <Gallery
+            expandLabel={d.expand}
+            allLabel={fill(d.allPhotos, { n: n(total) })}
+            closeLabel={d.close}
+            unavailable={t.listing.photoUnavailable}
             morphName={`photo-${listing.id}`}
-            photos={listing.photos.map((photo, i) => ({
-              url: photo.url,
-              alt: `${d.photoKind[photo.kind]}: ${fill(d.photoOf, { n: n(i + 1), total: n(total) })}`,
+            photos={listing.photos.map((photo) => ({
+              url: samplePhoto(photo.url),
+              kind: d.photoKind[photo.kind],
             }))}
             photoOf={fill(d.photoOf, { total: n(total) })}
             locale={locale}
             prevLabel={d.prevPhoto}
             nextLabel={d.nextPhoto}
-          />
+          >
+            <ShareListing
+              title={title}
+              t={{
+                share: d.share,
+                close: d.close,
+                copied: d.copied,
+                copy: d.copy,
+                manual: d.manual,
+                openShare: d.openShare,
+              }}
+            />
+            <SaveButton
+              id={listing.id}
+              place={title}
+              t={t.search.save}
+              className="absolute top-3 right-3"
+            />
+          </Gallery>
           {usingSampleData && <p className="mt-3 text-[13px] text-muted">{d.sample}</p>}
         </div>
 
-        <header className="min-w-0 lg:col-start-1 lg:row-start-1">
-          <h1 className="text-[2rem] leading-tight font-normal tracking-[-0.03em] md:text-[2.75rem]">
+        <header className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <h1 className="title-reveal text-[2rem] leading-tight font-normal tracking-[-0.03em] md:text-[2.75rem]">
             {title}
           </h1>
           {status}
+          <nav
+            aria-label={d.jump.label}
+            className="mt-5 flex flex-wrap gap-x-6 text-sm font-medium text-navy"
+          >
+            {[
+              { target: 'listing-cost', label: d.jump.cost, icon: ReceiptText },
+              { target: 'listing-checks', label: d.jump.checks, icon: ClipboardCheck },
+              { target: 'listing-area', label: d.jump.area, icon: MapPin },
+            ].map(({ target, label, icon: Icon }) => (
+              <a
+                key={target}
+                href={`#${target}`}
+                className="inline-flex min-h-11 items-center gap-2 border-b border-navy/30 hover:border-accent hover:text-accent"
+              >
+                <Icon aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                {label}
+              </a>
+            ))}
+          </nav>
         </header>
 
         <aside className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
@@ -117,7 +158,7 @@ export function ListingDetailView({
         </aside>
 
         <div className="flex min-w-0 flex-col gap-12 lg:col-start-1 lg:row-start-3">
-          <Section title={d.checks.title}>
+          <Section id="listing-checks" title={d.checks.title}>
             {checks}
             <Link
               href={`/${locale}/safety`}
@@ -162,7 +203,7 @@ export function ListingDetailView({
           </Section>
 
           <Section title={d.commute.title}>
-            <ul className="flex flex-col gap-3">
+            <ul className="divide-y divide-line-strong [&>li]:py-3">
               {listing.commutes.map((commute) => (
                 <Fact key={commute.to} icon={modeIcon[commute.mode]}>
                   {fill(d.commute.line, {
@@ -174,7 +215,9 @@ export function ListingDetailView({
               ))}
             </ul>
             <p className="mt-3 text-[13px] text-muted">{d.commute.note}</p>
-            <h3 className="mt-8 text-sm text-muted">{d.location.title}</h3>
+            <h3 id="listing-area" tabIndex={-1} className="mt-8 scroll-mt-20 text-sm text-muted">
+              {d.location.title}
+            </h3>
             <p className="mt-3 flex max-w-[60ch] gap-3 text-[15px]">
               <MapPin
                 aria-hidden="true"
@@ -183,6 +226,16 @@ export function ListingDetailView({
               />
               {fill(d.location.body, { block })}
             </p>
+            <ListingArea
+              text={t.search.map}
+              block={{
+                id: listing.block,
+                center: blocks[listing.block].center,
+                price: '',
+                label: d.searchArea,
+                href: `/${locale}/search?area=${blocks[listing.block].area}`,
+              }}
+            />
           </Section>
 
           <Section title={d.safety.title}>
@@ -197,7 +250,7 @@ export function ListingDetailView({
               ))}
             </ol>
             <Link
-              href={`/${locale}/help#report`}
+              href={`/${locale}/help?listing=${listing.id}#report`}
               className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-muted underline underline-offset-4 hover:text-ink"
             >
               <Flag aria-hidden="true" className="size-4" strokeWidth={1.5} />
@@ -214,10 +267,16 @@ export function ListingDetailView({
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-line pt-8">
-      <h2 className="mb-5 text-xl font-normal tracking-[-0.01em]">{title}</h2>
+    <section className="border-t border-line-strong pt-7">
+      <h2
+        id={id}
+        tabIndex={id ? -1 : undefined}
+        className="mb-6 scroll-mt-20 text-2xl font-medium tracking-tight"
+      >
+        {title}
+      </h2>
       {children}
     </section>
   );

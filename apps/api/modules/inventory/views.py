@@ -1,0 +1,94 @@
+from typing import Any
+
+from django.utils import timezone
+from drf_spectacular.utils import extend_schema
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from common.idempotency import idempotent
+from modules.identity import services as identity
+
+from . import lister
+from .serializers import (
+    AvailabilityChangeSerializer,
+    DraftChangeSerializer,
+    DraftSerializer,
+    PlaceListSerializer,
+    PlaceSerializer,
+    VersionSerializer,
+)
+
+
+def _account(request: Request) -> str:
+    account = identity.account_id(request.user)
+    assert account is not None  # IsAuthenticated ran first
+    return account
+
+
+def _valid(serializer: Any, request: Request) -> dict[str, Any]:
+    data = serializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    validated: dict[str, Any] = dict(data.validated_data)
+    return validated
+
+
+class PlaceListView(APIView):
+    """The signed-in lister's places, and starting a new draft."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(operation_id="v1_me_places_list", responses=PlaceListSerializer)
+    def get(self, request: Request) -> Response:
+        return Response({"places": lister.mine(_account(request))})
+
+    @extend_schema(request=DraftSerializer, responses={201: PlaceSerializer})
+    @idempotent
+    def post(self, request: Request) -> Response:
+        place = lister.create(_account(request), _valid(DraftSerializer, request))
+        return Response(place, status=201)
+
+
+class PlaceView(APIView):
+    """One of the lister's places. Changes name the version they read."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=PlaceSerializer)
+    def get(self, request: Request, public_id: str) -> Response:
+        return Response(lister.get(_account(request), public_id))
+
+    @extend_schema(request=DraftChangeSerializer, responses=PlaceSerializer)
+    @idempotent
+    def patch(self, request: Request, public_id: str) -> Response:
+        data = _valid(DraftChangeSerializer, request)
+        version = data.pop("version")
+        return Response(lister.update(_account(request), public_id, version, data))
+
+
+class PlaceSubmitView(APIView):
+    """Send a finished draft to review."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=VersionSerializer, responses=PlaceSerializer)
+    @idempotent
+    def post(self, request: Request, public_id: str) -> Response:
+        version = _valid(VersionSerializer, request)["version"]
+        return Response(lister.submit(_account(request), public_id, version))
+
+
+class PlaceAvailabilityView(APIView):
+    """Still vacant, paused, rented, or open again."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=AvailabilityChangeSerializer, responses=PlaceSerializer)
+    @idempotent
+    def post(self, request: Request, public_id: str) -> Response:
+        data = _valid(AvailabilityChangeSerializer, request)
+        change = lister.Change(action=data["action"], at=timezone.now())
+        return Response(
+            lister.change_availability(_account(request), public_id, data["version"], change)
+        )

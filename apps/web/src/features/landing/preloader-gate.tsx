@@ -9,7 +9,7 @@ import { locales } from '@renthome/i18n/locales';
  */
 const landingPath = `^/(${locales.join('|')})/?$`;
 
-export const preloaderDecision = `try{var m=matchMedia('(prefers-reduced-motion: reduce)').matches,s=navigator.connection&&navigator.connection.saveData;if(new RegExp('${landingPath}').test(location.pathname)&&!m&&!s&&sessionStorage.getItem('rah-seen')!=='1')document.documentElement.classList.add('pl-on')}catch(e){}`;
+export const preloaderDecision = `try{var m=matchMedia('(prefers-reduced-motion: reduce)').matches,s=navigator.connection&&navigator.connection.saveData;if(new RegExp('${landingPath}').test(location.pathname)&&!m&&!s&&sessionStorage.getItem('rah-seen')!=='1'){var r=document.documentElement;r.classList.add('pl-on');setTimeout(function(){r.classList.remove('pl-on')},2400)}}catch(e){}`;
 
 export function PreloaderGate() {
   return (

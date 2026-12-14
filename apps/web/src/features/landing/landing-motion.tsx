@@ -2,23 +2,14 @@
 
 import type { gsap as GsapType } from 'gsap';
 import { useEffect } from 'react';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
+import { fill, formatDhakaTime, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { LandingMap, MapText } from './landing-map';
-import {
-  commuteMinutes,
-  galleryPhotos,
-  heroFiles,
-  heroPoster,
-  scenePhotos,
-  unsplash,
-} from './landing-media';
+import { commuteMinutes, heroFiles, scenePhotos, unsplash } from './landing-media';
 
 export interface LandingMotionText extends MapText {
   kinds: string[];
-  captions: string[];
-  look: string;
 }
 
 interface LandingMotionProps {
@@ -65,13 +56,13 @@ function coverMap(bw: number, bh: number, nw: number, nh: number, px = 0.5, py =
  */
 export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
   useEffect(() => {
-    const page = document.querySelector<HTMLElement>('.landing');
+    const page = document.querySelector<HTMLElement>(`.landing[lang="${locale}"]`);
     if (!page) return;
     const root = document.documentElement;
     const disposers: (() => void)[] = [];
     let alive = true;
     const byId = <T extends HTMLElement = HTMLElement>(id: string) =>
-      document.getElementById(id) as T | null;
+      page.querySelector<T>(`#${id}`);
     const on = (target: EventTarget, type: string, fn: EventListener) => {
       target.addEventListener(type, fn);
       disposers.push(() => target.removeEventListener(type, fn));
@@ -89,6 +80,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     };
     const added = new Set<string>();
     const flag = (name: string) => {
+      if (!alive) return;
       root.classList.add(name);
       added.add(name);
     };
@@ -101,7 +93,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     const calm = reduce || !!connection?.saveData;
     const small = innerWidth < 860;
     const webgl = 'WebGLRenderingContext' in window;
-    if (reduce) flag('no-motion');
+    if (calm) flag('no-motion');
     if (touch) flag('touch');
 
     // Preloader (first landing visit in a session only; the inline gate decided before paint)
@@ -113,7 +105,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       const bar = page.querySelector<HTMLElement>('.pl-bar b');
       let finished = false;
       const finish = () => {
-        if (finished) return;
+        if (finished || !alive) return;
         finished = true;
         bar?.style.setProperty('--p', '1');
         const timer = setTimeout(
@@ -157,21 +149,18 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       let pick = files.findIndex(([width]) => width >= need * 0.9);
       if (pick < 0) pick = files.length - 1;
       if (/(^|-)2g|3g/.test(connection?.effectiveType ?? '')) pick = Math.max(0, pick - 1);
-      heroVid.poster = heroPoster(Math.min(2560, Math.round(need / 160) * 160 || 1600));
       const file = files[pick];
-      if (!calm && file) heroVid.src = file[1];
+      if (!calm && file) {
+        on(heroVid, 'playing', () => heroVid.classList.add('playing'));
+        on(heroVid, 'error', () => heroVid.classList.remove('playing'));
+        heroVid.src = file[1];
+      }
     }
 
     // The dateline shows the real time in Dhaka
     const clock = byId('dhakaNow');
-    const clockFormat = new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
-      timeZone: 'Asia/Dhaka',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
     const tick = () => {
-      if (clock) clock.textContent = clockFormat.format(new Date());
+      if (clock) clock.textContent = formatDhakaTime(new Date(), locale);
     };
     tick();
     const clockTimer = setInterval(tick, 30_000);
@@ -263,63 +252,6 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     );
     observe(win, ([entry]) => win?.classList.toggle('live', !!entry?.isIntersecting));
 
-    // Search tabs: the pill slides to the chosen type, and Search carries it
-    const tabs = byId('tabs');
-    const go = byId<HTMLAnchorElement>('heroGo');
-    if (tabs) {
-      const pill = tabs.querySelector<HTMLElement>('.pill');
-      const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('button')];
-      const move = (button: HTMLButtonElement) => {
-        if (pill) {
-          pill.style.left = `${button.offsetLeft}px`;
-          pill.style.width = `${button.offsetWidth}px`;
-        }
-        buttons.forEach((b) => {
-          b.classList.toggle('on', b === button);
-          b.setAttribute('aria-pressed', String(b === button));
-        });
-        if (go && button.dataset.type) {
-          const url = new URL(go.href);
-          url.searchParams.set('type', button.dataset.type);
-          go.href = url.pathname + url.search;
-        }
-      };
-      buttons.forEach((button) => on(button, 'click', () => move(button)));
-      void document.fonts.ready.then(
-        () => alive && move(buttons.find((b) => b.classList.contains('on')) ?? buttons[0]!),
-      );
-    }
-
-    // Deck on phones: a swipe row, so the hint changes
-    if (small) {
-      const hint = page.querySelector<HTMLElement>('.deck-head .meta');
-      if (hint?.dataset.phone) hint.textContent = hint.dataset.phone;
-    }
-
-    // Gallery
-    const columns = [...page.querySelectorAll<HTMLElement>('.gcol')];
-    galleryPhotos.forEach((photo, i) => {
-      const caption = text.captions[i] ?? '';
-      const figure = document.createElement('figure');
-      figure.dataset.cursor = text.look;
-      const img = document.createElement('img');
-      Object.assign(img, {
-        src: unsplash(photo, 700),
-        alt: caption,
-        loading: 'lazy',
-        decoding: 'async',
-      });
-      img.width = 700;
-      img.height = [875, 700, 933, 525][i % 4]!;
-      img.style.aspectRatio = String([4 / 5, 1, 3 / 4, 4 / 3][i % 4]);
-      figure.append(
-        img,
-        Object.assign(document.createElement('figcaption'), { textContent: caption }),
-      );
-      columns[i % 3]?.append(figure);
-    });
-    disposers.push(() => columns.forEach((column) => column.replaceChildren()));
-
     // Budget: rent plus bills plus two months' advance
     const rent = byId<HTMLInputElement>('rent');
     const total = byId('total');
@@ -376,7 +308,8 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     // Skeletons: media boxes shimmer until their image arrives
     const skeleton = () =>
       page.querySelectorAll('img').forEach((img) => {
-        if (img.closest('.preloader, .tints, .hero, nav, footer, .maplibregl-map, #deckEl')) return;
+        if (img.closest('.preloader, .tints, .hero, nav, footer, .maplibregl-map, #deckEl, #phone'))
+          return;
         if (!img.getAttribute('src') || (img.complete && img.naturalWidth)) return;
         const box = img.parentElement;
         if (!box) return;
@@ -425,18 +358,10 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       selection.area = Number(button.dataset.i);
     });
 
-    // FAQ topic filter (the open/close motion is added once GSAP is in)
-    const faqTopics = byId('faqTopics');
-    const faqItems = [...page.querySelectorAll<HTMLDetailsElement>('#faqList details')];
-    choose(faqTopics, 'button', (button) => {
-      const topic = button.dataset.t;
-      faqItems.forEach((item) => (item.hidden = topic !== 'all' && item.dataset.topic !== topic));
-    });
-
     // Map: loaded when the reader gets close, never on Save-Data or without WebGL
     const mapCard = byId('mapCard');
     const mapEl = byId('map');
-    if (connection?.saveData || !webgl) flag('no-map');
+    if (calm || !webgl) flag('no-map');
     else {
       const io = observe(
         mapCard,
@@ -495,19 +420,31 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
         c: byId('aCost'),
       };
       let panelHeight = 0;
-      const measure = () =>
-        (panelHeight = Math.max(
+      const bounds = new Map<HTMLElement, { width: number; height: number }>();
+      const measure = () => {
+        for (const el of [...anchors.t, anchors.f, anchors.c]) {
+          if (el) bounds.set(el, { width: el.offsetWidth, height: el.offsetHeight });
+        }
+        panelHeight = Math.max(
           ...[...page.querySelectorAll<HTMLElement>('.how-txt')].map((el) => el.offsetHeight),
-        ));
+        );
+      };
       const place = (el: HTMLElement | null, x: number, y: number, opacity: number) => {
         if (!el) return;
         let [a, b] = [x, y];
         if (small) {
-          a = Math.max(10, Math.min(innerWidth - el.offsetWidth - 10, x));
-          b = Math.max(104, Math.min(innerHeight - panelHeight - 24 - el.offsetHeight, y));
+          a = Math.max(10, Math.min(innerWidth - (bounds.get(el)?.width ?? 0) - 10, x));
+          b = Math.max(
+            104,
+            Math.min(innerHeight - panelHeight - 24 - (bounds.get(el)?.height ?? 0), y),
+          );
         }
-        el.style.transform = `translate(${a}px,${b}px)`;
-        el.style.opacity = String(opacity);
+        const alpha = opacity.toFixed(2);
+        if (el.style.opacity !== alpha) el.style.opacity = alpha;
+        if (opacity > 0.001) {
+          const transform = `translate(${a.toFixed(1)}px, ${b.toFixed(1)}px)`;
+          if (el.style.transform !== transform) el.style.transform = transform;
+        }
       };
       const load3d = () => {
         if (loaded || !canvas || !alive) return;
@@ -527,7 +464,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
                   anchors.t[k] ?? null,
                   q.x + 10,
                   q.y - 34,
-                  S.glow * (1 - S.dive) * (1 - S.cost * (small ? 1 : 0.7)),
+                  S.glow * (1 - S.dive) * (1 - S.cost),
                 ),
               );
             place(anchors.f, p.room.x - 90, p.room.y - (small ? 150 : 190), S.focus);
@@ -541,447 +478,35 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
           .catch(() => flag('no-3d'));
       };
       observe(byId('how'), ([entry]) => entry?.isIntersecting && load3d(), { rootMargin: '900px' });
-      const idle = setTimeout(
-        () => ('requestIdleCallback' in window ? requestIdleCallback(load3d) : load3d()),
-        2500,
-      );
-      disposers.push(() => clearTimeout(idle));
     }
     disposers.push(() => building?.dispose());
 
-    // Motion: GSAP (ScrollTrigger, SplitText) and Lenis, after first paint
-    void Promise.all([
-      import('gsap'),
-      import('gsap/ScrollTrigger'),
-      import('gsap/SplitText'),
-      import('lenis'),
-    ]).then(([{ gsap }, { ScrollTrigger }, { SplitText }, { default: Lenis }]) => {
-      if (!alive) return;
-      gsapRef = gsap;
-      gsap.registerPlugin(ScrollTrigger, SplitText);
-      const ctx = gsap.context(() => undefined, page);
-      disposers.push(() => ctx.revert());
-
-      // FAQ: one smooth open and close (320 ms, height only)
-      if (!calm)
-        faqItems.forEach((item) => {
-          const summary = item.querySelector('summary');
-          const answer = item.querySelector<HTMLElement>('.ans');
-          if (!summary || !answer) return;
-          on(summary, 'click', (event) => {
-            event.preventDefault();
-            if (item.open)
-              gsap.to(answer, {
-                height: 0,
-                duration: 0.32,
-                ease: 'power2.inOut',
-                onComplete: () => {
-                  item.open = false;
-                  answer.style.height = '';
-                },
-              });
-            else {
-              item.open = true;
-              gsap.fromTo(
-                answer,
-                { height: 0 },
-                {
-                  height: 'auto',
-                  duration: 0.32,
-                  ease: 'power2.out',
-                  onComplete: () => void (answer.style.height = ''),
-                },
-              );
-            }
-          });
-        });
-      on(faqTopics ?? page, 'click', () => ScrollTrigger.refresh());
-
-      if (reduce) {
-        flag('is-ready');
-        return;
-      }
-
-      const lenis = new Lenis({ lerp: 0.09 });
-      lenis.on('scroll', ScrollTrigger.update);
-      const drive = (time: number) => lenis.raf(time * 1000);
-      gsap.ticker.add(drive);
-      gsap.ticker.lagSmoothing(0);
-      disposers.push(() => {
-        gsap.ticker.remove(drive);
-        gsap.ticker.lagSmoothing(500, 33);
-        lenis.destroy();
-      });
-
-      // Rotating word inside the To-Let tag; the tag's width follows the word
-      const tag = page.querySelector<HTMLElement>('[data-rotate]');
-      const word = tag?.querySelector<HTMLElement>('.word');
-      if (tag && word) {
-        const words = (tag.dataset.rotate ?? '').split('|');
-        let i = 0;
-        const measureWord = (value: string) => {
-          const probe = word.cloneNode() as HTMLElement;
-          probe.textContent = value;
-          probe.style.cssText = 'position:absolute;visibility:hidden';
-          tag.append(probe);
-          const width = probe.getBoundingClientRect().width;
-          probe.remove();
-          return width;
-        };
-        const rotate = setInterval(() => {
-          i = (i + 1) % words.length;
-          const next = words[i] ?? '';
-          gsap.to(word, {
-            yPercent: -120,
-            duration: 0.45,
-            ease: 'power3.in',
-            onComplete() {
-              const extra = tag.getBoundingClientRect().width - word.getBoundingClientRect().width;
-              word.textContent = next;
-              gsap.to(tag, { width: measureWord(next) + extra, duration: 0.6, ease: 'expo.out' });
-              gsap.fromTo(
-                word,
-                { yPercent: 120 },
-                { yPercent: 0, duration: 0.7, ease: 'expo.out' },
-              );
-            },
-          });
-        }, 2600);
-        disposers.push(() => clearInterval(rotate));
-      }
-
-      // Grain, cursor and the card spotlight (steady: no tilt, no magnetic buttons)
-      const grain = document.createElement('div');
-      grain.className = 'grain';
-      grain.setAttribute('aria-hidden', 'true');
-      page.append(grain);
-      disposers.push(() => grain.remove());
-      if (!touch) {
-        on(document, 'pointermove', (event) => {
-          const e = event as PointerEvent;
-          const card = (e.target as HTMLElement).closest<HTMLElement>('.card');
-          if (!card) return;
-          const r = card.getBoundingClientRect();
-          card.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-          card.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-        });
-        const cursor = page.querySelector<HTMLElement>('.cursor');
-        const label = cursor?.querySelector('span');
-        if (cursor && label) {
-          flag('has-cursor');
-          const qx = gsap.quickTo(cursor, 'x', { duration: 0.35, ease: 'power3' });
-          const qy = gsap.quickTo(cursor, 'y', { duration: 0.35, ease: 'power3' });
-          on(window, 'pointermove', (event) => {
-            const e = event as PointerEvent;
-            qx(e.clientX);
-            qy(e.clientY);
-            const target = (e.target as HTMLElement).closest<HTMLElement>('[data-cursor]');
-            cursor.classList.toggle('big', !!target);
-            if (target?.dataset.cursor) label.textContent = target.dataset.cursor;
-          });
-        }
-      }
-
-      void Promise.all([document.fonts.ready, ready]).then(() =>
-        ctx.add(() => {
-          if (!alive) return;
-          flag('is-ready');
-
-          // Text reveals: every [data-reveal] rises out of a mask
-          page.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
-            const type = el.dataset.reveal === 'words' ? 'words' : 'lines';
-            SplitText.create(el, {
-              type: type === 'words' ? 'words,lines' : 'lines',
-              mask: type,
-              autoSplit: true,
-              onSplit: (self) =>
-                gsap.from(self[type], {
-                  yPercent: 115,
-                  opacity: 0,
-                  duration: 0.9,
-                  ease: 'power4.out',
-                  stagger: type === 'lines' ? 0.09 : 0.04,
-                  scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-                }),
-            });
-          });
-          gsap.set('[data-fade]', { opacity: 0 });
-          ScrollTrigger.batch('[data-fade]', {
-            start: 'top 90%',
-            once: true,
-            onEnter: (els) =>
-              gsap.fromTo(
-                els,
-                { y: 16, opacity: 0 },
-                { y: 0, opacity: 1, duration: 0.8, ease: 'power4.out', stagger: 0.06 },
-              ),
-          });
-
-          // Hero intro: the frame opens, the words rise (Bangla by word, never by letter), the tag arrives
-          const lead = SplitText.create('.hero-h .t', {
-            type: locale === 'bn' ? 'words' : 'chars,words',
-            mask: 'words',
-          });
-          gsap
-            .timeline({ defaults: { ease: 'expo.out' } })
-            .from(
-              '#stageIn',
-              { clipPath: 'inset(46% 26% 46% 26% round 28px)', duration: 1.7, ease: 'expo.inOut' },
-              0,
-            )
-            .from('#heroVid', { scale: 1.15, duration: 2.4, ease: 'power3.out' }, 0)
-            .from(
-              locale === 'bn' ? lead.words : lead.chars,
-              {
-                yPercent: 110,
-                duration: 1,
-                stagger: locale === 'bn' ? 0.08 : 0.02,
-                ease: 'power4.out',
-              },
-              0.8,
-            )
-            .from('.rot', { opacity: 0, y: 30, duration: 1.1 }, 1.15)
-            .from(
-              '.hero-in',
-              { y: 12, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power4.out' },
-              1.2,
-            )
-            .from('.dl-rule', { scaleX: 0, duration: 1.1, ease: 'expo.inOut' }, 1.3)
-            .from('.nav .wrap', { opacity: 0, duration: 0.8 }, 0.9)
-            .from('#search', { y: 20, opacity: 0, duration: 0.9, ease: 'power4.out' }, 1.3);
-          gsap
-            .timeline({
-              scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.5 },
-            })
-            .fromTo(
-              '#stageIn',
-              { clipPath: 'inset(0% 0% 0% 0% round 28px)' },
-              { clipPath: 'inset(3% 2% 7% 2% round 34px)', ease: 'none' },
-              0,
-            )
-            .to('#heroVid', { scale: 1.12, ease: 'none' }, 0)
-            .to('.hero-copy', { yPercent: -18, opacity: 0, ease: 'none' }, 0);
-
-          // Deck: a pinned pile that fans out on desktop, a swipe row on phones
-          const cards = gsap.utils.toArray<HTMLElement>('#deckEl .card');
-          const mid = (cards.length - 1) / 2;
-          if (small)
-            gsap.from(cards, {
-              x: 56,
-              opacity: 0,
-              duration: 0.8,
-              ease: 'power4.out',
-              stagger: 0.08,
-              scrollTrigger: { trigger: '#deckEl', start: 'top 85%', once: true },
-            });
-          else if (cards.length) {
-            const deck = gsap.timeline({
-              scrollTrigger: {
-                trigger: '#deck',
-                start: 'top top',
-                end: '+=220%',
-                pin: true,
-                scrub: 0.7,
-              },
-            });
-            cards.forEach((card, i) => {
-              gsap.set(card, { y: innerHeight, rotation: gsap.utils.random(-6, 6), zIndex: i });
-              deck.to(
-                card,
-                { y: -i * 6, rotation: (i - mid) * 2.2, duration: 1, ease: 'power3.out' },
-                i * 0.45,
-              );
-            });
-            const spread = Math.min(310, innerWidth / (cards.length + 0.6));
-            deck.to(
-              cards,
-              {
-                x: (i) => (i - mid) * spread,
-                y: (i) => Math.abs(i - mid) * 26,
-                rotation: (i) => (i - mid) * 5,
-                duration: 1.6,
-                ease: 'power2.inOut',
-              },
-              cards.length * 0.45 + 0.3,
-            );
-            deck.to({}, { duration: 0.6 });
-          }
-
-          // Statement: words fill in as you read
-          SplitText.create('#fill', {
-            type: 'words',
-            onSplit: (self) =>
-              gsap.fromTo(
-                self.words,
-                { opacity: 0.14 },
-                {
-                  opacity: 1,
-                  stagger: 0.1,
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: '#fill',
-                    start: 'top 78%',
-                    end: 'bottom 42%',
-                    scrub: true,
-                  },
-                },
-              ),
-          });
-          gsap.utils.toArray<HTMLElement>('.inl').forEach((el) =>
-            gsap.from(el, {
-              scaleX: 0,
-              transformOrigin: 'left',
-              duration: 1,
-              ease: 'expo.out',
-              scrollTrigger: { trigger: el, start: 'top 75%', once: true },
-            }),
-          );
-
-          // How, in beats: floors stack, free rooms light up, the camera enters one flat, then its full cost
-          gsap.to(S, {
-            build: 1,
-            ease: 'none',
-            scrollTrigger: { trigger: '#how', start: 'top 90%', end: 'top 5%', scrub: 0.6 },
-          });
-          const how = gsap.timeline({
-            defaults: { ease: 'power2.inOut' },
-            scrollTrigger: { trigger: '#how', start: 'top top', end: 'bottom bottom', scrub: 0.9 },
-          });
-          const bars = page.querySelectorAll('.how-progress b');
-          if (small) {
-            how
-              .to(S, { rot: -0.2, zoom: 1.04, duration: 24 }, 0)
-              .to(S, { rot: 0.3, glow: 1, duration: 38 }, 18)
-              .to(S, { rot: 0.5, dive: 1, duration: 32 }, 62)
-              .to(S, { open: 1, focus: 1, duration: 26, ease: 'power3.out' }, 88)
-              .to(S, { dive: 0, focus: 0, rot: 0.9, duration: 26 }, 122)
-              .to(S, { explode: 1, zoom: 1.12, cost: 1, duration: 32 }, 134)
-              .set({}, {}, 174);
-            bars.forEach((bar, k) =>
-              how.to(bar, { scaleX: 1, ease: 'none', duration: 43.5 }, k * 43.5),
-            );
-            gsap.utils
-              .toArray<HTMLElement>('.how-step')
-              .slice(0, -1)
-              .forEach((step) =>
-                gsap.to(step.querySelector('.how-txt'), {
-                  opacity: 0,
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: step,
-                    start: 'bottom bottom-=14',
-                    end: 'bottom 80%',
-                    scrub: true,
-                  },
-                }),
-              );
-          } else {
-            how
-              .to(S, { rot: -0.2, zoom: 1.04, duration: 40 }, 0)
-              .to(S, { rot: 0.3, glow: 1, shift: -1, duration: 45 }, 35)
-              .to(S, { rot: 0.5, dive: 1, shift: 1, duration: 45 }, 105)
-              .to(S, { open: 1, focus: 1, duration: 30, ease: 'power3.out' }, 140)
-              .to(S, { dive: 0, focus: 0, rot: 0.9, shift: -1, duration: 40 }, 180)
-              .to(S, { explode: 1, zoom: 1.12, cost: 1, duration: 35 }, 200)
-              .set({}, {}, 240);
-            bars.forEach((bar, k) =>
-              how.to(bar, { scaleX: 1, ease: 'none', duration: 60 }, k * 60),
-            );
-          }
-          page.querySelectorAll<HTMLElement>('.float').forEach((el) => {
-            const speed = Number(el.dataset.speed);
-            gsap.fromTo(
-              el,
-              { y: 220 * speed, rotateX: 6, rotateY: -8 },
-              {
-                y: -220 * speed,
-                rotateX: -4,
-                rotateY: 8,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: '#how',
-                  start: 'top bottom',
-                  end: 'bottom top',
-                  scrub: true,
-                },
-              },
-            );
-          });
-
-          // Window: push into the city, one window opens into a room
-          const w = gsap.timeline({
-            scrollTrigger: {
-              trigger: '#winPin',
-              start: 'top top',
-              end: small ? '+=150%' : '+=260%',
-              pin: true,
-              scrub: 0.7,
-              anticipatePin: 1,
-            },
-          });
-          w.fromTo('#winCityW', { scale: 1 }, { scale: 2.6, ease: 'power2.in', duration: 3 }, 0)
-            .to('#winT1', { opacity: 0, y: -40, duration: 0.8 }, 1.2)
-            .to('#winGlow', { opacity: 0, duration: 0.4 }, 1.8)
-            .to(
-              '#winMask',
-              { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power3.inOut', duration: 1.6 },
-              1.6,
-            )
-            .to('#winRoom', { scale: 1, ease: 'power2.out', duration: 2.2 }, 1.6)
-            .fromTo('#winT2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8 }, 2.9);
-          ['.pin-a', '.pin-b', '.pin-c'].forEach((pin, i) => {
-            const t = 3.4 + i * 0.45;
-            w.to(pin, { opacity: 1, duration: 0.3 }, t)
-              .from(`${pin} .pt`, { scale: 0, duration: 0.3 }, t)
-              .from(`${pin} .ln2`, { scaleX: 0, duration: 0.4 }, t + 0.1)
-              .from(`${pin} .ln2 + *`, { x: -16, opacity: 0, duration: 0.4 }, t + 0.3);
-          });
-          w.to({}, { duration: 0.8 });
-          gsap.from('#winT1', {
-            yPercent: 80,
-            opacity: 0,
-            duration: 1.2,
-            ease: 'expo.out',
-            scrollTrigger: { trigger: '#winPin', start: 'top 70%', once: true },
-          });
-
-          // Gallery columns drift at different speeds; the SMS exchange arrives line by line
-          if (!small)
-            columns.forEach((column) =>
-              gsap.fromTo(
-                column,
-                { yPercent: 0 },
-                {
-                  yPercent: Number(column.dataset.speed),
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: '#gcols',
-                    start: 'top bottom',
-                    end: 'bottom top',
-                    scrub: true,
-                  },
-                },
-              ),
-            );
-          gsap.from('#sms .msg', {
-            opacity: 0,
-            y: 16,
-            duration: 0.32,
-            ease: 'power2.out',
-            stagger: 0.5,
-            scrollTrigger: { trigger: '#sms', start: 'top 70%', once: true },
-          });
-
-          ScrollTrigger.refresh();
-        }),
-      );
-    });
-
-    return () => {
+    const disposePage = () => {
       alive = false;
       for (const dispose of disposers.reverse()) dispose();
       root.classList.remove(...added, 'pl-on');
     };
+    if (calm) return disposePage;
+
+    // Motion: GSAP, Lenis and the scroll chapters, after first paint
+    void import('./landing-scroll').then(({ runLandingScroll }) => {
+      if (!alive) return;
+      gsapRef = runLandingScroll({
+        page,
+        locale,
+        small,
+        touch,
+        ready,
+        S,
+        disposers,
+        isAlive: () => alive,
+        byId,
+        on,
+        flag,
+      });
+    });
+
+    return disposePage;
   }, [locale, text, vacant]);
 
   return null;

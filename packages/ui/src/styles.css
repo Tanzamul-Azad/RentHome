@@ -1,28 +1,29 @@
 /*
- * bharaghor design tokens (Option E, "Midnight & Off-white"), taken from the landing prototype.
+ * bharaghor design tokens (Option E: midnight and navy, maroon accent, white page), taken from the landing prototype.
  * Components use these names only, never literal colours. Import after `@import "tailwindcss"`.
  */
 @theme static {
-  /* A warm off-white page with white cards on it, never a full-white site */
-  --color-canvas: #f6f4ef;
+  /* Layered grounds (founder, 14 Dec 2026): a cool off-white page, white bands and cards on it,
+     soft brand tints for the blocks that matter. Depth comes from these layers, not shadows. */
+  --color-canvas: #f6f7f9;
   --color-surface: #ffffff;
   --color-ink: #0f1f34;
-  --color-muted: #5e6a7c;
-  --color-line: #e6e9ef;
+  --color-muted: #4d596b;
+  --color-line: #e3e6ec;
   --color-line-strong: #c9cdd6;
   --color-navy: #1a3358;
   --color-accent: #6b1428;
-  --color-subtle: #eeeae3;
+  --color-subtle: #f1f3f7;
   --color-on-subtle: #1a3358;
-  --color-tint-sky: #e6eef8;
-  --color-tint-warm: #f7ebe4;
-  --color-tint-mint: #e3f1e8;
-  --color-tint-plaster: #efe8dd;
+  --color-tint-sky: #edf2f9;
+  --color-tint-warm: #f8eef0;
+  --color-tint-mint: #eaf4ee;
+  --color-tint-plaster: #f2f4f8;
   --color-accent-soft: #f5e4e8;
   /* Studio bands (heroes, calls to action, footer): midnight ground with soft text */
   --color-midnight: #0f1f34;
   --color-midnight-2: #18304f;
-  --color-on-midnight: #f6f4ef;
+  --color-on-midnight: #f5f7fa;
   --color-on-midnight-muted: #a9b7ca;
   /* A lit window in the Dhaka drawings */
   --color-lamp: #f4c35a;
@@ -44,7 +45,12 @@
   --color-map-road-major: #fbe3b8;
   --color-map-building: #e4dccd;
 
-  --font-sans: 'General Sans', var(--font-bangla), system-ui, sans-serif;
+  --font-sans: var(--font-latin), var(--font-bangla), system-ui, sans-serif;
+  /* Small text one step larger than Tailwind's defaults: meta lines stay readable on phones. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
   --font-serif: var(--font-accent), Georgia, serif;
 
   --radius-xs: 6px;
@@ -54,7 +60,7 @@
   --radius-xl: 28px;
 
   --shadow-float: 0 24px 60px -28px rgb(15 31 52 / 0.35);
-  --shadow-rest: 0 1px 0 rgb(15 31 52 / 0.04);
+  --shadow-rest: 0 1px 2px rgb(15 31 52 / 0.05);
 
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -62,10 +68,23 @@
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-fade-in: fade-in 200ms var(--ease-soft);
   --animate-rise-in: rise-in 320ms var(--ease-soft);
+  --animate-pop: pop 320ms var(--ease-soft);
+  /* A bar fills from its start; only transform animates. */
+  --animate-grow: grow 700ms var(--ease-soft) both;
 
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes pop {
+    40% {
+      transform: scale(1.25);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
     }
   }
   @keyframes rise-in {

@@ -2,6 +2,7 @@
 /* MapLibre positions markers absolutely; that also anchors the hit area below. */
 .price {
   height: 32px;
+  white-space: nowrap;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--color-line);

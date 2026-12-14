@@ -23,15 +23,16 @@ Sources: `MASTER_PLAN.md` §3, §6.4, §9–§15; `REQUIREMENTS.md`; `DESIGN_DIR
 
 | Page | Route | State today | What is missing |
 |---|---|---|---|
-| Landing | `/[lang]` | Built, matches the prototype | Phone tab bar and language switch near the top on phone |
-| Search results | `/[lang]/search` | Built on sample data | Pagination, sort menu polish, save (heart), saved-search, "why it matches" line, unknown-value filter toggle, warm visual pass |
-| Listing detail | `/[lang]/listing/[id]` | Built on sample data | Back to results, save, share, report, rented or hidden variant with similar listings, commute line, photo viewer with its own URL |
-| List your place | `/[lang]/list` → `place` → `cost` → `review` → `done` | Intro + 3 of the 8 wizard steps, local draft only | Steps for rules, facilities, photos, authority, contact; autosave indicator; error summary; server sync after sign-in |
-| Sign in | `/[lang]/signin` | Phone step only, says nothing was sent | Code (OTP) step, resend timer, change number, first-time profile step |
-| About, How we check, Help | `/about`, `/safety`, `/help` | Built, visual pass done | Report form (Help links to search today) |
-| Not found, error | `not-found.tsx`, `error.tsx` | Built | Error view: offline case, "go home" action, error code for support |
+| Landing | `/[lang]` | Search, phone tabs, first-screen language switch | Verify live media on a mid-range phone |
+| Search results | `/[lang]/search` | Sample listings, paging, save, alerts, date, audience, cost and map recovery | Live inventory, distance and tenant-type filters, area aliases |
+| Listing detail | `/[lang]/listing/[id]` | Return to results, save, full-screen viewer, share, approximate area and report link | Rented and hidden states, live contact and photo deep links |
+| Saved and compare | `/[lang]/me/saved` and `/compare` under it | Two-column comparison and mock account shortlist | Cross-device sync and live availability |
+| List your place | `/[lang]/list` → `place` → `cost` → `review` → `done` | Three screens group rules, facilities, costs, local photos, authority and contact preferences with draft resume | Upload, owner verification, staff assistance, sync and submission |
+| Sign in | `/[lang]/signin` | Demo verification, profile, preferences and in-place demo terms | Live providers, recovery and approved policy text |
+| About, How we check, Help | `/about`, `/safety`, `/help` | Sample process and a listing-specific demo report | Case management and agreed service commitments |
+| Not found, error | `not-found.tsx`, `error.tsx` | Retry, offline hint, home and a reference when supplied | Live support process |
 
-Not built at all: Terms, Privacy, Cookies, area pages, unavailable listing, one-tap owner action, report flow, OTP and recovery, every renter page (saved, messages, alerts, notifications, settings), every lister workspace page (dashboard, unit detail, enquiries, authority), the QR board and share card, and the staff console.
+Still to build are the legal pages, area pages, unavailable listing, one-tap owner action, standalone reporting and recovery, the remaining renter pages (messages, alerts, notifications, settings), every lister workspace page (dashboard, unit detail, enquiries, authority), the QR board and share card, and the staff console.
 
 ---
 
@@ -88,7 +89,7 @@ Auth
   /[lang]/signin/help             Lost phone, changed number (recovery)
 
 Renter workspace  /[lang]/me/…
-  saved · messages · messages/[threadId] · alerts · notifications · settings
+  saved · saved/compare · messages · messages/[threadId] · alerts · notifications · settings
 
 Lister workspace  /[lang]/host/…
   (dashboard) · new (wizard) · units/[id] · units/[id]/edit · units/[id]/board (QR) · enquiries · verification
@@ -221,7 +222,7 @@ Every component ships with: default, hover, focus-visible, pressed, disabled, lo
 
 - **Everything has a URL.** Filters, sort, `shown`, the open photo, wizard steps and the open thread are in the URL, so Back, refresh and sharing all work.
 - **Overlays that show content get a URL; overlays that ask something do not.** The photo viewer uses a Next intercepting route (`/listing/[id]/photos/[n]`): Back closes it, a shared link opens the photo page. Filter sheets and confirm dialogs do not add history, but the Android back button and Escape close them before leaving the page.
-- **Listing → back to results.** The listing page shows "Back to results" only when the previous entry was the results page (we keep the last results URL in session storage); it then uses `router.back()` so the scroll position and the "shown" count come back. Otherwise it links to the search for that area.
+- **Listing → back to results.** Cards carry their search filters and “shown” count into the listing URL. “Back to results” uses the previous history entry when the browser exposes a matching URL, restoring scroll. In a new tab it links to those same results. A listing opened without search context links to its area.
 - **Wizard.** Each step has its own URL. Browser Back = previous step, never lost data (autosave). From the review step, "Edit" opens the step with `?return=review`, and its "Next" goes straight back to review.
 - **Sign-in round trip.** Any protected action sends people to `/signin?next=…` (only same-site, same-language paths, as today) and, after success, `router.replace(next)` plus finishing the action they started (save, message).
 - **Phone chrome.** Top-level pages (Home, Search, Saved, Messages, Account) show the tab bar. Deeper pages (listing, thread, wizard, settings sub-pages) show the `BackBar` and hide the tab bar so the sticky actions have room.
@@ -269,7 +270,7 @@ The page-level `ErrorView` (exists) gains: an offline variant, a "Go to home" se
 |---|---|
 | All | Replace copied button classes with `Button`; move list-flow fields to the shared `Field` set; add the `BackBar` on deeper pages on phone. |
 | Landing | Tab bar on phone (as on other pages); language switch reachable in the first screen on phone. |
-| Search | `ShowMore` pagination with `?shown=`; save hearts; "Alert me about new places like these"; one-line "why it matches" on cards (master plan §10.4); "Include places with unknown utilities" toggle (§10.1); warm canvas and a tinted header band in the never-dull style while cards stay calm. |
+| Search | Done (11 Dec 2026): `ShowMore` pagination with `?shown=`; save hearts; "Alert me about new places like these"; one-line "why it matches" on cards (master plan §10.4); "Show them" for places with unknown costs (§10.1); a tinted header band while cards stay calm. |
 | Listing | Back to results (§4.4); save and share in the gallery corner; photo viewer route; report link at the end ("Something wrong with this listing?"); "Never pay advance before visiting" note beside contact (§14.5); similar places at the end; unavailable variant. |
 | Sign in | Code step (`OtpInput`), 60 s resend timer, "Change number", attempts left, 429 countdown, first-time name step, Cloudflare Turnstile before sending (master plan §13.1). |
 | List flow | Grow to 8 steps (§6.4.2); `AutosaveStatus`; `ErrorSummary`; "I don't know yet" on money fields; review "Edit" returns to review; submit enabled with the summary instead of disabled; `done` page shows the review timeline ("We check within 2 working days" only once ops agree on a time). |
@@ -350,6 +351,7 @@ Shared layout: side rail from 1024 px (Saved, Messages, Alerts, Notifications, S
 #### 6.3.1 Saved, `/me/saved`
 
 - **Job:** compare a shortlist and see what changed. **UC4.**
+- [The saved places prototype](pages/saved.md) supports two places side by side on phones and wide screens. Price history and rented dates need real inventory events.
 - **Sections:** list of saved places, each with its current status first: "Still vacant · confirmed 6 h ago", "Rented on 3 Dec" (greyed, with "See similar"), "Price changed from ৳5,500 to ৳6,000". Sort by recently saved, lowest total, freshest. Compare mode on wide screens (2–3 side by side: total, move-in cash, checks, facilities).
 - **States:** empty → drawing + "Tap the heart on any place to keep it here" + Find a place; signed out → sign-in prompt; some unavailable → grouped at the end.
 - **Details:** remove with Undo toast; `ShowMore` after 20.
@@ -461,7 +463,7 @@ New libraries need the founder's yes before install (CLAUDE.md §5). Proposed, i
 |---|---|---|---|
 | Accessible dialog, sheet, popover, menu, tabs, checkbox, radio, switch, tooltip | shadcn/ui (Radix primitives) | Already "Adopt" in RESOURCES.md; copied in as source | Phase A |
 | Toasts | `sonner` (via shadcn) | Small, accessible, stacks well on phone | Phase A |
-| Bottom sheet with drag | `vaul` (via shadcn Drawer) | Swipe to close on phone; Radix dialog underneath. Not installed yet: sign-in's dialogs are Radix sheets without drag; add it with the search filter sheet (page 2) | Phase A, page 2 |
+| Bottom sheet with drag | `vaul` (via shadcn Drawer) | Swipe to close on phone; Radix dialog underneath. Not installed: sign-in's dialogs are Radix sheets and the search filter sheet is a native `<dialog>`; add it only if a sheet needs swipe-to-close | Phase A, page 2 |
 | OTP field | `input-otp` (via shadcn) | One input with SMS autofill and paste | Phase A |
 | Forms | none: React 19 actions + Zod | Smallest JS; works before hydration | Phase A |
 | Server state, cache, retries | `@tanstack/react-query` | Planned in master plan §15; retries, optimistic save, pagination | Phase B |
@@ -470,7 +472,7 @@ New libraries need the founder's yes before install (CLAUDE.md §5). Proposed, i
 | Photo compression before upload | `browser-image-compression` | 2048 px client resize (master plan §12) | Phase B |
 | Bot check on OTP | Cloudflare Turnstile script | Planned in master plan §13.1 | Phase B |
 | Analytics and flags | `posthog-js` | Planned in master plan §15 | Phase B |
-| Tests | `@playwright/test`, `@axe-core/playwright`, `vitest`, `@testing-library/react`, `msw` | E2E, accessibility in CI, unit tests, fake API | Phase A (tests) |
+| Tests | `@playwright/test`, `@axe-core/playwright`, `vitest`, `@testing-library/react` | E2E, accessibility in CI, unit tests (MSW was used until the API existed; removed 14 Dec 2026) | Phase A (tests) |
 | QR on screen | `qrcode` | Board preview; the PDF itself is server-side | Phase C |
 
 Not adding: a date-picker library (native input is better on Android), a charting library before the performance page, Motion in the app until a gesture truly needs it (CSS and view transitions cover the rest).

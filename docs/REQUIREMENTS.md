@@ -40,6 +40,13 @@ Condensed from `MASTER_PLAN.md` (§2, §3.3, §5.4, §13, §14) and the design s
 - Dhaka-reality filters
 - share card
 - To-Let QR board
+- renter checks: dated "Phone checked" and "ID checked" chips that owners see when a renter messages (ADR 0008)
+
+**Later (Phase 5, ADR 0008):** Owner Pro, shown now as "Coming soon" with no price. It includes:
+- Boost, always labelled Sponsored;
+- a premium QR board;
+- a fair-rent guide;
+- tools for several places.
 
 **Could:**
 - reviews

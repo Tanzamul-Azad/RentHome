@@ -15,7 +15,13 @@ interface LanguageLinkProps {
 export function LanguageLink({ locale, label, title, className }: LanguageLinkProps) {
   const other: Locale = locale === 'bn' ? 'en' : 'bn';
   const rest = usePathname().replace(/^\/(bn|en)(?=\/|$)/, '');
-  const query = useSearchParams().toString();
+  const params = new URLSearchParams(useSearchParams().toString());
+  const next = params.get('next');
+  if (rest === '/signin' && next?.startsWith(`/${locale}/`)) {
+    // Sign-in only accepts a return address in its own language.
+    params.set('next', `/${other}${next.slice(locale.length + 1)}`);
+  }
+  const query = params.toString();
   return (
     <Link
       href={`/${other}${rest}${query ? `?${query}` : ''}`}

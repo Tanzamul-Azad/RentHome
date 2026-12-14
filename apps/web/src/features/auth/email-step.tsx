@@ -25,7 +25,14 @@ interface EmailStepProps {
 const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 
 /** Email: a code by default (new and returning people), or a password for accounts that set one. */
-export function EmailStep({ t, locale, initialEmail, onCodeSent, onOtherWays, onSignedIn }: EmailStepProps) {
+export function EmailStep({
+  t,
+  locale,
+  initialEmail,
+  onCodeSent,
+  onOtherWays,
+  onSignedIn,
+}: EmailStepProps) {
   const e = t.email;
   const [mode, setMode] = useState<'code' | 'password'>('code');
   const [email, setEmail] = useState(initialEmail);
@@ -38,8 +45,15 @@ export function EmailStep({ t, locale, initialEmail, onCodeSent, onOtherWays, on
   const passwordInput = useRef<HTMLInputElement>(null);
 
   const trimmed = email.trim();
-  const emailError = !submitted ? null : trimmed === '' ? e.empty : looksLikeEmail(trimmed) ? null : e.invalid;
-  const passwordError = submitted && mode === 'password' && password === '' ? e.passwordEmpty : null;
+  const emailError = !submitted
+    ? null
+    : trimmed === ''
+      ? e.empty
+      : looksLikeEmail(trimmed)
+        ? null
+        : e.invalid;
+  const passwordError =
+    submitted && mode === 'password' && password === '' ? e.passwordEmpty : null;
   const locked = lockedUntil(shown) !== null;
 
   const submit = async (event: FormEvent) => {
@@ -59,7 +73,11 @@ export function EmailStep({ t, locale, initialEmail, onCodeSent, onOtherWays, on
       if (mode === 'code') {
         const sent = await requestCode('email', trimmed.toLowerCase(), newIdempotencyKey());
         toast.success(t.code.sent);
-        onCodeSent({ channel: 'email', to: trimmed.toLowerCase(), resendAt: Date.now() + sent.resendIn * 1000 });
+        onCodeSent({
+          channel: 'email',
+          to: trimmed.toLowerCase(),
+          resendAt: Date.now() + sent.resendIn * 1000,
+        });
       } else {
         onSignedIn(await signInWithPassword(trimmed, password, newIdempotencyKey()));
       }
@@ -148,15 +166,30 @@ export function EmailStep({ t, locale, initialEmail, onCodeSent, onOtherWays, on
       {/* Phones: one link per row, both on the text edge. Wider: the pair splits left and right. */}
       <div className="-mt-2 flex flex-col items-start sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-4">
         {mode === 'code' ? (
-          <Button variant="quiet" size="md" className="-ml-4" onClick={() => switchMode('password')}>
+          <Button
+            variant="quiet"
+            size="md"
+            className="-ml-4"
+            onClick={() => switchMode('password')}
+          >
             {e.usePassword}
           </Button>
         ) : (
           <>
-            <Button variant="quiet" size="md" className="-ml-4" onClick={() => switchMode('code', true)}>
+            <Button
+              variant="quiet"
+              size="md"
+              className="-ml-4"
+              onClick={() => switchMode('code', true)}
+            >
               {e.forgot}
             </Button>
-            <Button variant="quiet" size="md" className="-ml-4 sm:-mr-4 sm:ml-0" onClick={() => switchMode('code')}>
+            <Button
+              variant="quiet"
+              size="md"
+              className="-ml-4 sm:-mr-4 sm:ml-0"
+              onClick={() => switchMode('code')}
+            >
               {e.useCode}
             </Button>
           </>

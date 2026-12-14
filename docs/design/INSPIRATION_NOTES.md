@@ -162,3 +162,17 @@ References the founder picked from Pinterest, Dribbble and Design Monks' Faceboo
 - **Dribbble shots show the UI inside a floating frame on a pastel gradient.** That frame is presentation, not product. Don't ship it.
 - Stats like "1200+ Listed Properties" and partner logo strips appear everywhere. We show them **only when the numbers are real and live** (trust rule).
 - Several shots have tiny grey text (10–11 px) and low-contrast labels. Our contrast and Bangla size minimums still apply.
+
+## Follow-up ideas from the frontend review, 12 Dec 2026
+
+- **[Saved places prototype](pages/saved.md)** compares two saved places at phone width. Give monthly total, move-in cash, commute to the same campus and last confirmation their own aligned rows. Reuse the cost receipt and evidence chips. Show a lower bound wherever a charge is unknown.
+- **Detail navigation:** the overview, facilities and location grouping in Wuraola Olaibi’s [Property Rental App](https://dribbble.com/shots/26104844-Property-Rental-App) suggests a compact jump menu for a long detail page. The listing now uses “Costs”, “Checks” and “Area” links.
+- **Photography:** the [lister guide](pages/lister-flow.md) covers the shot list. For a future shoot, use Pinterest to collect framing and light references for a local shoot. Start with a window-lit room, the desk beside the bed and the shared kitchen. Photograph the actual unit and omit identifying address details. Reserve the neighbourhood skyline for the landing.
+
+## Small interactions on existing pages, 12 Dec 2026
+
+- [Menu dropdown](https://transitions.dev/transitions/menu-dropdown/) informed the filter and sort menus. Open from the edge nearest the control.
+- [Number pop-in](https://transitions.dev/transitions/number-pop-in/) informed cost and count changes. Animate the whole localized value so Bangla digits and currency spacing stay together.
+- [Panel reveal](https://transitions.dev/transitions/panel-reveal/) informed short dialog entrances and disclosure feedback. Keep focus and dismissal native.
+
+Local CSS uses the existing soft easing over 150–210 ms, with transforms and opacity only. These animations run only under `prefers-reduced-motion: no-preference`. No third-party runtime or assets were added.

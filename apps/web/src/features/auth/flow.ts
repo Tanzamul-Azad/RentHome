@@ -9,7 +9,11 @@ export const isStep = (value: string | null): value is Step => steps.includes(va
 
 /** Only same-site pages in this language, so a crafted link cannot send people elsewhere. */
 export function safeNext(value: string | null, locale: Locale): string | null {
-  return value && value.startsWith(`/${locale}/`) && !value.startsWith('//') && !value.includes('/signin')
+  return value &&
+    value.startsWith(`/${locale}/`) &&
+    !value.startsWith('//') &&
+    !value.includes('/signin') &&
+    !value.includes('/signup')
     ? value
     : null;
 }

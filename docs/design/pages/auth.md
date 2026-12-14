@@ -56,3 +56,13 @@ Airbnb (identifier-first "Continue with phone", then social buttons), Pathao and
 ## Review
 
 To fill after build: widths 390 / 768 / 1024 / 1440, bn and en, keyboard path, axe, the Playwright flow.
+
+## Demo disclosures
+
+Sign-in and profile forms open the demo terms and privacy notes in place. Closing either keeps the entered fields and restores focus. The launch version still requires approved, versioned policies.
+
+## Typography and motion
+
+The form sits directly on the warm canvas. Keep the street illustration on the midnight panel. The heading and lead enter separately for each sign-in and sign-up step. Only the heading and lead remount for their entrance. The form keeps its focus behaviour. Never split Bangla characters or conjuncts to animate a heading.
+
+The account chip and lister name accept a first-party avatar thumbnail only when the service provides one. Samples use initials. A missing image leaves that fallback visible. An account without a name keeps the neutral person icon.

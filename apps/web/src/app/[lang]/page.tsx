@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { LandingPage } from '@/features/landing/landing-page';
+import { locales } from '@renthome/i18n/locales';
+import { SiteHeader, switchClass } from '@/components/site-header';
+import { TabBarView } from '@/components/tab-bar';
 import { getLandingDictionary } from '@/i18n/dictionary';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,7 +14,31 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function Landing() {
+export default async function Landing({ searchParams }: PageProps<'/[lang]'>) {
   const { locale, t } = await getLandingDictionary();
-  return <LandingPage locale={locale} t={t} />;
+  const other = locales.find((code) => code !== locale) ?? locale;
+  return (
+    <>
+      <SiteHeader
+        locale={locale}
+        t={t}
+        variant="float"
+        languageSwitch={
+          // Submits the hero search to the other language, so its unsent choices carry over.
+          <button
+            type="submit"
+            form={`search-${locale}`}
+            formAction={`/${other}`}
+            lang={other}
+            title={t.common.switchLanguageLabel}
+            className={switchClass}
+          >
+            {t.common.switchLanguage}
+          </button>
+        }
+      />
+      <LandingPage locale={locale} t={t} searchParams={searchParams} />
+      <TabBarView locale={locale} t={t.nav.tabs} pathname={`/${locale}`} />
+    </>
+  );
 }

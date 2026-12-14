@@ -1,0 +1,146 @@
+from typing import Any
+
+import pytest
+
+from conftest import Api
+
+pytestmark = pytest.mark.django_db
+
+READY = {
+    "category": "seat",
+    "block": "east-rampura",
+    "gender": "female",
+    "rent": 4500,
+    "availableFrom": "2027-01-01",
+}
+
+
+def _draft(api: Api, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    created = api.call("POST", "/v1/me/places", body or {})
+    assert created.status_code == 201, created.json()
+    data: dict[str, Any] = created.json()
+    return data
+
+
+def test_places_need_an_account(api: Api) -> None:
+    assert api.get("/v1/me/places").json()["code"] == "NOT_SIGNED_IN"
+    assert api.call("POST", "/v1/me/places", {}).json()["code"] == "NOT_SIGNED_IN"
+
+
+def test_a_draft_saves_partly_and_lists_what_is_missing(api: Api) -> None:
+    api.sign_in()
+    place = _draft(
+        api, {"category": "seat", "rent": 4500, "options": ["water", "student", "water"]}
+    )
+    assert place["review"] == "draft"
+    assert place["version"] == 1
+    assert place["options"] == ["student", "water"]
+    assert place["missing"] == ["block", "gender", "availableFrom"]
+    assert [p["id"] for p in api.get("/v1/me/places").json()["places"]] == [place["id"]]
+    # A draft is not public: no detail page, not in search.
+    assert api.get(f"/v1/listings/{place['id']}").status_code == 404
+
+
+def test_a_stale_change_gets_409_with_the_current_version(api: Api) -> None:
+    api.sign_in()
+    place = _draft(api)
+    path = f"/v1/me/places/{place['id']}"
+    first = api.call("PATCH", path, {"version": 1, "rent": 5000})
+    assert first.json()["version"] == 2
+    stale = api.call("PATCH", path, {"version": 1, "rent": 6000})
+    assert stale.status_code == 409
+    assert stale.json()["code"] == "VERSION_CONFLICT"
+    assert stale.json()["currentVersion"] == 2
+    assert api.get(path).json()["rent"] == 5000
+
+
+def test_someone_elses_place_does_not_exist_for_you(api: Api) -> None:
+    api.sign_in("01812345678")
+    place = _draft(api, READY)
+    other = Api()
+    other.sign_in("01912345678")
+    assert other.get(f"/v1/me/places/{place['id']}").status_code == 404
+    patched = other.call("PATCH", f"/v1/me/places/{place['id']}", {"version": 1, "rent": 1})
+    assert patched.status_code == 404
+    assert other.get("/v1/me/places").json() == {"places": []}
+
+
+def test_submit_needs_the_required_answers_then_locks_the_draft(api: Api) -> None:
+    api.sign_in()
+    place = _draft(api, {"category": "seat"})
+    path = f"/v1/me/places/{place['id']}"
+    early = api.call("POST", f"{path}/submit", {"version": 1})
+    assert early.status_code == 422
+    assert {e["field"] for e in early.json()["errors"]} == {
+        "block",
+        "gender",
+        "rent",
+        "availableFrom",
+    }
+
+    ready = api.call("PATCH", path, {"version": 1, **READY}).json()
+    sent = api.call("POST", f"{path}/submit", {"version": ready["version"]})
+    assert sent.json()["review"] == "in_review"
+    locked = api.call("PATCH", path, {"version": sent.json()["version"], "rent": 1})
+    assert locked.status_code == 409
+    assert locked.json()["code"] == "LISTING_LOCKED"
+
+
+def test_an_unknown_block_is_refused(api: Api) -> None:
+    api.sign_in()
+    refused = api.call("POST", "/v1/me/places", {"block": "nowhere"})
+    assert refused.json()["errors"] == [{"field": "block", "code": "UNKNOWN_BLOCK"}]
+
+
+def test_availability_changes_confirm_pause_and_rent(api: Api) -> None:
+    api.sign_in()
+    place = _draft(api, READY)
+    path = f"/v1/me/places/{place['id']}/availability"
+    confirmed = api.call("POST", path, {"version": 1, "action": "confirm"}).json()
+    assert confirmed["confirmedAt"] is not None
+    paused = api.call("POST", path, {"version": confirmed["version"], "action": "pause"}).json()
+    assert paused["availability"] == "paused"
+    rented = api.call("POST", path, {"version": paused["version"], "action": "rented"}).json()
+    assert rented["availability"] == "rented"
+    reopened = api.call("POST", path, {"version": rented["version"], "action": "reopen"}).json()
+    assert reopened["availability"] == "available"
+
+
+def test_a_repeated_key_does_not_create_two_drafts(api: Api) -> None:
+    api.sign_in()
+    first = api.call("POST", "/v1/me/places", {}, key="same-key-123")
+    again = api.call("POST", "/v1/me/places", {}, key="same-key-123")
+    assert first.json()["id"] == again.json()["id"]
+    assert len(api.get("/v1/me/places").json()["places"]) == 1
+
+
+def test_the_workspace_shows_photos_and_checks(api: Api, make_listing: Any) -> None:
+    from modules.verification import services as verification
+
+    session = api.sign_in()
+    listing = make_listing(lister=session["user"]["id"], photos=2)
+    verification.replace_checks(listing.public_id, [("site_visit", listing.created_at)])
+    place = api.get("/v1/me/places").json()["places"][0]
+    assert len(place["photos"]) == 2
+    assert [c["kind"] for c in place["checks"]] == ["site_visit"]
+    assert place["missing"] == []
+
+
+def test_staff_approve_sends_a_place_to_search_and_send_back_reopens_it(api: Api) -> None:
+    from modules.inventory import lister
+
+    api.sign_in()
+    place = _draft(api, READY)
+    path = f"/v1/me/places/{place['id']}"
+    sent = api.call("POST", f"{path}/submit", {"version": 1}).json()
+    assert lister.decide_review([place["id"], "not-in-review"], approve=False) == 1
+    back = api.get(path).json()
+    assert back["review"] == "rejected"
+    assert back["version"] == sent["version"] + 1
+    # Changing a sent-back place makes it a draft again, ready to resubmit.
+    edited = api.call("PATCH", path, {"version": back["version"], "rent": 4800}).json()
+    assert edited["review"] == "draft"
+    resent = api.call("POST", f"{path}/submit", {"version": edited["version"]}).json()
+    assert lister.decide_review([place["id"]], approve=True) == 1
+    assert api.get(path).json()["review"] == "approved"
+    assert resent["review"] == "in_review"

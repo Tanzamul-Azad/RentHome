@@ -82,6 +82,11 @@ export type PreferencesInput = z.infer<typeof PreferencesInput>;
 export const SessionUser = z.object({
   id: z.string(),
   firstName: z.string().nullable(),
+  /** Optional public thumbnail supplied by the account holder. */
+  avatarPath: z
+    .string()
+    .regex(/^\/media\/avatars\/[a-z0-9_-]+\.(?:webp|avif|jpe?g|png)$/i)
+    .nullish(),
   /** Masked for display ("017•••••678"); the full number never comes back to the browser. */
   phoneMasked: z.string().nullable(),
   email: z.string().nullable(),
@@ -113,6 +118,7 @@ export const authErrorCodes = [
   'TOO_MANY_ATTEMPTS',
   'RATE_LIMITED',
   'INVALID_CREDENTIALS',
+  'ACCOUNT_SUSPENDED',
   'PROVIDER_CANCELLED',
   'PROVIDER_FAILED',
 ] as const;

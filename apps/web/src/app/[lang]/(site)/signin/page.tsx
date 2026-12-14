@@ -16,7 +16,7 @@ export default async function SignInPage() {
   const { locale, t } = await getDictionary();
   return (
     <PageMain>
-      <AuthFlow locale={locale} t={t.auth} types={t.search.type} art={{ street: t.art.street, toLet: t.art.toLet }} />
+      <AuthFlow locale={locale} t={t.auth} types={t.search.type} />
     </PageMain>
   );
 }

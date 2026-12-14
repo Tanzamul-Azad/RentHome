@@ -1,0 +1,76 @@
+[project]
+name = "renthome-api"
+version = "0.1.0"
+description = "bharaghor API: Django REST API, staff console (Django Admin) and background jobs."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  # 5.2 is the long-term-support release (security fixes to April 2028), per ADR 0005.
+  "django>=5.2,<5.3",
+  "djangorestframework>=3.16,<4",
+  "drf-spectacular>=0.28,<1",
+  "django-environ>=0.12,<1",
+  "psycopg[binary]>=3.2,<4",
+  "gunicorn>=23,<28",
+  # Lets Django's classes take type arguments at runtime (ModelAdmin[Listing]) for mypy --strict.
+  "django-stubs-ext>=5.2,<5.3",
+  # Argon2id password hashing (Django's recommended hasher); old hashes upgrade at next sign-in.
+  "argon2-cffi>=25,<26",
+  # Shared cache and rate limits across API servers, and the Celery broker.
+  "redis>=6,<7",
+  # Background work: SMS, email, alerts and clean-up jobs, outside the request.
+  "celery>=5.5,<6",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8,<10",
+  "pytest-django>=4.9,<5",
+  "ruff>=0.12,<1",
+  "mypy>=1.15",
+  "django-stubs[compatible-mypy]>=5.2,<5.3",
+  "djangorestframework-stubs[compatible-mypy]>=3.16,<4",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "RUF", "N", "PT", "DTZ"]
+ignore = [
+  "S101", # assert is how pytest checks
+  "RUF012", # Django's class attributes (Meta.fields, admin options) are not shared mutable state
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "common", "modules"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["/migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["environ.*", "drf_spectacular.*", "celery", "celery.*"]
+ignore_missing_imports = true
+
+# Celery ships no type hints, so its task decorator is untyped; the task bodies are still checked.
+[[tool.mypy.overrides]]
+module = ["*.tasks", "config.celery"]
+disallow_untyped_decorators = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+python_files = ["test_*.py"]
+# --ds wins over DJANGO_SETTINGS_MODULE, which the Docker service sets to the dev settings.
+addopts = "--strict-markers -q --ds=config.settings.test"

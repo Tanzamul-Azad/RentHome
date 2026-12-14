@@ -21,8 +21,8 @@ interface LiveProps {
 
 async function live(id: string) {
   await connection();
-  const now = new Date();
-  return { now, listing: findListing(id, now) };
+  const listing = await findListing(id);
+  return { now: new Date(), listing };
 }
 
 function checkLabel(
@@ -42,7 +42,7 @@ export async function ListingStatus({ id, locale, t }: LiveProps) {
   const confirmedAt = new Date(listing.confirmedAt);
   const ago = formatAgo(confirmedAt, now, locale);
   const fresh = now.getTime() - confirmedAt.getTime() < 24 * 3_600_000;
-  const availableNow = Date.parse(`${listing.availableFrom}T23:59:59+06:00`) <= now.getTime();
+  const availableNow = Date.parse(`${listing.availableFrom}T00:00:00+06:00`) <= now.getTime();
 
   return (
     <div className="mt-3">
@@ -112,7 +112,7 @@ export function ListingChecksSkeleton() {
 export async function NearbyListings({ id, locale, t }: LiveProps) {
   const { now, listing } = await live(id);
   if (!listing) return null;
-  const nearby = nearbyListings(listing, now);
+  const nearby = await nearbyListings(listing);
   if (nearby.length === 0) return null;
   return (
     <section aria-labelledby="nearby-heading" className="mt-16 border-t border-line pt-10">
@@ -122,7 +122,15 @@ export async function NearbyListings({ id, locale, t }: LiveProps) {
       <ul className="mt-6 grid gap-4 xl:grid-cols-2">
         {nearby.map((other) => (
           <li key={other.id}>
-            <ListingCard listing={other} locale={locale} t={t.listing} now={now} priority={false} />
+            <ListingCard
+              listing={other}
+              locale={locale}
+              t={t.listing}
+              results={t.search}
+              now={now}
+              priority={false}
+              why={[]}
+            />
           </li>
         ))}
       </ul>

@@ -1,0 +1,136 @@
+import { expect, test } from '@playwright/test';
+import { expectNoAxeViolations } from './axe';
+
+test('the landing opens results for the choices shown in the search form', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/bn');
+  await expect(page.locator('html')).toHaveClass(/no-motion/);
+  await expectNoAxeViolations(page);
+  await page
+    .locator('#tabs label')
+    .filter({ has: page.locator('[value="room"]') })
+    .click();
+  await page.locator('#hero-area').selectOption('banasree');
+  await page.locator('#hero-budget').selectOption('10000');
+  await page.locator('#hero-for').selectOption('');
+  await page.locator('#heroGo').click();
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === '/bn/search' &&
+      url.searchParams.get('type') === 'room' &&
+      url.searchParams.get('area') === 'banasree' &&
+      url.searchParams.get('max') === '10000' &&
+      !url.searchParams.get('women'),
+  );
+});
+
+test('the example cost receipt is readable as a description list', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/about');
+  await expectNoAxeViolations(page);
+});
+
+test('the first-visit cover releases the page even when application scripts fail', async ({
+  page,
+}) => {
+  await page.route('**/_next/**/*.js*', (route) => route.abort());
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.preloader')).toBeHidden();
+  await expect(page.locator('#deck h2')).toBeVisible();
+  await page.locator('#heroGo').click();
+  await expect(page).toHaveURL(/\/en\/search\?type=seat/);
+});
+
+test('Save-Data keeps the listing deck usable without video, a map or pinned scrolling', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+  });
+  await page.goto('/en');
+  await expect(page.locator('html')).toHaveClass(/no-motion/);
+  await expect(page.locator('html')).toHaveClass(/no-map/);
+  await expect(page.locator('#heroVid')).not.toHaveAttribute('src');
+  const cards = page.locator('#deckEl .card');
+  await expect(cards).toHaveCount(5);
+  const positions = await cards.evaluateAll((items) =>
+    items.map((el) => {
+      const { x, y } = el.getBoundingClientRect();
+      return `${x},${y}`;
+    }),
+  );
+  expect(new Set(positions).size).toBe(5);
+});
+
+test('an owner can finish a draft with storage writes blocked and without Map.groupBy', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Map, 'groupBy', { value: undefined });
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Storage full', 'QuotaExceededError');
+    };
+  });
+  await page.goto('/bn/list/place');
+  const submit = page.getByRole('main').locator('form button[type=submit]');
+  await submit.click();
+  await expect(page.locator('input[name=category]').first()).toBeFocused();
+  for (const [name, value] of [
+    ['category', 'room'],
+    ['block', 'east-rampura'],
+    ['gender', 'any'],
+  ]) {
+    const radio = page.locator(`input[name="${name}"][value="${value}"]`);
+    await radio.locator('..').click();
+    await expect(radio).toBeChecked();
+  }
+  await submit.click();
+  await expect(page).toHaveURL(/\/list\/cost$/);
+  await submit.click();
+  const rent = page.locator('input[name=rent]');
+  await expect(rent).toBeFocused();
+  await rent.fill('৫৫০০');
+  await submit.click();
+  await expect(page).toHaveURL(/\/list\/review$/);
+  await expect(page.getByRole('main')).toContainText('৫,৫০০');
+  await submit.click();
+  await expect(page).toHaveURL(/\/list\/done$/);
+  await expect(page.getByRole('main')).toContainText('ব্রাউজার খসড়াটি সেভ করতে পারেনি');
+  await expect(page.getByRole('main')).toContainText('৫,৫০০');
+});
+
+test('the building keeps one caption readable on forward and reverse scroll without remote surfaces', async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.context().route('https://dl.polyhaven.org/**', (route) => route.abort());
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveClass(/how-story/, { timeout: 15000 });
+  const chapter = page.locator('#how');
+  for (const [progress, index] of [
+    [0.67, 2],
+    [0.94, 3],
+    [0.33, 1],
+    [0.06, 0],
+  ] as const) {
+    await chapter.evaluate((el, fraction) => {
+      window.scrollTo(
+        0,
+        el.getBoundingClientRect().top +
+          window.scrollY +
+          (el.clientHeight - window.innerHeight) * fraction,
+      );
+    }, progress);
+    const captions = chapter.locator('.how-txt');
+    await expect(captions.nth(index)).toHaveCSS('opacity', '1', { timeout: 10000 });
+    await expect(captions.nth(index)).toBeInViewport({ ratio: 0.95 });
+    await expect
+      .poll(() =>
+        captions.evaluateAll(
+          (items) => items.filter((el) => Number(getComputedStyle(el).opacity) > 0.1).length,
+        ),
+      )
+      .toBe(1);
+  }
+});

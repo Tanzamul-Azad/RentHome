@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { Check } from 'lucide-react';
+import Link from 'next/link';
+import { Check, ArrowUpRight } from 'lucide-react';
 import { formatNumber } from '@renthome/i18n/format';
 import { PageHero } from '@/components/page-hero';
 import { PageMain } from '@/components/page-main';
 import { galleryPhotos, unsplash } from '@/features/landing/landing-media';
-import { StartButton } from '@/features/list/list-steps';
+import { StartButton } from '@/features/list/start-button';
+import { PhotoGuide } from '@/features/list/photo-guide';
 import { getDictionary } from '@/i18n/dictionary';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,12 +18,6 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { languages: { bn: '/bn/list', en: '/en/list' } },
   };
 }
-
-const stepGrounds = [
-  'bg-linear-135 from-tint-sky to-tint-mint',
-  'bg-linear-135 from-tint-warm to-tint-plaster',
-  'bg-linear-135 from-tint-mint to-tint-sky',
-];
 
 export default async function ListIntroPage() {
   const { locale, t } = await getDictionary();
@@ -53,12 +49,19 @@ export default async function ListIntroPage() {
         }
       >
         <StartButton locale={locale} start={intro.start} resume={intro.resume} />
-        <span className="text-[13px] text-muted">{intro.draftNote}</span>
+        <Link
+          href={`/${locale}/host`}
+          className="inline-flex min-h-11 items-center gap-2 text-navy underline underline-offset-4"
+        >
+          {t.nav.account.host}
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
+        <span className="w-full text-[13px] text-muted">{intro.draftNote}</span>
       </PageHero>
 
       <section
         aria-labelledby="steps-heading"
-        className="mt-16 grid gap-4 md:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]"
+        className="mx-auto my-14 grid max-w-6xl gap-8 md:my-24 lg:grid-cols-2 lg:gap-16"
       >
         <div className="reveal relative min-h-56 overflow-hidden rounded-lg sm:min-h-72">
           <Image
@@ -75,34 +78,36 @@ export default async function ListIntroPage() {
             {intro.steps}
           </h2>
         </div>
-        <ol className="grid gap-4">
-          {[intro.step1, intro.step2, intro.step3].map((line, i) => (
-            <li
-              key={line}
-              className={`reveal flex items-center gap-4 rounded-lg p-5 sm:gap-5 sm:p-6 md:p-8 ${stepGrounds[i] ?? ''}`}
-            >
-              <span className="w-8 shrink-0 text-[2.5rem] leading-none font-light text-navy/50 tabular-nums md:w-10 md:text-[3rem]">
-                {formatNumber(i + 1, locale)}
-              </span>
-              <span className="text-lg md:text-xl">{line}</span>
-            </li>
-          ))}
-        </ol>
+        <div>
+          <ol className="divide-y divide-line-strong border-y border-line-strong">
+            {[intro.step1, intro.step2, intro.step3].map((line, i) => (
+              <li key={line} className="reveal flex items-baseline gap-5 py-6 md:gap-8">
+                <span className="text-base text-accent tabular-nums">
+                  {formatNumber(0, locale)}
+                  {formatNumber(i + 1, locale)}
+                </span>
+                <span className="text-xl leading-snug md:text-2xl">{line}</span>
+              </li>
+            ))}
+          </ol>
+          <ul className="mt-6 space-y-3">
+            {intro.perks.map((perk) => (
+              <li key={perk} className="flex gap-3 text-muted">
+                <Check aria-hidden="true" size={18} className="mt-1 shrink-0 text-fresh-ink" />
+                {perk}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <ul className="mt-4 grid gap-4 md:grid-cols-3">
-        {intro.perks.map((perk) => (
-          <li
-            key={perk}
-            className="reveal flex items-start gap-3 rounded-lg bg-linear-160 from-midnight to-midnight-2 p-5 text-on-midnight sm:p-6"
-          >
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-fresh-dot">
-              <Check aria-hidden="true" className="size-4 text-canvas" strokeWidth={2.2} />
-            </span>
-            <span className="text-[17px]">{perk}</span>
-          </li>
-        ))}
-      </ul>
+      <section
+        id="photo-guide"
+        aria-labelledby="photo-heading"
+        className="mx-auto my-14 max-w-6xl scroll-mt-24 border-t border-line-strong pt-12 md:my-24"
+      >
+        <PhotoGuide photos={t.list.photos} />
+      </section>
     </PageMain>
   );
 }

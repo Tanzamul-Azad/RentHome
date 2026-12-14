@@ -28,6 +28,12 @@ function load() {
   return loading;
 }
 
+/** Who is signed in, once known (waits for the first session check). */
+export async function sessionKnown(): Promise<SessionUser | null> {
+  await load();
+  return state ?? null;
+}
+
 export function setSessionUser(user: SessionUser | null) {
   loading = Promise.resolve();
   emit(user);
@@ -44,7 +50,11 @@ const subscribe = (listener: () => void) => {
 };
 
 export function useSession(): State {
-  const user = useSyncExternalStore(subscribe, () => state, () => undefined);
+  const user = useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => undefined,
+  );
   useEffect(() => {
     void load();
   }, []);

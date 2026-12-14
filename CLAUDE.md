@@ -28,7 +28,7 @@ Read it fully before you change anything.
 
 ```
 apps/web        Next.js PWA: landing, public pages, renter and lister workspaces   (in progress)
-apps/api        Django: REST API, Django Admin, Celery; modules/<15 Django apps>   (later)
+apps/api        Django: REST API, Django Admin, Celery; modules/<15 Django apps>   (in progress)
 packages/       ui · contracts · i18n · config · testing
 services/ml     Python, Phase 3
 infra/          docker (local stack), terraform (environments)
@@ -120,5 +120,6 @@ docs/           plan, requirements, architecture, design, ADRs
 | `pnpm prototype` | Serve the landing prototype at http://localhost:4321/v4-blend.html |
 | `pnpm dev` | Run all apps (once they are scaffolded) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm test` | Checks across the workspace |
+| `docker compose -f infra/docker/compose.yaml up -d` | Run PostGIS and the Django API on http://localhost:8000 (see `apps/api/README.md`) |
 
 Node 22 (`.nvmrc`), pnpm 9 (`corepack enable`).

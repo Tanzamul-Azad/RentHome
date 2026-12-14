@@ -1,5 +1,6 @@
 import type { ListingDetail } from '../detail';
 import type { ListingCard } from '../listing';
+import { generateListings } from './generated';
 
 /**
  * Synthetic listings for building the UI before the API exists.
@@ -12,12 +13,12 @@ const DAY = 24 * HOUR;
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=1200&q=80&auto=format&fit=crop`;
 
-type Seed = Omit<ListingCard, 'confirmedAt' | 'checks'> & {
+export type Seed = Omit<ListingCard, 'confirmedAt' | 'checks'> & {
   confirmedAgo: number;
   checks: { kind: ListingCard['checks'][number]['kind']; ago: number }[];
 };
 
-const seeds: Seed[] = [
+const curated: Seed[] = [
   {
     id: 's-101',
     category: 'seat',
@@ -80,7 +81,7 @@ const seeds: Seed[] = [
     advanceMonths: 2,
     commute: { minutes: 15, to: 'ewu' },
     features: ['ips', 'wifi'],
-    photoUrl: photo('1787784543094-38d1ad52db3a'),
+    photoUrl: photo('1722607760671-0b3555fe53eb'),
     confirmedAgo: 20 * HOUR,
     checks: [
       { kind: 'owner_permission', ago: 5 * DAY },
@@ -113,7 +114,7 @@ const seeds: Seed[] = [
     advanceMonths: 1,
     commute: { minutes: 6, to: 'ewu' },
     features: ['meals', 'wifi'],
-    photoUrl: photo('1732347211762-7dcb2f1a5fc8'),
+    photoUrl: photo('1787784543094-38d1ad52db3a'),
     confirmedAgo: 1 * HOUR,
     checks: [
       { kind: 'site_visit', ago: 1 * DAY },
@@ -164,7 +165,7 @@ const seeds: Seed[] = [
     advanceMonths: 2,
     commute: { minutes: 8, to: 'ewu' },
     features: ['ips', 'wifi'],
-    photoUrl: photo('1725779333925-1df900a8e1bb'),
+    photoUrl: photo('1622751050423-603a73f1d0bf'),
     confirmedAgo: 12 * HOUR,
     checks: [
       { kind: 'photos_on_site', ago: 3 * DAY },
@@ -172,6 +173,10 @@ const seeds: Seed[] = [
     ],
   },
 ];
+
+const covers = [...new Set(curated.map((seed) => seed.photoUrl))];
+const generated = generateListings(covers);
+const seeds: Seed[] = [...curated, ...generated.seeds];
 
 export function sampleListings(now: Date): ListingCard[] {
   const at = (ago: number) => new Date(now.getTime() - ago).toISOString();
@@ -182,7 +187,7 @@ export function sampleListings(now: Date): ListingCard[] {
   }));
 }
 
-type Extra = Omit<ListingDetail, keyof ListingCard | 'photos' | 'availableFrom'> & {
+export type Extra = Omit<ListingDetail, keyof ListingCard | 'photos' | 'availableFrom'> & {
   /** Extra photos after the cover, from the gallery pool. */
   more: (keyof typeof pool)[];
   availableInDays: number;
@@ -207,6 +212,7 @@ const poolKind: Record<keyof typeof pool, ListingDetail['photos'][number]['kind'
 const name = (bn: string, en: string) => ({ bn, en });
 
 const extras: Record<string, Extra> = {
+  ...generated.extras,
   's-101': {
     floor: 4,
     floors: 6,
@@ -398,13 +404,22 @@ const extras: Record<string, Extra> = {
   },
 };
 
+// Match the Dhaka calendar used by the listing and the saved comparison, including after local midnight.
+export function sampleAvailableFrom(id: string, now: Date) {
+  const days = extras[id]?.availableInDays;
+  return days === undefined
+    ? null
+    : new Date(now.getTime() + 6 * HOUR + days * DAY).toISOString().slice(0, 10);
+}
+
 /** One sample listing with its detail, or null when the id is unknown. */
 export function sampleListing(id: string, now: Date): ListingDetail | null {
   const card = sampleListings(now).find((l) => l.id === id);
   const extra = extras[id];
   if (!card || !extra) return null;
   const { more, availableInDays, ...rest } = extra;
-  const available = new Date(now.getTime() + availableInDays * DAY);
+  const available = sampleAvailableFrom(id, now);
+  if (!available) return null;
   return {
     ...card,
     ...rest,
@@ -412,7 +427,7 @@ export function sampleListing(id: string, now: Date): ListingDetail | null {
       { url: card.photoUrl, kind: 'room' },
       ...more.map((key) => ({ url: pool[key], kind: poolKind[key] })),
     ],
-    availableFrom: available.toISOString().slice(0, 10),
+    availableFrom: available,
   };
 }
 

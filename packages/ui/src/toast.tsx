@@ -9,12 +9,20 @@ import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
  */
 
 type Kind = 'message' | 'success';
-export type Show = (kind: Kind, message: string) => unknown;
+
+/** One button in the toast, such as Undo. It closes the toast. */
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+export type Show = (kind: Kind, message: string, action?: ToastAction) => unknown;
+type Queued = [Kind, string, ToastAction | undefined];
 
 const loadView = () => import('./toaster-view');
 const ToasterView = lazy(loadView);
 
-let queue: [Kind, string][] = [];
+let queue: Queued[] = [];
 let show: Show | null = null;
 let wanted = false;
 const listeners = new Set<() => void>();
@@ -25,19 +33,22 @@ function want() {
   listeners.forEach((listener) => listener());
 }
 
-function send(kind: Kind, message: string) {
-  if (show) show(kind, message);
+function send(kind: Kind, message: string, action?: ToastAction) {
+  if (show) show(kind, message, action);
   else {
-    queue.push([kind, message]);
+    queue.push([kind, message, action]);
     want();
   }
 }
 
 /** A short note about something that happened ("You're signed out"). */
-export const toast = Object.assign((message: string) => send('message', message), {
-  /** The same, with a tick: something the person asked for is done ("Code sent"). */
-  success: (message: string) => send('success', message),
-});
+export const toast = Object.assign(
+  (message: string, action?: ToastAction) => send('message', message, action),
+  {
+    /** The same, with a tick: something the person asked for is done ("Code sent"). */
+    success: (message: string, action?: ToastAction) => send('success', message, action),
+  },
+);
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -76,7 +87,7 @@ function ready(deliver: Show) {
   queue = [];
   // A beat after the live region appears, so screen readers announce what is added to it.
   const id = setTimeout(() => {
-    waiting.forEach(([kind, message]) => deliver(kind, message));
+    waiting.forEach(([kind, message, action]) => deliver(kind, message, action));
     waiting = [];
   }, 60);
   return () => {
