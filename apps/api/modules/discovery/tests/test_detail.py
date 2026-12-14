@@ -5,8 +5,7 @@ import pytest
 from django.test import Client
 from django.utils import timezone
 
-from conftest import MakeListing
-from modules.identity import services as identity
+from conftest import MakeListing, person
 
 pytestmark = pytest.mark.django_db
 
@@ -63,7 +62,7 @@ def test_details_keep_the_order_asked_and_skip_missing(
 
 def test_a_lister_renaming_updates_their_places(client: Client, make_listing: MakeListing) -> None:
     make_listing(public_id="a")
-    identity.ensure_sample_account("u-test-lister", first_name="Rima", first_name_bn="রিমা")
+    person("u-test-lister", "Rima", first_name_bn="রিমা", intent="list")
     assert client.get("/v1/listings/a").json()["lister"]["firstName"] == {
         "bn": "রিমা",
         "en": "Rima",

@@ -39,6 +39,23 @@ Add a row in the same pull request that adds the dependency or asset.
 | Playwright | Browser tests | Apache-2.0 |
 | axe-core (`@axe-core/playwright`) | Accessibility checks in browser tests | MPL-2.0 |
 
+## API (`apps/api`; installed from PyPI, images from Docker Hub)
+
+| Item | Use | Licence |
+|---|---|---|
+| Django 5.2 | Web framework, admin, sessions, sign-in | BSD-3-Clause |
+| Django REST Framework | REST API | BSD-3-Clause |
+| drf-spectacular | OpenAPI schema | BSD-3-Clause |
+| django-environ | Settings from the environment | MIT |
+| psycopg 3 | PostgreSQL driver | LGPL-3.0 |
+| gunicorn | Production web server | MIT |
+| argon2-cffi | Password hashing (Argon2id) | MIT |
+| redis-py | Cache, sessions and rate limits in Redis | MIT |
+| Celery | Background jobs and schedules | BSD-3-Clause |
+| PostGIS image (`postgis/postgis`) | Database with geography | GPL-2.0 (PostGIS), PostgreSQL licence |
+| Redis image (`redis:7.4-alpine`) | Cache and job broker | BSD-3-Clause |
+| pytest, pytest-django, ruff, mypy, django-stubs | Tests, lint, types | MIT |
+
 ## Media
 
 | Item | Use | Licence |

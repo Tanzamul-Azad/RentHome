@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -10,6 +12,7 @@ from common.problems import ApiProblem
 from modules.geo import services as geo
 
 from . import services
+from .cache import public_answer
 from .params import parse_page, parse_query
 from .serializers import (
     FacetListSerializer,
@@ -50,12 +53,17 @@ class ListingSearchView(APIView):
         auth=[],
     )
     def get(self, request: Request) -> Response:
+        return public_answer(request, lambda: self._page(request))
+
+    def _page(self, request: Request) -> dict[str, Any]:
         query = parse_query(request.query_params, geo.area_slugs())
         offset, limit = parse_page(request.query_params)
         page = services.search(query, timezone.now(), offset, limit)
-        return Response(
-            {"results": page.cards, "total": page.total, "hiddenByUnknown": page.hidden_by_unknown}
-        )
+        return {
+            "results": page.cards,
+            "total": page.total,
+            "hiddenByUnknown": page.hidden_by_unknown,
+        }
 
 
 class ListingSummaryView(APIView):
@@ -66,26 +74,27 @@ class ListingSummaryView(APIView):
 
     @extend_schema(parameters=_FILTERS, responses=SearchSummarySerializer, auth=[])
     def get(self, request: Request) -> Response:
+        return public_answer(request, lambda: self._summary(request))
+
+    def _summary(self, request: Request) -> dict[str, Any]:
         query = parse_query(request.query_params, geo.area_slugs())
         summary = services.summary(query, timezone.now())
         oldest = summary.oldest_confirmed_at
-        return Response(
-            {
-                "blocks": [
-                    {
-                        "block": block.block,
-                        "count": block.count,
-                        "monthly": block.monthly,
-                        "monthlyIsPartial": block.monthly_is_partial,
-                        "firstIndex": block.first_index,
-                        "firstId": block.first_id,
-                    }
-                    for block in summary.blocks
-                ],
-                "oldestConfirmedAt": services.iso(oldest) if oldest else None,
-                "countsWithout": summary.counts_without,
-            }
-        )
+        return {
+            "blocks": [
+                {
+                    "block": block.block,
+                    "count": block.count,
+                    "monthly": block.monthly,
+                    "monthlyIsPartial": block.monthly_is_partial,
+                    "firstIndex": block.first_index,
+                    "firstId": block.first_id,
+                }
+                for block in summary.blocks
+            ],
+            "oldestConfirmedAt": services.iso(oldest) if oldest else None,
+            "countsWithout": summary.counts_without,
+        }
 
 
 class ListingFacetsView(APIView):
@@ -96,23 +105,24 @@ class ListingFacetsView(APIView):
 
     @extend_schema(parameters=_FILTERS[:1], responses=FacetListSerializer, auth=[])
     def get(self, request: Request) -> Response:
+        return public_answer(request, lambda: self._facets(request))
+
+    def _facets(self, request: Request) -> dict[str, Any]:
         category = parse_query(request.query_params, set()).category
         facets = services.facets(category, timezone.now())
-        return Response(
-            {
-                "facets": [
-                    {
-                        "area": facet.area,
-                        "monthly": facet.monthly,
-                        "monthlyIsPartial": facet.monthly_is_partial,
-                        "gender": facet.gender,
-                        "availableFrom": facet.available_from.isoformat(),
-                        "features": facet.features,
-                    }
-                    for facet in facets
-                ]
-            }
-        )
+        return {
+            "facets": [
+                {
+                    "area": facet.area,
+                    "monthly": facet.monthly,
+                    "monthlyIsPartial": facet.monthly_is_partial,
+                    "gender": facet.gender,
+                    "availableFrom": facet.available_from.isoformat(),
+                    "features": facet.features,
+                }
+                for facet in facets
+            ]
+        }
 
 
 class ListingDetailView(APIView):
@@ -122,10 +132,13 @@ class ListingDetailView(APIView):
 
     @extend_schema(responses=ListingDetailSerializer, auth=[])
     def get(self, request: Request, public_id: str) -> Response:
-        found = services.detail(public_id, timezone.now())
-        if found is None:
-            raise ApiProblem(404, "NOT_FOUND")
-        return Response(found)
+        def build() -> dict[str, Any]:
+            found = services.detail(public_id, timezone.now())
+            if found is None:
+                raise ApiProblem(404, "NOT_FOUND")
+            return found
+
+        return public_answer(request, build)
 
 
 MAX_IDS = 100
@@ -144,4 +157,4 @@ class ListingDetailsView(APIView):
     )
     def get(self, request: Request) -> Response:
         ids = [i for i in (request.query_params.get("ids") or "").split(",") if i][:MAX_IDS]
-        return Response({"listings": services.details(ids, timezone.now())})
+        return public_answer(request, lambda: {"listings": services.details(ids, timezone.now())})

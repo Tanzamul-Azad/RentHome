@@ -3,7 +3,8 @@
 A module publishes facts about its own data ("listing changed"); others subscribe in their
 AppConfig.ready. Handlers run synchronously, so a projection updated by a handler commits or rolls
 back with the change.
-Events for slow or external work (SMS, email) will go through the transactional outbox and Celery.
+Slow or external work (SMS, email) is queued as a Celery job when the transaction commits
+(common/jobs.py).
 """
 
 from collections import defaultdict
@@ -28,3 +29,4 @@ def publish(event: str, subject: str) -> None:
 LISTING_CHANGED = "inventory.listing_changed"
 CHECKS_CHANGED = "verification.checks_changed"
 ACCOUNT_CHANGED = "identity.account_changed"
+ACCOUNT_DELETED = "identity.account_deleted"

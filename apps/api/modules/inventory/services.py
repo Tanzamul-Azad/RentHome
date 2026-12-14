@@ -1,11 +1,14 @@
 """The inventory module's public interface. Other modules call these, never the models."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
+from typing import Any
 
 from common import events
+from modules.verification import services as verification
 
-from .models import Availability, Listing, Review
+from .models import Availability, Commute, Listing, Photo, Review
 
 
 @dataclass(frozen=True)
@@ -113,3 +116,54 @@ def ids_listed_by(lister: str) -> list[str]:
 def listing_changed(public_id: str) -> None:
     """Call after any change to a listing or its photos, inside the same transaction."""
     events.publish(events.LISTING_CHANGED, public_id)
+
+
+def load_sample(
+    item: dict[str, Any], lister: str, shift: timedelta, moment: Callable[[str], datetime]
+) -> None:
+    """Create or replace one sample listing (seed_sample), approved and available.
+
+    `item` is a packages/contracts ListingDetail; its times are moved by `shift` to today.
+    """
+    gate = item["gateClosesAt"]
+    listing, _ = Listing.objects.update_or_create(
+        public_id=item["id"],
+        defaults={
+            "category": item["category"],
+            "block": item["block"],
+            "gender": item["gender"],
+            "rent": item["rent"],
+            "service_charge": item["serviceCharge"],
+            "utilities_estimate": item["utilitiesEstimate"],
+            "advance_months": item["advanceMonths"],
+            "features": item["features"],
+            "available_from": date.fromisoformat(item["availableFrom"]) + shift,
+            "lister": lister,
+            "lister_kind": item["lister"]["kind"],
+            "floor": item["floor"],
+            "floors": item["floors"],
+            "bathroom": item["bathroom"],
+            "room_share": item["roomShare"],
+            "size_sqft": item["sizeSqft"],
+            "min_stay_months": item["minStayMonths"],
+            "gate_closes_at": time.fromisoformat(gate) if gate else None,
+            "rules": item["rules"],
+            "review": Review.APPROVED,
+            "availability": Availability.AVAILABLE,
+            "confirmed_at": moment(item["confirmedAt"]),
+        },
+    )
+    listing.photos.all().delete()
+    Photo.objects.bulk_create(
+        Photo(listing=listing, url=photo["url"], kind=photo["kind"], position=index)
+        for index, photo in enumerate(item["photos"])
+    )
+    listing.commutes.all().delete()
+    Commute.objects.bulk_create(
+        Commute(listing=listing, position=index, **commute)
+        for index, commute in enumerate(item["commutes"])
+    )
+    verification.replace_checks(
+        listing.public_id, [(check["kind"], moment(check["at"])) for check in item["checks"]]
+    )
+    listing_changed(listing.public_id)

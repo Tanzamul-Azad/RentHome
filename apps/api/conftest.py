@@ -13,12 +13,27 @@ from modules.inventory.models import Availability, Commute, Listing, Photo, Revi
 MakeListing = Callable[..., Listing]
 
 
+def person(public_id: str, first_name: str, **fields: Any) -> str:
+    """A synthetic account with a finished profile; override any SamplePerson field."""
+    values: dict[str, Any] = {
+        "public_id": public_id,
+        "first_name": first_name,
+        "first_name_bn": "",
+        "last_name": "Test",
+        "email": "",
+        "gender": "unsaid",
+        "intent": "find",
+    }
+    values.update(fields)
+    return identity.ensure_sample_account(identity.SamplePerson(**values), timezone.now())
+
+
 @pytest.fixture
 def make_listing(db: None) -> MakeListing:
     """A listed (approved, available, confirmed, photographed) place; override any field."""
     counter = iter(range(1000, 9999))
 
-    lister = identity.ensure_sample_account("u-test-lister", first_name="Rina")
+    lister = person("u-test-lister", "Rina", intent="list")
 
     def make(photos: int = 1, commute: tuple[str, int] = ("ewu", 10), **fields: Any) -> Listing:
         values: dict[str, Any] = {

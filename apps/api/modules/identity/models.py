@@ -86,7 +86,7 @@ class CodeChallenge(models.Model):
     """One sign-in code sent to a phone or email. Only a keyed hash of the code is stored."""
 
     channel = models.CharField(max_length=8)
-    destination = models.CharField(max_length=254, db_index=True)
+    destination = models.CharField(max_length=254)
     code_hash = models.CharField(max_length=64)
     created_at = models.DateTimeField()
     expires_at = models.DateTimeField()
@@ -96,6 +96,42 @@ class CodeChallenge(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [models.Index(fields=["destination", "-created_at"], name="code_latest")]
 
     def __str__(self) -> str:
         return f"{self.channel} code at {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class EventKind(models.TextChoices):
+    SIGNED_IN = "signed_in"
+    SIGN_IN_FAILED = "sign_in_failed"
+    LOCKED = "locked"
+    SIGNED_OUT = "signed_out"
+    SUSPENDED = "suspended"
+    RESTORED = "restored"
+    DELETED = "deleted"
+
+
+class SecurityEvent(models.Model):
+    """What happened to an account's sign-in, for support staff and lock-outs.
+
+    Only a network prefix of the address is kept (/24 for IPv4, /48 for IPv6) and a shortened
+    browser name, never the full address. Kept 180 days.
+    """
+
+    account = models.SlugField(max_length=24, blank=True)
+    kind = models.CharField(max_length=16, choices=EventKind.choices)
+    # sms, email or password, for sign-ins.
+    method = models.CharField(max_length=8, blank=True)
+    network = models.CharField(max_length=49, blank=True)
+    user_agent = models.CharField(max_length=160, blank=True)
+    # The staff member who suspended or restored the account.
+    by = models.CharField(max_length=150, blank=True)
+    at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        ordering = ["-at"]
+        indexes = [models.Index(fields=["account", "kind", "at"], name="security_event_lookup")]
+
+    def __str__(self) -> str:
+        return f"{self.kind} {self.account or '-'} at {self.at:%Y-%m-%d %H:%M}"

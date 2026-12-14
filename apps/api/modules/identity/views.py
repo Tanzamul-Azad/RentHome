@@ -17,6 +17,7 @@ from common.idempotency import idempotent, require_key
 from common.problems import ApiProblem
 
 from . import services
+from .security import client_of
 from .serializers import (
     OtpRequestedSerializer,
     OtpRequestSerializer,
@@ -91,6 +92,7 @@ class OtpVerifyView(AuthView):
             data.validated_data["code"],
             request_lang(request),
             timezone.now(),
+            client_of(request),
         )
         login(request._request, user, backend="django.contrib.auth.backends.ModelBackend")
         return Response({"user": services.session_user(user), "isNew": is_new})
@@ -104,7 +106,12 @@ class PasswordView(AuthView):
         require_key(request)
         data = PasswordLoginSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        user = services.password_user(data.validated_data["email"], data.validated_data["password"])
+        user = services.password_user(
+            data.validated_data["email"],
+            data.validated_data["password"],
+            timezone.now(),
+            client_of(request),
+        )
         login(request._request, user, backend="django.contrib.auth.backends.ModelBackend")
         return Response({"user": services.session_user(user), "isNew": False})
 
@@ -124,6 +131,22 @@ class SignOutView(APIView):
     @extend_schema(request=None, responses={204: None})
     def post(self, request: Request) -> Response:
         require_key(request)
+        services.signed_out(request.user, timezone.now(), client_of(request))
+        logout(request._request)
+        return Response(status=204)
+
+
+class AccountView(APIView):
+    """The signed-in person's own account."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses={204: None})
+    def delete(self, request: Request) -> Response:
+        """Delete the account: contact details, names, preferences, saved places and alerts are
+        erased, and every session ends."""
+        require_key(request)
+        services.delete_account(_user(request), timezone.now(), client_of(request))
         logout(request._request)
         return Response(status=204)
 

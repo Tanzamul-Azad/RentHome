@@ -5,8 +5,7 @@ import pytest
 from django.core import mail
 from django.utils import timezone
 
-from conftest import Api
-from modules.identity import services
+from conftest import Api, person
 from modules.identity.models import CodeChallenge
 
 pytestmark = pytest.mark.django_db
@@ -91,9 +90,7 @@ def test_bad_input_and_missing_protections_are_refused(api: Api) -> None:
 
 
 def test_password_sign_in(api: Api) -> None:
-    services.ensure_sample_account(
-        "u-sample-nadia", first_name="Nadia", email="nadia@example.com", password="pw-test-only"
-    )
+    person("u-sample-nadia", "Nadia", email="nadia@example.com", password="pw-test-only")
     wrong = api.call(
         "POST", "/v1/auth/password", {"email": "nadia@example.com", "password": "nope"}
     )

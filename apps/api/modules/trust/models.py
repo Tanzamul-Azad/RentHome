@@ -37,6 +37,7 @@ class Report(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [models.Index(fields=["status", "created_at"], name="report_queue")]
 
     def __str__(self) -> str:
         return self.reference

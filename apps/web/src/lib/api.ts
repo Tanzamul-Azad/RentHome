@@ -36,12 +36,16 @@ export class ApiError extends Error {
   }
 }
 
+// Production uses the __Host- prefix (HTTPS only, this host only); development cannot.
+const csrfCookies = ['__Host-csrftoken=', 'csrftoken='];
+
 function csrfToken(): string | undefined {
   if (typeof document === 'undefined') return undefined;
-  return document.cookie
-    .split('; ')
-    .find((part) => part.startsWith('csrftoken='))
-    ?.slice('csrftoken='.length);
+  for (const part of document.cookie.split('; ')) {
+    const name = csrfCookies.find((prefix) => part.startsWith(prefix));
+    if (name) return part.slice(name.length);
+  }
+  return undefined;
 }
 
 /** One key per user action: pass the same key when retrying it, so the server never does it twice. */

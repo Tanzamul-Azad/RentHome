@@ -42,9 +42,9 @@ jobs:
       - run: pnpm --filter @renthome/web e2e
         env:
           API_URL: http://localhost:8000
-      - name: API logs
+      - name: API and worker logs
         if: failure()
-        run: docker compose -f infra/docker/compose.yaml logs api
+        run: docker compose -f infra/docker/compose.yaml logs api worker
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

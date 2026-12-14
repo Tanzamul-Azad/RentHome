@@ -22,11 +22,29 @@ docker compose -f infra/docker/compose.yaml exec api python manage.py createsupe
 ```
 Migrations run when the API container starts. The source folder is mounted, so edits reload. After a deploy that changes what search stores, run `manage.py rebuild_search`.
 
-Locally, sign-in codes are written to the API log and every code is `123456` (`AUTH_TEST_CODE`, which a system check refuses with `DEBUG` off). `seed_sample` also creates the synthetic returning account (`seed/sample-accounts.json`).
+The stack runs PostGIS, Redis, the API, a Celery `worker` (SMS, email, alerts) and `beat` (the schedule). Locally, sign-in codes are written to the worker's log and every code is `123456` (`AUTH_TEST_CODE`, which a system check refuses with `DEBUG` off).
 
-**Scheduled jobs** (cron or the host's scheduler until Celery arrives):
-- `manage.py send_alerts` every 10 minutes: new-match alerts, instant ones at once and daily ones once a day.
-- `manage.py purge_idempotency_keys` daily.
+**Sample people** (`seed/sample-accounts.json`, all synthetic: common Bangladeshi names, `example.com` addresses; the shared development password is in that file):
+- 12 renters (students at East West, BRAC, UIU, IUB and Dhaka University; bank, hospital and call-centre workers) with sign-up answers, saved places and alerts. `returning@example.com` is the browser tests' returning account.
+- 31 owners, managers and tenants who list the 57 sample places; one person may list several.
+- Staff, made only with `DEBUG` on: `reviewer@example.com` (Reviewer role), `support@example.com` (Support role) and `admin@example.com` (superuser).
+- 4 reports, open and decided.
+
+To start over, remove the database volume (`docker compose -f infra/docker/compose.yaml down -v`), then migrate and seed again. `manage.py flush` also empties the pilot areas, which a migration loads; after a flush run `migrate geo 0001`, `migrate` and `rebuild_search`.
+
+**Background jobs** (Celery, `config/celery.py`): SMS and email are queued when the request's transaction commits and retried with back-off if the gateway is down. Beat runs new-match alerts every 10 minutes and the nightly clean-up (idempotency keys after 24 h, expired sessions, sign-in codes after a day, the security log after 180 days). Without `REDIS_URL` (tests) jobs run inside the request. `manage.py send_alerts` and `purge_idempotency_keys` still run a job by hand.
+
+**Security:**
+- Passwords: Argon2id. Ten wrong passwords for one account in 15 minutes lock password sign-in for the rest of the window; codes still work.
+- Every sign-in, failure, lock, sign-out, suspension and deletion goes to the security log (`SecurityEvent`) with only a network prefix (/24 or /48) and the browser name.
+- Staff roles are Django groups kept in step after every migrate (`modules/identity/roles.py`): **Reviewer** decides reports (`GET /v1/staff/reports`, `POST /v1/staff/reports/{reference}/decision`) and reviews listings and checks; **Support** looks up accounts and their sign-in history and suspends or restores them (Django Admin action). A suspended account is signed out, cannot sign in, and its places leave search.
+- `DELETE /v1/me` erases the person's contact details, names, preferences, saved places and alerts.
+- Production (`config/settings/prod.py`) requires `REDIS_URL`, uses `__Host-` cookies, HSTS, `DENY` framing and a 5-second statement timeout; `ADMIN_PATH` moves the staff console and `NUM_PROXIES` says how many proxies to trust for client addresses.
+
+**Scaling:**
+- Public search answers (`/v1/listings`, `/summary`, `/facets`, detail) are cached in Redis for `SEARCH_CACHE_SECONDS` (30) and sent with `Cache-Control: public` for CDNs. Any change to the projection gives the cache a new version when it commits, so no answer outlives a change.
+- `DATABASE_REPLICA_URL` sends search reads to a read replica (`common/db_router.py`); everything else uses the primary.
+- Sessions use Redis in front of the database (`cached_db`), and rate limits are shared by every API server through Redis.
 
 **Check it** (what CI runs):
 ```
@@ -42,13 +60,14 @@ docker compose -f infra/docker/compose.yaml run --rm api sh -c "ruff format --ch
 
 Every POST, PUT and DELETE needs an `Idempotency-Key` and the CSRF token (`X-CSRFToken`). SMS is sent only when `SMS_BACKEND` names a gateway (`console` in development); until the founder picks one, phone codes answer 503 `SMS_UNAVAILABLE` in production. Email goes through `EMAIL_URL` (SMTP).
 
-**Sample data:** `seed/sample-listings.json` is written by `apps/web/src/features/search/api-seed.test.ts` from the contracts fixtures (run `pnpm --filter @renthome/web exec vitest -u` after changing them); CI fails if the two drift apart. `seed_sample` shifts every time to today and refuses to run with `DEBUG` off unless given `--allow-production`.
+**Sample data:** `seed/sample-listings.json` is written by `apps/web/src/features/search/api-seed.test.ts` from the contracts fixtures (run `pnpm --filter @renthome/web exec vitest -u` after changing them); CI fails if the two drift apart. `seed_sample` (in `common/management/commands`, loading through each module's services) shifts every time to today and refuses to run with `DEBUG` off unless given `--allow-production`, which also skips staff accounts.
 
 **Stack:**
 - Python 3.13
 - Django 5.2 LTS + Django REST Framework, with drf-spectacular (OpenAPI)
 - GeoDjango on PostgreSQL 16 with PostGIS and pg_trgm
-- Celery + Redis for jobs and schedules (with the first background job)
+- Celery + Redis for jobs, schedules, the shared cache and rate limits
+- Argon2 (argon2-cffi) for password hashing
 - Django Channels for chat (later)
 - django-storages (S3/R2) and Pillow (with photo uploads)
 - Tooling: uv, ruff, mypy with django-stubs, pytest-django

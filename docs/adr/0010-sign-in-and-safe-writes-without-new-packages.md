@@ -1,6 +1,6 @@
 # ADR 0010: Sign-in, idempotent writes and CSRF are built on Django itself
 
-Date: 14 Dec 2026 · Status: accepted
+Date: 14 Dec 2026 · Status: accepted; sending, password hashing and the cache are superseded by ADR 0011
 
 **Context:** The web already calls `/v1/auth/*`, `/v1/me/*` and `/v1/reports` with problem+json codes, an `Idempotency-Key` on every write and an `X-CSRFToken` header. The plan named django-allauth for sign-in, argon2 for passwords and Celery for sending. The house rule is to ask the founder before adding third-party code, and the SMS gateway, Google and Facebook apps and email sender do not exist yet.
 

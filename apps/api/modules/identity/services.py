@@ -15,7 +15,7 @@ from typing import Any, Literal
 
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 from django.db import transaction
 
 from common import events
@@ -23,7 +23,9 @@ from common.problems import ApiProblem
 from modules.notifications import services as notifications
 from modules.notifications import templates
 
-from .models import Account, CodeChallenge, Preferences
+from . import security
+from .models import Account, CodeChallenge, EventKind, Preferences
+from .security import NO_CLIENT, Client
 
 Channel = Literal["sms", "email"]
 Lang = Literal["bn", "en"]
@@ -103,12 +105,26 @@ def request_code(channel: Channel, to: str, lang: Lang, now: datetime) -> tuple[
 
 
 def verify_code(
-    channel: Channel, to: str, code: str, lang: Lang, now: datetime
+    channel: Channel, to: str, code: str, lang: Lang, now: datetime, client: Client = NO_CLIENT
 ) -> tuple[User, bool]:
     """The account for a correct code, and whether it was just created.
 
     Wrong tries are saved even though the call then fails, so this is not one transaction.
     """
+    user, is_new = _code_user(channel, to, code, lang, now)
+    _signed_in(user, channel, now, client)
+    return user, is_new
+
+
+def _signed_in(user: User, method: str, now: datetime, client: Client) -> None:
+    if not user.is_active:
+        raise ApiProblem(403, "ACCOUNT_SUSPENDED")
+    security.record(EventKind.SIGNED_IN, account_of(user).public_id, now, client, method=method)
+
+
+def _code_user(
+    channel: Channel, to: str, code: str, lang: Lang, now: datetime
+) -> tuple[User, bool]:
     destination = normalize(channel, to)
     challenge = CodeChallenge.objects.filter(destination=destination, used_at__isnull=True).first()
     if challenge is None or challenge.expires_at <= now:
@@ -146,15 +162,62 @@ def verify_code(
 _DUMMY_HASH = make_password(secrets.token_urlsafe(16))
 
 
-def password_user(email: str, password: str) -> User:
+def password_user(email: str, password: str, now: datetime, client: Client = NO_CLIENT) -> User:
+    """The user for a correct email and password. Ten wrong passwords in 15 minutes lock the
+    account's password sign-in for the rest of that window (codes still work)."""
     user = User.objects.filter(email__iexact=email.strip()).first()
     if user is None or not user.has_usable_password():
         User(password=_DUMMY_HASH).check_password(password)
         raise ApiProblem(400, "INVALID_CREDENTIALS")
-    if not user.check_password(password) or not user.is_active:
+    account = account_of(user).public_id
+    lock = security.password_lock(account, now)
+    if lock is not None:
+        raise ApiProblem(429, "TOO_MANY_ATTEMPTS", retryAfter=_seconds(lock))
+    if not user.check_password(password):
+        security.record(EventKind.SIGN_IN_FAILED, account, now, client, method="password")
+        if security.password_lock(account, now) is not None:
+            security.record(EventKind.LOCKED, account, now, client, method="password")
         raise ApiProblem(400, "INVALID_CREDENTIALS")
-    account_of(user)
+    _signed_in(user, "password", now, client)
     return user
+
+
+def signed_out(user: Any, now: datetime, client: Client) -> None:
+    if isinstance(user, User):
+        security.record(EventKind.SIGNED_OUT, account_of(user).public_id, now, client)
+
+
+def set_suspended(public_id: str, suspended: bool, by: str, now: datetime) -> None:
+    """Staff stop (or allow again) an account. A suspended account is signed out everywhere at
+    its next request, cannot sign in, and its places leave search."""
+    account = Account.objects.select_related("user").get(public_id=public_id)
+    account.user.is_active = not suspended
+    account.user.save(update_fields=["is_active"])
+    kind = EventKind.SUSPENDED if suspended else EventKind.RESTORED
+    security.record(kind, public_id, now, by=by)
+    events.publish(events.ACCOUNT_CHANGED, public_id)
+
+
+@transaction.atomic
+def delete_account(user: User, now: datetime, client: Client) -> None:
+    """The person's own request to delete their account. Their contact details, names and
+    preferences are erased and the account can no longer sign in; the public id stays so
+    reports and decisions about it keep their history."""
+    account = account_of(user)
+    Preferences.objects.filter(account=account).delete()
+    account.phone = None
+    account.first_name = account.first_name_bn = account.last_name = ""
+    account.institution = account.avatar_path = ""
+    account.profile_complete = False
+    account.version += 1
+    account.save()
+    user.email = ""
+    user.is_active = False
+    user.set_unusable_password()
+    user.save(update_fields=["email", "is_active", "password"])
+    security.record(EventKind.DELETED, account.public_id, now, client)
+    events.publish(events.ACCOUNT_DELETED, account.public_id)
+    events.publish(events.ACCOUNT_CHANGED, account.public_id)
 
 
 def _create(lang: Lang, *, phone: str | None = None, email: str | None = None) -> Account:
@@ -238,8 +301,10 @@ class Lister:
 
 
 def lister(public_id: str) -> Lister | None:
-    account = Account.objects.filter(public_id=public_id).first()
-    if account is None or not account.first_name:
+    """Public facts about a lister, or None when their places must not be shown (no name yet,
+    suspended or deleted)."""
+    account = Account.objects.select_related("user").filter(public_id=public_id).first()
+    if account is None or not account.first_name or not account.user.is_active:
         return None
     return Lister(
         first_name_bn=account.first_name_bn or account.first_name,
@@ -267,34 +332,64 @@ def contact(public_id: str) -> Contact | None:
     return Contact(phone=account.phone, email=account.user.email or None, lang=lang)
 
 
-def ensure_sample_account(
-    public_id: str,
-    *,
-    first_name: str,
-    first_name_bn: str = "",
-    email: str = "",
-    phone: str | None = None,
-    password: str | None = None,
-    replies_within_hours: int | None = None,
-) -> str:
+@dataclass(frozen=True)
+class SamplePerson:
+    """A synthetic person for seed_sample. Every field is filled, as a real profile would be."""
+
+    public_id: str
+    first_name: str
+    first_name_bn: str
+    last_name: str
+    email: str
+    gender: str
+    intent: str
+    language: str = "bn"
+    occupation: str = ""
+    institution: str = ""
+    phone: str | None = None
+    password: str | None = None
+    replies_within_hours: int | None = None
+    # "Reviewer" or "Support" (roles.py), or "admin" for a superuser. Development only.
+    role: str = ""
+
+
+def ensure_sample_account(person: SamplePerson, now: datetime) -> str:
     """Create or update a synthetic account for sample data. Development only (seed_sample)."""
-    account = Account.objects.select_related("user").filter(public_id=public_id).first()
+    account = Account.objects.select_related("user").filter(public_id=person.public_id).first()
     if account is None:
-        user = User.objects.create_user(username=public_id, email=email)
-        account = Account(user=user, public_id=public_id)
+        user = User.objects.create_user(username=person.public_id, email=person.email)
+        account = Account(user=user, public_id=person.public_id)
     user = account.user
-    user.email = email
-    if password:
-        user.set_password(password)
+    user.email = person.email
+    user.first_name = person.first_name
+    user.last_name = person.last_name
+    user.is_active = True
+    user.is_staff = bool(person.role)
+    user.is_superuser = person.role == "admin"
+    if person.password:
+        user.set_password(person.password)
     else:
         user.set_unusable_password()
     user.save()
-    account.phone = phone
-    account.first_name = first_name
-    account.first_name_bn = first_name_bn
-    account.intent = account.intent or "find"
+    if person.role and person.role != "admin":
+        user.groups.set([Group.objects.get(name=person.role)])
+    account.phone = person.phone
+    account.first_name = person.first_name
+    account.first_name_bn = person.first_name_bn
+    account.last_name = person.last_name
+    account.gender = person.gender
+    account.intent = person.intent
+    account.occupation = person.occupation
+    account.institution = person.institution
+    account.language = person.language
     account.profile_complete = True
-    account.replies_within_hours = replies_within_hours
+    account.terms_accepted_at = account.terms_accepted_at or now
+    account.replies_within_hours = person.replies_within_hours
     account.save()
     events.publish(events.ACCOUNT_CHANGED, account.public_id)
     return account.public_id
+
+
+def ensure_sample_preferences(public_id: str, data: dict[str, Any]) -> None:
+    """Sample sign-up answers, in the shape of packages/contracts PreferencesInput."""
+    save_preferences(Account.objects.get(public_id=public_id).user, data)

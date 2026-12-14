@@ -13,6 +13,12 @@ dependencies = [
   "gunicorn>=23,<28",
   # Lets Django's classes take type arguments at runtime (ModelAdmin[Listing]) for mypy --strict.
   "django-stubs-ext>=5.2,<5.3",
+  # Argon2id password hashing (Django's recommended hasher); old hashes upgrade at next sign-in.
+  "argon2-cffi>=25,<26",
+  # Shared cache and rate limits across API servers, and the Celery broker.
+  "redis>=6,<7",
+  # Background work: SMS, email, alerts and clean-up jobs, outside the request.
+  "celery>=5.5,<6",
 ]
 
 [dependency-groups]
@@ -53,8 +59,13 @@ plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
 exclude = ["/migrations/"]
 
 [[tool.mypy.overrides]]
-module = ["environ.*", "drf_spectacular.*"]
+module = ["environ.*", "drf_spectacular.*", "celery", "celery.*"]
 ignore_missing_imports = true
+
+# Celery ships no type hints, so its task decorator is untyped; the task bodies are still checked.
+[[tool.mypy.overrides]]
+module = ["*.tasks", "config.celery"]
+disallow_untyped_decorators = false
 
 [tool.django-stubs]
 django_settings_module = "config.settings.test"

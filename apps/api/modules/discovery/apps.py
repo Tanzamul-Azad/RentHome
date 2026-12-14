@@ -9,8 +9,9 @@ class DiscoveryConfig(AppConfig):
     def ready(self) -> None:
         from common import events
 
-        from . import services
+        from . import renter, services
 
         events.subscribe(events.LISTING_CHANGED, services.refresh)
         events.subscribe(events.CHECKS_CHANGED, services.refresh)
         events.subscribe(events.ACCOUNT_CHANGED, services.refresh_lister)
+        events.subscribe(events.ACCOUNT_DELETED, renter.forget)

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView
@@ -11,7 +12,7 @@ urlpatterns = [
     path("v1/", include("modules.discovery.urls")),
     path("v1/", include("modules.trust.urls")),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_PATH, admin.site.urls),
 ]
 
 handler404 = "common.problems.not_found"

@@ -12,6 +12,7 @@ from modules.identity import services as identity
 from modules.inventory import services as inventory
 from modules.verification import services as verification
 
+from .cache import projection_changed
 from .models import DiscoverableUnit
 
 Sort = Literal["fresh", "price"]
@@ -33,7 +34,8 @@ def refresh(public_id: str) -> None:
         or block is None
         or lister is None
     ):
-        DiscoverableUnit.objects.filter(public_id=public_id).delete()
+        if DiscoverableUnit.objects.filter(public_id=public_id).delete()[0]:
+            projection_changed()
         return
     monthly_is_partial = facts.service_charge is None or facts.utilities_estimate is None
     first = facts.commutes[0]
@@ -96,6 +98,7 @@ def refresh(public_id: str) -> None:
             "lister": facts.lister,
         },
     )
+    projection_changed()
 
 
 def refresh_lister(lister: str) -> None:

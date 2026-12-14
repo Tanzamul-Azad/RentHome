@@ -20,7 +20,13 @@ export function lockedUntil(shown: ShownError | null): number | null {
   return shown.at + shown.error.retryAfter * 1000;
 }
 
-function message(error: unknown, t: AuthText, locale: Locale, wait: number, provider: string): string {
+function message(
+  error: unknown,
+  t: AuthText,
+  locale: Locale,
+  wait: number,
+  provider: string,
+): string {
   const e = t.errors;
   if (!(error instanceof ApiError)) return e.generic;
   const time = formatDuration(wait, locale);
@@ -35,6 +41,7 @@ function message(error: unknown, t: AuthText, locale: Locale, wait: number, prov
       return fill(e.RATE_LIMITED, { time });
     case 'CODE_EXPIRED':
     case 'INVALID_CREDENTIALS':
+    case 'ACCOUNT_SUSPENDED':
     case 'OFFLINE':
     case 'NETWORK':
     case 'UNAVAILABLE':
@@ -73,11 +80,15 @@ export function AuthError({ shown, t, locale, provider = '', onExpire }: AuthErr
       ) : (
         <>
           {/* Read out once with the starting wait; the ticking copy is for eyes only. */}
-          <span className="sr-only">{message(shown.error, t, locale, Math.ceil((until - shown.at) / 1000), provider)}</span>
+          <span className="sr-only">
+            {message(shown.error, t, locale, Math.ceil((until - shown.at) / 1000), provider)}
+          </span>
           <span aria-hidden="true">{message(shown.error, t, locale, wait ?? 0, provider)}</span>
         </>
       )}
-      {ref && <span className="mt-1 block text-[13px] text-muted">{fill(t.errors.ref, { ref })}</span>}
+      {ref && (
+        <span className="mt-1 block text-[13px] text-muted">{fill(t.errors.ref, { ref })}</span>
+      )}
     </Notice>
   );
 }

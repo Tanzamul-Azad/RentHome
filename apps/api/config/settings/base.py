@@ -70,7 +70,26 @@ TEMPLATES = [
 DATABASES = {"default": env.db("DATABASE_URL")}
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("DATABASE_CONN_MAX_AGE", default=60)
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+# A query running longer than this is cancelled, so one slow search cannot hold a connection.
+# 0 turns it off (run migrations on large tables with DATABASE_STATEMENT_TIMEOUT_MS=0).
+_statement_timeout = env.int("DATABASE_STATEMENT_TIMEOUT_MS", default=0)
+if _statement_timeout:
+    DATABASES["default"]["OPTIONS"] = {"options": f"-c statement_timeout={_statement_timeout}"}
+# An optional read replica for search (see common/db_router.py).
+if env("DATABASE_REPLICA_URL", default=""):
+    DATABASES["replica"] = env.db("DATABASE_REPLICA_URL")
+    DATABASES["replica"]["CONN_MAX_AGE"] = DATABASES["default"]["CONN_MAX_AGE"]
+    DATABASES["replica"]["CONN_HEALTH_CHECKS"] = True
+DATABASE_ROUTERS = ["common.db_router.ReplicaRouter"]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Argon2id first; accounts with an older hash move to Argon2 at their next sign-in.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+    "django.contrib.auth.hashers.ScryptPasswordHasher",
+]
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -97,7 +116,13 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "common.problems.problem_exception_handler",
     "UNAUTHENTICATED_USER": "django.contrib.auth.models.AnonymousUser",
     # Per client address, on the sign-in calls (views with throttle_scope = "auth").
-    "DEFAULT_THROTTLE_RATES": {"auth": env("AUTH_RATE", default="20/min")},
+    "DEFAULT_THROTTLE_RATES": {
+        "auth": env("AUTH_RATE", default="20/min"),
+        "writes": env("WRITE_RATE", default="120/min"),
+    },
+    # How many proxies (load balancer, CDN) sit in front of the API: the client address is read
+    # from X-Forwarded-For that many hops from the right. 0 trusts no header.
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=0),
 }
 
 # Sign-in codes (identity). A code works for AUTH_CODE_TTL seconds and allows AUTH_CODE_ATTEMPTS
@@ -107,6 +132,9 @@ AUTH_CODE_RESEND = env.int("AUTH_CODE_RESEND", default=60)
 AUTH_CODE_ATTEMPTS = 5
 AUTH_CODE_LOCK = 300
 AUTH_CODES_PER_HOUR = env.int("AUTH_CODES_PER_HOUR", default=5)
+# Passwords: this many wrong tries for one account within the window lock it for the window.
+AUTH_PASSWORD_FAILURES = 10
+AUTH_PASSWORD_WINDOW = 15 * 60
 # Browser tests only: every code is this value. Refused by a system check unless DEBUG is on.
 AUTH_TEST_CODE = ""
 
@@ -129,6 +157,40 @@ SITE_URL = env("SITE_URL", default="http://localhost:3000")
 # The web reads the CSRF token from this cookie and sends it back in X-CSRFToken.
 CSRF_COOKIE_NAME = "csrftoken"
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+# Staff pages live here; set ADMIN_PATH to something less guessable in production.
+ADMIN_PATH = env("ADMIN_PATH", default="admin/")
+
+# Redis, when set, holds the shared cache (rate limits, cached search answers, sessions) and is
+# the Celery broker. Without it (tests, a single developer machine) the cache is per process and
+# background jobs run inside the request.
+REDIS_URL = env("REDIS_URL", default="")
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "KEY_PREFIX": "bharaghor",
+            "TIMEOUT": 300,
+        }
+    }
+    SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+# Public search answers are kept this many seconds (and dropped when a listing changes).
+SEARCH_CACHE_SECONDS = env.int("SEARCH_CACHE_SECONDS", default=30)
+
+CELERY_BROKER_URL = REDIS_URL or "memory://"
+CELERY_TASK_ALWAYS_EAGER = not REDIS_URL
+CELERY_TASK_EAGER_PROPAGATES = True
+# A job is acknowledged after it finishes, so a worker that dies mid-job leaves it for another.
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_TIME_LIMIT = 120
+CELERY_TIMEZONE = TIME_ZONE
+# The schedule (alerts, nightly clean-up) is in config/celery.py.
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "bharaghor API",

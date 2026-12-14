@@ -53,7 +53,9 @@ Last updated: 14 Dec 2026. Update this file at the end of every working session.
     - `notifications`: SMS and email in bn or en with a delivery log that keeps no message text. SMS needs a gateway; development logs codes to the console and accepts `123456` (refused with `DEBUG` off).
     - `discovery`: listing detail (`/v1/listings/{id}`, `/details`), saved places, alerts and the `send_alerts` job. `trust`: reports with a reference, decided in Django Admin.
     - Every write takes an `Idempotency-Key` (stored 24 h, replayed on repeat) and the CSRF token; signed-out calls get 401.
-  - Checks: 47 pytest tests, ruff, mypy `--strict`, `makemigrations --check`, `spectacular --validate --fail-on-warn` and `check --deploy` all pass.
+  - **Security, staff and scale (14 Dec 2026, ADR 0011):** Argon2 passwords with a per-account lock after 10 wrong tries; a security log (network prefix only); Reviewer and Support roles with a report queue API (`/v1/staff/reports`) and account suspension in Django Admin; `DELETE /v1/me`; Redis for the shared cache, sessions and rate limits; Celery worker and beat for SMS, email, alerts and nightly clean-up; public search answers cached in Redis and by CDNs and invalidated on every change; an optional read replica for search; a statement timeout and `__Host-` cookies in production. The web sends security headers on every page and has `robots.txt` and a sitemap read from the API.
+  - **Sample people:** 12 renters, 31 listers, 3 staff and 4 reports with every field filled, all synthetic Bangladeshi names (see `apps/api/README.md`).
+  - Checks: 55 pytest tests, ruff, mypy `--strict`, `makemigrations --check`, `spectacular --validate --fail-on-warn` and `check --deploy` all pass.
 
 - **Visual uplift (11 Dec 2026):**
   - English is the default language (ADR 0006).
@@ -173,14 +175,13 @@ Last updated: 14 Dec 2026. Update this file at the end of every working session.
 
 ## Next steps, in order
 
-The detailed plan for every page not built yet, and for the shared buttons, forms, pagination, back-and-forth and retry rules, is [design/PAGES_PLAN.md](design/PAGES_PLAN.md). Phase A is approved and under way: pages 1 (sign in and sign up) and 2 (search results: pagination, save, alerts) are built; page 3 (listing detail) has return navigation, jump links and save. Sharing and reporting work; reports are decided in Django Admin.
+The detailed plan for every page not built yet, and for the shared buttons, forms, pagination, back-and-forth and retry rules, is [design/PAGES_PLAN.md](design/PAGES_PLAN.md). Phase A is approved and under way: pages 1 (sign in and sign up) and 2 (search results: pagination, save, alerts) are built; page 3 (listing detail) has return navigation, jump links and save. Sharing and reporting work; reviewers decide reports through the staff API or Django Admin.
 
 1. Lister accounts on the API: the signed-in lister's own places, list-flow drafts and photo uploads (the storage provider needs the founder's choice), then the owner and reviewer workspaces on real data with `expectedVersion` checks. Then the availability module (reconfirm reminders, one-tap SMS links).
-2. Celery and Redis for `send_alerts`, `purge_idempotency_keys` and SMS (cron runs the commands until then), and argon2 for passwords (a new dependency). Needs the founder's yes before installing.
+2. Production: pick hosting, then build the production image (gunicorn is already a dependency; serving static files needs whitenoise or a CDN, the founder's choice), a managed PostGIS with backups and a read replica, managed Redis, and deploy from CI. The reviewer workspace page still shows a preview; wire it to `/v1/staff/reports`.
 3. From the founder: an SMS gateway account, Google and Facebook apps, an email sender (SMTP or a provider) and a Cloudflare Turnstile key. Social sign-in, SMS in production and email codes are off until then.
-4. Hosting and a production image: pick the provider and region, then add the production Docker stage (gunicorn, static files), managed PostGIS with backups, and deploy from CI.
-5. Run Lighthouse and check first paint and scrolling on a mid-range Android phone with live fonts, map tiles and video. Lighthouse is not installed locally.
-6. Before launch:
+4. Run Lighthouse and check first paint and scrolling on a mid-range Android phone with live fonts, map tiles and video. Lighthouse is not installed locally.
+5. Before launch:
    - self-host General Sans (it loads from the Fontshare CDN today) and the landing's Poly Haven textures (hotlinked today);
    - Terms, Privacy and Cookie pages with text from counsel, linked from the footers;
    - decide HSTS preload for the production domain (silenced in `config/settings/prod.py` until then).

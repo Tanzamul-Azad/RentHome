@@ -33,6 +33,12 @@ def unsave(account: str, listing: str) -> None:
     SavedPlace.objects.filter(account=account, listing=listing).delete()
 
 
+def forget(account: str) -> None:
+    """A deleted account's saved places and alerts go with it (identity's ACCOUNT_DELETED)."""
+    SavedPlace.objects.filter(account=account).delete()
+    Alert.objects.filter(account=account).delete()
+
+
 def alert_json(alert: Alert) -> dict[str, Any]:
     return {
         "id": alert.public_id,
@@ -77,7 +83,7 @@ def send_due(now: datetime) -> int:
     """Send each due alert that has new matches. Returns how many messages were sent."""
     areas = geo.area_slugs()
     sent = 0
-    for alert in Alert.objects.all():
+    for alert in Alert.objects.iterator(chunk_size=500):
         if not _due(alert, now):
             continue
         query = parse_query(QueryDict(alert.query), areas)
