@@ -1,23 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { signedIn } from './accounts';
 import { expectNoAxeViolations } from './axe';
 
 /*
- * Search results against the sample listings and the mock API: paging, unknown costs, saving
- * places and alerts, signed in and out. A signed-in person is a synthetic mock session.
+ * Search results against the API's sample listings: paging, unknown costs, saving places and
+ * alerts, signed in and out. A signed-in person is a new synthetic account made through the API.
  */
-
-const signedIn = (page: Page) =>
-  page.addInitScript(() => {
-    const user = {
-      id: 'u-e2e',
-      firstName: 'Test',
-      phoneMasked: '018 ••••• 678',
-      email: null,
-      intent: 'find',
-      profileComplete: true,
-    };
-    localStorage.setItem('mock.session', JSON.stringify(user));
-  });
 
 const results = (page: Page) => page.locator('[data-result-index]');
 const firstHeart = (page: Page) => page.getByRole('button', { name: /^Save / }).first();
@@ -74,7 +62,7 @@ test('signed out, the heart asks to sign in, and the place is saved on return', 
   await expect(dialog).toBeHidden();
   await expect(firstHeart(page)).toBeFocused();
 
-  // Back from signing in (a mock session stands in for the sign-in steps tested in auth.spec.ts).
+  // Back from signing in (signed in through the API; the screens are tested in auth.spec.ts).
   await signedIn(page);
   await page.goto(next);
   await expect(page.getByText('Saved', { exact: true })).toBeVisible();

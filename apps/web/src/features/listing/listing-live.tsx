@@ -21,8 +21,8 @@ interface LiveProps {
 
 async function live(id: string) {
   await connection();
-  const now = new Date();
-  return { now, listing: findListing(id, now) };
+  const listing = await findListing(id);
+  return { now: new Date(), listing };
 }
 
 function checkLabel(
@@ -112,7 +112,7 @@ export function ListingChecksSkeleton() {
 export async function NearbyListings({ id, locale, t }: LiveProps) {
   const { now, listing } = await live(id);
   if (!listing) return null;
-  const nearby = nearbyListings(listing, now);
+  const nearby = await nearbyListings(listing);
   if (nearby.length === 0) return null;
   return (
     <section aria-labelledby="nearby-heading" className="mt-16 border-t border-line pt-10">

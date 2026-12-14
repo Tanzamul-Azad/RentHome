@@ -72,3 +72,43 @@ class FacetSerializer(serializers.Serializer[dict[str, object]]):
 
 class FacetListSerializer(serializers.Serializer[dict[str, object]]):
     facets = FacetSerializer(many=True)
+
+
+class PhotoSerializer(serializers.Serializer[dict[str, str]]):
+    url = serializers.URLField()
+    kind = serializers.ChoiceField(["room", "building", "view", "common"])
+
+
+class ListerSerializer(serializers.Serializer[dict[str, object]]):
+    kind = serializers.ChoiceField(["owner", "manager", "tenant"])
+    firstName = serializers.DictField(child=serializers.CharField())  # noqa: N815
+    avatarPath = serializers.CharField(allow_null=True)  # noqa: N815
+    sinceYear = serializers.IntegerField()  # noqa: N815
+    repliesWithinHours = serializers.IntegerField(allow_null=True)  # noqa: N815
+
+
+class TravelSerializer(serializers.Serializer[dict[str, object]]):
+    to = serializers.ChoiceField(["ewu", "gulshan1", "motijheel"])
+    minutes = serializers.IntegerField(min_value=1)
+    mode = serializers.ChoiceField(["walk", "rickshaw", "bus"])
+
+
+class ListingDetailSerializer(ListingCardSerializer):
+    """packages/contracts ListingDetail. Still no address, location or phone."""
+
+    photos = PhotoSerializer(many=True)
+    floor = serializers.IntegerField(min_value=0)
+    floors = serializers.IntegerField(min_value=1)
+    bathroom = serializers.ChoiceField(["attached", "shared"])
+    roomShare = serializers.IntegerField(min_value=1, allow_null=True)  # noqa: N815
+    sizeSqft = serializers.IntegerField(min_value=1, allow_null=True)  # noqa: N815
+    availableFrom = serializers.DateField()  # noqa: N815
+    minStayMonths = serializers.IntegerField(min_value=1, allow_null=True)  # noqa: N815
+    gateClosesAt = serializers.CharField(allow_null=True)  # noqa: N815
+    rules = serializers.ListField(child=serializers.CharField())
+    lister = ListerSerializer()
+    commutes = TravelSerializer(many=True)
+
+
+class ListingDetailListSerializer(serializers.Serializer[dict[str, object]]):
+    listings = ListingDetailSerializer(many=True)

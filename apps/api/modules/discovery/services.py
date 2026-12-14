@@ -8,6 +8,7 @@ from django.conf import settings
 from django.db.models import QuerySet
 
 from modules.geo import services as geo
+from modules.identity import services as identity
 from modules.inventory import services as inventory
 from modules.verification import services as verification
 
@@ -24,10 +25,18 @@ def refresh(public_id: str) -> None:
     """Rewrite or remove one place's row. Subscribed to inventory and verification events."""
     facts = inventory.public_facts(public_id)
     block = geo.block(facts.block) if facts else None
-    if facts is None or not facts.listed or facts.confirmed_at is None or block is None:
+    lister = identity.lister(facts.lister) if facts and facts.lister else None
+    if (
+        facts is None
+        or not facts.listed
+        or facts.confirmed_at is None
+        or block is None
+        or lister is None
+    ):
         DiscoverableUnit.objects.filter(public_id=public_id).delete()
         return
     monthly_is_partial = facts.service_charge is None or facts.utilities_estimate is None
+    first = facts.commutes[0]
     card: dict[str, Any] = {
         "id": facts.public_id,
         "category": facts.category,
@@ -37,12 +46,35 @@ def refresh(public_id: str) -> None:
         "serviceCharge": facts.service_charge,
         "utilitiesEstimate": facts.utilities_estimate,
         "advanceMonths": facts.advance_months,
-        "commute": {"minutes": facts.commute_minutes, "to": facts.commute_to},
+        "commute": {"minutes": first.minutes, "to": first.to},
         "features": list(facts.features),
-        "photoUrl": facts.photo_url,
+        "photoUrl": facts.photos[0].url,
         "confirmedAt": iso(facts.confirmed_at),
         "checks": [
             {"kind": kind, "at": iso(at)} for kind, at in verification.checks_for(public_id)
+        ],
+    }
+    detail: dict[str, Any] = {
+        "photos": [{"url": photo.url, "kind": photo.kind} for photo in facts.photos],
+        "floor": facts.floor,
+        "floors": facts.floors,
+        "bathroom": facts.bathroom,
+        "roomShare": facts.room_share,
+        "sizeSqft": facts.size_sqft,
+        "availableFrom": facts.available_from.isoformat(),
+        "minStayMonths": facts.min_stay_months,
+        "gateClosesAt": facts.gate_closes_at.strftime("%H:%M") if facts.gate_closes_at else None,
+        "rules": list(facts.rules),
+        "lister": {
+            "kind": facts.lister_kind,
+            "firstName": {"bn": lister.first_name_bn, "en": lister.first_name_en},
+            "avatarPath": lister.avatar_path,
+            "sinceYear": lister.since_year,
+            "repliesWithinHours": lister.replies_within_hours,
+        },
+        "commutes": [
+            {"to": commute.to, "minutes": commute.minutes, "mode": commute.mode}
+            for commute in facts.commutes
         ],
     }
     DiscoverableUnit.objects.update_or_create(
@@ -60,8 +92,16 @@ def refresh(public_id: str) -> None:
             "features": list(facts.features),
             "confirmed_at": facts.confirmed_at,
             "card": card,
+            "detail": detail,
+            "lister": facts.lister,
         },
     )
+
+
+def refresh_lister(lister: str) -> None:
+    """A lister's public name changed: rewrite each of their places."""
+    for public_id in inventory.ids_listed_by(lister):
+        refresh(public_id)
 
 
 def rebuild() -> int:
@@ -95,7 +135,7 @@ class Page:
 
 
 def _matching(query: Query, now: datetime, include_unknown: bool) -> QuerySet[DiscoverableUnit]:
-    units = DiscoverableUnit.objects.filter(confirmed_at__gte=now - settings.LISTING_CONFIRM_WINDOW)
+    units = _fresh(now)
     if query.category:
         units = units.filter(category=query.category)
     if query.area:
@@ -220,3 +260,23 @@ def facets(category: str | None, now: datetime) -> list[Facet]:
             "area", "monthly_total", "monthly_is_partial", "gender", "available_from", "features"
         )
     ]
+
+
+def _fresh(now: datetime) -> QuerySet[DiscoverableUnit]:
+    return DiscoverableUnit.objects.filter(confirmed_at__gte=now - settings.LISTING_CONFIRM_WINDOW)
+
+
+def detail(public_id: str, now: datetime) -> dict[str, Any] | None:
+    """The public detail of a place search would show, or None."""
+    unit = _fresh(now).filter(public_id=public_id).first()
+    return {**unit.card, **unit.detail} if unit else None
+
+
+def details(public_ids: list[str], now: datetime) -> list[dict[str, Any]]:
+    """The public details of those places still shown, in the order asked."""
+    found = {unit.public_id: unit for unit in _fresh(now).filter(public_id__in=public_ids)}
+    return [{**found[i].card, **found[i].detail} for i in public_ids if i in found]
+
+
+def is_shown(public_id: str, now: datetime) -> bool:
+    return _fresh(now).filter(public_id=public_id).exists()

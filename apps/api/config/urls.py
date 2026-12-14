@@ -6,8 +6,10 @@ from common.health import HealthView
 
 urlpatterns = [
     path("v1/health", HealthView.as_view(), name="health"),
+    path("v1/", include("modules.identity.urls")),
     path("v1/", include("modules.geo.urls")),
     path("v1/", include("modules.discovery.urls")),
+    path("v1/", include("modules.trust.urls")),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("admin/", admin.site.urls),
 ]

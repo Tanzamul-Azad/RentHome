@@ -29,6 +29,31 @@ class CommutePlace(models.TextChoices):
     MOTIJHEEL = "motijheel", "Motijheel"
 
 
+class TravelMode(models.TextChoices):
+    WALK = "walk"
+    RICKSHAW = "rickshaw"
+    BUS = "bus"
+
+
+class Bathroom(models.TextChoices):
+    ATTACHED = "attached"
+    SHARED = "shared"
+
+
+class HouseRule(models.TextChoices):
+    NO_SMOKING = "no_smoking"
+    GUESTS_DAYTIME = "guests_daytime"
+    NO_PETS = "no_pets"
+    COOKING_ALLOWED = "cooking_allowed"
+    QUIET_HOURS = "quiet_hours"
+
+
+class ListerKind(models.TextChoices):
+    OWNER = "owner"
+    MANAGER = "manager"
+    TENANT = "tenant"
+
+
 class Review(models.TextChoices):
     DRAFT = "draft"
     IN_REVIEW = "in_review"
@@ -64,12 +89,27 @@ class Listing(models.Model):
     service_charge = models.PositiveIntegerField(null=True, blank=True)
     utilities_estimate = models.PositiveIntegerField(null=True, blank=True)
     advance_months = models.PositiveSmallIntegerField(null=True, blank=True)
-    commute_minutes = models.PositiveSmallIntegerField()
-    commute_to = models.CharField(max_length=16, choices=CommutePlace.choices)
     features = ArrayField(
         models.CharField(max_length=16, choices=Feature.choices), default=list, blank=True
     )
     available_from = models.DateField()
+    # The account (identity public id) that listed the place, and how it is related to it.
+    lister = models.SlugField(max_length=24, blank=True, db_index=True)
+    lister_kind = models.CharField(
+        max_length=8, choices=ListerKind.choices, default=ListerKind.OWNER
+    )
+    floor = models.PositiveSmallIntegerField(default=0, help_text="0 is the ground floor.")
+    floors = models.PositiveSmallIntegerField(default=1)
+    bathroom = models.CharField(max_length=8, choices=Bathroom.choices, default=Bathroom.SHARED)
+    # For seats: how many people share the room, including the new renter.
+    room_share = models.PositiveSmallIntegerField(null=True, blank=True)
+    size_sqft = models.PositiveIntegerField(null=True, blank=True)
+    min_stay_months = models.PositiveSmallIntegerField(null=True, blank=True)
+    # null when the building has no gate time.
+    gate_closes_at = models.TimeField(null=True, blank=True)
+    rules = ArrayField(
+        models.CharField(max_length=16, choices=HouseRule.choices), default=list, blank=True
+    )
     review = models.CharField(max_length=12, choices=Review.choices, default=Review.DRAFT)
     availability = models.CharField(
         max_length=12, choices=Availability.choices, default=Availability.AVAILABLE
@@ -86,6 +126,22 @@ class Listing(models.Model):
 
     def __str__(self) -> str:
         return self.public_id
+
+
+class Commute(models.Model):
+    """Travel time to a common destination. The first one is shown on search cards."""
+
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="commutes")
+    to = models.CharField(max_length=16, choices=CommutePlace.choices)
+    minutes = models.PositiveSmallIntegerField()
+    mode = models.CharField(max_length=8, choices=TravelMode.choices)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["listing_id", "position", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.listing_id} to {self.to}"
 
 
 class Photo(models.Model):

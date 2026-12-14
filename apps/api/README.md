@@ -9,7 +9,7 @@ apps/api/
   Dockerfile            the image (GeoDjango needs GDAL, GEOS and PROJ, so it runs in Docker everywhere)
   manage.py
   config/               settings (base, dev, test, prod), urls, asgi/wsgi
-  common/               problem+json errors, health check, domain events
+  common/               problem+json errors, health check, domain events, Idempotency-Key, CSRF
   modules/<name>/       one Django app per module, each with its own README
   seed/                 synthetic sample data (exported from packages/contracts fixtures)
 ```
@@ -20,14 +20,27 @@ docker compose -f infra/docker/compose.yaml up -d                 # PostGIS + AP
 docker compose -f infra/docker/compose.yaml exec api python manage.py seed_sample
 docker compose -f infra/docker/compose.yaml exec api python manage.py createsuperuser   # for /admin/
 ```
-Migrations run when the API container starts. The source folder is mounted, so edits reload.
+Migrations run when the API container starts. The source folder is mounted, so edits reload. After a deploy that changes what search stores, run `manage.py rebuild_search`.
+
+Locally, sign-in codes are written to the API log and every code is `123456` (`AUTH_TEST_CODE`, which a system check refuses with `DEBUG` off). `seed_sample` also creates the synthetic returning account (`seed/sample-accounts.json`).
+
+**Scheduled jobs** (cron or the host's scheduler until Celery arrives):
+- `manage.py send_alerts` every 10 minutes: new-match alerts, instant ones at once and daily ones once a day.
+- `manage.py purge_idempotency_keys` daily.
 
 **Check it** (what CI runs):
 ```
 docker compose -f infra/docker/compose.yaml run --rm api sh -c "ruff format --check . && ruff check . && mypy . && python manage.py makemigrations --check --dry-run && python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi.json && pytest"
 ```
 
-**Endpoints so far:** `GET /v1/health`, `GET /v1/areas`, `GET /v1/listings` (search), `GET /v1/listings/summary` (map markers, oldest confirmation, counts without each filter), `GET /v1/listings/facets` (anonymous rows for the filter sheet's counts), `/schema/` (OpenAPI 3.1), `/admin/`.
+**Endpoints so far:**
+- Public: `GET /v1/health`, `/v1/areas`, `/v1/listings` (search), `/v1/listings/summary` (map markers, oldest confirmation, counts without each filter), `/v1/listings/facets` (anonymous rows for the filter sheet's counts), `/v1/listings/{id}` (detail), `/v1/listings/details?ids=` (several, for a saved list).
+- Sign-in (identity): `GET /v1/auth/session` (also sets the `csrftoken` cookie), `POST /v1/auth/otp/request`, `/v1/auth/otp/verify`, `/v1/auth/password`, `/v1/auth/social/{provider}` (503 `PROVIDER_FAILED` until Google and Facebook apps exist), `/v1/auth/signout`, `/v1/me/profile`, `/v1/me/preferences`.
+- The renter's lists (discovery): `GET /v1/me/saved`, `PUT`/`DELETE /v1/me/saved/{id}`, `GET`/`POST /v1/me/alerts`.
+- Reports (trust): `POST /v1/reports`, decided by staff in Django Admin.
+- `/schema/` (OpenAPI 3.1), `/admin/`.
+
+Every POST, PUT and DELETE needs an `Idempotency-Key` and the CSRF token (`X-CSRFToken`). SMS is sent only when `SMS_BACKEND` names a gateway (`console` in development); until the founder picks one, phone codes answer 503 `SMS_UNAVAILABLE` in production. Email goes through `EMAIL_URL` (SMTP).
 
 **Sample data:** `seed/sample-listings.json` is written by `apps/web/src/features/search/api-seed.test.ts` from the contracts fixtures (run `pnpm --filter @renthome/web exec vitest -u` after changing them); CI fails if the two drift apart. `seed_sample` shifts every time to today and refuses to run with `DEBUG` off unless given `--allow-production`.
 
@@ -57,4 +70,4 @@ docker compose -f infra/docker/compose.yaml run --rm api sh -c "ruff format --ch
 
 **The frontend contract:** drf-spectacular generates `openapi.json`. `packages/contracts` generates the TypeScript types and client from it, so web types never drift from the API.
 
-**Status:** `geo`, `inventory`, `verification` and `discovery` are built (search over the public projection). Next: identity, then saved places and alerts, listing detail, availability. See `docs/STATUS.md`.
+**Status:** `geo`, `inventory`, `verification`, `discovery` (search, detail, saved places, alerts), `identity` (accounts, codes, sessions), `notifications` (SMS and email with a delivery log) and `trust` (reports) are built. Next: the lister's own listings and drafts, then availability. See `docs/STATUS.md`.

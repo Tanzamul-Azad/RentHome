@@ -1,25 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { sampleListingIds } from '@renthome/contracts/fixtures';
+import { signedIn } from './accounts';
 import { expectNoAxeViolations } from './axe';
 
-async function withSaved(page: Page, ids: string[]) {
-  await page.addInitScript((ids) => {
-    if (sessionStorage.getItem('seeded')) return;
-    localStorage.setItem(
-      'mock.session',
-      JSON.stringify({
-        id: 'u-saved-test',
-        firstName: 'Test',
-        email: null,
-        phoneMasked: '018 ••••• 678',
-        intent: 'find',
-        profileComplete: true,
-      }),
-    );
-    localStorage.setItem('mock.saved.u-saved-test', JSON.stringify(ids));
-    sessionStorage.setItem('seeded', 'yes');
-  }, ids);
-}
+/** Signed in with these places saved; the first id is the newest, as the list shows them. */
+const withSaved = (page: Page, ids: string[]) => signedIn(page, { saved: [...ids].reverse() });
 
 test.beforeEach(async ({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
 

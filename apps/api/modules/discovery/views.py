@@ -6,11 +6,18 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from common.problems import ApiProblem
 from modules.geo import services as geo
 
 from . import services
 from .params import parse_page, parse_query
-from .serializers import FacetListSerializer, SearchResultSerializer, SearchSummarySerializer
+from .serializers import (
+    FacetListSerializer,
+    ListingDetailListSerializer,
+    ListingDetailSerializer,
+    SearchResultSerializer,
+    SearchSummarySerializer,
+)
 
 _FILTERS = [
     OpenApiParameter("type", OpenApiTypes.STR, enum=["seat", "room", "mess", "flat"]),
@@ -36,7 +43,12 @@ class ListingSearchView(APIView):
 
     permission_classes = [AllowAny]
 
-    @extend_schema(parameters=_FILTERS + _PAGING, responses=SearchResultSerializer, auth=[])
+    @extend_schema(
+        operation_id="v1_listings_search",
+        parameters=_FILTERS + _PAGING,
+        responses=SearchResultSerializer,
+        auth=[],
+    )
     def get(self, request: Request) -> Response:
         query = parse_query(request.query_params, geo.area_slugs())
         offset, limit = parse_page(request.query_params)
@@ -101,3 +113,35 @@ class ListingFacetsView(APIView):
                 ]
             }
         )
+
+
+class ListingDetailView(APIView):
+    """One place search shows: card, photos, facts, rules, commutes and the lister's first name."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=ListingDetailSerializer, auth=[])
+    def get(self, request: Request, public_id: str) -> Response:
+        found = services.detail(public_id, timezone.now())
+        if found is None:
+            raise ApiProblem(404, "NOT_FOUND")
+        return Response(found)
+
+
+MAX_IDS = 100
+
+
+class ListingDetailsView(APIView):
+    """Several places at once (a saved list), in the order asked; ones no longer shown are left
+    out."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("ids", OpenApiTypes.STR, description="Comma-separated.")],
+        responses=ListingDetailListSerializer,
+        auth=[],
+    )
+    def get(self, request: Request) -> Response:
+        ids = [i for i in (request.query_params.get("ids") or "").split(",") if i][:MAX_IDS]
+        return Response({"listings": services.details(ids, timezone.now())})

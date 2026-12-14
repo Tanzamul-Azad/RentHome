@@ -1,0 +1,13 @@
+{
+  "note": "Synthetic accounts for development and browser tests. Never real people.",
+  "accounts": [
+    {
+      "id": "u-sample-nadia",
+      "firstName": "Nadia",
+      "firstNameBn": "নাদিয়া",
+      "phone": "01711111111",
+      "email": "returning@example.com",
+      "password": "bharaghor-test-only"
+    }
+  ]
+}

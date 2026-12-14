@@ -11,11 +11,8 @@ const now = new Date('2026-12-11T06:00:00Z');
 it('the API seed file matches the sample listings', async () => {
   const listings = sampleListings(now).map((card) => {
     const detail = sampleListing(card.id, now);
-    return {
-      ...card,
-      availableFrom: detail?.availableFrom ?? null,
-      photos: detail?.photos ?? [],
-    };
+    if (!detail) throw new Error(`No detail for ${card.id}`);
+    return detail;
   });
   const file = `${JSON.stringify({ generatedAt: now.toISOString(), listings }, null, 2)}\n`;
   await expect(file).toMatchFileSnapshot('../../../../api/seed/sample-listings.json');

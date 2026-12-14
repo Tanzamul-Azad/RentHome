@@ -1,22 +1,34 @@
 import { samplePhoto } from '@/features/listing/sample-photo';
 import { connection } from 'next/server';
-import { blocks, costOf } from '@renthome/contracts';
-import { sampleListings } from '@renthome/contracts/fixtures';
+import { blocks, categories, costOf, SearchResult, type ListingCard } from '@renthome/contracts';
 import { fill, formatAgo, formatNumber, formatShortDate } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { formatTotal } from '../listing/format-total';
 import { usingSampleData } from '../search/data';
+import { serverGet } from '@/lib/server-api';
 import { DeckRail } from './deck-rail';
 
 const types = ['all', 'flat', 'room', 'seat', 'mess'] as const;
 
+/** The freshest places of each type and how many there are, as search shows them. */
+async function freshestByType() {
+  const found = await Promise.all(
+    categories.map((type) => serverGet(`/v1/listings?type=${type}&limit=20`, SearchResult)),
+  );
+  const totals = Object.fromEntries(
+    categories.map((type, index) => [type, found[index]!.total]),
+  ) as Record<(typeof categories)[number], number>;
+  const all: ListingCard[] = found
+    .flatMap((result) => result.results)
+    .sort((a, b) => Date.parse(b.confirmedAt) - Date.parse(a.confirmedAt));
+  return { all, totals, total: found.reduce((sum, result) => sum + result.total, 0) };
+}
+
 export async function LandingDeck({ locale, t }: { locale: Locale; t: LandingDictionary }) {
   await connection();
   const now = new Date();
-  const all = sampleListings(now).sort(
-    (a, b) => Date.parse(b.confirmedAt) - Date.parse(a.confirmedAt),
-  );
+  const { all, totals, total } = await freshestByType();
   const l = t.listing;
   const deck = t.landing.deck;
   const groups = types
@@ -43,7 +55,9 @@ export async function LandingDeck({ locale, t }: { locale: Locale; t: LandingDic
         type,
         label: t.search.type[type],
         href: `/${locale}/search${type === 'all' ? '' : `?type=${type}`}`,
-        more: fill(deck.more, { n: formatNumber(matches.length, locale) }),
+        more: fill(deck.more, {
+          n: formatNumber(type === 'all' ? total : totals[type], locale),
+        }),
         places: selected.map((item) => {
           const cost = costOf(item);
           const amount = (value: number) =>

@@ -1,10 +1,17 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { areaIds, areas as areaNames, blocks, type AreaId } from '@renthome/contracts';
+import { cacheLife } from 'next/cache';
+import {
+  areaIds,
+  areas as areaNames,
+  blocks,
+  SearchSummary,
+  type AreaId,
+} from '@renthome/contracts';
 import { fill, formatMonth, formatNumber, formatTaka } from '@renthome/i18n/format';
 import { locales, type Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
-import { findListingShell, listingIds } from '../listing/data';
+import { serverGet } from '@/lib/server-api';
 import { LandingSearch, TranslatedSearch } from './landing-search';
 import { Emph } from './emph';
 import { LandingDeck } from './landing-deck';
@@ -22,13 +29,13 @@ interface LandingProps {
   searchParams: PageProps<'/[lang]'>['searchParams'];
 }
 
-/** Vacant places per area, from the same listings search shows. */
-function vacantByArea(): Record<AreaId, number> {
+/** Vacant places per area, from the same search the results page runs; kept for a few minutes. */
+async function vacantByArea(): Promise<Record<AreaId, number>> {
+  'use cache';
+  cacheLife('minutes');
+  const summary = await serverGet('/v1/listings/summary', SearchSummary);
   const counts: Record<AreaId, number> = { rampura: 0, banasree: 0, aftabnagar: 0 };
-  for (const id of listingIds()) {
-    const listing = findListingShell(id);
-    if (listing) counts[blocks[listing.block].area] += 1;
-  }
+  for (const marker of summary.blocks) counts[blocks[marker.block].area] += marker.count;
   return counts;
 }
 
@@ -61,9 +68,9 @@ const trustIcons = [
   <path key="shield" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
 ];
 
-export function LandingPage({ locale, t, searchParams }: LandingProps) {
+export async function LandingPage({ locale, t, searchParams }: LandingProps) {
   const l = t.landing;
-  const vacant = vacantByArea();
+  const vacant = await vacantByArea();
   const voices = voiceCards(locale, t);
   const other = locales.find((code) => code !== locale) ?? locale;
   const number = (value: number) => formatNumber(value, locale);

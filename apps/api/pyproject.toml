@@ -60,6 +60,6 @@ ignore_missing_imports = true
 django_settings_module = "config.settings.test"
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
-addopts = "--strict-markers -q"
+# --ds wins over DJANGO_SETTINGS_MODULE, which the Docker service sets to the dev settings.
+addopts = "--strict-markers -q --ds=config.settings.test"

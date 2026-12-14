@@ -48,7 +48,7 @@ test('gallery follows the viewer, sharing keeps the public path only', async ({ 
   await expect(page.getByRole('button', { name: 'Share listing' })).toBeFocused();
 });
 
-test('report follows the listing, retains text offline and gives a demo receipt', async ({
+test('report follows the listing, keeps its text offline and gives a reference', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -56,18 +56,18 @@ test('report follows the listing, retains text offline and gives a demo receipt'
   await page.locator('main a[href*="help?listing="]').click();
   const form = page.locator('#report');
   await expect(form.getByRole('combobox')).toHaveValue('s-101');
-  await form.getByRole('button', { name: 'Try reporting' }).click();
+  await form.getByRole('button', { name: 'Send report' }).click();
   await expect(form.getByRole('alert')).toBeVisible();
   await form.getByLabel('Already rented').check();
   await form.getByRole('textbox').fill('Sample note');
   await page.context().setOffline(true);
-  await form.getByRole('button', { name: 'Try reporting' }).click();
+  await form.getByRole('button', { name: 'Send report' }).click();
   await expect(form.getByRole('alert')).toContainText('offline');
   await page.context().setOffline(false);
   await expect(form.getByRole('textbox')).toHaveValue('Sample note');
   await expectNoAxeViolations(page);
-  await form.getByRole('button', { name: 'Try reporting' }).click();
-  await expect(form.getByRole('status')).toContainText('DEMO-');
+  await form.getByRole('button', { name: 'Send report' }).click();
+  await expect(form.getByRole('status')).toContainText(/R-[0-9A-Z]{8}/);
   await form.getByRole('link', { name: 'Back to listing' }).click();
   await expect(page).toHaveURL('/en/listing/s-101');
 });
@@ -134,47 +134,42 @@ test('draft resumes and review edits preserve choices, photo previews stay local
   await expect(main.getByText('0 of 15 photos')).toBeVisible();
 });
 
-// The mock API's service worker would fetch the map host itself, past page.route, so it stays off here.
-test.describe('without the mock API worker', () => {
-  test.use({ serviceWorkers: 'block' });
+test('audience and date survive sorting, map failure still offers the list', async ({
+  page,
+  isMobile,
+}) => {
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+  await page.goto('/en/search?type=seat');
+  if (!isMobile) {
+    await page.locator('summary').filter({ hasText: 'Who can stay' }).click();
+    await page.getByRole('link', { name: 'Men only', exact: true }).click();
+    await expect(page).toHaveURL(/men=1/);
+  }
+  await page.getByRole('button', { name: /^Filters/ }).click();
+  const sheet = page.getByRole('dialog');
+  if (isMobile) await sheet.getByText('Men only', { exact: true }).click();
+  await sheet.getByLabel('Move in by').fill('2099-12-31');
+  await sheet.getByRole('button', { name: /^Show / }).click();
+  await expect(page).toHaveURL(/by=2099-12-31/);
+  expect(new URL(page.url()).searchParams.get('men')).toBe('1');
+  await page.locator('summary:visible').filter({ hasText: 'Freshest first' }).click();
+  await page.getByRole('link', { name: 'Lowest total' }).click();
+  await expect(page).toHaveURL(/sort=price/);
+  expect(new URL(page.url()).searchParams.get('by')).toBe('2099-12-31');
+  if (isMobile) await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Retry map' })).toBeVisible({ timeout: 15000 });
+  const map = isMobile ? page.getByRole('dialog') : page.locator('aside');
+  await map.locator('a[href*="#result-"]').first().click();
+  await expect(page.locator('article h2 a:focus')).toBeVisible();
+});
 
-  test('audience and date survive sorting, map failure still offers the list', async ({
-    page,
-    isMobile,
-  }) => {
-    await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
-    await page.goto('/en/search?type=seat');
-    if (!isMobile) {
-      await page.locator('summary').filter({ hasText: 'Who can stay' }).click();
-      await page.getByRole('link', { name: 'Men only', exact: true }).click();
-      await expect(page).toHaveURL(/men=1/);
-    }
-    await page.getByRole('button', { name: /^Filters/ }).click();
-    const sheet = page.getByRole('dialog');
-    if (isMobile) await sheet.getByText('Men only', { exact: true }).click();
-    await sheet.getByLabel('Move in by').fill('2099-12-31');
-    await sheet.getByRole('button', { name: /^Show / }).click();
-    await expect(page).toHaveURL(/by=2099-12-31/);
-    expect(new URL(page.url()).searchParams.get('men')).toBe('1');
-    await page.locator('summary:visible').filter({ hasText: 'Freshest first' }).click();
-    await page.getByRole('link', { name: 'Lowest total' }).click();
-    await expect(page).toHaveURL(/sort=price/);
-    expect(new URL(page.url()).searchParams.get('by')).toBe('2099-12-31');
-    if (isMobile) await page.getByRole('button', { name: 'Map', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Retry map' })).toBeVisible({ timeout: 15000 });
-    const map = isMobile ? page.getByRole('dialog') : page.locator('aside');
-    await map.locator('a[href*="#result-"]').first().click();
-    await expect(page.locator('article h2 a:focus')).toBeVisible();
-  });
-
-  test('a map whose style loads but whose tiles never arrive is not left blank', async ({
-    page,
-    isMobile,
-  }) => {
-    // Tile requests stay pending, as on a stalled connection: no error event ever fires.
-    await page.route(/tiles\.openfreemap\.org\/planet\/.+/, () => new Promise<void>(() => {}));
-    await page.goto('/en/search?type=seat');
-    if (isMobile) await page.getByRole('button', { name: 'Map', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Retry map' })).toBeVisible({ timeout: 15000 });
-  });
+test('a map whose style loads but whose tiles never arrive is not left blank', async ({
+  page,
+  isMobile,
+}) => {
+  // Tile requests stay pending, as on a stalled connection: no error event ever fires.
+  await page.route(/tiles\.openfreemap\.org\/planet\/.+/, () => new Promise<void>(() => {}));
+  await page.goto('/en/search?type=seat');
+  if (isMobile) await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Retry map' })).toBeVisible({ timeout: 15000 });
 });

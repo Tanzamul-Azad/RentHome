@@ -7,7 +7,7 @@ import { fill } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { Button } from '@renthome/ui/button';
 import type { Dictionary } from '@/i18n/dictionary';
-import { api, usingMocks } from '@/lib/api';
+import { api } from '@/lib/api';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 
 interface ReportProps {
@@ -37,7 +37,7 @@ function ReportFields({
   const key = useIdempotencyKey();
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (busy || !usingMocks) return;
+    if (busy) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     if (!listing || !data.get('reason')) {
@@ -90,8 +90,6 @@ function ReportFields({
             {t.again}
           </Button>
         </div>
-      ) : !usingMocks ? (
-        <p>{t.unavailable}</p>
       ) : (
         <form
           onSubmit={submit}

@@ -8,7 +8,6 @@ import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { ArrowRight, Check, Columns2, Plus, X } from 'lucide-react';
 import { blocks, costOf, PAGE_SIZE, type ListingDetail } from '@renthome/contracts';
-import { sampleListing } from '@renthome/contracts/fixtures';
 import { fill, formatAgo, formatNumber, formatShortDate } from '@renthome/i18n/format';
 import { Button, buttonStyles } from '@renthome/ui/button';
 import { cn } from '@renthome/ui/cn';
@@ -18,7 +17,8 @@ import { ResultsFooter } from '../search/results-footer';
 import { SaveButton } from './save-button';
 import { saveOrRemove } from './save-actions';
 import { ComparePlaces } from './compare-places';
-import type { SavedProps } from './saved-workspace';
+import { useSavedDetails } from './saved-details';
+import { SavedSkeleton, type SavedProps } from './saved-workspace';
 
 function savedPlace(listing: ListingDetail, now: Date, { locale, text }: SavedProps) {
   const t = text.listing;
@@ -56,11 +56,13 @@ export default function SavedContent({ ids, ...props }: SavedProps & { ids: Read
   const params = useSearchParams();
   const [now] = useState(() => new Date());
   const sort = params.get('sort');
+  const details = useSavedDetails(ids);
   const { places, missing } = useMemo(() => {
     const places: SavedPlace[] = [];
     const missing: string[] = [];
+    if (details.status !== 'ready') return { places, missing };
     for (const id of ids) {
-      const listing = sampleListing(id, now);
+      const listing = details.detail(id);
       if (listing) places.push(savedPlace(listing, now, { locale, text, compare }));
       else missing.push(id);
     }
@@ -68,7 +70,7 @@ export default function SavedContent({ ids, ...props }: SavedProps & { ids: Read
     if (sort === 'fresh')
       places.sort((a, b) => b.listing.confirmedAt.localeCompare(a.listing.confirmedAt));
     return { places, missing };
-  }, [ids, now, locale, text, compare, sort]);
+  }, [ids, now, locale, text, compare, sort, details]);
   const requested = [...new Set(params.get('pick')?.split(','))];
   const selected = requested
     .flatMap((id) => places.find((p) => p.listing.id === id) ?? [])
@@ -84,6 +86,19 @@ export default function SavedContent({ ids, ...props }: SavedProps & { ids: Read
   const suffix = query.toString();
   const listingHref = (id: string) =>
     `/${locale}/listing/${id}?from=${compare ? 'compare' : 'saved'}${suffix ? '&' + suffix : ''}`;
+  if (details.status === 'loading') return <SavedSkeleton label={s.loading} />;
+  if (details.status === 'failed') {
+    return (
+      <div className="rounded-lg bg-tint-sky px-5 py-8 md:px-8">
+        <p role="alert" className="text-lg text-navy">
+          {s.error}
+        </p>
+        <Button className="mt-5" onClick={details.retry}>
+          {s.retry}
+        </Button>
+      </div>
+    );
+  }
   if (compare) {
     return (
       <ComparePlaces

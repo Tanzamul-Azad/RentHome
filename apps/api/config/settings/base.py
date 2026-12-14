@@ -28,10 +28,13 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "common",
+    "modules.identity",
+    "modules.notifications",
     "modules.geo",
     "modules.inventory",
     "modules.verification",
     "modules.discovery",
+    "modules.trust",
 ]
 
 MIDDLEWARE = [
@@ -93,7 +96,39 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "common.problems.problem_exception_handler",
     "UNAUTHENTICATED_USER": "django.contrib.auth.models.AnonymousUser",
+    # Per client address, on the sign-in calls (views with throttle_scope = "auth").
+    "DEFAULT_THROTTLE_RATES": {"auth": env("AUTH_RATE", default="20/min")},
 }
+
+# Sign-in codes (identity). A code works for AUTH_CODE_TTL seconds and allows AUTH_CODE_ATTEMPTS
+# wrong tries before a lock of AUTH_CODE_LOCK seconds.
+AUTH_CODE_TTL = 300
+AUTH_CODE_RESEND = env.int("AUTH_CODE_RESEND", default=60)
+AUTH_CODE_ATTEMPTS = 5
+AUTH_CODE_LOCK = 300
+AUTH_CODES_PER_HOUR = env.int("AUTH_CODES_PER_HOUR", default=5)
+# Browser tests only: every code is this value. Refused by a system check unless DEBUG is on.
+AUTH_TEST_CODE = ""
+
+# "console" logs messages (development); "disabled" refuses SMS until a gateway is chosen.
+SMS_BACKEND = env("SMS_BACKEND", default="disabled")
+# smtp+tls://user:password@host:587 in production; the console in development.
+_email = env.email_url("EMAIL_URL", default="consolemail://")
+EMAIL_BACKEND = _email["EMAIL_BACKEND"]
+EMAIL_HOST = _email.get("EMAIL_HOST", "")
+EMAIL_PORT = _email.get("EMAIL_PORT") or 25
+EMAIL_HOST_USER = _email.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = _email.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = _email.get("EMAIL_USE_TLS", False)
+EMAIL_USE_SSL = _email.get("EMAIL_USE_SSL", False)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="bharaghor <no-reply@localhost>")
+
+# The public web address, for links in messages (alerts).
+SITE_URL = env("SITE_URL", default="http://localhost:3000")
+
+# The web reads the CSRF token from this cookie and sends it back in X-CSRFToken.
+CSRF_COOKIE_NAME = "csrftoken"
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "bharaghor API",
@@ -102,6 +137,11 @@ SPECTACULAR_SETTINGS = {
     "OAS_VERSION": "3.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "CategoryEnum": ["seat", "room", "mess", "flat"],
+        "ListingGenderEnum": ["female", "male", "any"],
+        "PersonGenderEnum": ["woman", "man", "unsaid"],
+    },
 }
 
 # A place leaves search when its vacancy has not been confirmed within this window. Interim value

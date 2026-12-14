@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { mockAccounts } from '../src/mocks/accounts';
+import { existingAccount, testAccounts } from './accounts';
 import { expectNoAxeViolations } from './axe';
 
 test('sign-in keeps the search and its pending action across a language change', async ({
@@ -77,7 +77,9 @@ test('a direct sample listing offers nearby search, photo controls and a reachab
 
 test('saving the main listing survives sign-in and keeps its shortlist return link', async ({
   page,
+  baseURL,
 }) => {
+  const phone = await existingAccount(baseURL ?? '', 'Rafi');
   const listing = '/en/listing/s-101?from=saved';
   await page.goto(listing);
   const mainHeart = page
@@ -88,13 +90,13 @@ test('saving the main listing survives sign-in and keeps its shortlist return li
     .getByRole('dialog')
     .getByRole('link', { name: 'Sign in or create an account' })
     .click();
-  await page.getByLabel('Mobile number').fill(mockAccounts.phone);
+  await page.getByLabel('Mobile number').fill(phone);
   await page.getByRole('main').getByRole('button', { name: 'Continue', exact: true }).click();
   // The heart fills at once; reload only after the server has stored the save.
   const stored = page.waitForResponse(
     (response) => response.url().includes('/me/saved/') && response.request().method() === 'PUT',
   );
-  await page.getByRole('textbox', { name: '6-digit code' }).pressSequentially(mockAccounts.code);
+  await page.getByRole('textbox', { name: '6-digit code' }).pressSequentially(testAccounts.code);
   await expect(page).toHaveURL(listing);
   await expect(mainHeart).toHaveAttribute('aria-pressed', 'true');
   expect((await stored).ok()).toBe(true);
@@ -120,7 +122,7 @@ test('a listing with unknown utilities describes its price as a lower bound when
 test('an unavailable listing photo keeps its gallery frame and an accessible next action', async ({
   page,
 }) => {
-  // Cover the smaller rendition too, including requests forwarded by the mock service worker.
+  // Cover the smaller rendition too.
   await page.context().route('**/_next/image?**', (route) => route.abort());
   await page.goto('/bn/listing/s-101');
   const gallery = page.locator('ul.snap-x');

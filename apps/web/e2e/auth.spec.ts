@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockAccounts } from '../src/mocks/accounts';
+import { newPhone, testAccounts } from './accounts';
 import { expectNoAxeViolations } from './axe';
 
 /*
- * Sign-in and sign-up against the mock API (development server, src/mocks). Every screen is also
- * checked with axe for WCAG 2.1 A/AA problems.
+ * Sign-in and sign-up against the local API, where every code is the test code. New accounts use
+ * a number no other test uses. Every screen is also checked with axe for WCAG 2.1 A/AA problems.
  */
 
 const main = (page: Page) => page.getByRole('main');
@@ -24,8 +24,8 @@ test('a new renter signs up with a phone number and lands on their first search'
   await expect(phone).toBeFocused();
   await expect(phone).toHaveAttribute('aria-invalid', 'true');
 
-  // A synthetic number that is not the returning test account.
-  await phone.fill('01812345678');
+  // A synthetic number no other test uses.
+  await phone.fill(newPhone());
   await main(page).getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page).toHaveURL(/step=code/);
   await expect(page.getByText('Code sent')).toBeVisible();
@@ -42,7 +42,7 @@ test('a new renter signs up with a phone number and lands on their first search'
   await page.keyboard.press('Escape');
   await expect(help).toBeHidden();
 
-  await code.pressSequentially(mockAccounts.code);
+  await code.pressSequentially(testAccounts.code);
   await expect(page).toHaveURL(/step=about/);
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 
@@ -77,20 +77,20 @@ test('a returning account signs in with email and password and goes back to the 
   await page.goto('/en/signin?next=%2Fen%2Fhelp');
   await main(page).getByRole('button', { name: 'Continue with email' }).click();
   await expect(page).toHaveURL(/step=email/);
-  await page.getByLabel('Email address').fill(mockAccounts.email);
+  await page.getByLabel('Email address').fill(testAccounts.email);
   await page.getByRole('button', { name: 'Use my password instead' }).click();
 
   await page.getByLabel('Password', { exact: true }).fill('not-the-password');
   await main(page).getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(main(page).getByRole('alert')).toBeVisible();
 
-  await page.getByLabel('Password', { exact: true }).fill(mockAccounts.password);
+  await page.getByLabel('Password', { exact: true }).fill(testAccounts.password);
   await main(page).getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/en\/help$/);
-  await expect(page.getByText(`Welcome back, ${mockAccounts.firstName}`)).toBeVisible();
+  await expect(page.getByText(`Welcome back, ${testAccounts.firstName}`)).toBeVisible();
 
   // Signing out from the header menu.
-  await page.getByRole('button', { name: `Your account: ${mockAccounts.firstName}` }).click();
+  await page.getByRole('button', { name: `Your account: ${testAccounts.firstName}` }).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page.getByText("You're signed out")).toBeVisible();
   await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toHaveAttribute(
@@ -101,9 +101,9 @@ test('a returning account signs in with email and password and goes back to the 
 
 test('a reload keeps the sign-up step and where to return', async ({ page }) => {
   await page.goto('/en/signin?next=%2Fen%2Fhelp');
-  await page.getByLabel('Mobile number').fill('01812345678');
+  await page.getByLabel('Mobile number').fill(newPhone());
   await main(page).getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('textbox', { name: '6-digit code' }).pressSequentially(mockAccounts.code);
+  await page.getByRole('textbox', { name: '6-digit code' }).pressSequentially(testAccounts.code);
   await expect(page).toHaveURL(/step=about&next=%2Fen%2Fhelp/);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Tell us about you');
@@ -111,8 +111,19 @@ test('a reload keeps the sign-up step and where to return', async ({ page }) => 
 });
 
 test('too many requests counts down and blocks the button', async ({ page }) => {
+  // The API's limit takes several sends in a row; here its answer for one number is replayed.
+  const limited = '01700000000';
+  await page.route('**/api/v1/auth/otp/request', (route) =>
+    route.request().postDataJSON()?.to === limited
+      ? route.fulfill({
+          status: 429,
+          contentType: 'application/problem+json',
+          json: { status: 429, code: 'RATE_LIMITED', retryAfter: 90 },
+        })
+      : route.continue(),
+  );
   await page.goto('/en/signin');
-  await page.getByLabel('Mobile number').fill(mockAccounts.rateLimitedPhone);
+  await page.getByLabel('Mobile number').fill(limited);
   await main(page).getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(main(page).getByRole('alert')).toContainText('Too many requests');
   // A failed send keeps the number in the box.
@@ -151,7 +162,7 @@ test('a number typed and sent before the page is ready is kept and sent once it 
     await route.continue();
   });
   await page.goto('/en/signin', { waitUntil: 'domcontentloaded' });
-  await page.locator('input[type=tel]').fill('01812345678');
+  await page.locator('input[type=tel]').fill(newPhone());
   await page.locator('main form button[type=submit]').click();
   await expect(page).toHaveURL(/step=code/, { timeout: 30_000 });
 });

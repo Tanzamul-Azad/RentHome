@@ -13,3 +13,4 @@ class DiscoveryConfig(AppConfig):
 
         events.subscribe(events.LISTING_CHANGED, services.refresh)
         events.subscribe(events.CHECKS_CHANGED, services.refresh)
+        events.subscribe(events.ACCOUNT_CHANGED, services.refresh_lister)

@@ -1,13 +1,13 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import { blocks, checkKinds, costOf } from '@renthome/contracts';
-import { sampleListing } from '@renthome/contracts/fixtures';
+import { blocks, checkKinds, costOf, ListingDetails } from '@renthome/contracts';
 import { fill, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
 import { DhakaStreet } from '@/components/dhaka-street';
 import { SiteHeader } from '@/components/site-header';
 import { getDictionary } from '@/i18n/dictionary';
 import { formatTotal } from '@/features/listing/format-total';
 import { samplePhoto } from '@/features/listing/sample-photo';
+import { serverGet } from '@/lib/server-api';
 import { Owner } from './owner';
 import { Reviewer } from './reviewer';
 
@@ -25,42 +25,41 @@ async function workspaceData({ role }: Props) {
   const { locale, t } = await getDictionary();
   const now = new Date();
   // Only pass public evidence and localized display fields across the client boundary.
-  const rows = (role === 'host' ? [108, 101, 106, 105, 104] : [101, 105, 108, 103, 104]).map(
-    (n) => {
-      const id = `s-${n}`;
-      const item = sampleListing(id, now);
-      if (!item) throw new Error(`Missing fixture ${id}`);
-      const cost = costOf(item);
-      return {
-        id,
-        name: fill(t.listing.categoryIn, {
-          category: t.listing.category[item.category],
-          block: blocks[item.block].name[locale],
+  // A preview over sample places until owner and reviewer accounts have their own lists.
+  const ids = role === 'host' ? 's-108,s-101,s-106,s-105,s-104' : 's-101,s-105,s-108,s-103,s-104';
+  const { listings } = await serverGet(`/v1/listings/details?ids=${ids}`, ListingDetails);
+  const rows = listings.map((item) => {
+    const id = item.id;
+    const cost = costOf(item);
+    return {
+      id,
+      name: fill(t.listing.categoryIn, {
+        category: t.listing.category[item.category],
+        block: blocks[item.block].name[locale],
+      }),
+      amount: formatTotal(cost.monthly, cost.monthlyIsPartial, locale, t.listing.from),
+      monthly: cost.monthly,
+      partial: cost.monthlyIsPartial,
+      rent: formatTaka(item.rent, locale),
+      confirmedAt: item.confirmedAt,
+      photos: item.photos.map((p, i) => ({
+        url: samplePhoto(p.url),
+        alt: t.detail.photoKind[p.kind],
+        label: fill(t.detail.photoOf, {
+          n: formatNumber(i + 1, locale),
+          total: formatNumber(item.photos.length, locale),
         }),
-        amount: formatTotal(cost.monthly, cost.monthlyIsPartial, locale, t.listing.from),
-        monthly: cost.monthly,
-        partial: cost.monthlyIsPartial,
-        rent: formatTaka(item.rent, locale),
-        confirmedAt: item.confirmedAt,
-        photos: item.photos.map((p, i) => ({
-          url: samplePhoto(p.url),
-          alt: t.detail.photoKind[p.kind],
-          label: fill(t.detail.photoOf, {
-            n: formatNumber(i + 1, locale),
-            total: formatNumber(item.photos.length, locale),
-          }),
-        })),
-        checks: checkKinds.map((kind) => {
-          const check = item.checks.find((c) => c.kind === kind);
-          return {
-            kind,
-            label: t.safetyPage.names[kind],
-            date: check ? formatShortDate(new Date(check.at), locale) : null,
-          };
-        }),
-      };
-    },
-  );
+      })),
+      checks: checkKinds.map((kind) => {
+        const check = item.checks.find((c) => c.kind === kind);
+        return {
+          kind,
+          label: t.safetyPage.names[kind],
+          date: check ? formatShortDate(new Date(check.at), locale) : null,
+        };
+      }),
+    };
+  });
   const props = {
     locale,
     rows,

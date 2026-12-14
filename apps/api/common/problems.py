@@ -92,6 +92,9 @@ def problem_exception_handler(exc: Exception, context: dict[str, Any]) -> Respon
             content_type=CONTENT_TYPE,
         )
 
+    if isinstance(exc, exceptions.NotAuthenticated | exceptions.AuthenticationFailed):
+        # Session auth has no WWW-Authenticate scheme, so DRF says 403; signed out is 401.
+        response.status_code = status.HTTP_401_UNAUTHORIZED
     code = next((name for kind, name in _CODES if isinstance(exc, kind)), "ERROR")
     body = problem(response.status_code, code)
     if isinstance(exc, ApiProblem):

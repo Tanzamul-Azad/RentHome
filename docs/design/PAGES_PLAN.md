@@ -472,7 +472,7 @@ New libraries need the founder's yes before install (CLAUDE.md §5). Proposed, i
 | Photo compression before upload | `browser-image-compression` | 2048 px client resize (master plan §12) | Phase B |
 | Bot check on OTP | Cloudflare Turnstile script | Planned in master plan §13.1 | Phase B |
 | Analytics and flags | `posthog-js` | Planned in master plan §15 | Phase B |
-| Tests | `@playwright/test`, `@axe-core/playwright`, `vitest`, `@testing-library/react`, `msw` | E2E, accessibility in CI, unit tests, fake API | Phase A (tests) |
+| Tests | `@playwright/test`, `@axe-core/playwright`, `vitest`, `@testing-library/react` | E2E, accessibility in CI, unit tests (MSW was used until the API existed; removed 14 Dec 2026) | Phase A (tests) |
 | QR on screen | `qrcode` | Board preview; the PDF itself is server-side | Phase C |
 
 Not adding: a date-picker library (native input is better on Android), a charting library before the performance page, Motion in the app until a gesture truly needs it (CSS and view transitions cover the rest).

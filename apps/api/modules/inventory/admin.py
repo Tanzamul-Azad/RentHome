@@ -4,11 +4,16 @@ from django.forms import ModelForm
 from django.http import HttpRequest
 
 from . import services
-from .models import Listing, Photo
+from .models import Commute, Listing, Photo
 
 
 class PhotoInline(admin.TabularInline[Photo, Listing]):
     model = Photo
+    extra = 0
+
+
+class CommuteInline(admin.TabularInline[Commute, Listing]):
+    model = Commute
     extra = 0
 
 
@@ -24,9 +29,9 @@ class ListingAdmin(admin.GISModelAdmin):
         "confirmed_at",
     ]
     list_filter = ["review", "availability", "category"]
-    search_fields = ["public_id", "block"]
+    search_fields = ["public_id", "block", "lister"]
     readonly_fields = ["version", "created_at", "updated_at"]
-    inlines = [PhotoInline]
+    inlines = [PhotoInline, CommuteInline]
 
     def save_related(
         self, request: HttpRequest, form: ModelForm[Listing], formsets: list[object], change: bool

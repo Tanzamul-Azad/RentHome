@@ -194,9 +194,6 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
               key={providerError ?? 'start'}
               t={t}
               locale={locale}
-              callbackUrl={
-                typeof window === 'undefined' ? '' : `${window.location.origin}${href('start')}`
-              }
               initialError={initialError}
               initialProvider={providerName(provider)}
               onCodeSent={codeSent}

@@ -20,8 +20,6 @@ import { loadAuthApi } from './steps';
 interface StartStepProps {
   t: AuthText;
   locale: Locale;
-  /** The page to come back to after a Google or Facebook round trip. */
-  callbackUrl: string;
   /** An error carried back from a provider (?error=cancelled&provider=google). */
   initialError: ShownError | null;
   initialProvider: string;
@@ -36,7 +34,6 @@ const providerNames: Record<SocialProvider, string> = { google: 'Google', facebo
 export function StartStep({
   t,
   locale,
-  callbackUrl,
   initialError,
   initialProvider,
   onCodeSent,
@@ -90,10 +87,7 @@ export function StartStep({
     setProvider(providerNames[which]);
     try {
       const { startSocial } = await loadAuthApi();
-      const result = await startSocial(which, callbackUrl, newIdempotencyKey());
-      // The real API leaves the page for the provider; only the mock answers here.
-      if (result) onSignedIn(result);
-      else return;
+      onSignedIn(await startSocial(which, newIdempotencyKey()));
     } catch (error) {
       setShown({ error, at: Date.now() });
     }

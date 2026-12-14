@@ -530,7 +530,7 @@
     "privacyTitle": "Privacy",
     "privacyBody": "We never show the exact address, the house number or a precise map pin. Phone numbers stay hidden until you choose to share yours.",
     "reportTitle": "When something is wrong",
-    "reportBody": "Use Report on the listing and choose a reason. You can try the demo form without opening a real case.",
+    "reportBody": "Use Report on the listing and choose a reason. You get a reference number, and a reviewer checks the place.",
     "cta": "See places vacant now",
     "flowLive": "Goes live, every check named and dated",
     "demoTitle": "What a renter sees",
@@ -576,7 +576,7 @@
       "listers": "Listers"
     },
     "reportTitle": "Report a listing",
-    "reportBody": "Tell us what went wrong. Demo reports do not reach a review team.",
+    "reportBody": "Tell us what went wrong. A reviewer reads every report and checks the place.",
     "faq": [
       {
         "topic": "renting",
@@ -591,7 +591,7 @@
       {
         "topic": "renting",
         "q": "What if the room is already taken when I get there?",
-        "a": "Use Report on the listing and choose a reason. You can try the demo form without opening a real case."
+        "a": "Use Report on the listing and choose a reason. You get a reference number, and a reviewer checks the place."
       },
       {
         "topic": "money",
@@ -634,7 +634,7 @@
         "a": "When reminders launch, reply to the SMS to confirm whether the place is still free."
       }
     ],
-    "reportCta": "Try reporting",
+    "reportCta": "Send report",
     "reportForm": {
       "listing": "Listing",
       "choose": "Select a listing",
@@ -649,13 +649,12 @@
       "note": "Details (optional)",
       "hint": "Leave out names, phone numbers and addresses.",
       "required": "Select a listing and one reason.",
-      "done": "Demo reference {id}. No live case was opened.",
+      "done": "Report received. Quote {id} if you contact us about it.",
       "again": "Start over",
       "back": "Back to listing",
       "failed": "Your text is still here. Try again.",
       "offline": "You are offline. Keep this tab open and retry when connected.",
-      "sending": "Checking…",
-      "unavailable": "Reports will open at launch."
+      "sending": "Sending…"
     },
     "browse": "Browse by topic",
     "search": "Search questions and answers",

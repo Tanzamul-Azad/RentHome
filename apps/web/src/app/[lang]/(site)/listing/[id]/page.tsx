@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { blocks, costOf, parseSearchQuery } from '@renthome/contracts';
 import { fill, formatTaka } from '@renthome/i18n/format';
 import { PageMain } from '@/components/page-main';
-import { findListingShell, listingIds } from '@/features/listing/data';
+import { findListingShell } from '@/features/listing/data';
 import { ListingDetailView } from '@/features/listing/listing-detail';
 import { ResultsLink } from '@/features/listing/results-link';
 import { searchHref } from '@/features/search/href';
@@ -21,16 +21,12 @@ import {
 } from '@/features/listing/listing-live';
 import { getDictionary } from '@/i18n/dictionary';
 
-export function generateStaticParams() {
-  return listingIds().map((id) => ({ id }));
-}
-
 export async function generateMetadata({
   params,
 }: PageProps<'/[lang]/listing/[id]'>): Promise<Metadata> {
   const { id } = await params;
   const { locale, t } = await getDictionary();
-  const listing = findListingShell(id);
+  const listing = await findListingShell(id);
   if (!listing) return { title: t.detail.notFound.title };
   const cost = costOf(listing);
   const amount = formatTaka(cost.monthly, locale);
@@ -63,7 +59,7 @@ export default function ListingPage(props: ListingPageProps) {
 async function ListingContent({ params, searchParams }: ListingPageProps) {
   const { id } = await params;
   const { locale, t } = await getDictionary();
-  const listing = findListingShell(id);
+  const listing = await findListingShell(id);
   if (!listing) notFound();
   const live = { id, locale, t };
   const areaLink = (
@@ -79,6 +75,7 @@ async function ListingContent({ params, searchParams }: ListingPageProps) {
       resultsLink={
         <Suspense fallback={areaLink}>
           <SourceResults
+            id={id}
             searchParams={searchParams}
             locale={locale}
             label={t.detail.back}
@@ -112,6 +109,7 @@ async function ListingContent({ params, searchParams }: ListingPageProps) {
 }
 
 async function SourceResults({
+  id,
   searchParams,
   locale,
   label,
@@ -120,6 +118,7 @@ async function SourceResults({
   saveText,
   fallback,
 }: {
+  id: string;
   searchParams: ListingPageProps['searchParams'];
   locale: Locale;
   label: string;
@@ -153,9 +152,7 @@ async function SourceResults({
   return (
     <>
       {link}
-      {typeof raw.save === 'string' && listingIds().includes(raw.save) && (
-        <SavedIntents t={saveText} />
-      )}
+      {raw.save === id && <SavedIntents t={saveText} />}
     </>
   );
 }

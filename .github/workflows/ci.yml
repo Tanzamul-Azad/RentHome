@@ -29,7 +29,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       # The browser tests run a production build against the Django API with the sample listings
-      # (search), and the mock API in the browser (src/mocks) for endpoints the API does not have yet.
+      # and accounts. The local stack accepts one fixed sign-in code (AUTH_TEST_CODE, DEBUG only).
       - name: Start the API with sample listings
         run: |
           docker compose -f infra/docker/compose.yaml up -d --wait
@@ -38,12 +38,10 @@ jobs:
         run: pnpm --filter @renthome/web build
         env:
           API_URL: http://localhost:8000
-          NEXT_PUBLIC_API_MOCKS: '1'
       - run: pnpm --filter @renthome/web exec playwright install --with-deps chromium
       - run: pnpm --filter @renthome/web e2e
         env:
           API_URL: http://localhost:8000
-          NEXT_PUBLIC_API_MOCKS: '1'
       - name: API logs
         if: failure()
         run: docker compose -f infra/docker/compose.yaml logs api

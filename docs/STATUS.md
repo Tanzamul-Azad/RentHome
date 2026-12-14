@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 13 Dec 2026. Update this file at the end of every working session.
+Last updated: 14 Dec 2026. Update this file at the end of every working session.
 
 ## Where we are
 
@@ -13,18 +13,18 @@ Last updated: 13 Dec 2026. Update this file at the end of every working session.
   - realistic 3D "How we check" street (Poly Haven CC0 textures)
   - FAQ and footer
 - **Product code (`apps/web`, Next.js 16 with Cache Components, Tailwind 4):** every public page is built and linked, in bn and en:
-  - **Landing** `/[lang]` (`/` → `/en`): a port of the prototype with GSAP, Lenis, three.js and MapLibre, loaded after first paint and fully undone on unmount; deck cards and area counts come from the same sample listings as search.
+  - **Landing** `/[lang]` (`/` → `/en`): a port of the prototype with GSAP, Lenis, three.js and MapLibre, loaded after first paint and fully undone on unmount; deck cards and area counts come from the search API.
   - **Search** `/search`, **Listing detail** `/listing/[id]`, **Lister flow** `/list` → `/list/place` → `/list/cost` → `/list/review` → `/list/done` (draft kept in the browser), **Sign in and sign up** `/signin` (see below), **Trust and safety**, **About**, **Help**, a localized 404 and error pages.
   - **Saved places** `/[lang]/me/saved` and **Compare** `/[lang]/me/saved/compare` use the signed-in account’s saved IDs.
   - Shared header and footer, view transitions between pages (`nav-forward` / `nav-back`).
   - A crawl from both landings followed every internal link (300 pages, 623 `#anchor` links): no 404s, no missing anchors.
   - Shared packages: `packages/ui` (tokens, chips, buttons, fields, choice cards, code input, dialog, menu, toasts, error summary), `packages/i18n` (bn/en messages and formatters, tested), `packages/contracts` (Zod shapes and sample fixtures).
-  - Search reads the Django API (14 Dec 2026). Other pages still read synthetic fixtures. The pages say the data is sample data.
+  - **Every page reads the Django API (14 Dec 2026):** search, listing detail and nearby places, landing deck and area counts, help's report form, saved places and comparison, sign-in, saved hearts and alerts. The MSW mock API is gone. The owner and reviewer workspaces are still previews over sample places, with decisions kept in the browser. The data is the synthetic sample set, and the pages say so.
 - **Sign in and sign up (page 1 of PAGES_PLAN Phase A, 11 Dec 2026):** one route, `/[lang]/signin?step=…&next=…`.
   - Ways in: mobile number with a 6-digit SMS code, Google, Facebook, email with a code, email with a password.
   - Sign-up for new accounts: "About you" (name, what they are here for, gender with the reason it is asked, occupation and institution, 18+, terms) and, for people looking, "What are you looking for" (types, areas, total budget, move-in, alerts; skippable). It then opens their first search, or returns to `next`.
   - Every state: field errors, an error summary, wrong code with tries left, expired code, lock and rate-limit countdowns, provider cancelled or failed, offline, server down with a reference, "Didn't get the code?" dialog, toasts, and an account menu in the header with sign-out.
-  - The API boundary (`apps/web/src/lib/api.ts`, `features/auth/auth-api.ts`) has its final shape: problem+json codes, Idempotency-Key, CSRF header. Until the Django API exists it answers from MSW mocks (`apps/web/src/mocks`, test values in its README).
+  - The API boundary (`apps/web/src/lib/api.ts`, `features/auth/auth-api.ts`) has its final shape: problem+json codes, Idempotency-Key, CSRF header. Since 14 Dec 2026 it talks to the Django identity module (below).
   - Tests: Vitest unit tests (`pnpm --filter @renthome/web test`) and Playwright journeys with axe at desktop and phone sizes (`pnpm --filter @renthome/web e2e`), all passing. They include a slow-network journey (typing and tapping Continue before the scripts arrive keeps the number and sends it) and Back/Forward between steps.
   - The page is static: the step is read from the address in the browser, so the first HTML is the real phone form. Later steps, the API client and Zod load on demand and are fetched in the background while the person types.
   - Measured on the production build (11 Dec 2026), initial JS gzip, `noModule` polyfills excluded: landing 146 KB, sign-in 165, help 153, about 159, safety 153, listing 160, search 167, list 167 (budget 170). Sign-in on a throttled phone (4G, CPU ×4): LCP 1.0–1.2 s, CLS under 0.01. To stay under budget, shared code avoids the `@renthome/contracts` root (Zod), the account menu loads only when signed in, and Sonner loads when idle.
@@ -33,13 +33,13 @@ Last updated: 13 Dec 2026. Update this file at the end of every working session.
   - A budget search leaves out places whose total is only a lower bound and says how many ("9 more places might fit… Show them", `?unknown=1`). Each card says why it matches ("৳1,000 under your budget"), never claiming a place with an unknown cost is within budget.
   - Save hearts: instant, rolled back if the server refuses, "Removed" with Undo, safe against a tap before the saved list has loaded. Signed out, a heart or the alert button opens "Sign in to save places" and the action finishes after sign-in (`?save=<id>`, `?alert=1`).
   - Alerts: channels the account has (SMS, email), instant or daily; the band then shows "Alert on · Once a day, by SMS".
-  - Mock endpoints for `/v1/me/saved` and `/v1/me/alerts` (see `apps/web/src/mocks/README.md`). 48 more seeded sample listings (deterministic, reusing the curated photos) so paging can be seen.
+  - Saves and alerts are stored by the API (`/v1/me/saved`, `/v1/me/alerts`). 48 more seeded sample listings (deterministic, reusing the curated photos) so paging can be seen.
   - Phone pass: compact band and cards, full-width actions; dialog actions stay pinned to the bottom of tall sheets. The phone filter sheet now loads on first open.
   - Tests: Vitest for fixtures, matching, paging, sentences, why-it-matches and saving; Playwright with axe for paging, unknown costs, save and Undo, sign-in return, alerts and the phone sheet, at desktop and phone sizes. All pass.
   - Production build: search initial JS 168.6 KB gzip (budget 170). Throttled phone (4G, CPU ×4): LCP 1.8 s (en and bn), CLS ≤ 0.004. Card photos are AVIF at quality 60 and only the first is high priority.
 - **Web launch basics (13 Dec 2026):** favicon (`favicon.ico`, SVG icon), Apple touch icon and an install manifest with normal and maskable icons, all from one house mark in the brand navy and maroon. The landing's LCP is 2.0 s on a throttled phone (en and bn), now that the hero poster is a local image.
 - **CI (13 Dec 2026):** `.github/workflows/ci.yml` runs on every pull request and on `main`:
-  - web: lint, typecheck, unit tests, then a production build against the Django API with the sample listings (and the browser mock API for endpoints not built yet) and every Playwright journey (91 pass, 7 skipped on purpose: dev-only previews and one-size checks);
+  - web: lint, typecheck, unit tests, then a production build against the Django API with the sample data and every Playwright journey, signing in through the API with the development test code;
   - API: ruff, mypy `--strict`, missing-migration check, OpenAPI validation and pytest, in the same Docker image as local development.
 - **Backend (`apps/api`, 13 Dec 2026):** Django 5.2 LTS + DRF on PostGIS, run with `docker compose -f infra/docker/compose.yaml up` (API on http://localhost:8000). See `apps/api/README.md`.
   - Shared: settings per environment from environment variables, RFC 9457 problem+json errors with the codes the web already handles (404, 405, validation fields, 429 `retryAfter`, 500 with a reference and no internals), `/v1/health`, in-process domain events, OpenAPI at `/schema/`, Django Admin at `/admin/`.
@@ -48,7 +48,12 @@ Last updated: 13 Dec 2026. Update this file at the end of every working session.
   - Filters, budget lower bounds (`hiddenByUnknown`), sorting and paging behave exactly like the web's fixture search: with the sample data both give 57 places, and 23 plus 9 hidden for a ৳7,000 budget.
   - Sample data: `python manage.py seed_sample` loads `apps/api/seed/sample-listings.json`, which a web unit test exports from the contracts fixtures and keeps in step. It refuses to run with `DEBUG` off unless told.
   - **Search is connected (14 Dec 2026):** the web's search page reads `GET /v1/listings` (the open pages), `/v1/listings/summary` (map markers, the oldest confirmation, the best filter to drop) and `/v1/listings/facets` (the phone sheet's live counts) from the Next server (`API_URL`, `apps/web/src/lib/server-api.ts`). Next proxies `/api` to Django for the browser. If the API is down, the page shows the localized "The list did not load" error with Try again. The fixture search in the web is gone; the API is the one implementation.
-  - Checks: 30 pytest tests, ruff, mypy `--strict`, `makemigrations --check`, `spectacular --validate --fail-on-warn` and `check --deploy` all pass.
+  - **Accounts, lists and reports (14 Dec 2026):**
+    - `identity`: accounts beside Django's user, 6-digit codes by SMS or email (stored as a keyed hash; 5 minutes, 5 tries then a lock, one resend a minute, 5 an hour), email and password, sessions, profile and preferences. Google and Facebook answer "not available" until their apps exist.
+    - `notifications`: SMS and email in bn or en with a delivery log that keeps no message text. SMS needs a gateway; development logs codes to the console and accepts `123456` (refused with `DEBUG` off).
+    - `discovery`: listing detail (`/v1/listings/{id}`, `/details`), saved places, alerts and the `send_alerts` job. `trust`: reports with a reference, decided in Django Admin.
+    - Every write takes an `Idempotency-Key` (stored 24 h, replayed on repeat) and the CSRF token; signed-out calls get 401.
+  - Checks: 47 pytest tests, ruff, mypy `--strict`, `makemigrations --check`, `spectacular --validate --fail-on-warn` and `check --deploy` all pass.
 
 - **Visual uplift (11 Dec 2026):**
   - English is the default language (ADR 0006).
@@ -168,11 +173,11 @@ Last updated: 13 Dec 2026. Update this file at the end of every working session.
 
 ## Next steps, in order
 
-The detailed plan for every page not built yet, and for the shared buttons, forms, pagination, back-and-forth and retry rules, is [design/PAGES_PLAN.md](design/PAGES_PLAN.md). Phase A is approved and under way: pages 1 (sign in and sign up) and 2 (search results: pagination, save, alerts) are built; page 3 (listing detail) has return navigation, jump links and save. Sharing and a demo report are now available. Live reporting needs the backend and a staff queue.
+The detailed plan for every page not built yet, and for the shared buttons, forms, pagination, back-and-forth and retry rules, is [design/PAGES_PLAN.md](design/PAGES_PLAN.md). Phase A is approved and under way: pages 1 (sign in and sign up) and 2 (search results: pagination, save, alerts) are built; page 3 (listing detail) has return navigation, jump links and save. Sharing and reporting work; reports are decided in Django Admin.
 
-1. Listing detail on the API (`/v1/listings/{id}`): the detail page, nearby places, the landing deck and area counts, and the saved page still read fixtures, so a real (non-sample) listing would open a 404 from search. The detail contract needs fields the inventory model does not have yet (floor, bathroom, house rules, commutes, lister) and the lister's first name from identity.
-2. Identity: accounts and sessions with django-allauth (phone with SMS code, email, Google, Facebook), the session endpoint the web already calls (`/v1/auth/session`), throttles. Needs from the founder: an SMS gateway account, Google and Facebook apps, an email sender and a Cloudflare Turnstile key. Add the idempotency-key store and `expectedVersion` checks with these first writes.
-3. Saved places and alerts on the API (`/v1/me/saved`, `/v1/me/alerts`, shapes already in `packages/contracts/src/me.ts`), then listing detail (`/v1/listings/{id}`) with lister details from identity, then list-flow drafts and the availability module (reconfirm reminders, one-tap SMS links) with Celery and Redis.
+1. Lister accounts on the API: the signed-in lister's own places, list-flow drafts and photo uploads (the storage provider needs the founder's choice), then the owner and reviewer workspaces on real data with `expectedVersion` checks. Then the availability module (reconfirm reminders, one-tap SMS links).
+2. Celery and Redis for `send_alerts`, `purge_idempotency_keys` and SMS (cron runs the commands until then), and argon2 for passwords (a new dependency). Needs the founder's yes before installing.
+3. From the founder: an SMS gateway account, Google and Facebook apps, an email sender (SMTP or a provider) and a Cloudflare Turnstile key. Social sign-in, SMS in production and email codes are off until then.
 4. Hosting and a production image: pick the provider and region, then add the production Docker stage (gunicorn, static files), managed PostGIS with backups, and deploy from CI.
 5. Run Lighthouse and check first paint and scrolling on a mid-range Android phone with live fonts, map tiles and video. Lighthouse is not installed locally.
 6. Before launch:

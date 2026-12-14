@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { blocks } from '@renthome/contracts';
-import { sampleListings } from '@renthome/contracts/fixtures';
+import { cacheLife } from 'next/cache';
+import { blocks, SearchResult } from '@renthome/contracts';
 import { fill } from '@renthome/i18n/format';
 import { ReportForm } from '@/features/listing/report-form';
 import { Flag, ArrowDownRight } from 'lucide-react';
@@ -9,6 +9,14 @@ import { HelpQuestions } from '@/features/help/questions';
 import { PageHero } from '@/components/page-hero';
 import { PageMain } from '@/components/page-main';
 import { getDictionary } from '@/i18n/dictionary';
+import { serverGet } from '@/lib/server-api';
+
+/** The places someone may report: those search shows now, freshest first; kept a few minutes. */
+async function reportable() {
+  'use cache';
+  cacheLife('minutes');
+  return (await serverGet('/v1/listings?limit=100', SearchResult)).results;
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary();
@@ -22,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HelpPage() {
   const { locale, t } = await getDictionary();
   const h = t.help;
-  const options = sampleListings(new Date('2026-01-01T00:00:00Z')).map((item) => ({
+  const options = (await reportable()).map((item) => ({
     id: item.id,
     label: fill(t.listing.categoryIn, {
       category: t.listing.category[item.category],

@@ -35,7 +35,6 @@ Add a row in the same pull request that adds the dependency or asset.
 | Noto Sans Bengali, Instrument Serif (self-hosted by `next/font`) | Bangla text, wordmark | SIL Open Font License 1.1 |
 | General Sans (Fontshare CDN for now) | Latin text | ITF Free Font License |
 | Turborepo, Prettier, ESLint, TypeScript | Tooling | MIT / MIT / MIT / Apache-2.0 |
-| Mock Service Worker (MSW) | Mock API in development and browser tests | MIT |
 | Vitest, @vitejs/plugin-react, jsdom, Testing Library | Unit and component tests | MIT |
 | Playwright | Browser tests | Apache-2.0 |
 | axe-core (`@axe-core/playwright`) | Accessibility checks in browser tests | MPL-2.0 |
