@@ -15,6 +15,9 @@ const tones: Record<KpiTone, { ground: string; value: string; hint: string }> = 
   },
 };
 
+// Phones: Bangla labels wrap to two lines in a half-width tile and need the Bangla line height.
+const bnLeading = 'max-sm:[&:lang(bn)]:leading-[1.6]';
+
 export interface Kpi {
   id: string;
   label: string;
@@ -32,7 +35,12 @@ export function KpiRow({ label, items }: { label: string; items: Kpi[] }) {
   return (
     <section
       aria-label={label}
-      className="mb-6 grid grid-cols-2 gap-2.5 sm:mb-8 sm:gap-3 md:grid-cols-4 xl:gap-4"
+      className={cn(
+        'mb-6 grid grid-cols-2 gap-2.5 sm:mb-8 sm:gap-3 xl:gap-4',
+        // An odd tile out on phones takes the full row; from md every tile shares one row.
+        items.length % 2 && 'max-md:[&>*:last-child]:col-span-2',
+        items.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4',
+      )}
     >
       {items.map((item, index) => {
         const tone = tones[item.tone];
@@ -42,6 +50,7 @@ export function KpiRow({ label, items }: { label: string; items: Kpi[] }) {
             <span
               className={cn(
                 'flex items-start justify-between gap-2 text-sm leading-snug font-medium',
+                bnLeading,
                 tone.hint,
               )}
             >
@@ -64,7 +73,13 @@ export function KpiRow({ label, items }: { label: string; items: Kpi[] }) {
             >
               {item.value}
             </span>
-            <span className={cn('mt-2 block text-xs leading-snug sm:mt-3 sm:text-sm', tone.hint)}>
+            <span
+              className={cn(
+                'mt-2 block text-xs leading-snug sm:mt-3 sm:text-sm',
+                bnLeading,
+                tone.hint,
+              )}
+            >
               {item.hint}
             </span>
           </>

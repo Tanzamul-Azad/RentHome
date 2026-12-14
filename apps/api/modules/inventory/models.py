@@ -54,6 +54,18 @@ class ListerKind(models.TextChoices):
     TENANT = "tenant"
 
 
+class ListerOption(models.TextChoices):
+    STUDENT = "student"
+    WORKER = "worker"
+    FAMILY = "family"
+    SMOKE = "smoke"
+    GUESTS = "guests"
+    WATER = "water"
+    GUARD = "guard"
+    PARKING = "parking"
+    ROOF = "roof"
+
+
 class Review(models.TextChoices):
     DRAFT = "draft"
     IN_REVIEW = "in_review"
@@ -78,13 +90,14 @@ class Listing(models.Model):
     """One vacant seat, room, mess place or flat. Review and availability are independent states."""
 
     public_id = models.SlugField(unique=True, max_length=24)
-    category = models.CharField(max_length=8, choices=Category.choices)
+    # Blank or null only while a lister's draft is unfinished; submitting requires them.
+    category = models.CharField(max_length=8, choices=Category.choices, blank=True)
     # A geo block slug; geo is reached through its services, never a foreign key into its tables.
-    block = models.SlugField(max_length=40)
+    block = models.SlugField(max_length=40, blank=True)
     # The exact spot. Private: never in a public response or the search projection.
     location = models.PointField(srid=4326, null=True, blank=True)
-    gender = models.CharField(max_length=8, choices=Gender.choices)
-    rent = models.PositiveIntegerField()
+    gender = models.CharField(max_length=8, choices=Gender.choices, blank=True)
+    rent = models.PositiveIntegerField(null=True, blank=True)
     # null means "not stated yet": shown as unknown, never as zero.
     service_charge = models.PositiveIntegerField(null=True, blank=True)
     utilities_estimate = models.PositiveIntegerField(null=True, blank=True)
@@ -92,7 +105,7 @@ class Listing(models.Model):
     features = ArrayField(
         models.CharField(max_length=16, choices=Feature.choices), default=list, blank=True
     )
-    available_from = models.DateField()
+    available_from = models.DateField(null=True, blank=True)
     # The account (identity public id) that listed the place, and how it is related to it.
     lister = models.SlugField(max_length=24, blank=True, db_index=True)
     lister_kind = models.CharField(
@@ -110,6 +123,15 @@ class Listing(models.Model):
     rules = ArrayField(
         models.CharField(max_length=16, choices=HouseRule.choices), default=list, blank=True
     )
+    # Who the place suits and what the building has, as the list flow asks (ListerOption).
+    options = ArrayField(
+        models.CharField(max_length=12, choices=ListerOption.choices), default=list, blank=True
+    )
+    # How renters may reach the lister once they ask to: never public before an explicit reveal.
+    contact_reveal = models.BooleanField(default=False)
+    contact_whatsapp = models.BooleanField(default=False)
+    # When calls are welcome, in the lister's words ("after 6 pm").
+    contact_hours = models.CharField(max_length=60, blank=True)
     review = models.CharField(max_length=12, choices=Review.choices, default=Review.DRAFT)
     availability = models.CharField(
         max_length=12, choices=Availability.choices, default=Availability.AVAILABLE

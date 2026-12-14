@@ -11,6 +11,7 @@ urlpatterns = [
     path("v1/", include("modules.geo.urls")),
     path("v1/", include("modules.discovery.urls")),
     path("v1/", include("modules.trust.urls")),
+    path("v1/", include("modules.inventory.urls")),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path(settings.ADMIN_PATH, admin.site.urls),
 ]

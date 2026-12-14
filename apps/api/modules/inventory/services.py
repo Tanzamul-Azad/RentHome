@@ -60,7 +60,13 @@ def public_facts(public_id: str) -> PublicFacts | None:
     listing = (
         Listing.objects.filter(public_id=public_id).prefetch_related("photos", "commutes").first()
     )
-    if listing is None:
+    # An unfinished draft has no public facts.
+    if (
+        listing is None
+        or listing.rent is None
+        or listing.available_from is None
+        or not (listing.category and listing.block and listing.gender)
+    ):
         return None
     photos = tuple(PhotoFacts(url=p.url, kind=p.kind) for p in listing.photos.all())
     commutes = tuple(

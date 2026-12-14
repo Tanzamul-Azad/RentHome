@@ -725,7 +725,7 @@
     "expired": "Confirmation overdue",
     "reminder": "Is this place still vacant?",
     "explain": "Confirm it is still vacant and renters will see it again.",
-    "preview": "View sample",
+    "preview": "See it as renters do",
     "updated": "Availability updated",
     "undo": "Undo",
     "empty": "No places in this view.",
@@ -762,7 +762,7 @@
     "reportReason": "Reason for your decision",
     "summary": "At a glance",
     "kpiLive": "Showing to renters",
-    "kpiLiveHint": "Confirmed in the last 48 hours",
+    "kpiLiveHint": "Confirmed in the last 14 days",
     "kpiHidden": "Need your answer",
     "kpiHiddenHint": "Hidden until you confirm",
     "kpiQuestions": "Open questions",
@@ -789,7 +789,7 @@
     "guideProgress": "{n} of {total} done",
     "guideHide": "Hide guide",
     "guideShow": "Setup guide · {n} of {total}",
-    "how": ["You list it", "We check it", "You confirm every 48 h"],
+    "how": ["You list it", "We check it", "You confirm every week"],
     "steps": {
       "add": {
         "title": "Add your first place",
@@ -808,7 +808,7 @@
       },
       "confirm": {
         "title": "Confirm it is still vacant",
-        "body": "Renters see a place only for 48 hours after you confirm. Tap Still vacant, or reply YES to our SMS.",
+        "body": "We ask every week. A place leaves search 14 days after you last confirmed it. Tap Still vacant, or reply YES to our SMS.",
         "go": "Confirm now"
       },
       "reply": {
@@ -831,7 +831,20 @@
     ],
     "proNote": "Boosted places are always labelled Sponsored and still need a fresh confirmation.",
     "proNotify": "Tell me when it opens",
-    "proNotified": "We will tell you here when it opens"
+    "proNotified": "We will tell you here when it opens",
+    "daysLeft": "{n} days left to confirm",
+    "signInTitle": "Sign in to see your places",
+    "signInLede": "Your places, their checks and the weekly vacancy confirmations are kept in your account.",
+    "signIn": "Sign in",
+    "loadFailed": "Your places did not load.",
+    "retry": "Try again",
+    "conflict": "This place was changed somewhere else. You are now seeing the latest; try again.",
+    "actionFailed": "That did not save. Check your connection and try again.",
+    "untitled": "Unfinished place",
+    "noPlaces": "You have not listed a place yet.",
+    "finish": "Finish listing",
+    "loading": "Loading your places",
+    "draft": "Draft"
   },
   "terms": {
     "metaTitle": "Terms of use · bharaghor",

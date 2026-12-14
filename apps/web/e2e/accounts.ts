@@ -1,4 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { request as playwright, type APIRequestContext, type Page } from '@playwright/test';
 
 /**
@@ -22,7 +24,12 @@ export function newPhone(): string {
   return `019${String(randomInt(0, 100_000_000)).padStart(8, '0')}`;
 }
 
-async function call(api: APIRequestContext, method: string, path: string, body?: unknown) {
+async function call(
+  api: APIRequestContext,
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<unknown> {
   const { cookies } = await api.storageState();
   const csrf = cookies.find((cookie) => cookie.name === 'csrftoken')?.value ?? '';
   const response = await api.fetch(`/api${path}`, {
@@ -31,6 +38,7 @@ async function call(api: APIRequestContext, method: string, path: string, body?:
     ...(body === undefined ? {} : { data: body }),
   });
   if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}`);
+  return response.status() === 204 ? null : response.json();
 }
 
 async function signUp(api: APIRequestContext, firstName: string): Promise<string> {
@@ -55,10 +63,28 @@ async function signUp(api: APIRequestContext, firstName: string): Promise<string
  * Signs this browser in as a new renter with a finished profile, through the API, and saves
  * `saved` in order (the last is the newest). The sign-in screens are tested in auth.spec.ts.
  */
-export async function signedIn(page: Page, { saved = [] }: { saved?: string[] } = {}) {
+export async function signedIn(
+  page: Page,
+  { saved = [], places = [] }: { saved?: string[]; places?: Record<string, unknown>[] } = {},
+) {
   const api = page.context().request;
   await signUp(api, 'Test');
   for (const id of saved) await call(api, 'PUT', `/v1/me/saved/${id}`);
+  for (const draft of places) await call(api, 'POST', '/v1/me/places', draft);
+}
+
+/** Signs this browser in as the first sample lister (seed_sample), who has approved places. */
+export async function signedInAsLister(page: Page) {
+  const seed = join(__dirname, '../../api/seed/sample-accounts.json');
+  const people = JSON.parse(readFileSync(seed, 'utf8')) as {
+    listers: Record<string, { email: string }>;
+  };
+  const to = Object.values(people.listers)[0]?.email;
+  if (!to) throw new Error('No sample lister in the seed file');
+  const api = page.context().request;
+  await api.get('/api/v1/auth/session');
+  await call(api, 'POST', '/v1/auth/otp/request', { channel: 'email', to });
+  await call(api, 'POST', '/v1/auth/otp/verify', { channel: 'email', to, code: testAccounts.code });
 }
 
 /** An account with a finished profile for a new number, made outside this browser. */

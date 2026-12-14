@@ -1,10 +1,12 @@
-import { Check, Minus, type LucideIcon } from 'lucide-react';
+import { Check, ImageOff, Minus, type LucideIcon } from 'lucide-react';
 import { formatNumber } from '@renthome/i18n/format';
 import type { ReactNode } from 'react';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import type { WorkspaceProps } from './workspace-page';
 
-export type Unit = WorkspaceProps['rows'][number];
+import type { Unit } from './unit';
+
+export type { Unit };
 export const primary =
   'inline-flex min-h-11 items-center justify-center rounded-sm bg-navy px-4 text-sm font-medium text-canvas hover:bg-ink disabled:opacity-50';
 export const secondary =
@@ -20,6 +22,7 @@ export function Shell<K extends string>({
   memory,
   lede,
   aside,
+  demo = false,
 }: {
   data: WorkspaceProps;
   role: 'host' | 'admin';
@@ -33,6 +36,8 @@ export function Shell<K extends string>({
   lede?: string | undefined;
   /** Extra content in the sidebar on wide screens, under the sections. */
   aside?: ReactNode;
+  /** Marks a page that still shows sample places. */
+  demo?: boolean;
 }) {
   const title = role === 'host' ? t.owner : t.admin;
   return (
@@ -49,7 +54,7 @@ export function Shell<K extends string>({
           <p className="mx-6 mt-8 mb-3 hidden text-sm text-on-midnight-muted lg:block">{title}</p>
           <nav
             aria-label={title}
-            className="grid grid-cols-3 gap-1 px-2 pb-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:bg-midnight max-md:pt-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-md:shadow-float lg:grid-cols-1 lg:gap-2 lg:px-4"
+            className={`grid ${nav.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1 px-2 pb-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:bg-midnight max-md:pt-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-md:shadow-float lg:grid-cols-1 lg:gap-2 lg:px-4`}
           >
             {nav.map(({ id, icon: Icon, label, count }) => (
               <button
@@ -84,11 +89,15 @@ export function Shell<K extends string>({
           <header className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:mb-8 md:gap-x-6">
             <p className="col-span-full mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
               <span className="font-medium text-navy">{title}</span>
-              <span aria-hidden="true">·</span>
-              <span className="rounded-full bg-tint-plaster px-2 py-0.5 text-xs font-medium text-navy">
-                {t.demo}
-              </span>
-              <span>{t.notice}</span>
+              {demo && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="rounded-full bg-tint-plaster px-2 py-0.5 text-xs font-medium text-navy">
+                    {t.demo}
+                  </span>
+                  <span>{t.notice}</span>
+                </>
+              )}
             </p>
             <h1 className="min-w-0 text-3xl tracking-tight sm:text-4xl lg:text-5xl">
               {nav.find((n) => n.id === active)?.label}
@@ -161,6 +170,12 @@ export function Cover({
     <span
       className={`relative block shrink-0 overflow-hidden rounded-sm bg-tint-plaster ${className}`}
     >
+      {!cover && (
+        // A place without photos yet, so it never reads as still loading.
+        <span className="grid h-full min-h-12 place-items-center text-muted">
+          <ImageOff size={20} strokeWidth={1.5} aria-hidden="true" />
+        </span>
+      )}
       {cover && (
         <ListingPhoto
           src={cover.url}

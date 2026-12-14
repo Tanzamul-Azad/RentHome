@@ -2,17 +2,8 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import {
-  ArrowUpRight,
-  Building2,
-  Clock3,
-  Eye,
-  EyeOff,
-  MessageSquare,
-  MessagesSquare,
-  ShieldCheck,
-  Wallet,
-} from 'lucide-react';
+import type { AvailabilityAction, ListerPlace } from '@renthome/contracts';
+import { ArrowUpRight, Building2, Clock3, Eye, EyeOff, ShieldCheck, Wallet } from 'lucide-react';
 import { fill, formatNumber, formatShortDate } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
 import { StartButton } from '@/features/list/start-button';
@@ -20,6 +11,7 @@ import { formatTotal } from '@/features/listing/format-total';
 import { KpiRow } from './kpi';
 import { ProCard } from './pro-card';
 import { SetupGuide, type Step } from './setup-guide';
+import { toUnit } from './unit';
 import { Checks, Cover, Segmented, Shell, primary, secondary, type Unit } from './shared';
 import type { WorkspaceProps } from './workspace-page';
 import { usePreview } from './use-preview';
@@ -27,26 +19,24 @@ import { usePreview } from './use-preview';
 const filters = ['all', 'live', 'hidden', 'review', 'rented'] as const;
 type Filter = (typeof filters)[number];
 type State = Exclude<Filter, 'all'>;
-type Tab = 'listings' | 'enquiries' | 'verification';
+type Tab = 'listings' | 'verification';
 // 'guide' hides the setup guide and 'notify' asks to hear about Owner Pro; both stay on this device.
-type Change = { id: string; action: 'live' | 'rented' | 'done' | 'guide' | 'notify'; at: number };
-const actionsKept = ['live', 'rented', 'done', 'guide', 'notify'];
-function valid(c: unknown): c is Change {
+type Preference = { id: string; action: 'guide' | 'notify'; at: number };
+function valid(c: unknown): c is Preference {
   return (
     !!c &&
     typeof c === 'object' &&
     'id' in c &&
     typeof c.id === 'string' &&
     'action' in c &&
-    typeof c.action === 'string' &&
-    actionsKept.includes(c.action) &&
+    (c.action === 'guide' || c.action === 'notify') &&
     'at' in c &&
-    typeof c.at === 'number' &&
-    Number.isFinite(new Date(c.at).getTime())
+    typeof c.at === 'number'
   );
 }
-// The preview uses a 48-hour window, independent of review status.
-const windowMs = 48 * 3600000;
+// A place leaves search when its vacancy is not confirmed within this window (API
+// LISTING_CONFIRM_WINDOW_DAYS).
+const windowMs = 14 * 24 * 3600000;
 const stateChip: Record<State, string> = {
   live: 'bg-tint-mint text-fresh-ink',
   hidden: 'bg-accent-soft text-accent',
@@ -55,48 +45,72 @@ const stateChip: Record<State, string> = {
 };
 const checksDone = (row: Unit) => row.checks.filter((c) => c.date).length;
 
-export function Owner(props: WorkspaceProps & { resume: string }) {
-  const { t, rows, locale, now } = props;
+/** What happened to an availability change: saved, overtaken by a newer version, or not saved. */
+export type ChangeResult = 'saved' | 'conflict' | 'failed';
+
+export function Owner(
+  props: WorkspaceProps & {
+    resume: string;
+    places: ListerPlace[];
+    onChange: (place: ListerPlace, action: AvailabilityAction) => Promise<ChangeResult>;
+  },
+) {
+  const { t, locale, now, places } = props;
+  const rows = places.map((place) => toUnit(place, locale, props.unitText));
+  const byId = new Map(places.map((place) => [place.id, place]));
   const [tab, setTab] = useState<Tab>('listings');
   const [filter, setFilter] = useState<Filter>('all');
-  const [undo, setUndo] = useState<Change>();
+  const [busy, setBusy] = useState<string>();
+  const [notice, setNotice] = useState<ChangeResult>();
   const { items, save, memory } = usePreview('host', valid);
   const number = (n: number) => formatNumber(n, locale);
-  const questions: Record<string, string> = { 's-101': t.question1, 's-106': t.question2 };
-  const enquiries = rows.filter(
-    (row) => questions[row.id] && !items.some((c) => c.id === row.id && c.action === 'done'),
-  );
   function availability(row: Unit): State {
-    const change = items.find(
-      (c) => c.id === row.id && (c.action === 'live' || c.action === 'rented'),
-    );
-    const at = change?.at ?? Date.parse(row.confirmedAt);
-    if (row.id === 's-105') return 'review';
-    if (change?.action === 'rented' || (!change && row.id === 's-104')) return 'rented';
-    return now - at >= windowMs ? 'hidden' : 'live';
+    const place = byId.get(row.id);
+    if (!place || place.review !== 'approved') return 'review';
+    if (place.availability === 'rented') return 'rented';
+    if (place.availability === 'paused' || !place.confirmedAt) return 'hidden';
+    return now - Date.parse(place.confirmedAt) >= windowMs ? 'hidden' : 'live';
   }
-  const lastConfirmed = (row: Unit) =>
-    items.find((c) => c.id === row.id && c.action === 'live')?.at ?? Date.parse(row.confirmedAt);
-  function update(id: string, action: Change['action']) {
-    const edit = { id, action, at: new Date().getTime() };
-    save([edit, ...items].slice(0, 100));
-    setUndo(edit);
+  const lastConfirmed = (row: Unit) => (row.confirmedAt ? Date.parse(row.confirmedAt) : null);
+  async function update(row: Unit, action: AvailabilityAction) {
+    const place = byId.get(row.id);
+    if (!place || busy) return;
+    setBusy(row.id);
+    setNotice(await props.onChange(place, action));
+    setBusy(undefined);
   }
   function actions(row: Unit) {
     const state = availability(row);
+    if (byId.get(row.id)?.review === 'draft')
+      return (
+        <Link className={primary} href={`/${locale}/list/place`}>
+          {t.finish}
+        </Link>
+      );
     if (state === 'review')
       return (
         <button type="button" className={secondary} onClick={() => setTab('verification')}>
           {t.details}
         </button>
       );
+    const working = busy === row.id;
     return (
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={primary} onClick={() => update(row.id, 'live')}>
+        <button
+          type="button"
+          className={primary}
+          disabled={working}
+          onClick={() => void update(row, state === 'rented' ? 'reopen' : 'confirm')}
+        >
           {state === 'rented' ? t.reopen : t.confirm}
         </button>
         {state !== 'rented' && (
-          <button type="button" className={secondary} onClick={() => update(row.id, 'rented')}>
+          <button
+            type="button"
+            className={secondary}
+            disabled={working}
+            onClick={() => void update(row, 'rented')}
+          >
             {t.rent}
           </button>
         )}
@@ -104,6 +118,8 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
     );
   }
   function preview(row: Unit) {
+    // Only an approved place has a public page.
+    if (byId.get(row.id)?.review !== 'approved') return null;
     return (
       <Link
         className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-navy underline underline-offset-4"
@@ -146,11 +162,6 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
       done: live.length > 0,
       go: goButton(t.steps.confirm.go, () => setFilter('hidden')),
     },
-    {
-      id: 'reply',
-      done: enquiries.length === 0,
-      go: goButton(t.steps.reply.go, () => setTab('enquiries')),
-    },
   ];
   const guideHidden = items.some((c) => c.action === 'guide');
   const notified = items.some((c) => c.action === 'notify');
@@ -158,7 +169,7 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
   const remember = (action: 'guide' | 'notify', on: boolean) =>
     save(
       on
-        ? [{ id: action, action, at: new Date().getTime() }, ...items]
+        ? [{ id: action, action, at: Date.now() }, ...items]
         : items.filter((c) => c.action !== action),
     );
   const showing = formatTotal(
@@ -180,29 +191,24 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
       }}
       nav={[
         { id: 'listings', icon: Building2, label: t.listings },
-        { id: 'enquiries', icon: MessageSquare, label: t.enquiries, count: enquiries.length },
         { id: 'verification', icon: ShieldCheck, label: t.verification },
       ]}
       action={<StartButton locale={locale} start={t.add} resume={props.resume} />}
       lede={tab === 'listings' ? t.pageLede : undefined}
     >
-      {undo && items[0]?.at === undo.at && (
-        <div
-          role="status"
-          className="sticky top-16 z-10 mb-4 md:top-[4.5rem] flex items-center justify-between rounded-sm bg-midnight px-4 text-on-midnight shadow-float"
+      {notice && (
+        <p
+          role={notice === 'saved' ? 'status' : 'alert'}
+          className={cn(
+            'sticky top-16 z-10 mb-4 flex min-h-11 items-center rounded-sm px-4 shadow-float max-md:py-2 md:top-[4.5rem]',
+            notice === 'saved'
+              ? 'bg-midnight text-on-midnight'
+              : // Phones: a hairline keeps the notice apart from the blush card it slides over.
+                'bg-accent-soft text-accent max-md:ring-1 max-md:ring-accent/25',
+          )}
         >
-          {undo.action === 'done' ? t.handled : t.updated}
-          <button
-            type="button"
-            className="min-h-11 px-3 underline"
-            onClick={() => {
-              save(items.slice(1));
-              setUndo(undefined);
-            }}
-          >
-            {t.undo}
-          </button>
-        </div>
+          {notice === 'saved' ? t.updated : notice === 'conflict' ? t.conflict : t.actionFailed}
+        </p>
       )}
       {tab === 'listings' && (
         <>
@@ -245,15 +251,6 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
                 tone: 'blush',
                 selected: filter === 'hidden',
                 onSelect: () => setFilter(filter === 'hidden' ? 'all' : 'hidden'),
-              },
-              {
-                id: 'questions',
-                icon: MessagesSquare,
-                label: t.kpiQuestions,
-                value: number(enquiries.length),
-                hint: t.kpiQuestionsHint,
-                tone: 'sky',
-                onSelect: () => setTab('enquiries'),
               },
               {
                 id: 'rent',
@@ -311,7 +308,7 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
               />
               {!list.length && (
                 <p className="mt-4 rounded-md bg-subtle px-5 py-10 text-center text-muted">
-                  {t.empty}
+                  {rows.length ? t.empty : t.noPlaces}
                 </p>
               )}
               <div className="mt-4 grid gap-3">
@@ -321,6 +318,7 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
                     key={row.id}
                     row={row}
                     state={availability(row)}
+                    draft={byId.get(row.id)?.review === 'draft'}
                     last={lastConfirmed(row)}
                     data={props}
                     actions={actions(row)}
@@ -331,27 +329,6 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
             </div>
             <aside className="grid content-start gap-4">
               <ProCard t={t} notified={notified} onNotify={() => remember('notify', !notified)} />
-              <section className="rounded-md bg-tint-sky p-5 max-xl:hidden">
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <h2 className="font-medium text-navy">{t.questionsPanel}</h2>
-                  <button
-                    type="button"
-                    className="min-h-11 text-sm font-medium text-navy underline underline-offset-4"
-                    onClick={() => setTab('enquiries')}
-                  >
-                    {t.seeAll}
-                  </button>
-                </div>
-                {!enquiries.length && <p className="text-sm text-navy">{t.caughtUp}</p>}
-                <ul className="grid gap-3">
-                  {enquiries.map((row) => (
-                    <li key={row.id} className="rounded-sm bg-surface p-3 shadow-rest">
-                      <p className="text-xs text-muted">{row.name}</p>
-                      <p className="mt-1 text-sm text-ink">{questions[row.id]}</p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
               <section className="rounded-md border border-line p-5 max-xl:hidden">
                 <h2 className="mb-3 font-medium text-navy">{t.checksPanel}</h2>
                 <ul className="grid gap-4">
@@ -386,49 +363,31 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
           </div>
         </>
       )}
-      {tab === 'enquiries' &&
-        (!enquiries.length ? (
-          <p className="rounded-md bg-tint-mint px-5 py-10 text-center text-fresh-ink">
-            {t.caughtUp}
-          </p>
-        ) : (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {enquiries.map((row) => (
-              <article
-                className="flex flex-col gap-4 rounded-md border border-line bg-surface p-4 shadow-rest sm:p-5"
-                key={row.id}
-              >
-                <div className="flex items-center gap-3">
-                  <Cover row={row} className="size-14" />
-                  <div className="min-w-0">
-                    <h2 className="font-medium">{row.name}</h2>
-                    <p className="text-sm text-muted tabular-nums">{row.amount}</p>
-                  </div>
-                </div>
-                <p className="rounded-lg rounded-tl-xs bg-tint-sky p-4 text-lg text-ink">
-                  {questions[row.id]}
-                </p>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  {preview(row)}
-                  <button
-                    type="button"
-                    className={secondary}
-                    onClick={() => update(row.id, 'done')}
-                  >
-                    {t.done}
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        ))}
       {tab === 'verification' && (
         <div className="grid gap-4 lg:grid-cols-2">
           {[...rows]
-            .sort((a, b) => Number(b.id === 's-105') - Number(a.id === 's-105'))
+            .sort(
+              (a, b) => Number(availability(b) === 'review') - Number(availability(a) === 'review'),
+            )
             .map((row) => {
               const done = checksDone(row);
               const state = availability(row);
+              const count = (className: string) => (
+                <span
+                  className={cn(
+                    'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap tabular-nums',
+                    done === row.checks.length
+                      ? 'bg-tint-mint text-fresh-ink'
+                      : 'bg-warn-bg text-warn-ink',
+                    className,
+                  )}
+                >
+                  {fill(t.checksDone, {
+                    n: number(done),
+                    total: number(row.checks.length),
+                  })}
+                </span>
+              );
               return (
                 <article
                   key={row.id}
@@ -438,28 +397,20 @@ export function Owner(props: WorkspaceProps & { resume: string }) {
                     <Cover row={row} className="h-16 w-20" />
                     <div className="min-w-0 flex-1">
                       <h2 className="font-medium">{row.name}</h2>
-                      <p
-                        className={cn(
-                          'mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium',
-                          stateChip[state],
-                        )}
-                      >
-                        {t[state]}
+                      {/* Phones: the count joins the state chip under the name, so neither wraps. */}
+                      <p className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={cn(
+                            'inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
+                            stateChip[state],
+                          )}
+                        >
+                          {t[state]}
+                        </span>
+                        {count('py-0.5 sm:hidden')}
                       </p>
                     </div>
-                    <span
-                      className={cn(
-                        'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium tabular-nums',
-                        done === row.checks.length
-                          ? 'bg-tint-mint text-fresh-ink'
-                          : 'bg-warn-bg text-warn-ink',
-                      )}
-                    >
-                      {fill(t.checksDone, {
-                        n: number(done),
-                        total: number(row.checks.length),
-                      })}
-                    </span>
+                    {count('max-sm:hidden')}
                   </div>
                   <Checks row={row} pending={t.pending} />
                   <div className="mt-2">{preview(row)}</div>
@@ -476,6 +427,7 @@ function UnitCard({
   index,
   row,
   state,
+  draft,
   last,
   data: { t, locale, now },
   actions,
@@ -484,13 +436,18 @@ function UnitCard({
   index: number;
   row: Unit;
   state: State;
-  last: number;
+  draft: boolean;
+  last: number | null;
   data: WorkspaceProps;
   actions: ReactNode;
   preview: ReactNode;
 }) {
-  const timed = state === 'live' || state === 'hidden';
-  const hoursLeft = Math.max(0, Math.ceil((last + windowMs - now) / 3600000));
+  const timed = last !== null && (state === 'live' || state === 'hidden');
+  const hoursLeft = last === null ? 0 : Math.max(0, Math.ceil((last + windowMs - now) / 3600000));
+  const left =
+    hoursLeft > 48
+      ? fill(t.daysLeft, { n: formatNumber(Math.floor(hoursLeft / 24), locale) })
+      : fill(t.hoursLeft, { n: formatNumber(hoursLeft, locale) });
   return (
     <article
       style={{ animationDelay: `${index * 50}ms` }}
@@ -507,7 +464,7 @@ function UnitCard({
               )}
             >
               <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-              {t[state]}
+              {draft ? t.draft : t[state]}
             </p>
             <h2 className="mt-2 text-lg font-medium tracking-tight sm:text-xl">{row.name}</h2>
           </div>
@@ -527,14 +484,12 @@ function UnitCard({
                 {t.last} · {formatShortDate(new Date(last), locale)}
               </span>
               <span className={state === 'live' ? 'text-fresh-ink' : 'font-medium text-accent'}>
-                {state === 'live'
-                  ? fill(t.hoursLeft, { n: formatNumber(hoursLeft, locale) })
-                  : t.overdue}
+                {state === 'live' ? left : t.overdue}
               </span>
             </div>
             <Meter
-              value={state === 'live' ? hoursLeft / 48 : 1}
-              tone={state === 'live' && hoursLeft > 12 ? 'bg-fresh-dot' : 'bg-accent'}
+              value={state === 'live' ? hoursLeft / (windowMs / 3600000) : 1}
+              tone={state === 'live' && hoursLeft > 48 ? 'bg-fresh-dot' : 'bg-accent'}
             />
           </div>
         )}

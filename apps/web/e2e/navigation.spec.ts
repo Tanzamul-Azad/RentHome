@@ -70,7 +70,9 @@ test('a direct sample listing offers nearby search, photo controls and a reachab
     await expect(page.locator(target)).toBeFocused();
   }
   await expect(
-    page.getByText('This is a sample place. You can’t message the owner or see a phone number here.'),
+    page.getByText(
+      'This is a sample place. You can’t message the owner or see a phone number here.',
+    ),
   ).toBeVisible();
   await expectNoAxeViolations(page);
 });

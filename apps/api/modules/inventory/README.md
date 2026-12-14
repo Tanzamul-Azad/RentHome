@@ -5,6 +5,8 @@
 
 **Built (13 Dec 2026):** `Listing` (independent `review` and `availability` states, `version`, a private exact `location`) and `Photo`; `services.public_facts()` is the only public view of a listing; `listing_changed()` publishes the change event; admin; `seed_sample` command.
 
+**Lister places (14 Dec 2026):** `lister.py` and `/v1/me/places` give a signed-in account its own places: create a draft with any subset of answers, change it with the version it read (stale gets `409 VERSION_CONFLICT` with `currentVersion`), submit it once `category`, `block`, `gender`, `rent` and `availableFrom` are set (`422 LISTING_INCOMPLETE` lists what is missing), and confirm, pause, mark rented or reopen it. Someone else's place answers 404. A place in review or approved is locked (`409 LISTING_LOCKED`); a sent-back one becomes a draft again on its next change. Staff approve or send back submitted places with the Django Admin actions on Listing; admin edits bump the version too. Photo uploads wait for the founder's storage choice.
+
 Core domain. Optimistic concurrency on every listing version.
 
 Django app. Boundary: other modules use it only through `services.py` and its domain events, never its models. See `apps/api/README.md` and `docs/MASTER_PLAN.md` §6.

@@ -152,7 +152,7 @@ export function SetupGuide({
               <div className="min-w-0 flex-1 basis-48 lg:basis-auto">
                 <p
                   className={cn(
-                    'leading-snug font-medium',
+                    'leading-snug font-medium max-sm:[&:lang(bn)]:leading-[1.6]',
                     step.done ? 'text-muted' : 'text-ink',
                     'lg:text-sm',
                   )}
@@ -160,10 +160,13 @@ export function SetupGuide({
                   {text.title}
                 </p>
                 {current && (
-                  <p className="mt-1 max-w-[62ch] text-sm text-muted lg:hidden">{text.body}</p>
+                  <p className="mt-1 max-w-[62ch] text-sm text-muted max-sm:[&:lang(bn)]:leading-[1.6] lg:hidden">
+                    {text.body}
+                  </p>
                 )}
               </div>
-              {current && <div className="lg:hidden">{step.go}</div>}
+              {/* Phones: the action lines up under the step's text, not under its number. */}
+              {current && <div className="max-sm:pl-12 lg:hidden">{step.go}</div>}
             </li>
           );
         })}

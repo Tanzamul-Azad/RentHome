@@ -100,6 +100,7 @@ export function Reviewer(props: Props) {
     <Shell<Tab>
       data={props}
       role="admin"
+      demo
       active={tab}
       memory={memory}
       select={switchTab}
