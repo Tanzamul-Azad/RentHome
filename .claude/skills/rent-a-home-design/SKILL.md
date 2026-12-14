@@ -58,7 +58,7 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
   - a numbered bento of tinted cards;
   - an annotated photo.
 - **Heroes:**
-  - Content pages (about, safety, help, list intro, sign-in, 404) open with a hero panel: a tinted or midnight ground, the title with one accent word, a lead, and a photo or drawing.
+  - Content pages (about, safety, help, list intro, sign-in, 404) open with a hero panel: a tinted or midnight ground, the title in plain type (no accent word, no highlight box), a lead, and a photo, a working component or a drawing. Vary the art: the Dhaka street drawing is not reused on every page.
   - App pages (search, listing, list steps) keep a compact header but still sit on the tinted canvas with colour in their components.
 - **Motion:**
   - Content pages may reveal sections as they scroll into view, using CSS `animation-timeline: view()` on opacity and transform, as a progressive enhancement that is off under reduced motion.
@@ -77,7 +77,7 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
 - Group with whitespace, alignment and hairlines first; use a card only for one tappable object. **No card inside a card.** Max two levels of containers.
 - Use the radius tokens by meaning: `xs 6` inputs/tags · `sm 10` buttons · `md 14` cards · `lg 20` sheets/modals · `xl 28` hero/CTA panels · `full` search pill, chips, avatars, dot. Nested radius = outer − padding (min 4).
 - Vary sizes and rhythm: bento grids and collages with 2–3 cell sizes, not uniform grids of identical boxes.
-- **Use the depth devices in DESIGN_DIRECTION §4.6** on purpose: straddle (search card across the hero edge, cards over a colour band), bleed (cut-out building off the edge), fade mask (photo base into the page), float (real UI on real photos), annotated photo (leader lines), highlight word (To-Let tag in a headline), hatched bar segment. At most one straddle per viewport.
+- **Use the depth devices in DESIGN_DIRECTION §4.6** on purpose: straddle (search card across the hero edge, cards over a colour band), bleed (cut-out building off the edge), fade mask (photo base into the page), float (real UI on real photos), annotated photo (leader lines), hatched bar segment. At most one straddle per viewport.
 - Hero: **image-led** (real Dhaka building cut-out on a sky fade) with the headline left and the search card straddling the bottom edge. No centred-template hero with an eyebrow + 3 feature cards, no gradient blobs.
 - Elevation has three levels: 0 resting (hairline), 1 floating (things over other things), 2 lifted (landing showcase only). Shadows are navy-tinted and diffuse.
 - Dribbble-style outer "presentation frames" around the whole UI are not product. Don't ship them.
@@ -93,7 +93,7 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
 **Type**
 - Approved faces only (DESIGN_DIRECTION §4.2). Weights 400/500, 600 rarely; no 700–900 display weights by default.
 - Sentence case. **No tracked ALL-CAPS eyebrows**, no small-caps labels, no middle-dot meta strings as decoration.
-- Landing headlines may use **one** expressive device per section: a word in the To-Let tag highlight, or one serif-italic Latin phrase on English pages. Never both, and never in app screens.
+- Headlines are plain: no serif-italic accent words and no highlight boxes (founder decision, 14 Dec 2026; they read as AI-generic when repeated). The serif appears only in the wordmark and the hero motto line.
 - KPI and price numbers: large and light (40–60 px, weight 300–400), tabular.
 - Bangla line-height 1.6–1.75; Latin 1.45–1.55; measure ≤ ~70 characters. Tabular figures for prices.
 - Bangla numerals and lakh grouping in `bn` (৳১,২০,০০০); lakh grouping in `en` too (BDT 1,20,000).

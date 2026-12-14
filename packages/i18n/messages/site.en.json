@@ -25,14 +25,15 @@
       "signedOut": "You're signed out",
       "finish": "Finish sign-up",
       "host": "Owner dashboard"
-    }
+    },
+    "signup": "Sign up"
   },
   "footer": {
     "tagline": "Vacant seats, rooms and mess in Rampura and Banasree. Checked, current, with the full monthly cost.",
     "renters": "For renters",
-    "listers": "For listers",
+    "listers": "For owners",
     "company": "bharaghor",
-    "report": "Report a listing",
+    "report": "Report a place",
     "pilot": "Pilot in Rampura and Banasree, Dhaka.",
     "language": "Language"
   },
@@ -65,7 +66,7 @@
   },
   "detail": {
     "jump": {
-      "label": "On this listing",
+      "label": "On this page",
       "cost": "Costs",
       "checks": "Checks",
       "area": "Area"
@@ -77,7 +78,7 @@
     "photoOf": "Photo {n} of {total}",
     "prevPhoto": "Previous photo",
     "nextPhoto": "Next photo",
-    "sample": "Sample listing with stock photos, for design review.",
+    "sample": "A sample place with stock photos, for design review.",
     "photoKind": {
       "room": "The room",
       "building": "The building",
@@ -94,11 +95,11 @@
       "monthly": "Every month",
       "moveIn": "To move in",
       "moveInBasis": "{n} months advance plus the first month",
-      "advanceUnknown": "The lister has not stated the advance yet.",
-      "partial": "Total so far. It is complete once the lister states every part."
+      "advanceUnknown": "The owner hasn't said how much advance yet.",
+      "partial": "Total so far. It will be complete once the owner tells us every part."
     },
     "availability": {
-      "confirmed": "The lister confirmed it is vacant {ago}.",
+      "confirmed": "The owner said it was vacant {ago}.",
       "now": "Available now",
       "from": "Available from {date}",
       "minStay": "Minimum stay {n} months",
@@ -109,7 +110,7 @@
       "owner_permission": "The owner gave written permission to list this place.",
       "site_visit": "Our team visited the building and saw the room.",
       "photos_on_site": "These photos were taken on site.",
-      "phone": "The lister's phone number was verified.",
+      "phone": "The owner's phone number was checked.",
       "how": "How we check"
     },
     "facts": {
@@ -141,7 +142,7 @@
     },
     "location": {
       "title": "Where it is",
-      "body": "In {block}. The house number is shared after you message the lister and they accept a visit."
+      "body": "In {block}. You get the house number once the owner agrees to a visit."
     },
     "lister": {
       "title": "Listed by",
@@ -155,7 +156,7 @@
     },
     "contact": {
       "viewCosts": "View costs",
-      "sample": "This is a sample listing. Messaging and phone numbers are unavailable.",
+      "sample": "This is a sample place. You can’t message the owner or see a phone number here.",
       "free": "Free for renters. Never pay before you visit."
     },
     "safety": {
@@ -163,25 +164,25 @@
       "visit": "See the place in person before you pay anything.",
       "receipt": "Pay the advance only against a written receipt.",
       "hold": "Never pay to hold a place you have not seen.",
-      "report": "Report this listing"
+      "report": "Report this place"
     },
     "more": "More vacant places nearby",
     "notFound": {
-      "title": "This listing is no longer here.",
-      "body": "It may have been rented out or taken down by the lister.",
+      "title": "This place is no longer here.",
+      "body": "It may have been rented, or the owner took it down.",
       "back": "See places vacant now"
     },
     "allPhotos": "All {n} photos",
     "expand": "View full screen",
     "close": "Close",
-    "share": "Share listing",
-    "copied": "Listing link copied",
+    "share": "Share this place",
+    "copied": "Link copied",
     "copy": "Copy link",
     "openShare": "Share with another app",
     "manual": "Select the link and copy it."
   },
   "auth": {
-    "metaTitle": "Sign in or create an account · bharaghor",
+    "metaTitle": "Sign in · bharaghor",
     "common": {
       "errorPrefix": "Error:",
       "optional": "optional",
@@ -191,7 +192,7 @@
       "time": "{m}:{s}"
     },
     "start": {
-      "title": "Sign in or create an *account*",
+      "title": "Sign in to bharaghor",
       "body": "Save places to compare later, or list a room of your own.",
       "phone": "Mobile number",
       "phoneHint": "11 digits, starting with 01. We send a 6-digit code by SMS.",
@@ -204,15 +205,20 @@
       "facebook": "Continue with Facebook",
       "email": "Continue with email",
       "redirecting": "Opening {provider}…",
-      "terms": "Before continuing, read the {terms} and {privacy}.",
-      "termsLink": "Demo terms",
-      "privacyLink": "Privacy notes",
-      "privacy": "Listers never see your number unless you choose to share it.",
-      "termsNote": "Use fictional details in this demo. No tenancy or visit is arranged here. Full terms will be published before launch.",
-      "privacyNote": "Test sessions, saved places, alerts and listing drafts use browser storage. Clear site data to remove local copies. The full privacy policy is pending."
+      "terms": "Before you continue, read the {terms} and {privacy}.",
+      "termsLink": "terms of use",
+      "privacyLink": "privacy notes",
+      "privacy": "Owners never see your number unless you choose to share it.",
+      "privacyNote": "Test sessions, saved places, alerts and drafts are kept in this browser. Clear the site data to remove them. The full privacy policy comes before launch.",
+      "joinTitle": "Make a free account",
+      "joinBody": "It takes a minute. No password: we send a code to your phone or email.",
+      "newHere": "New to bharaghor?",
+      "joinLink": "Make a free account",
+      "haveAccount": "Already have an account?",
+      "signInLink": "Sign in"
     },
     "code": {
-      "title": "Enter the *code*",
+      "title": "Type the code we sent",
       "sentSms": "We sent a 6-digit code by SMS to {to}.",
       "sentEmail": "We sent a 6-digit code to {to}. Check your spam folder too.",
       "label": "6-digit code",
@@ -226,7 +232,7 @@
       "neverShare": "bharaghor never asks for this code on a call. Do not share it with anyone."
     },
     "email": {
-      "title": "Continue with *email*",
+      "title": "Use your email instead",
       "label": "Email address",
       "hint": "We send a 6-digit code. No password needed.",
       "empty": "Enter your email address.",
@@ -247,11 +253,11 @@
     },
     "about": {
       "step": "Step 1 of 2",
-      "title": "Tell us about *you*",
+      "title": "A bit about you",
       "body": "A few answers so we show places you can actually take. Takes under a minute.",
       "firstName": "First name",
       "lastName": "Last name",
-      "nameHint": "Listers see your first name when you message them.",
+      "nameHint": "Owners see your first name when you message them.",
       "firstNameEmpty": "Enter your first name.",
       "nameTooLong": "Keep it under 40 letters.",
       "intent": "I'm here to",
@@ -271,7 +277,7 @@
       },
       "intentEmpty": "Choose what you're here for.",
       "gender": "Gender",
-      "genderHint": "Many seats and mess rooms are only for women or only for men. We use this to show you places you can take. Listers never see it.",
+      "genderHint": "Many seats and mess rooms are only for women or only for men. We use this to show you places you can take. Owners never see it.",
       "genders": {
         "woman": "Woman",
         "man": "Man",
@@ -293,21 +299,21 @@
       "institutionTooLong": "Keep it under 80 letters.",
       "adult": "I'm 18 or older",
       "adultEmpty": "During the pilot, bharaghor is for adults only.",
-      "terms": "I agree to the demo terms and have read the privacy notes.",
-      "termsEmpty": "Please agree to continue.",
+      "terms": "I agree to the terms of use and have read the privacy notes.",
+      "termsEmpty": "Tick this to continue.",
       "save": "Continue",
       "saving": "Saving…",
       "summaryMany": "{n} things need fixing"
     },
     "looking": {
       "step": "Step 2 of 2",
-      "title": "What are you *looking* for?",
+      "title": "What are you looking for?",
       "body": "We open your first search with these answers. You can change them any time.",
       "types": "Type of place",
       "areas": "Areas",
       "areasHint": "Pilot areas are Rampura and Banasree. Aftabnagar is included for preview.",
       "budget": "Total monthly budget",
-      "budgetHint": "Rent plus service charge and bills, the number we show on every listing.",
+      "budgetHint": "Rent plus service charge and bills: the total we show on every place.",
       "budgetAny": "Any",
       "budgetUpTo": "Up to {amount}",
       "moveIn": "When do you want to move?",
@@ -352,8 +358,8 @@
       "PROVIDER_FAILED": "{provider} couldn't sign you in. Try again, or use another way.",
       "OFFLINE": "You're offline. Your answers are kept; try again once you're connected.",
       "NETWORK": "We couldn't reach bharaghor. Check your connection and try again.",
-      "UNAVAILABLE": "Sign-in isn't available right now. Please try again in a few minutes.",
-      "generic": "Something went wrong. Please try again.",
+      "UNAVAILABLE": "Sign-in isn't working right now. Try again in a few minutes.",
+      "generic": "Something went wrong on our side. Try again.",
       "ref": "Reference: {ref}",
       "tryAgain": "Try again"
     },
@@ -375,7 +381,8 @@
         "Change your filters whenever you like",
         "Choose whether to get alerts for new matches"
       ]
-    }
+    },
+    "joinMetaTitle": "Make an account · bharaghor"
   },
   "list": {
     "metaTitle": "List your place · bharaghor",
@@ -398,7 +405,7 @@
       ]
     },
     "intro": {
-      "title": "List a *vacant* seat, room, mess or flat",
+      "title": "List a vacant seat, room, mess or flat",
       "body": "Free during the pilot. Renters see exactly what you enter, with the full monthly cost.",
       "steps": "Three short steps",
       "step1": "The place: type, block, floor and who it is for.",
@@ -469,7 +476,7 @@
       "visit": "We call you to book one visit, check the place and take the photos.",
       "live": "It goes live after the visit, with the date we checked it.",
       "submit": "Finish draft",
-      "notLive": "This saves your draft only. It does not upload photos, publish a listing or book a visit.",
+      "notLive": "This only saves your draft. It doesn't upload photos, put your place up or book a visit.",
       "incomplete": "Complete the missing details to finish your draft.",
       "right": "Your right to list",
       "owner": "I own this place",
@@ -482,7 +489,7 @@
       "call": "Best time to call",
       "local": "Draft only. These preferences do not reveal a phone number.",
       "prep": "Before publishing",
-      "ready": "Ready for a future review. No listing has been published.",
+      "ready": "Ready for review later. Nothing has been put up yet.",
       "later": "You can finish a draft and fill these in later.",
       "photos": "Room photos",
       "add": "Choose photos",
@@ -497,10 +504,10 @@
       "pause": "Finish later"
     },
     "done": {
-      "draft": "Your listing draft",
+      "draft": "Your draft",
       "title": "Your draft is saved",
-      "body": "Listing opens at launch. When it does, we will ask for your phone number to book the visit. Nothing was sent yet.",
-      "search": "See how listings look",
+      "body": "Places go live at launch. Then we'll ask for your phone number to book a visit. Nothing has been sent yet.",
+      "search": "See how places look to renters",
       "home": "Back to home"
     },
     "next": "Next",
@@ -510,9 +517,9 @@
     "amountInvalid": "Enter an amount in taka, digits only."
   },
   "safetyPage": {
-    "metaTitle": "How we check listings · bharaghor",
-    "title": "How we check *every* listing",
-    "lead": "A listing shows a check only when it happened, and always with its date. There is no bare “verified” badge.",
+    "metaTitle": "How we check places · bharaghor",
+    "title": "How we check every place",
+    "lead": "A check shows on a place only after it really happened, and always with its date. You will never see a bare “verified” badge.",
     "checksTitle": "How we check a place",
     "names": {
       "owner_permission": "Owner permission",
@@ -521,35 +528,35 @@
       "phone": "Phone verified"
     },
     "owner_permission": "The owner signs or confirms by OTP that the place may be listed. A manager or tenant can list only with that consent.",
-    "site_visit": "A person from our team visits the building, sees the room and checks the facts on the listing.",
-    "photos_on_site": "Photos are taken on that visit. We never use edited or AI-made photos of a listing.",
-    "phone": "The lister's phone number is verified with a one-time code.",
+    "site_visit": "Someone from our team goes to the building, sees the room and checks what the ad says.",
+    "photos_on_site": "Photos are taken on that visit. We never use edited or AI-made photos of a place.",
+    "phone": "The owner's phone number is checked with a one-time code.",
     "freshTitle": "Freshness",
-    "freshBody": "This is when the lister last confirmed the vacancy. Sample listings show example times.",
+    "freshBody": "This is when the owner last told us the place is still vacant. Sample places show example times.",
     "costTitle": "The full cost",
-    "costBody": "We never show “negotiable” or “call for price”. You see rent plus every monthly charge, and the cash you need to move in. A part the lister has not stated is marked unknown.",
+    "costBody": "You will never see “negotiable” or “call for price”. You see the rent plus every monthly charge, and the cash you need on the day you move in. Anything the owner hasn’t told us is marked unknown.",
     "privacyTitle": "Privacy",
     "privacyBody": "We never show the exact address, the house number or a precise map pin. Phone numbers stay hidden until you choose to share yours.",
     "reportTitle": "When something is wrong",
-    "reportBody": "Use Report on the listing and choose a reason. You get a reference number, and a reviewer checks the place.",
+    "reportBody": "Tap Report on the place and pick a reason. You get a reference number, and a reviewer looks into it.",
     "cta": "See places vacant now",
     "flowLive": "Goes live, every check named and dated",
     "demoTitle": "What a renter sees",
     "demoPlace": "Seat in a shared room, Banasree",
     "ctaTitle": "Every check has a name and a date. Look for them.",
-    "timeline": "Example timeline for one listing"
+    "timeline": "An example: how one place gets checked"
   },
   "about": {
     "metaTitle": "About bharaghor",
-    "title": "Renting a seat in Dhaka should not be a *gamble*",
+    "title": "Renting in Dhaka shouldn't feel like a gamble",
     "lead": "Students and young workers spend weeks walking lanes, calling numbers on To-Let signs and finding the room already taken. bharaghor lists only places that are vacant now, checked by a person, with the full cost.",
     "pilotTitle": "Where we are",
     "pilotBody": "We are piloting in Rampura and Banasree, with Aftabnagar next. Family flats come after that.",
     "principlesTitle": "What renters can check",
     "p1": "What you see is real and current.",
-    "p2": "Every listing shows who checked it and when.",
+    "p2": "Every place shows who checked it, and when.",
     "p3": "The full monthly cost, never “negotiable”.",
-    "p4": "Free for renters, free for listers during the pilot.",
+    "p4": "Free for renters. Free for owners during the pilot.",
     "cta": "Find a place",
     "receipt": {
       "label": "A sample monthly bill",
@@ -559,6 +566,25 @@
       "total": "Every month"
     },
     "freeNote": "to search, compare and contact",
+    "behind": {
+      "title": "Who's behind bharaghor",
+      "body": "bharaghor is built in Dhaka for people looking for a seat or a room near class or work. During the pilot, our own team does the checking. No agents, no brokers.",
+      "roles": [
+        {
+          "title": "We visit",
+          "body": "Someone from our team goes to each place, sees the room and takes the photos."
+        },
+        {
+          "title": "We text owners",
+          "body": "Every week we ask each owner if the place is still free, and show their answer with its date."
+        },
+        {
+          "title": "We read reports",
+          "body": "If something is wrong with a place, a reviewer reads your report and acts on it."
+        }
+      ],
+      "contact": "Write to us from the help page"
+    },
     "areasTitle": "The pilot map",
     "areasLive": "Live now",
     "areasNext": "Next",
@@ -568,21 +594,21 @@
   },
   "help": {
     "metaTitle": "Help · bharaghor",
-    "title": "Questions, *answered*",
-    "lead": "The things people ask before they move in.",
+    "title": "How can we help?",
+    "lead": "What people ask before they move in.",
     "topics": {
       "renting": "Renting",
       "money": "Money",
       "safety": "Safety",
-      "listers": "Listers"
+      "listers": "Owners"
     },
-    "reportTitle": "Report a listing",
+    "reportTitle": "Report a place",
     "reportBody": "Tell us what went wrong. A reviewer reads every report and checks the place.",
     "faq": [
       {
         "topic": "renting",
         "q": "What does “Confirmed 2 h ago” mean?",
-        "a": "This is when the lister last confirmed the vacancy. Sample listings show example times."
+        "a": "This is when the owner last told us the place is still vacant. Sample places show example times."
       },
       {
         "topic": "renting",
@@ -592,32 +618,32 @@
       {
         "topic": "renting",
         "q": "What if the room is already taken when I get there?",
-        "a": "Use Report on the listing and choose a reason. You get a reference number, and a reviewer checks the place."
+        "a": "Tap Report on the place and pick a reason. You get a reference number, and a reviewer looks into it."
       },
       {
         "topic": "money",
         "q": "Do renters pay bharaghor anything?",
-        "a": "No. Searching, saving and contacting listers is free. We never ask you to send money to us, or to an owner before a visit."
+        "a": "No. Searching, saving and messaging owners is free. We never ask you to send money to us, or to an owner before you visit."
       },
       {
         "topic": "money",
         "q": "What is in the monthly total?",
-        "a": "Rent plus everything charged every month: service charge, gas, electricity, water, Wi-Fi and, for a mess, meals. Each listing shows what is included."
+        "a": "Rent plus everything charged every month: service charge, gas, electricity, water, Wi-Fi and, for a mess, meals. Each place shows what is included."
       },
       {
         "topic": "money",
         "q": "How much advance is normal?",
-        "a": "Often one month for a seat or mess and two for a room, but owners differ. Each listing shows the exact amount asked."
+        "a": "Often one month for a seat or mess and two for a room, but owners differ. Each place shows the exact amount asked."
       },
       {
         "topic": "safety",
         "q": "Are “women only” seats really women only?",
-        "a": "The label appears only when the owner confirms it and we see it on our visit. Gate time and guest rules are on the listing."
+        "a": "The label shows only when the owner confirms it and we see it on our visit. Gate times and guest rules are on the place’s page."
       },
       {
         "topic": "safety",
         "q": "Who sees my phone number?",
-        "a": "Only the lister you contact, and only after you choose to share it. It is never shown on the site."
+        "a": "Only the owner you contact, and only after you choose to share it. It is never shown on the site."
       },
       {
         "topic": "safety",
@@ -626,7 +652,7 @@
       },
       {
         "topic": "listers",
-        "q": "Is listing free?",
+        "q": "Does it cost anything to list my place?",
         "a": "Yes, during the pilot. We visit once before it goes live."
       },
       {
@@ -637,8 +663,8 @@
     ],
     "reportCta": "Send report",
     "reportForm": {
-      "listing": "Listing",
-      "choose": "Select a listing",
+      "listing": "Place",
+      "choose": "Choose a place",
       "reason": "What happened?",
       "reasons": {
         "taken": "Already rented",
@@ -649,10 +675,10 @@
       },
       "note": "Details (optional)",
       "hint": "Leave out names, phone numbers and addresses.",
-      "required": "Select a listing and one reason.",
+      "required": "Choose a place and a reason.",
       "done": "Report received. Quote {id} if you contact us about it.",
       "again": "Start over",
-      "back": "Back to listing",
+      "back": "Back to the place",
       "failed": "Your text is still here. Try again.",
       "offline": "You are offline. Keep this tab open and retry when connected.",
       "sending": "Sending…"
@@ -698,7 +724,7 @@
     "reopen": "Make available",
     "expired": "Confirmation overdue",
     "reminder": "Is this place still vacant?",
-    "explain": "Confirm it is vacant to show this listing again.",
+    "explain": "Confirm it is still vacant and renters will see it again.",
     "preview": "View sample",
     "updated": "Availability updated",
     "undo": "Undo",
@@ -777,7 +803,7 @@
       },
       "visit": {
         "title": "Let us visit once",
-        "body": "A team member checks the place in person. The visit date shows on your listing.",
+        "body": "Someone from our team sees the place in person. The visit date shows on your place's page.",
         "go": "Open checks"
       },
       "confirm": {
@@ -806,5 +832,142 @@
     "proNote": "Boosted places are always labelled Sponsored and still need a fresh confirmation.",
     "proNotify": "Tell me when it opens",
     "proNotified": "We will tell you here when it opens"
+  },
+  "terms": {
+    "metaTitle": "Terms of use · bharaghor",
+    "metaDescription": "The rules for using bharaghor to find or list a seat, room, mess or flat in Dhaka, in plain words.",
+    "title": "Terms of use",
+    "lead": "The rules for using bharaghor, in plain words. Read them before you make an account or list a place.",
+    "updated": "Last updated 14 December 2026",
+    "pilotNote": "This is the pilot version. A lawyer will review these terms before we open to everyone, and we will tell you if anything important changes.",
+    "shortTitle": "The short version",
+    "short": [
+      "Searching, saving and messaging owners is free for renters.",
+      "We never take rent, advance or a deposit. You pay the owner directly, after you have seen the place.",
+      "Owners must have the right to rent the place and must show the full monthly cost.",
+      "A check shows what we saw on that date. It is not a promise about the future."
+    ],
+    "contentsLabel": "On this page",
+    "sections": [
+      {
+        "id": "about",
+        "title": "Who we are and what these terms cover",
+        "paras": [
+          "bharaghor is a website that helps people in Dhaka find vacant seats, rooms, mess and flats, and helps owners list them. These terms cover everyone who uses the website: renters, owners, and people who list on an owner's behalf.",
+          "By making an account or listing a place, you agree to these terms. If you don't agree, please don't use bharaghor."
+        ]
+      },
+      {
+        "id": "pilot",
+        "title": "We are in a pilot",
+        "paras": [
+          "Right now we run a pilot in Rampura and Banasree. Some places, dates and prices on the site are sample data. Sample places are marked as samples, and you can't contact anyone through them.",
+          "Features may change while we learn. We may also pause the service for maintenance."
+        ]
+      },
+      {
+        "id": "account",
+        "title": "Your account",
+        "points": [
+          "You must be 18 or older.",
+          "One account per person. Use your own name and a phone number or email you control.",
+          "Keep your sign-in codes to yourself. bharaghor will never call you and ask for a code.",
+          "You are responsible for what happens in your account. If you think someone else got in, tell us through the help page."
+        ]
+      },
+      {
+        "id": "renters",
+        "title": "If you are looking for a place",
+        "paras": [
+          "Searching, saving places and messaging owners is free. We don't charge renters anything."
+        ],
+        "points": [
+          "The rental agreement is between you and the owner. bharaghor is not a party to it.",
+          "We never collect rent, advance or a deposit. Pay the owner directly, never to anyone who says they are from bharaghor.",
+          "See the place in person before you pay anything. Never pay to hold a place you haven't seen.",
+          "Ask for a written receipt for any money you pay.",
+          "Message owners only about the place. Don't share their number or details outside bharaghor."
+        ]
+      },
+      {
+        "id": "owners",
+        "title": "If you list a place",
+        "points": [
+          "You must own the place, or have the owner's permission to list it. We ask the owner to confirm before a place goes live.",
+          "Show the full monthly cost: rent, service charge, bills and advance. Don't write \"negotiable\" or \"call for price\". If you don't know a part yet, leave it blank and it will show as unknown.",
+          "Keep it current. When we text to ask whether the place is still vacant, reply honestly. If you don't confirm in time, we hide it until you do.",
+          "Photos are taken on our visit. Don't send edited or AI-made photos, or photos of another place.",
+          "Don't ask renters for money to see a place or to hold it.",
+          "Treat renters fairly. You may say a place is only for women, only for men, or only for students, if that is true. You may not refuse people for their religion, where they come from, or anything else unrelated to the place.",
+          "Listing is free during the pilot. If we add paid plans, we'll announce the price first and never charge you without your clear agreement. Paid placements always show the word \"Sponsored\"."
+        ]
+      },
+      {
+        "id": "checks",
+        "title": "What our checks mean",
+        "paras": [
+          "Every check on a place shows its name and its date, for example \"Owner permission · 7 Dec\". It means we checked that thing on that day.",
+          "A check is not a guarantee. Things change after our visit, and we can make mistakes. Always look for yourself before you pay or move in. If something doesn't match, report it and we will look again."
+        ]
+      },
+      {
+        "id": "not-allowed",
+        "title": "What is not allowed",
+        "points": [
+          "Fake places, places that are already rented, or wrong prices.",
+          "Listing a place for a fee as a broker, without the owner's permission.",
+          "Harassment, threats, or pressure on renters or owners.",
+          "Collecting phone numbers or personal details from the site, or copying the site's content with automated tools.",
+          "Anything illegal under the laws of Bangladesh."
+        ]
+      },
+      {
+        "id": "reports",
+        "title": "Reports, hiding places and closing accounts",
+        "paras": [
+          "Anyone can report a place. A person on our team reads every report and decides what to do.",
+          "We may hide a place, ask for changes, or suspend an account if these terms are broken, or to keep people safe. If we do, we tell you why when we can. If you think we got it wrong, write to us through the help page."
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Your privacy",
+        "paras": [
+          "We never show an exact address, house number or precise map pin on a public page. Your phone number stays private until you choose to share it with an owner. The full privacy policy will be published before launch. Until then, the privacy notes on the sign-in page explain what we keep."
+        ]
+      },
+      {
+        "id": "liability",
+        "title": "What we are responsible for",
+        "paras": [
+          "We work hard to keep every place real and current, and we fix mistakes when we find them. But we are not responsible for a deal you make with an owner or a renter, or for money paid outside bharaghor.",
+          "Nothing in these terms takes away rights you have under the laws of Bangladesh."
+        ]
+      },
+      {
+        "id": "leaving",
+        "title": "Leaving bharaghor",
+        "paras": [
+          "You can stop using bharaghor at any time. To delete your account, ask through the help page. We delete your details, except records the law requires us to keep."
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "Changes to these terms",
+        "paras": [
+          "When we change these terms, we update the date at the top. If a change is important, we tell signed-in users before it applies."
+        ]
+      },
+      {
+        "id": "law",
+        "title": "Which law applies",
+        "paras": [
+          "These terms follow the laws of Bangladesh. Any dispute goes to the courts in Dhaka."
+        ]
+      }
+    ],
+    "contactTitle": "Questions about these terms?",
+    "contactBody": "Write to us through the help page. A person on our team will answer.",
+    "contactCta": "Go to the help page"
   }
 }

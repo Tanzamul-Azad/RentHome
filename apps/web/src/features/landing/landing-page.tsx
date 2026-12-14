@@ -13,10 +13,13 @@ import { locales, type Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { serverGet } from '@/lib/server-api';
 import { LandingSearch, TranslatedSearch } from './landing-search';
-import { Emph } from './emph';
 import { LandingDeck } from './landing-deck';
 import { commuteMinutes } from './landing-media';
 import { LandingMotion } from './landing-motion';
+import { LandingPhone } from './landing-phone';
+import { HeroLiveData } from './hero-live-data';
+import { HeroWhere } from './hero-where';
+import { TwoTone } from './two-tone';
 import { LandingPricing } from './landing-pricing';
 import { LandingVoices, type VoiceCard } from './landing-voices';
 import { landingVoices } from './voices';
@@ -58,19 +61,11 @@ function voiceCards(locale: Locale, t: LandingDictionary): { cards: VoiceCard[];
   return { cards, sample };
 }
 
-const trustIcons = [
-  <path key="check" d="M20 6 9 17l-5-5" />,
-  <g key="calendar">
-    <rect x="3" y="5" width="18" height="16" rx="2" />
-    <path d="M16 3v4M8 3v4M3 11h18" />
-  </g>,
-  <path key="taka" d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />,
-  <path key="shield" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
-];
-
 export async function LandingPage({ locale, t, searchParams }: LandingProps) {
   const l = t.landing;
-  const vacant = await vacantByArea();
+  // If the API is down the page still renders: the counts are left out rather than shown as zero.
+  const counts = await vacantByArea().catch(() => null);
+  const vacant = counts ?? { rampura: 0, banasree: 0, aftabnagar: 0 };
   const voices = voiceCards(locale, t);
   const other = locales.find((code) => code !== locale) ?? locale;
   const number = (value: number) => formatNumber(value, locale);
@@ -119,39 +114,27 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           <div className="hero-copy">
             <div className="wrap">
               <h1 className="display hero-h" aria-label={l.hero.label}>
-                {l.hero.rotateFirst ? (
-                  <>
-                    <span className="ln" aria-hidden="true">
-                      <em className="rot" data-rotate={l.hero.rotate.join('|')}>
-                        <span className="word">{l.hero.rotate[0]}</span>
-                      </em>
-                    </span>
-                    <span className="ln" aria-hidden="true">
-                      <span className="t">{l.hero.lead}</span>
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span className="ln" aria-hidden="true">
-                      <span className="t">{l.hero.lead}</span>
-                    </span>
-                    <span className="ln" aria-hidden="true">
-                      <em className="rot" data-rotate={l.hero.rotate.join('|')}>
-                        <span className="word">{l.hero.rotate[0]}</span>
-                      </em>
-                    </span>
-                  </>
-                )}
+                <span className="ln" aria-hidden="true">
+                  <span className="t">{l.hero.line1}</span>
+                </span>
+                <span className="ln" aria-hidden="true">
+                  <span className="rot" data-rotate={l.hero.rotate.join('|')}>
+                    <span className="word">{l.hero.line2}</span>
+                  </span>
+                </span>
               </h1>
               <div className="hero-side">
-                <div className="dateline hero-in">
-                  <i className="dl-rule" aria-hidden="true" />
-                  <span className="dl-place">{l.hero.place}</span>
-                  <span className="dl-meta">
-                    <time id="dhakaNow">{l.hero.now}</time>
-                    <span aria-hidden="true">·</span>
-                    <span>{l.hero.coords}</span>
-                  </span>
+                <div className="dateline hero-in" role="group" aria-label={l.hero.widget}>
+                  <HeroWhere
+                    locale={locale}
+                    t={l.hero}
+                    time={<time id="dhakaNow">{l.hero.now}</time>}
+                    live={
+                      <Suspense fallback={<span className="dl-live dl-wait" aria-hidden="true" />}>
+                        <HeroLiveData locale={locale} t={l.hero} />
+                      </Suspense>
+                    }
+                  />
                 </div>
                 <p className="hero-in">{l.hero.body}</p>
               </div>
@@ -168,7 +151,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
         <section className="deck-sec" id="deck" data-tint="white">
           <div className="deck-head wrap">
             <h2 className="h2" data-reveal="words">
-              <Emph text={l.deck.title} />
+              {l.deck.title}
             </h2>
           </div>
           <Suspense fallback={<div className="wrap deck-skeleton" aria-busy="true" />}>
@@ -234,14 +217,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
             >
               <div className="wrap">
                 <div className="how-txt">
-                  <span className="n">
-                    {number(0)}
-                    {number(i + 1)} / {number(0)}
-                    {number(4)}
-                  </span>
-                  <h3>
-                    <Emph text={step.title} className="" />
-                  </h3>
+                  <h3>{step.title}</h3>
                   <p>{step.body}</p>
                 </div>
               </div>
@@ -267,10 +243,10 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
               <span id="motes" aria-hidden="true" />
             </div>
             <h2 className="win-t win-t1" id="winT1">
-              <Emph text={l.window.top} className="" />
+              {l.window.top}
             </h2>
             <h2 className="win-t win-t2" id="winT2">
-              <Emph text={l.window.bottom} className="" />
+              {l.window.bottom}
             </h2>
             <div className="pin pin-a">
               <span className="pt" />
@@ -298,7 +274,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           <div className="wrap areas-grid">
             <div className="areas-copy">
               <h2 className="h2" data-reveal="lines">
-                <Emph text={l.areas.title} />
+                <TwoTone text={l.areas.title} />
               </h2>
               <div className="campus" id="campus" role="group" aria-label={l.areas.campusLabel}>
                 {l.areas.campuses.map((campus, i) => (
@@ -334,7 +310,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
                       aria-pressed={i === 0}
                     >
                       <span className="n">
-                        {count > 0 ? (
+                        {counts === null ? null : count > 0 ? (
                           <span className="live">
                             <i />
                             {fill(l.areas.free, { n: number(count) })}
@@ -387,7 +363,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           <div className="wrap bgrid">
             <div>
               <h2 className="h2" data-reveal="lines">
-                <Emph text={l.budget.title} />
+                <TwoTone text={l.budget.title} />
               </h2>
               <div className="range" data-fade>
                 <input
@@ -441,6 +417,11 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </div>
         </section>
 
+        {/* 7b · Can I use it on my phone? */}
+        <Suspense fallback={null}>
+          <LandingPhone locale={locale} t={t} />
+        </Suspense>
+
         {/* 8 · Did it work for people like me? Only real, permitted quotes in production. */}
         {voices.cards.length > 0 && (
           <LandingVoices
@@ -456,15 +437,12 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           <div className="wrap own">
             <div>
               <h2 className="h2" data-reveal="lines">
-                <Emph text={l.owners.title} />
+                <TwoTone text={l.owners.title} />
               </h2>
               <ol data-fade tabIndex={0}>
                 {l.owners.steps.map((step, i) => (
                   <li key={step}>
-                    <span>
-                      {number(0)}
-                      {number(i + 1)}
-                    </span>
+                    <span>{number(i + 1)}</span>
                     {step}
                   </li>
                 ))}
@@ -493,41 +471,24 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           <div className="faqg">
             <div className="faq-side">
               <h2 className="h2" data-reveal="words">
-                <Emph text={l.faq.title} />
+                <TwoTone text={l.faq.title} />
               </h2>
               <p className="faq-lede" data-fade>
                 {l.faq.lede}
               </p>
-              <div className="faq-topics" id="faqTopics" role="group" aria-label={l.faq.filter}>
-                {(['all', 'renting', 'money', 'safety', 'listers'] as const).map((topic) => (
-                  <button
-                    key={topic}
-                    type="button"
-                    data-t={topic}
-                    className={topic === 'all' ? 'on' : undefined}
-                    aria-pressed={topic === 'all'}
-                  >
-                    {l.faq.topics[topic]}
-                  </button>
-                ))}
-              </div>
-              <div className="faq-help" data-fade>
-                <b>{l.faq.helpTitle}</b>
-                <span>{l.faq.helpBody}</span>
-                <Link className="btn btn--primary" href={href('/help')}>
+              <p className="faq-help" data-fade>
+                {l.faq.helpTitle}{' '}
+                <Link className="link" href={href('/help')}>
                   {l.faq.helpCta}
                 </Link>
-              </div>
+              </p>
             </div>
             <div className="faq" id="faqList">
               {t.help.faq.map((item) => (
-                <details key={item.q} data-topic={item.topic}>
+                <details key={item.q}>
                   <summary>
                     <span className="q">{item.q}</span>
-                    <span className="tp">
-                      {l.faq.topics[item.topic as keyof typeof l.faq.topics]}
-                    </span>
-                    <i className="pm" aria-hidden="true" />
+                    <i className="chev" aria-hidden="true" />
                   </summary>
                   <div className="ans">
                     <p>{item.a}</p>
@@ -539,34 +500,24 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
         </section>
       </main>
 
-      <footer className="foot" data-tint="white">
+      <section className="foot-cta" data-tint="white">
         <div className="wrap">
-          <div className="foot-cta">
-            <h2 className="display" data-reveal="lines">
-              <Emph text={l.footer.title} />
-            </h2>
-            <div className="acts">
-              <Link className="btn btn--primary" href={href('/search')}>
-                {l.footer.find}
-              </Link>
-              <Link className="btn btn--ghost" href={href('/list')}>
-                {l.footer.list}
-              </Link>
-            </div>
+          <h2 className="display" data-reveal="lines">
+            <TwoTone text={l.footer.title} />
+          </h2>
+          <div className="acts">
+            <Link className="btn btn--primary" href={href('/search')}>
+              {l.footer.find}
+            </Link>
+            <Link className="btn btn--ghost" href={href('/list')}>
+              {l.footer.list}
+            </Link>
           </div>
-          <ul className="foot-trust" aria-label={l.footer.trustLabel}>
-            {l.footer.trust.map((item, i) => (
-              <li key={item.title}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {trustIcons[i]}
-                </svg>
-                <span>
-                  <b>{item.title}</b>
-                  {item.body}
-                </span>
-              </li>
-            ))}
-          </ul>
+        </div>
+      </section>
+
+      <footer className="foot">
+        <div className="wrap">
           <div className="foot-grid">
             <div className="foot-brand">
               <a className="brand" href="#top">
@@ -592,15 +543,6 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
                   ),
                 )}
               </div>
-              <div className="foot-contact">
-                <Link className="btn btn--ghost" href={href('/help')}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z" />
-                  </svg>
-                  {l.footer.help}
-                </Link>
-                <span>{l.footer.helpNote}</span>
-              </div>
             </div>
             <div className="foot-cols">
               <FootCol
@@ -624,16 +566,16 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
                 links={areaIds.map((area) => [
                   areaNames[area][locale],
                   href(`/search?area=${area}`),
-                  vacant[area] > 0 ? undefined : l.areas.soon,
+                  counts === null || vacant[area] > 0 ? undefined : l.areas.soon,
                 ])}
               />
               <FootCol
                 title={l.footer.company}
                 links={[
                   [l.footer.companyLinks[0], href('/about')],
-                  [l.footer.companyLinks[1], href('/safety')],
-                  [l.footer.companyLinks[2], href('/help')],
-                  [l.footer.companyLinks[3], href('/signin')],
+                  [l.footer.companyLinks[1], href('/help')],
+                  [l.footer.companyLinks[2], href('/signin')],
+                  [l.footer.companyLinks[3], href('/terms')],
                 ]}
               />
             </div>
@@ -641,9 +583,6 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           <div className="foot-legal">
             <span>{l.footer.copyright}</span>
             <span>{l.footer.credits}</span>
-          </div>
-          <div className="wordmark" aria-hidden="true">
-            bhara<i>ghor</i>
           </div>
         </div>
       </footer>

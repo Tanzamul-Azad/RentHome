@@ -1,7 +1,7 @@
 {
   "landing": {
-    "metaTitle": "bharaghor · Vacant seats, rooms, mess and flats in Rampura and Banasree",
-    "metaDescription": "Find a seat, room, mess or flat in Dhaka. See monthly costs, move-in costs and the last check.",
+    "metaTitle": "bharaghor · Seats, rooms, mess and flats in Rampura and Banasree, no broker",
+    "metaDescription": "Find a vacant seat, room, mess or flat near your campus or office in Dhaka. Every place shows the full monthly cost and when the owner last said it's free. No broker fee.",
     "nav": {
       "label": "Landing page",
       "rooms": "Places",
@@ -12,31 +12,44 @@
       "home": "bharaghor home"
     },
     "hero": {
-      "label": "Skip the To-Let hunt.",
-      "rotateFirst": false,
-      "lead": "Skip the",
-      "rotate": ["To-Let hunt.", "broker runaround.", "hidden advance."],
+      "label": "No broker. No runaround.",
       "place": "Rampura, Dhaka",
-      "coords": "23.76° N, 90.42° E",
       "now": "now",
-      "body": "Find a seat, room, mess or flat. See monthly costs, move-in costs and the last check.",
+      "body": "Seats, rooms, mess and flats in Rampura and Banasree. Before you go, see what it really costs each month and when the owner last said it's free.",
       "kind": "What are you looking for?",
       "for": "For",
-      "search": "Search"
+      "search": "Search",
+      "line1": "No broker.",
+      "line2": "No runaround.",
+      "widget": "Live from bharaghor",
+      "vacantNow": "{n} places vacant now",
+      "lastConfirmed": "Last confirmed {ago}",
+      "noneNow": "Nothing vacant right this minute",
+      "near": "Near {area}",
+      "outside": "Outside Dhaka",
+      "locate": "Use my location",
+      "locating": "Finding you…",
+      "locatePrivacy": "Your location stays on this device and is never sent to us.",
+      "inside": "You’re in our area. These places are close by.",
+      "away": "{km} km from {area}, where our places are",
+      "locateFailed": "Location is off, so this shows Rampura.",
+      "rotate": ["No runaround.", "No hidden costs.", "No stale ads."]
     },
     "deck": {
-      "title": "Available *now*",
-      "more": "See all {n}",
+      "title": "Vacant right now",
+      "more": "See all {n} places",
       "previous": "Previous place",
       "next": "Next place",
-      "cursor": "View"
+      "cursor": "View",
+      "down": "We couldn't load the latest places just now.",
+      "downLink": "Try the search page"
     },
     "statement": {
       "a": "See who",
       "b": "checked the place,",
       "c": "when,",
       "d": "and when the owner",
-      "e": "last confirmed it was vacant."
+      "e": "last said it's still free."
     },
     "how": {
       "canvas": "A six-storey building in Dhaka opens to show a furnished room as you scroll.",
@@ -47,34 +60,34 @@
       "cost": "To move in",
       "steps": [
         {
-          "title": "Find the *block.*",
-          "body": "See the neighbourhood and nearby landmarks. The house number stays private."
+          "title": "Which block is it in?",
+          "body": "You see the area, the block and what's nearby. The house number stays private until you message the owner."
         },
         {
-          "title": "Which rooms are *vacant?*",
-          "body": "The owner tells us what’s available. Each listing shows when they last confirmed it."
+          "title": "Is it still vacant?",
+          "body": "We text the owner to ask, and they reply. Every place shows when they last said it was free."
         },
         {
-          "title": "See *inside the room.*",
-          "body": "During a visit, a reviewer takes photos of the room and checks the facilities."
+          "title": "What's the room like?",
+          "body": "Someone from our team visits, takes the photos and checks the gas, water and lift."
         },
         {
-          "title": "What will it *cost?*",
-          "body": "See the monthly rent and bills, then check how much you’ll need on move-in day."
+          "title": "What will it cost?",
+          "body": "Rent, service charge and bills each month, and how much advance you pay on the day you move in."
         }
       ]
     },
     "window": {
       "city": "An apartment block at dusk, a few windows lit",
       "room": "A small bedroom in evening light, a lamp on the bedside table",
-      "top": "Behind one of these *windows*",
-      "bottom": "a room that’s *really* free.",
+      "top": "Behind one of these windows",
+      "bottom": "is a room that's really free.",
       "pinFresh": "Confirmed today, 9:10",
       "pinOwner": "✓ Owner permission · 7 Dec",
       "pinPhotos": "✓ Photos taken on site"
     },
     "areas": {
-      "title": "Free rooms, *near campus.*",
+      "title": "How far from class?",
       "campusLabel": "Choose campus",
       "campuses": [
         {
@@ -102,7 +115,7 @@
       "legendCampus": "Campus"
     },
     "budget": {
-      "title": "Drag your budget. *See the real total.*",
+      "title": "Move the slider. See what you'll really pay.",
       "range": "Monthly rent in taka",
       "moveIn": "To move in",
       "rent": "Rent",
@@ -114,9 +127,29 @@
         "Typical at this budget: a room with attached bath, or a small studio."
       ]
     },
+    "phone": {
+      "title": "Made for your phone. No app to install.",
+      "lede": "Open bharaghor in your phone's browser and add it to your home screen. It opens like an app, without the download.",
+      "points": [
+        {
+          "title": "Check a place between classes",
+          "body": "The full monthly cost and who checked it, on one screen."
+        },
+        {
+          "title": "Keep a shortlist",
+          "body": "Save places and compare them side by side when you're back home."
+        },
+        {
+          "title": "Message the owner when you're ready",
+          "body": "Your number stays hidden until you choose to share it."
+        }
+      ],
+      "screen": "How {place} looks on a phone: the photo, when the owner last confirmed it, the monthly cost broken down, and the checks with their dates.",
+      "cta": "Message the owner"
+    },
     "voices": {
       "label": "In their own words",
-      "title": "They moved in. *Here is how it went.*",
+      "title": "They moved in. Here's how it went.",
       "lede": "People who found a seat, room or mess through bharaghor. A quote appears only with the person’s written permission, with the month they moved in.",
       "sample": "Design preview: these quotes are samples, not real people. Real quotes appear here only with permission.",
       "moved": "Moved in {month}",
@@ -126,11 +159,11 @@
       "next": "Next story"
     },
     "owners": {
-      "title": "Have a free room? *List it in a few steps.*",
+      "title": "Got a vacant room? List it for free.",
       "steps": [
-        "Tell us the place and the full cost.",
+        "Tell us where it is and what it really costs.",
         "We visit once and note your permission.",
-        "Reply when asked whether the room is still vacant."
+        "When we text to ask if it's still free, reply 1 or 2."
       ],
       "cta": "List your place",
       "sms": "Example SMS exchange",
@@ -142,104 +175,77 @@
       ]
     },
     "faq": {
-      "title": "Questions, *answered.*",
-      "lede": "The things people ask before they move in. Pick a topic.",
-      "filter": "Filter questions",
-      "topics": {
-        "all": "All",
-        "renting": "Renting",
-        "money": "Money",
-        "safety": "Safety",
-        "listers": "Owners"
-      },
-      "helpTitle": "Still unsure?",
-      "helpBody": "Every answer, and how to report a listing, is on the help page.",
-      "helpCta": "Open help"
+      "title": "Questions people ask",
+      "lede": "Read these before you pay anyone anything.",
+      "helpTitle": "Didn't find your answer?",
+      "helpCta": "Ask us on the help page"
     },
     "footer": {
-      "title": "Your next room is *already* checked.",
+      "title": "Find your next room without a broker.",
       "find": "Find a room",
       "list": "List your place",
-      "trustLabel": "What every listing has",
-      "trust": [
-        {
-          "title": "Visited by a person",
-          "body": "Before it goes live"
-        },
-        {
-          "title": "Confirmation date",
-          "body": "See when the owner last replied"
-        },
-        {
-          "title": "Full cost up front",
-          "body": "Rent, bills and advance"
-        },
-        {
-          "title": "Free for renters",
-          "body": "No broker fee, ever"
-        }
-      ],
-      "brand": "Seats, rooms and mess in Dhaka that a person has checked, with the date on every listing.",
+      "brand": "No broker. No runaround. Vacant seats, rooms and mess in Dhaka, each one checked by a person and dated.",
       "language": "Language",
-      "help": "Get help",
-      "helpNote": "A person replies, not a bot",
       "renters": "Renters",
       "rentersLinks": ["Search rooms", "Move-in cost", "How we check"],
       "owners": "Owners",
-      "ownersLinks": ["List your place", "Report a listing"],
+      "ownersLinks": ["List your place", "Report a place"],
       "areasTitle": "Areas",
       "company": "Company",
-      "companyLinks": ["About", "How we check", "Help and FAQ", "Sign in"],
+      "companyLinks": ["About", "Help and FAQ", "Sign in", "Terms of use"],
       "copyright": "© 2026 bharaghor · Dhaka, Bangladesh",
-      "credits": "Pilot: listings, dates and prices are sample data. Photos: Unsplash · Video: Pexels (aerial Dhaka at sunset)"
+      "credits": "Pilot: the places, dates and prices are sample data. Photos: Unsplash · Video: Pexels (aerial Dhaka at sunset)"
     },
     "pricing": {
-      "label": "Plans and pricing",
-      "title": "Free to find, free to list. *Pay only for extra reach.*",
-      "lede": "One account for renting, listing or both. Sign in with your phone; no card needed.",
+      "title": "Free to find. Free to list.",
+      "lede": "One account to rent, to list, or both. Sign in with your phone number. No card needed.",
       "free": "Free",
       "soon": "Coming soon",
-      "example": "Example",
       "renter": {
         "who": "For renters",
         "tagline": "Find a place and move in",
+        "cta": "Make a free account",
+        "lead": "What you get",
         "perks": [
           "Every checked place, with its full monthly cost",
-          "Shortlist places and get alerts for new ones",
-          "A verified profile owners can trust"
-        ],
-        "chips": ["Phone checked · {date}", "ID checked · {date}"],
-        "chipsNote": "Owners see these when you message them. Your ID itself is never shown.",
-        "cta": "Create a free account"
+          "Save places and compare them side by side",
+          "A heads-up when a new place fits your budget",
+          "Owners see your phone and ID are checked"
+        ]
       },
       "owner": {
         "who": "For owners",
         "tagline": "List a room and fill it",
+        "cta": "List your place free",
+        "lead": "What you get",
         "perks": [
           "List seats, rooms, mess and flats",
-          "We visit once and note your permission",
-          "An owner dashboard and SMS vacancy checks"
-        ],
-        "cta": "List your place free",
-        "chips": ["Owner permission · {date}", "Visited · {date}"],
-        "chipsNote": "Renters see each check on your listing, with its date."
+          "One visit from us, and your permission noted",
+          "A text each week to keep your place marked vacant",
+          "Your own page to see and edit your places"
+        ]
       },
       "pro": {
         "who": "Owner Pro",
         "tagline": "More renters, less chasing",
+        "cta": "Tell me when it opens",
+        "lead": "Everything for owners, plus",
+        "price": "Price announced at launch",
         "perks": [
-          "Boost a place to the top of its area",
+          "Put a place at the top of its area",
           "A printed To-Let board with a QR code",
-          "Fair-rent guide for your area",
+          "A fair-rent guide for your area",
           "Tools for several places and mess"
         ],
-        "price": "Price announced at launch",
-        "sample": "How a boosted place shows",
-        "sponsored": "Sponsored",
-        "fresh": "Confirmed 2 h ago",
-        "note": "Boosted places are always labelled Sponsored and still need a fresh confirmation.",
-        "cta": "Tell me when it opens"
-      }
+        "note": "A boosted place is always marked Sponsored, and it still needs a fresh owner confirmation."
+      },
+      "includesTitle": "Every plan includes",
+      "includes": [
+        "No broker fee, ever",
+        "The full monthly cost on every place",
+        "Who checked each place, and when",
+        "Your phone stays hidden until you choose to share it"
+      ]
     }
   }
 }

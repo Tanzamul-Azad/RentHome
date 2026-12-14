@@ -177,7 +177,7 @@ export function StartStep({
         </Button>
       </div>
 
-      <DemoNotes t={t} />
+      <DemoNotes t={t} locale={locale} />
     </>
   );
 }

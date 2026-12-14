@@ -12,6 +12,7 @@ const AccountMenu = lazy(() => import('./account-menu'));
 interface AccountButtonProps {
   locale: Locale;
   signInLabel: string;
+  signUpLabel: string;
   t: Dictionary['nav']['account'];
   /** The page to return to after signing in (the current page). */
   pathname: string | null;
@@ -19,30 +20,48 @@ interface AccountButtonProps {
 }
 
 /**
- * Signed out (or not known yet): "Sign in", which brings people back to this page afterwards.
+ * Signed out (or not known yet): "Sign in" and "Sign up", which bring people back to this page
+ * afterwards. Phones show only "Sign in"; that page offers sign-up too.
  * Signed in: their initial and first name, opening a small menu.
  */
-export function AccountButton({ locale, signInLabel, t, pathname, query }: AccountButtonProps) {
+export function AccountButton({
+  locale,
+  signInLabel,
+  signUpLabel,
+  t,
+  pathname,
+  query,
+}: AccountButtonProps) {
   const user = useSession();
 
   if (!user) {
     const signIn = `/${locale}/signin`;
-    const onSignIn = pathname === signIn;
+    const signUp = `/${locale}/signup`;
+    const onAuth = pathname === signIn || pathname === signUp;
     const current = pathname && `${pathname}${query ? `?${query}` : ''}`;
-    const href =
-      onSignIn && current
+    const href = (page: string) =>
+      pathname === page && current
         ? current
-        : current && pathname !== `/${locale}`
-          ? `${signIn}?next=${encodeURIComponent(current)}`
-          : signIn;
+        : current && !onAuth && pathname !== `/${locale}`
+          ? `${page}?next=${encodeURIComponent(current)}`
+          : page;
     return (
-      <Link
-        href={href}
-        aria-current={onSignIn ? 'page' : undefined}
-        className={`${pill} bg-navy text-canvas hover:bg-ink`}
-      >
-        {signInLabel}
-      </Link>
+      <>
+        <Link
+          href={href(signIn)}
+          aria-current={pathname === signIn ? 'page' : undefined}
+          className={`${pill} bg-navy text-canvas hover:bg-ink md:bg-transparent md:px-3 md:text-ink md:hover:bg-subtle lg:px-3`}
+        >
+          {signInLabel}
+        </Link>
+        <Link
+          href={href(signUp)}
+          aria-current={pathname === signUp ? 'page' : undefined}
+          className="hidden h-11 items-center rounded-full bg-navy px-4 text-sm font-medium whitespace-nowrap text-canvas hover:bg-ink md:inline-flex lg:px-5"
+        >
+          {signUpLabel}
+        </Link>
+      </>
     );
   }
 

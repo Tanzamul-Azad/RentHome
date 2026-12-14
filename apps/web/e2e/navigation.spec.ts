@@ -59,7 +59,7 @@ test('a direct sample listing offers nearby search, photo controls and a reachab
     await page.getByRole('link', { name: 'View costs' }).click();
     await expect(page.getByRole('heading', { name: 'What you pay' })).toBeInViewport();
   }
-  const jump = page.getByRole('navigation', { name: 'On this listing' });
+  const jump = page.getByRole('navigation', { name: 'On this page' });
   for (const [name, target] of [
     ['Costs', '#listing-cost'],
     ['Checks', '#listing-checks'],
@@ -70,7 +70,7 @@ test('a direct sample listing offers nearby search, photo controls and a reachab
     await expect(page.locator(target)).toBeFocused();
   }
   await expect(
-    page.getByText('This is a sample listing. Messaging and phone numbers are unavailable.'),
+    page.getByText('This is a sample place. You can’t message the owner or see a phone number here.'),
   ).toBeVisible();
   await expectNoAxeViolations(page);
 });

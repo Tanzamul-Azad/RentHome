@@ -254,7 +254,7 @@ export function AboutStep({ t, locale, onSaved }: AboutStepProps) {
           </CheckRow>
           <FieldMessage id="about-adult" error={errors.adult} errorPrefix={t.common.errorPrefix} />
         </div>
-        <DemoNotes t={t} />
+        <DemoNotes t={t} locale={locale} />
         <div id="about-terms">
           <CheckRow
             checked={terms}

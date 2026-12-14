@@ -1,22 +1,20 @@
 import { Check } from 'lucide-react';
 import { cn } from '@renthome/ui/cn';
-import { DhakaStreet } from '@/components/dhaka-street';
 import type { AuthText } from './auth-text';
 import type { Step } from './flow';
 
 interface AuthAsideProps {
   step: Step;
   t: AuthText['panel'];
-  art: { street: string; toLet: string };
 }
 
 /**
- * The midnight panel beside the form. It follows the step: the street on the way in, a phone
+ * The midnight panel beside the form. It follows the step: Dhaka at dusk on the way in, a phone
  * receiving the code, then what the answers unlock. Below 1024 px it shows only on the first step,
- * as a short band above the card (title and a strip of the street), so the form stays near the top.
+ * as a short band above the card (title and a strip of the photo), so the form stays near the top.
  * It comes after the form in the source, so screen readers and keyboards reach the form first.
  */
-export function AuthAside({ step, t, art }: AuthAsideProps) {
+export function AuthAside({ step, t }: AuthAsideProps) {
   const code = step === 'code';
   const profile = step === 'about' || step === 'looking';
   const title = code ? t.codeTitle : profile ? t.profileTitle : t.startTitle;
@@ -64,14 +62,19 @@ export function AuthAside({ step, t, art }: AuthAsideProps) {
           </div>
         </div>
       ) : (
-        // Phones and tablets: a strip of the street (its lower floors, the To-Let tag and the
-        // rickshaw), cropped from the top and faded in under the title. From 1024 px: the whole drawing.
-        <div className="relative mt-3 h-28 overflow-hidden mask-t-from-55% sm:h-36 lg:mt-0 lg:h-auto lg:overflow-visible lg:mask-none">
-          <DhakaStreet
-            tone="midnight"
-            label={art.street}
-            toLet={art.toLet}
-            className="absolute inset-x-0 bottom-0 mx-auto max-w-md lg:static lg:max-w-none"
+        // Phones and tablets: a strip of the skyline faded in under the title. From 1024 px: a
+        // taller crop that fades into the panel.
+        <div
+          aria-hidden="true"
+          className="relative mt-3 h-28 overflow-hidden mask-t-from-40% sm:h-36 lg:mt-0 lg:h-[44%]"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- decorative, already sized for this crop */}
+          <img
+            src="/landing/dhaka-sunset-portrait.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover object-[center_62%]"
           />
         </div>
       )}

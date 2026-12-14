@@ -1,4 +1,5 @@
 import { samplePhoto } from '@/features/listing/sample-photo';
+import Link from 'next/link';
 import { connection } from 'next/server';
 import { blocks, categories, costOf, SearchResult, type ListingCard } from '@renthome/contracts';
 import { fill, formatAgo, formatNumber, formatShortDate } from '@renthome/i18n/format';
@@ -28,7 +29,18 @@ async function freshestByType() {
 export async function LandingDeck({ locale, t }: { locale: Locale; t: LandingDictionary }) {
   await connection();
   const now = new Date();
-  const { all, totals, total } = await freshestByType();
+  const found = await freshestByType().catch(() => null);
+  if (!found) {
+    return (
+      <p className="wrap deck-down" role="status">
+        {t.landing.deck.down}{' '}
+        <Link className="link" href={`/${locale}/search`}>
+          {t.landing.deck.downLink}
+        </Link>
+      </p>
+    );
+  }
+  const { all, totals, total } = found;
   const l = t.listing;
   const deck = t.landing.deck;
   const groups = types

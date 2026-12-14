@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
-import { formatNumber, formatTaka } from '@renthome/i18n/format';
+import { formatTaka } from '@renthome/i18n/format';
 import { DhakaStreet } from '@/components/dhaka-street';
 import { PageHero } from '@/components/page-hero';
 import { PageMain } from '@/components/page-main';
@@ -52,20 +52,13 @@ export default async function AboutPage() {
           </Link>
         </div>
         <div>
-          <ol className="divide-y divide-line-strong border-y border-line-strong">
-            {[a.p1, a.p2, a.p3, a.p4].map((promise, i) => (
-              <li
-                className="reveal grid grid-cols-[3rem_1fr] items-baseline py-5 sm:grid-cols-[5rem_1fr]"
-                key={promise}
-              >
-                <span className="text-sm text-accent tabular-nums">
-                  {formatNumber(0, locale)}
-                  {formatNumber(i + 1, locale)}
-                </span>
+          <ul className="divide-y divide-line-strong border-y border-line-strong">
+            {[a.p1, a.p2, a.p3, a.p4].map((promise) => (
+              <li className="reveal py-5" key={promise}>
                 <p className="text-xl leading-snug tracking-tight md:text-2xl">{promise}</p>
               </li>
             ))}
-          </ol>
+          </ul>
           <p className="mt-5 flex items-center gap-3 text-muted">
             <span className="text-3xl text-accent tabular-nums">{formatTaka(0, locale)}</span>
             {a.freeNote}
@@ -96,6 +89,34 @@ export default async function AboutPage() {
               <dd className="text-3xl font-medium tabular-nums">{formatTaka(total, locale)}</dd>
             </div>
           </dl>
+        </div>
+      </section>
+      <section
+        aria-labelledby="behind-heading"
+        className="mx-auto my-16 max-w-6xl rounded-xl border border-line bg-surface p-6 sm:p-10 lg:my-24 lg:p-14"
+      >
+        <div className="grid gap-6 lg:grid-cols-[2fr_3fr] lg:gap-20">
+          <div>
+            <h2 id="behind-heading" className="text-3xl tracking-tight md:text-4xl">
+              {a.behind.title}
+            </h2>
+            <p className="mt-4 max-w-md text-lg text-muted">{a.behind.body}</p>
+            <Link
+              href={`/${locale}/help`}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 text-navy underline underline-offset-4"
+            >
+              {a.behind.contact}
+              <ArrowUpRight aria-hidden="true" size={18} />
+            </Link>
+          </div>
+          <ul className="divide-y divide-line border-y border-line">
+            {a.behind.roles.map((role) => (
+              <li key={role.title} className="py-5">
+                <h3 className="text-lg font-medium">{role.title}</h3>
+                <p className="mt-1 text-muted">{role.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <section

@@ -231,10 +231,6 @@ html:has(dialog[open].motion-dialog, dialog[open].photo-viewer) {
 }
 
 /* Keep whole words and Bangla conjuncts intact when a heading enters. */
-.en-accent:lang(en) {
-  font: italic 400 1.14em/1.08 var(--font-serif);
-  letter-spacing: -0.012em;
-}
 :is(.title-reveal, .rental-row h2, .rental-row .tabular-nums):lang(bn) {
   letter-spacing: normal;
   line-height: 1.45;

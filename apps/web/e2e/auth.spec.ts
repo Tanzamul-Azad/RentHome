@@ -13,9 +13,7 @@ test('a new renter signs up with a phone number and lands on their first search'
   page,
 }) => {
   await page.goto('/en/signin');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    'Sign in or create an account',
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sign in to bharaghor');
   await expectNoAxeViolations(page);
 
   // Nothing typed: the field says what is wrong and takes focus.
@@ -106,7 +104,7 @@ test('a reload keeps the sign-up step and where to return', async ({ page }) => 
   await page.getByRole('textbox', { name: '6-digit code' }).pressSequentially(testAccounts.code);
   await expect(page).toHaveURL(/step=about&next=%2Fen%2Fhelp/);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tell us about you');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('A bit about you');
   await expect(page).toHaveURL(/step=about&next=%2Fen%2Fhelp/);
 });
 
@@ -170,13 +168,11 @@ test('a number typed and sent before the page is ready is kept and sent once it 
 test('Back and Forward move between steps', async ({ page }) => {
   await page.goto('/en/signin');
   await main(page).getByRole('button', { name: 'Continue with email' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Continue with email');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Use your email instead');
   await page.goBack();
   await expect(page).toHaveURL(/\/en\/signin$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(
-    'Sign in or create an account',
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sign in to bharaghor');
   await page.goForward();
   await expect(page).toHaveURL(/step=email/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Continue with email');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Use your email instead');
 });

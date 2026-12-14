@@ -110,7 +110,8 @@ export function DeckRail({ groups, locale, text, unavailable, sample }: Props) {
         }}
       >
         {group.places.map((place, slot) => (
-          <article className="card" key={slot} data-cursor={text.cursor}>
+          // The landing motion places the cards (inline transform) before this streamed row hydrates.
+          <article className="card" key={slot} data-cursor={text.cursor} suppressHydrationWarning>
             <ViewTransition name={`photo-${place.id}`} share="morph" default="none">
               <div className="ph">
                 <ListingPhoto
@@ -123,7 +124,7 @@ export function DeckRail({ groups, locale, text, unavailable, sample }: Props) {
               </div>
             </ViewTransition>
             <span className="fresh" data-recent={place.fresh}>
-              {place.fresh && <span className="dot" />}
+              <span className="dot" />
               {place.confirmed}
             </span>
             <div className="body">

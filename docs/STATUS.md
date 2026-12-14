@@ -173,17 +173,63 @@ Last updated: 14 Dec 2026. Update this file at the end of every working session.
 - Not run: Lighthouse, and a 1024 visual pass.
 - The landing owner step cards scroll sideways at 390 and 768 with no edge cue; this is not addressed yet.
 
+## Clean-up against "AI-generic", 14 December 2026
+
+Founder review: the site read as AI-made (italic accent words, highlight boxes, pills, the same drawing everywhere, pale small text, three pricing card styles). Audit and decisions: [design/AUDIT_2026-12-14.md](design/AUDIT_2026-12-14.md).
+
+**Decided:** keep the cinematic landing, remove the repeated tricks; motto "দালাল ছাড়া, ঝামেলা ছাড়া" / "No broker. No runaround."; General Sans self-hosted.
+
+**Done**
+- Type and grounds: General Sans served from `apps/web/src/fonts` (no font CDN); the page canvas is off-white (`#f6f7f9`) with white bands and white hairline cards on it; muted text is darker; `text-xs`/`text-sm` are larger.
+- No more serif-italic or highlight-box words in headings (`emph.tsx` and `marked.tsx` removed). The serif stays in the wordmark and the hero motto's second line.
+- Landing:
+  - hero is the motto, without the rotating word;
+  - one card style (edge-to-edge photo, hairline) and one freshness badge, with check chips always visible;
+  - pricing is one joined three-column block plus "Every plan includes";
+  - a new phone section shows the freshest real place in a CSS phone frame and says plainly there is no app to install;
+  - FAQ is a plain list with no topic filter;
+  - the final call to action is centred on a faint grid;
+  - the footer is slim, with no giant wordmark and no trust-icon row;
+  - no "01 / 04" counters;
+  - sections are closer together.
+- Content pages:
+  - sign-in shows a Dhaka photo instead of the drawing;
+  - the safety hero card is the check card alone, and its closing band uses the photo;
+  - About has "Who's behind bharaghor", written only from what the product does (no names, team size or story invented).
+- One white footer on every page.
+- Terms of use at `/terms` (bn and en): a short summary, then 13 plain-language sections with a contents list. It is marked as the pilot version and needs a lawyer's review before public launch. The sign-in page links to it, opening in a new tab so typed details are kept; the privacy notes stay a dialog.
+- Headings: no italic anywhere. A two-sentence heading sets its second sentence in a lighter tone of the same upright face (`features/landing/two-tone.tsx`). On phones each sentence takes its own line.
+- Hero caption: no box. A thin left rule, "Rampura, Dhaka" with the live Dhaka time, how many places are vacant and when the freshest was last confirmed (polled every minute while the tab is visible). "Use my location" is opt-in: the browser asks first, the position is matched to a rough Dhaka neighbourhood table (`features/landing/dhaka-places.ts`) in the browser and never sent to the server, and the caption shows "Near New Market" and the distance to the nearest pilot area. A visitor who has already allowed location sees it straight away. `Permissions-Policy` now allows `geolocation=(self)`.
+- Hero motto: weight 600, tighter tracking; the second line turns over every 3.2 s between three phrases ("No runaround." / "No hidden costs." / "No stale ads."), only while the hero is on screen and the tab is visible, never under reduced motion. Phones now get the motto rise-in too.
+- The landing page survives an API outage: the deck shows a short message linking to search, the hero widget and phone section leave out their live parts, and area counts are hidden instead of being shown as zero.
+- Phone pass 2 (phone-expert subagent): the phone hero is calm (a two-line caption with an icon-only locate button, the motto, chips and search; the body paragraph and "last confirmed" hide at ≤ 600 px), and pricing is stacked again on phones and at 768 (renter first on the sky blend, Owner Pro compact).
+- The landing's scroll chapters moved to `features/landing/landing-scroll.ts`, loaded after first paint with GSAP and Lenis; the area table and caption wording load only when someone uses their location.
+- Initial JS (gzip, HTML-linked scripts, excluding noModule polyfills): landing 170.5 KB, search 170.4 KB, about 160.5, sign-in 167.4, terms 155.0. Landing and search are 0.4–0.5 KB over the 170 KB budget; the overage is in the code every page shares, not in the landing's own code. To find and trim before launch.
+
+- Phone pass (phone-expert subagent):
+  - pricing stays three columns side by side on phones, as one blended block with subgrid-aligned rows;
+  - two-tone headings break per sentence;
+  - the footer is a 2×2 grid instead of a sideways scroll;
+  - deck photos are full-bleed;
+  - owner step digits are centred;
+  - the final CTA wraps cleanly in Bangla;
+  - Bangla hero line height is fixed at every width.
+- Checks: typecheck, lint and unit tests (54) pass. Playwright: 91 passed, 5 skipped; 4 desktop tests failed under the full parallel run on the dev server and passed when re-run on their own. Production build passes.
+
+- Sign-up is visible: `/signup` runs the same code flow with sign-up wording, the header shows "Sign in" and "Sign up" from 768 px (phones show "Sign in", whose page links to sign-up), and each page links to the other.
+- Copy: bn and en rewritten around the motto in a spoken voice. "Listing/lister" (লিস্টিং/লিস্টার) became "place/owner/ad" (জায়গা/মালিক/বিজ্ঞাপন) for renters. Staff tools keep their terms.
+
 ## Next steps, in order
 
 The detailed plan for every page not built yet, and for the shared buttons, forms, pagination, back-and-forth and retry rules, is [design/PAGES_PLAN.md](design/PAGES_PLAN.md). Phase A is approved and under way: pages 1 (sign in and sign up) and 2 (search results: pagination, save, alerts) are built; page 3 (listing detail) has return navigation, jump links and save. Sharing and reporting work; reviewers decide reports through the staff API or Django Admin.
 
 1. Lister accounts on the API: the signed-in lister's own places, list-flow drafts and photo uploads (the storage provider needs the founder's choice), then the owner and reviewer workspaces on real data with `expectedVersion` checks. Then the availability module (reconfirm reminders, one-tap SMS links).
 2. Production: pick hosting, then build the production image (gunicorn is already a dependency; serving static files needs whitenoise or a CDN, the founder's choice), a managed PostGIS with backups and a read replica, managed Redis, and deploy from CI. The reviewer workspace page still shows a preview; wire it to `/v1/staff/reports`.
-3. From the founder: an SMS gateway account, Google and Facebook apps, an email sender (SMTP or a provider) and a Cloudflare Turnstile key. Social sign-in, SMS in production and email codes are off until then.
+3. From the founder (step by step in [FOUNDER_SETUP.md](FOUNDER_SETUP.md)): an SMS gateway account, Google and Facebook apps, an email sender (SMTP or a provider) and a Cloudflare Turnstile key. Social sign-in, SMS in production and email codes are off until then.
 4. Run Lighthouse and check first paint and scrolling on a mid-range Android phone with live fonts, map tiles and video. Lighthouse is not installed locally.
 5. Before launch:
-   - self-host General Sans (it loads from the Fontshare CDN today) and the landing's Poly Haven textures (hotlinked today);
-   - Terms, Privacy and Cookie pages with text from counsel, linked from the footers;
+   - self-host the landing's Poly Haven textures (hotlinked today);
+   - a lawyer's review of the Terms page; Privacy and Cookie pages with text from counsel; link Terms and Privacy from both footers;
    - decide HSTS preload for the production domain (silenced in `config/settings/prod.py` until then).
 
 ## Open questions for the founder

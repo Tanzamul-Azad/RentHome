@@ -1,13 +1,13 @@
 'use client';
 
 import { Suspense, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import type { PreferencesInput, SessionUser, SignedIn } from '@renthome/contracts';
 import { fill } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { toast } from '@renthome/ui/toast';
-import { Marked } from '@/components/marked';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ApiError } from '@/lib/api';
 import { AuthAside } from './auth-aside';
@@ -25,14 +25,15 @@ export interface AuthFlowProps {
   locale: Locale;
   t: AuthText;
   types: Dictionary['search']['type'];
-  art: { street: string; toLet: string };
+  /** "join" opens on the sign-up wording at /signup; the steps after it are the same. */
+  mode?: 'signin' | 'join';
 }
 
 const providerName = (value: string | null) =>
   value === 'facebook' ? 'Facebook' : value === 'google' ? 'Google' : '';
 
 /** Every sign-in and sign-up step. The step, `next` and any provider error come from the address. */
-export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
+export function AuthFlow({ locale, t, types, mode = 'signin' }: AuthFlowProps) {
   const router = useRouter();
   const query = useSignInQuery();
   const ready = query !== null;
@@ -64,13 +65,14 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
   const signedIn = Boolean(user);
   useEffect(() => (ready ? preloadSteps(signedIn) : undefined), [ready, signedIn]);
 
-  const href = (to: Step) => {
+  const href = (to: Step, page: 'signin' | 'signup' = mode === 'join' ? 'signup' : 'signin') => {
     const query = new URLSearchParams();
     if (to !== 'start') query.set('step', to);
     if (next) query.set('next', next);
     const text = query.toString();
-    return `/${locale}/signin${text ? `?${text}` : ''}`;
+    return `/${locale}/${page}${text ? `?${text}` : ''}`;
   };
+  const other = mode === 'join' ? href('start', 'signin') : href('start', 'signup');
   const go = (to: Step, mode: 'push' | 'replace' = 'push') => moveTo(href(to), mode);
 
   const finish = (
@@ -128,7 +130,10 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
       : null;
 
   const copy = {
-    start: { title: t.start.title, body: t.start.body },
+    start:
+      mode === 'join'
+        ? { title: t.start.joinTitle, body: t.start.joinBody }
+        : { title: t.start.title, body: t.start.body },
     email: { title: t.email.title, body: null },
     code: { title: t.code.title, body: null },
     about: { title: t.about.title, body: t.about.body },
@@ -178,10 +183,7 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
             tabIndex={-1}
             className="title-reveal text-[2.125rem] leading-tight font-medium tracking-[-0.035em] text-balance outline-none sm:text-[2.4rem] md:text-[2.875rem]"
           >
-            <Marked
-              text={copy.title}
-              className="rotate-0 bg-transparent px-0 text-accent en-accent"
-            />
+            {copy.title}
           </h1>
           {copy.body && (
             <p key={copy.title} className="lead-reveal mt-3 text-muted">
@@ -248,11 +250,22 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
           </Suspense>
 
           {step === 'start' && (
-            <p className="mt-8 border-t border-line pt-6 text-sm text-muted">{t.start.privacy}</p>
+            <>
+              <p className="mt-6 text-[15px]">
+                {mode === 'join' ? t.start.haveAccount : t.start.newHere}{' '}
+                <Link
+                  href={other}
+                  className="inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4 hover:text-ink"
+                >
+                  {mode === 'join' ? t.start.signInLink : t.start.joinLink}
+                </Link>
+              </p>
+              <p className="mt-4 border-t border-line pt-6 text-sm text-muted">{t.start.privacy}</p>
+            </>
           )}
         </div>
       </section>
-      <AuthAside step={step} t={t.panel} art={art} />
+      <AuthAside step={step} t={t.panel} />
     </div>
   );
 }

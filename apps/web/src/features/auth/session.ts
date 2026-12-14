@@ -50,7 +50,11 @@ const subscribe = (listener: () => void) => {
 };
 
 export function useSession(): State {
-  const user = useSyncExternalStore(subscribe, () => state, () => undefined);
+  const user = useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => undefined,
+  );
   useEffect(() => {
     void load();
   }, []);

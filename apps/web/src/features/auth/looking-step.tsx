@@ -87,7 +87,12 @@ export function LookingStep({ t, types, locale, channels, onDone }: LookingStepP
         />
       </FieldSet>
 
-      <FieldSet legend={l.areas} hint={l.areasHint} optional={t.common.optional} errorPrefix={t.common.errorPrefix}>
+      <FieldSet
+        legend={l.areas}
+        hint={l.areasHint}
+        optional={t.common.optional}
+        errorPrefix={t.common.errorPrefix}
+      >
         <ChoiceChips
           name="areas"
           multiple
@@ -137,7 +142,13 @@ export function LookingStep({ t, types, locale, channels, onDone }: LookingStepP
         <Button type="submit" block className="sm:flex-1" loading={busy} loadingText={l.finishing}>
           {l.finish}
         </Button>
-        <Button variant="secondary" className="sm:w-auto" block onClick={() => onDone(null)} disabled={busy}>
+        <Button
+          variant="secondary"
+          className="sm:w-auto"
+          block
+          onClick={() => onDone(null)}
+          disabled={busy}
+        >
           {l.skip}
         </Button>
       </div>

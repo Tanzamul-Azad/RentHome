@@ -3,12 +3,13 @@
  * Components use these names only, never literal colours. Import after `@import "tailwindcss"`.
  */
 @theme static {
-  /* A white page, as on the landing (founder, 13 Dec 2026). Cards separate by hairline and tint, not by a beige ground. */
-  --color-canvas: #ffffff;
+  /* Layered grounds (founder, 14 Dec 2026): a cool off-white page, white bands and cards on it,
+     soft brand tints for the blocks that matter. Depth comes from these layers, not shadows. */
+  --color-canvas: #f6f7f9;
   --color-surface: #ffffff;
   --color-ink: #0f1f34;
-  --color-muted: #5e6a7c;
-  --color-line: #e6e9ef;
+  --color-muted: #4d596b;
+  --color-line: #e3e6ec;
   --color-line-strong: #c9cdd6;
   --color-navy: #1a3358;
   --color-accent: #6b1428;
@@ -44,7 +45,12 @@
   --color-map-road-major: #fbe3b8;
   --color-map-building: #e4dccd;
 
-  --font-sans: 'General Sans', var(--font-bangla), system-ui, sans-serif;
+  --font-sans: var(--font-latin), var(--font-bangla), system-ui, sans-serif;
+  /* Small text one step larger than Tailwind's defaults: meta lines stay readable on phones. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
   --font-serif: var(--font-accent), Georgia, serif;
 
   --radius-xs: 6px;
@@ -54,7 +60,7 @@
   --radius-xl: 28px;
 
   --shadow-float: 0 24px 60px -28px rgb(15 31 52 / 0.35);
-  --shadow-rest: 0 1px 0 rgb(15 31 52 / 0.04);
+  --shadow-rest: 0 1px 2px rgb(15 31 52 / 0.05);
 
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 

@@ -15,6 +15,7 @@ export interface HeaderNavText {
   safety: string;
   help: string;
   signin: string;
+  signup: string;
   account: Dictionary['nav']['account'];
 }
 
@@ -87,6 +88,7 @@ export function HeaderNavView({
         <AccountButton
           locale={locale}
           signInLabel={t.signin}
+          signUpLabel={t.signup}
           t={t.account}
           pathname={pathname}
           query={query}

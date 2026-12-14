@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAxeViolations } from './axe';
 
-test('demo terms and privacy open in place and respect motion preferences', async ({ page }) => {
+test('privacy notes open in place; the terms open as their own page', async ({ page }) => {
   await page.goto('/en/signin');
+  const terms = page.getByRole('link', { name: 'terms of use', exact: true });
+  await expect(terms).toHaveAttribute('href', '/en/terms');
+  await expect(terms).toHaveAttribute('target', '_blank');
   const dialog = page.getByRole('dialog');
-  for (const [name, mode] of [
-    ['Demo terms', 'no-preference'],
-    ['Privacy notes', 'reduce'],
-  ] as const) {
+  for (const mode of ['no-preference', 'reduce'] as const) {
     await page.emulateMedia({ reducedMotion: mode });
-    const button = page.getByRole('button', { name, exact: true });
+    const button = page.getByRole('button', { name: 'privacy notes', exact: true });
     await button.click();
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveCSS('animation-name', mode === 'reduce' ? 'none' : 'panel-in');
@@ -18,6 +18,29 @@ test('demo terms and privacy open in place and respect motion preferences', asyn
     await expect(button).toBeFocused();
     await expect(page).toHaveURL('/en/signin');
   }
+
+  await page.goto('/en/terms');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms of use');
+  await page
+    .getByRole('navigation', { name: 'On this page' })
+    .getByRole('link', { name: /Which law applies/ })
+    .click();
+  await expect(page).toHaveURL('/en/terms#law');
+  await expectNoAxeViolations(page);
+});
+
+test('sign-up has its own address and links back to sign-in', async ({ page }) => {
+  await page.goto('/en/signup');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make a free account');
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true }).last()).toHaveAttribute(
+    'href',
+    '/en/signin',
+  );
+  await expectNoAxeViolations(page);
+  await page.goto('/en/signin');
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Make a free account' }),
+  ).toHaveAttribute('href', '/en/signup');
 });
 
 test('gallery follows the viewer, sharing keeps the public path only', async ({ page }) => {
@@ -38,14 +61,14 @@ test('gallery follows the viewer, sharing keeps the public path only', async ({ 
   await expectNoAxeViolations(page);
   await page.keyboard.press('Escape');
   await expect(page.locator('main p[aria-live=polite]').first()).toContainText('Photo 2 of');
-  await page.getByRole('button', { name: 'Share listing' }).click();
+  await page.getByRole('button', { name: 'Share this place' }).click();
   await expect(modal.getByRole('textbox')).toHaveValue(
     new URL('/en/listing/s-101', page.url()).href,
   );
   await modal.getByRole('button', { name: 'Copy link' }).click();
   await expect(modal.getByRole('status')).toHaveText(/copied|Select the link/);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Share listing' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Share this place' })).toBeFocused();
 });
 
 test('report follows the listing, keeps its text offline and gives a reference', async ({
@@ -68,7 +91,7 @@ test('report follows the listing, keeps its text offline and gives a reference',
   await expectNoAxeViolations(page);
   await form.getByRole('button', { name: 'Send report' }).click();
   await expect(form.getByRole('status')).toContainText(/R-[0-9A-Z]{8}/);
-  await form.getByRole('link', { name: 'Back to listing' }).click();
+  await form.getByRole('link', { name: 'Back to the place' }).click();
   await expect(page).toHaveURL('/en/listing/s-101');
 });
 

@@ -6,8 +6,6 @@ import { formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format
 import { EvidenceChip } from '@renthome/ui/evidence-chip';
 import { FreshChip } from '@renthome/ui/fresh-chip';
 import { CtaBand } from '@/components/cta-band';
-import { DhakaStreet } from '@/components/dhaka-street';
-import { plain } from '@/components/marked';
 import { PageHero } from '@/components/page-hero';
 import { PageMain } from '@/components/page-main';
 import { getDictionary } from '@/i18n/dictionary';
@@ -42,10 +40,7 @@ export default async function SafetyPage() {
         lead={s.lead}
         art={
           <figure className="mx-auto mb-[-1px] w-full max-w-md rounded-t-lg bg-surface p-3 pb-6 shadow-float">
-            <div className="overflow-hidden rounded-md bg-tint-sky">
-              <DhakaStreet label={t.art.street} toLet={t.art.toLet} />
-            </div>
-            <figcaption className="px-2 pt-4">
+            <figcaption className="px-2 pt-2">
               <p className="text-[13px] text-muted">{s.demoTitle}</p>
               <p className="mt-1 text-lg">{s.demoPlace}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -128,10 +123,21 @@ export default async function SafetyPage() {
         ))}
       </div>
       <CtaBand
-        title={plain(s.ctaTitle)}
+        title={s.ctaTitle}
         href={`/${locale}/search`}
         label={s.cta}
-        art={<DhakaStreet tone="midnight" label={t.art.street} toLet={t.art.toLet} />}
+        art={
+          // eslint-disable-next-line @next/next/no-img-element -- decorative, already sized for this crop
+          <img
+            src="/landing/dhaka-sunset-1280.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width={1280}
+            height={720}
+            className="aspect-[16/10] w-full rounded-lg object-cover"
+          />
+        }
       />
     </PageMain>
   );

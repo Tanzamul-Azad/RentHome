@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, CalendarCheck } from 'lucide-react';
 import { fill, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
-import { Emph } from './emph';
+import { TwoTone } from './two-tone';
 
 export interface VoiceCard {
   id: string;
@@ -60,7 +60,7 @@ export function LandingVoices({ t, locale, voices, sample }: Props) {
             <div>
               <p className="voices-label">{t.label}</p>
               <h2 className="h2" id="voices-heading">
-                <Emph text={t.title} />
+                <TwoTone text={t.title} />
               </h2>
             </div>
             <p className="voices-lede">{t.lede}</p>

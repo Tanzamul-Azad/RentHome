@@ -8,6 +8,13 @@ export function formatNumber(value: number, locale: Locale): string {
   return new Intl.NumberFormat(numberLocale[locale], { maximumFractionDigits: 0 }).format(value);
 }
 
+/** "6.2" / "৬.২": one decimal under 10, whole numbers above. */
+export function formatKm(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(numberLocale[locale], {
+    maximumFractionDigits: value < 10 ? 1 : 0,
+  }).format(value);
+}
+
 /** A year without grouping: "2026" / "২০২৬". */
 export function formatYear(value: number, locale: Locale): string {
   return new Intl.NumberFormat(numberLocale[locale], { useGrouping: false }).format(value);
