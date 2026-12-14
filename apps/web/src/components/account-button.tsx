@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { Locale } from '@renthome/i18n/locales';
 import { useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
-import { AccountChip, pill } from './account-chip';
+import { pill } from './pill';
 
 const AccountMenu = lazy(() => import('./account-menu'));
 
@@ -57,7 +57,7 @@ export function AccountButton({
         <Link
           href={href(signUp)}
           aria-current={pathname === signUp ? 'page' : undefined}
-          className="hidden h-11 items-center rounded-full bg-navy px-4 text-sm font-medium whitespace-nowrap text-canvas hover:bg-ink md:inline-flex lg:px-5"
+          className={`${pill} bg-navy text-canvas hover:bg-ink max-md:hidden`}
         >
           {signUpLabel}
         </Link>
@@ -65,9 +65,21 @@ export function AccountButton({
     );
   }
 
-  // While the menu code arrives, the same button stands in so nothing moves.
+  // While the menu code arrives, a stand-in of the same size holds its place, so nothing moves and
+  // signed-out visitors never download the chip.
   return (
-    <Suspense fallback={<AccountChip user={user} t={t} aria-disabled="true" />}>
+    <Suspense
+      fallback={
+        <span
+          aria-hidden="true"
+          className={`${pill} gap-2 border border-line-strong bg-surface pl-1.5 lg:pl-1.5`}
+        >
+          <span className="size-8 shrink-0 rounded-full bg-subtle" />
+          <span className="max-w-28 truncate">{user.firstName ?? t.open}</span>
+          <span className="size-4" />
+        </span>
+      }
+    >
       <AccountMenu locale={locale} user={user} t={t} />
     </Suspense>
   );

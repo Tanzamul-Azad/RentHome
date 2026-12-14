@@ -3,9 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { ProfileAvatar } from './profile-avatar';
 import type { SessionUser } from '@renthome/contracts';
 import type { Dictionary } from '@/i18n/dictionary';
-
-export const pill =
-  'inline-flex h-11 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap lg:px-5';
+import { pill } from './pill';
 
 interface AccountChipProps extends ComponentProps<'button'> {
   user: SessionUser;

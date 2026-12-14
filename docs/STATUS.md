@@ -204,7 +204,7 @@ Founder review: the site read as AI-made (italic accent words, highlight boxes, 
 - The landing page survives an API outage: the deck shows a short message linking to search, the hero widget and phone section leave out their live parts, and area counts are hidden instead of being shown as zero.
 - Phone pass 2 (phone-expert subagent): the phone hero is calm (a two-line caption with an icon-only locate button, the motto, chips and search; the body paragraph and "last confirmed" hide at ≤ 600 px), and pricing is stacked again on phones and at 768 (renter first on the sky blend, Owner Pro compact).
 - The landing's scroll chapters moved to `features/landing/landing-scroll.ts`, loaded after first paint with GSAP and Lenis; the area table and caption wording load only when someone uses their location.
-- Initial JS (gzip, HTML-linked scripts, excluding noModule polyfills): landing 170.5 KB, search 170.4 KB, about 160.5, sign-in 167.4, terms 155.0. Landing and search are 0.4–0.5 KB over the 170 KB budget; the overage is in the code every page shares, not in the landing's own code. To find and trim before launch.
+- Initial JS (gzip, HTML-linked scripts, excluding noModule polyfills): landing 169.8 KB, search 169.8, sign-in 166.7, about 159.8, help 158.9, terms 154.3 (budget 170). The account chip now loads only for signed-in people. Landing and search have almost no room left.
 
 - Phone pass (phone-expert subagent):
   - pricing stays three columns side by side on phones, as one blended block with subgrid-aligned rows;
