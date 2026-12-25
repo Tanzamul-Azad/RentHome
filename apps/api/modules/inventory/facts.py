@@ -68,6 +68,7 @@ class PublicFacts:
     amenities: tuple[str, ...]
     # Whether the lister lets renters ask for their number. The number itself is never a fact.
     calls: bool
+    whatsapp: bool
     # Approved, available, confirmed at least once, with a photo, a commute and a lister.
     # Freshness is checked when searching, since it changes with time alone.
     listed: bool
@@ -122,6 +123,7 @@ def public_facts(public_id: str) -> PublicFacts | None:
             if option in chosen and option not in SUITS and option not in OPTION_RULES
         ),
         calls=listing.contact_reveal,
+        whatsapp=listing.contact_reveal and listing.contact_whatsapp,
         listed=(
             listing.review == Review.APPROVED
             and listing.availability == Availability.AVAILABLE

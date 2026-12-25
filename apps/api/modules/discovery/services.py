@@ -98,6 +98,7 @@ def refresh(public_id: str) -> None:
         "suits": list(facts.suits),
         "amenities": list(facts.amenities),
         "calls": facts.calls and lister.has_phone,
+        "whatsapp": facts.whatsapp and lister.has_phone,
         "lister": {
             "kind": facts.lister_kind,
             "firstName": {"bn": lister.first_name_bn, "en": lister.first_name_en},

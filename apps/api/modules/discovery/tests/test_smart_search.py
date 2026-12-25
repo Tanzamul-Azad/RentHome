@@ -52,6 +52,7 @@ def test_what_the_lister_said_about_the_place_is_public_and_their_number_is_not(
         floor=2,
         floors=5,
         contact_reveal=True,
+        contact_whatsapp=True,
         contact_hours="after 6 pm",
     )
     body = client.get(f"/v1/listings/{listing.public_id}").json()
@@ -60,12 +61,14 @@ def test_what_the_lister_said_about_the_place_is_public_and_their_number_is_not(
     assert body["rules"] == ["no_smoking"]
     assert body["bathroom"] is None
     assert body["calls"] is False  # they agreed, but there is no number to show
+    assert body["whatsapp"] is False
     assert "after 6 pm" not in str(body)
 
     Account.objects.filter(public_id=listing.lister).update(phone="01711111111")
     services.refresh(listing.public_id)
     body = client.get(f"/v1/listings/{listing.public_id}").json()
     assert body["calls"] is True
+    assert body["whatsapp"] is True
     assert "01711111111" not in str(body)
 
 

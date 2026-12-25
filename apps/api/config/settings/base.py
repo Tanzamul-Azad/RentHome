@@ -247,6 +247,9 @@ SPECTACULAR_SETTINGS = {
         "StoryStatusEnum": "modules.reputation.models.Status.values",
         "QuestionTopicEnum": "modules.trust.models.Topic.values",
         "AssistantTopicEnum": "modules.ai.reply.TOPICS",
+        "VisitAnswerEnum": ["agreed", "declined", "cancelled"],
+        "PlaceStateEnum": ["live", "off", "waiting", "sent_back", "draft"],
+        "VisitStateEnum": "modules.messaging.models.VisitState.values",
         "SitePageEnum": "modules.ai.reply.PAGES",
     },
 }

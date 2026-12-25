@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any
 
 from django.utils import timezone
@@ -12,6 +13,7 @@ from common.idempotency import idempotent, require_key
 from modules.identity import services as identity
 
 from . import services
+from .models import VisitState
 from .serializers import (
     BlockSerializer,
     InboxSerializer,
@@ -19,6 +21,8 @@ from .serializers import (
     TextSerializer,
     ThreadSerializer,
     UnreadSerializer,
+    VisitAnswerSerializer,
+    VisitTimeSerializer,
 )
 
 
@@ -33,6 +37,13 @@ def _text(request: Request) -> str:
     data.is_valid(raise_exception=True)
     text: str = data.validated_data["text"]
     return text
+
+
+def _visit_time(request: Request) -> datetime:
+    data = VisitTimeSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    at: datetime = data.validated_data["at"]
+    return at
 
 
 class InboxView(APIView):
@@ -73,6 +84,17 @@ class ListingMessageView(WriteView):
         return Response(thread, status=201)
 
 
+class ListingVisitView(WriteView):
+    """Ask the person who listed a place for a time to see it."""
+
+    @extend_schema(request=VisitTimeSerializer, responses={201: ThreadSerializer})
+    @idempotent
+    def post(self, request: Request, public_id: str) -> Response:
+        at = _visit_time(request)
+        thread = services.ask_visit(_account(request), public_id, at, timezone.now())
+        return Response(thread, status=201)
+
+
 class ListingNumberView(WriteView):
     """Ask for the lister's number. Only when they agreed to share it; every reveal is recorded
     and there is a daily limit."""
@@ -101,6 +123,35 @@ class ReplyView(WriteView):
     def post(self, request: Request, public_id: str) -> Response:
         thread = services.reply(_account(request), public_id, _text(request), timezone.now())
         return Response(thread, status=201)
+
+
+class VisitView(WriteView):
+    """Suggest a time to visit, first or instead of the last one."""
+
+    @extend_schema(request=VisitTimeSerializer, responses={201: ThreadSerializer})
+    @idempotent
+    def post(self, request: Request, public_id: str) -> Response:
+        at = _visit_time(request)
+        thread = services.suggest_visit(_account(request), public_id, at, timezone.now())
+        return Response(thread, status=201)
+
+
+class VisitAnswerView(WriteView):
+    """Agree to a visit, decline it or cancel it."""
+
+    @extend_schema(
+        request=VisitAnswerSerializer,
+        responses=ThreadSerializer,
+        operation_id="v1_me_messages_visits_answer",
+    )
+    @idempotent
+    def post(self, request: Request, public_id: str, message: int) -> Response:
+        data = VisitAnswerSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        state = VisitState(data.validated_data["state"])
+        return Response(
+            services.answer_visit(_account(request), public_id, message, state, timezone.now())
+        )
 
 
 class ReadView(WriteView):
