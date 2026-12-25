@@ -5,6 +5,7 @@ real places until these accounts exist. Steps are in the order to start them, be
 days to approve.
 
 **How to hand over a secret (API key, password, token):**
+
 - Never paste it into chat, an issue, a commit or a screenshot.
 - Locally, open `apps/api/.env` (copy `apps/api/.env.example` if it does not exist), add the line
   named in the step, save, and tell Claude "added X". `.env` is ignored by git.
@@ -61,6 +62,7 @@ the web client for `localhost:3000`, and i.m.tanjamul@gmail.com as a test user. 
 
 **Before launch**, once the domain and the Privacy page are live, at console.cloud.google.com with
 the project "bharaghor" chosen → Google Auth Platform:
+
 1. **Branding:** add the home page, the Privacy page, the Terms page and the domain.
 2. **Clients → bharaghor web:** add `https://<domain>` and the redirect URI
    `https://<domain>/api/v1/auth/social/google/callback`.
@@ -81,6 +83,7 @@ questions and words the answers. Google's Gemini is asked first because it is fr
 limit; OpenAI is asked when Gemini cannot answer; our own rules answer when neither can.
 
 **Gemini (free):**
+
 1. Go to https://aistudio.google.com/apikey → Create API key → choose the project "bharaghor". Do not
    turn on billing: without it the key cannot cost anything.
 2. In a terminal in this folder run `node infra/local/assistant-key.mjs` and paste the key. It stays
