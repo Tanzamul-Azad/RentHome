@@ -7,14 +7,15 @@ import { cn } from '@renthome/ui/cn';
 import type { PlaceState } from './place-state';
 import { Cover, type Unit } from './shared';
 import { VacancyDays } from './vacancy-days';
+import { lastLine } from '@/features/messages/visit-words';
 import type { WorkspaceProps } from './workspace-page';
 
 // One meaning per colour (docs/design/pages/workspaces.md): green is showing to renters, maroon
 // needs the owner now, navy is in progress, grey is set aside.
 const chip: Record<PlaceState, string> = {
   live: 'bg-tint-mint text-fresh-ink',
-  hidden: 'bg-accent-soft text-accent',
-  sentBack: 'bg-accent-soft text-accent',
+  hidden: 'bg-sun-soft text-accent',
+  sentBack: 'bg-sun-soft text-accent',
   draft: 'bg-surface text-ink',
   review: 'bg-surface text-navy',
   rented: 'bg-surface text-muted',
@@ -132,13 +133,15 @@ export function PlaceCard({
         {question?.with && question.last && (
           <Link
             href={`/${locale}/messages/${question.id}`}
-            className="group/ask flex items-center justify-between gap-4 rounded-md bg-accent-soft px-4 py-3 text-ink"
+            className="group/ask flex items-center justify-between gap-4 rounded-md bg-sun-soft px-4 py-3 text-ink"
           >
             <span className="min-w-0">
               <span className="block text-sm text-accent">
                 {fill(t.asked, { name: question.with.firstName[locale] })}
               </span>
-              <span className="line-clamp-2 text-[15px]">{question.last.text}</span>
+              <span className="line-clamp-2 text-[15px]">
+                {lastLine(question.last, t.lastMessage, locale)}
+              </span>
             </span>
             <span className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-navy underline-offset-4 group-hover/ask:underline">
               {t.reply}

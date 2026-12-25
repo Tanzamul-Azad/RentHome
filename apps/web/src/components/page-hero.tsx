@@ -3,12 +3,10 @@ import { cn } from '@renthome/ui/cn';
 
 const grounds = {
   midnight: 'bg-midnight text-on-midnight',
-  sky: 'bg-tint-sky text-ink',
-  mist: 'bg-tint-mist text-ink',
-  mint: 'bg-tint-mint text-ink',
+  navy: 'bg-navy text-on-midnight',
 } as const;
 
-export type Ground = keyof typeof grounds;
+type Ground = keyof typeof grounds;
 
 interface PageHeroProps {
   title: string;
@@ -19,21 +17,16 @@ interface PageHeroProps {
   children?: ReactNode;
 }
 
-/** The opening panel of a content page: a tinted or midnight ground, the title, and art. */
+/** The opening panel of a content page: a navy or midnight ground, the title, and art. */
 export function PageHero({ title, lead, ground, art, children }: PageHeroProps) {
   return (
     <section className={cn('relative mt-4 overflow-hidden rounded-xl md:mt-6', grounds[ground])}>
       <div className="relative grid items-end gap-8 px-5 pt-9 sm:px-6 md:gap-10 md:px-12 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 lg:px-16">
         <div className="pb-2 md:pb-12 lg:pb-16">
-          <h1 className="title-reveal text-balance text-[2.15rem] leading-[1.1] tracking-[-0.03em] sm:text-[2.4rem] sm:leading-[1.08] md:text-[3.6rem]">
+          <h1 className="title-reveal text-balance text-[2.15rem] leading-[1.1] tracking-[-0.045em] sm:text-[2.4rem] sm:leading-[1.08] md:text-[4.25rem]">
             {title}
           </h1>
-          <p
-            className={cn(
-              'lead-reveal mt-4 max-w-[56ch] text-[17px] sm:text-lg md:mt-5 md:text-xl',
-              ground === 'midnight' ? 'text-on-midnight-muted' : 'text-muted',
-            )}
-          >
+          <p className="lead-reveal mt-4 max-w-[56ch] text-[17px] text-on-midnight-muted sm:text-lg md:mt-5 md:text-xl">
             {lead}
           </p>
           {children && (

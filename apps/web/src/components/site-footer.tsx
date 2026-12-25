@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Locale } from '@renthome/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
+import { FooterLegal } from './footer-legal';
 import { FindLink } from './find-link';
 import { LanguageLink } from './language-link';
 import styles from './site-footer.module.css';
@@ -34,6 +35,7 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
       links: [
         { href: `/${locale}/list`, label: t.nav.list },
         { href: `/${locale}/host`, label: t.nav.account.host },
+        { href: `/${locale}#pricing`, label: t.nav.pricing },
         { href: `/${locale}/help#report`, label: t.footer.report },
       ],
     },
@@ -50,7 +52,7 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
 
   return (
     <footer className={`mt-16 border-t border-line bg-surface text-ink md:mt-24 ${styles.footer}`}>
-      <div className="mx-auto grid w-[min(1440px,100%-32px)] grid-cols-2 gap-x-6 gap-y-8 py-10 sm:grid-cols-3 md:w-[min(1440px,100%-48px)] md:gap-10 md:py-14 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+      <div className="page-width mx-auto grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:grid-cols-3 md:gap-10 md:py-14 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
         <div className="col-span-full max-w-sm lg:col-span-1">
           <Link
             href={`/${locale}`}
@@ -59,7 +61,6 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
             bhara<i className="font-serif text-[1.2em] font-normal text-accent">ghor</i>
           </Link>
           <p className="mt-2 text-[15px] text-muted">{t.footer.tagline}</p>
-          <p className="mt-3 text-[13px] text-muted">{t.footer.pilot}</p>
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
@@ -82,8 +83,13 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
         ))}
       </div>
       {/* On wide screens the right end is left free for the assistant's button. */}
-      <div className="mx-auto flex w-[min(1440px,100%-32px)] items-center justify-between border-t border-line py-4 text-[13px] text-muted md:w-[min(1440px,100%-48px)] lg:pr-48">
-        <span>© 2026 bharaghor</span>
+      <div className="page-width mx-auto flex items-center justify-between gap-6 border-t border-line py-4 text-[13px] text-muted lg:pr-48">
+        <p className="flex flex-wrap gap-x-6 gap-y-1">
+          <FooterLegal
+            t={t}
+            linkClass="relative underline underline-offset-4 hover:text-ink max-lg:after:absolute max-lg:after:-inset-x-2 max-lg:after:-inset-y-3.5"
+          />
+        </p>
         <LanguageLink {...languageProps} />
       </div>
     </footer>

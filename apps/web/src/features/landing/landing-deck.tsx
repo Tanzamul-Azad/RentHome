@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { fill, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
-import { isSample } from '../search/data';
 import { DeckRail } from './deck-rail';
 import { freshPlaces } from '../listing/example-place';
 import { toPlace } from './landing-places';
@@ -62,7 +61,6 @@ export async function LandingDeck({ locale, t }: { locale: Locale; t: LandingDic
       locale={locale}
       text={deck}
       unavailable={t.listing.photoUnavailable}
-      sample={all.some((item) => isSample(item.id)) ? t.search.sample : ''}
     />
   );
 }

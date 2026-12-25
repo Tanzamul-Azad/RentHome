@@ -258,9 +258,21 @@ export function runLandingScroll(context: ScrollContext): void {
         scrollTrigger: { trigger: '#how', start: 'top 90%', end: 'top 5%', scrub: 0.34 },
       });
       flag('how-story');
+      const stage = byId('how');
+      const areas = byId('areas');
       const how = gsap.timeline({
         defaults: { ease: 'power2.inOut' },
-        scrollTrigger: { trigger: '#how', start: 'top top', end: 'bottom bottom', scrub: 0.45 },
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top top',
+          // The story is over when the map starts to rise over the street
+          end: () => {
+            const covered = areas ? -parseFloat(getComputedStyle(areas).marginTop) : 0;
+            return `+=${(stage?.offsetHeight ?? 0) - innerHeight - covered}`;
+          },
+          scrub: 0.45,
+          invalidateOnRefresh: true,
+        },
       });
       const bars = page.querySelectorAll('.how-progress b');
       // Pressing a lit window carries on to the chapter that opens that flat.

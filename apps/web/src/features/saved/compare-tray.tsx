@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, X } from 'lucide-react';
 import { fill } from '@renthome/i18n/format';
 import { buttonStyles } from '@renthome/ui/button';
+import { cn } from '@renthome/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ListingPhoto } from '../listing/listing-photo';
 import type { SavedPlace } from './saved-content';
@@ -46,7 +47,7 @@ export function CompareTray({ places, text, unavailable, href, onRemove }: Compa
       ))}
       {places.length === 2 ? (
         <Link
-          className={buttonStyles({ variant: 'on-dark' })}
+          className={cn(buttonStyles({ variant: 'on-dark' }), 'max-sm:w-full')}
           href={href}
           transitionTypes={['nav-forward']}
         >

@@ -43,6 +43,11 @@ export function formatShortDate(date: Date, locale: Locale): string {
   }).format(date);
 }
 
+/** The day of the week in Dhaka: "Sat" / "শনি". */
+export function formatWeekday(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(numberLocale[locale], { weekday: 'short', timeZone }).format(date);
+}
+
 /** The everyday Bangla word where ICU gives a formal one ("রাত্রি" reads as literary). */
 const bnDayPeriod: Record<string, string> = { রাত্রি: 'রাত' };
 

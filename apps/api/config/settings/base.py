@@ -17,7 +17,7 @@ DEBUG = False
 ALLOWED_HOSTS: list[str] = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    "config.admin.StaffAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -152,6 +152,8 @@ AUTH_PASSWORD_FAILURES = 10
 AUTH_PASSWORD_WINDOW = 15 * 60
 # Browser tests only: every code is this value. Refused by a system check unless DEBUG is on.
 AUTH_TEST_CODE = ""
+# Staff also give a code from an authenticator app before the console opens (ADR 0020).
+STAFF_SECOND_STEP = env.bool("STAFF_SECOND_STEP", default=True)
 
 # "console" logs messages (development); "disabled" refuses SMS until a gateway is chosen.
 SMS_BACKEND = env("SMS_BACKEND", default="disabled")
@@ -171,8 +173,11 @@ GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
 GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
 
 # The assistant's language model (ADR 0018). Without a key the assistant answers from rules alone.
+# Google's free tier is asked first, then OpenAI, which is paid.
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.5-flash-lite")
+OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
+OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-6-luna")
 # Calls to the model in a day, over everyone; a question takes two or three.
 ASSISTANT_CALLS_PER_DAY = env.int("ASSISTANT_CALLS_PER_DAY", default=900)
 
@@ -244,6 +249,9 @@ SPECTACULAR_SETTINGS = {
         "StoryStatusEnum": "modules.reputation.models.Status.values",
         "QuestionTopicEnum": "modules.trust.models.Topic.values",
         "AssistantTopicEnum": "modules.ai.reply.TOPICS",
+        "VisitAnswerEnum": ["agreed", "declined", "cancelled"],
+        "PlaceStateEnum": ["live", "off", "waiting", "sent_back", "draft"],
+        "VisitStateEnum": "modules.messaging.models.VisitState.values",
         "SitePageEnum": "modules.ai.reply.PAGES",
     },
 }

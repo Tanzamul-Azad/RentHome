@@ -28,7 +28,9 @@ export function PlacesSection(props: SectionProps) {
   const number = (n: number) => formatNumber(n, locale);
   const ago = (at: string) => formatAgo(new Date(at), new Date(now), locale);
   const [query, setQuery] = useState('');
-  const words = query.trim();
+  // A link can name a place that waits behind the ones on the screen: it is looked up by its code.
+  const named = path[1] ?? '';
+  const words = query.trim() || (queue.data?.places.some(({ id }) => id === named) ? '' : named);
   const settled = useSettled(words);
   const behind = queue.data ? waiting - queue.data.places.length : 0;
   const found = useFetched(
@@ -114,7 +116,7 @@ export function PlacesSection(props: SectionProps) {
                 <Cases
                   at={['places', 'waiting']}
                   cases={places.map(asCase)}
-                  more={words ? 0 : behind}
+                  more={query.trim() ? 0 : behind}
                   looking={behind > 0 && !found.failed && found.data?.words !== words}
                   onQuery={setQuery}
                   data={data}

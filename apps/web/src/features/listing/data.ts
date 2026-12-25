@@ -8,15 +8,21 @@ export function findListing(id: string): Promise<ListingDetail | null> {
   return serverFind(`/v1/listings/${encodeURIComponent(id)}`, ListingDetail);
 }
 
+async function keptListing(id: string): Promise<ListingDetail | null> {
+  'use cache';
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+  return findListing(id);
+}
+
 /**
  * The same, for the page shell and metadata: refreshed every minute, and never shown when it is more
  * than five minutes old, so nobody reads a price or a rule the owner has since changed. Anything
  * that depends on the time (freshness, availability, checks) comes from `findListing` per request.
+ * "Not here" is never taken from the cache: the place may have been approved a second ago, and an
+ * alert is sending people to it.
  */
 export async function findListingShell(id: string): Promise<ListingDetail | null> {
-  'use cache';
-  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
-  return findListing(id);
+  return (await keptListing(id)) ?? findListing(id);
 }
 
 /** Other vacant places in the same area, freshest first. */

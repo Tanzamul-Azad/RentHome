@@ -2,13 +2,14 @@
 
 import { useCallback, useState } from 'react';
 import { areas, storyStatuses, type StaffStory, type StoryStatus } from '@renthome/contracts';
+import { Quote } from 'lucide-react';
 import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
 import { primary, secondary, Segmented, WorkspaceHead } from '@/features/workspace/shared';
 import { ApiError } from '@/lib/api';
 import { decideStory, fetchStories } from './desk-api';
 import type { DeskProps, SectionProps } from './desk-props';
-import { Loaded } from './loaded';
+import { Loaded, Nothing } from './loaded';
 import { go } from './route';
 import { useFetched } from './use-fetched';
 
@@ -66,7 +67,7 @@ export function StoriesSection({ data, path, overview, say }: SectionProps) {
         {({ stories }) => {
           const shown = stories.filter(({ status }) => status === view);
           return shown.length === 0 ? (
-            <p className="text-lg text-muted">{words.empty}</p>
+            <Nothing icon={Quote}>{words.empty}</Nothing>
           ) : (
             <ul className="grid gap-4 xl:grid-cols-2">
               {shown.map((story) => (

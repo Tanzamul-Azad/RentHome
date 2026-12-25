@@ -47,8 +47,8 @@ describe('the filter to drop', () => {
 describe('pages of results', () => {
   it('opens whole pages, at least one, never past the end', () => {
     expect(openCount(query(), 57)).toBe(PAGE_SIZE);
-    expect(openCount(query({ shown: 40 }), 57)).toBe(40);
-    expect(openCount(query({ shown: 35 }), 57)).toBe(40);
+    expect(openCount(query({ shown: 48 }), 57)).toBe(48);
+    expect(openCount(query({ shown: 35 }), 57)).toBe(48);
     expect(openCount(query({ shown: 80 }), 57)).toBe(57);
     expect(openCount(query(), 7)).toBe(7);
   });

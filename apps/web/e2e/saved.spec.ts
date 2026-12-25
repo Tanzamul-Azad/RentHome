@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { sampleListingIds } from '@renthome/contracts/fixtures';
+import seed from '../../api/seed/sample-listings.json';
 import { signedIn } from './accounts';
 import { expectNoAxeViolations } from './axe';
 
@@ -50,14 +50,17 @@ test('compare two saved places, keep lower bounds, sorting and selections across
 });
 
 test('opening more saved places focuses the next card and survives refresh', async ({ page }) => {
-  await withSaved(page, sampleListingIds.slice(0, 22));
+  await withSaved(
+    page,
+    seed.listings.slice(0, 26).map((listing) => listing.id),
+  );
   await page.goto('/en/me/saved');
   const main = page.getByRole('main');
-  await expect(main.locator('h2')).toHaveCount(20);
+  await expect(main.locator('h2')).toHaveCount(24);
   await main.getByRole('link', { name: 'Show 2 more' }).click();
-  await expect(main.locator('h2 a').nth(20)).toBeFocused();
+  await expect(main.locator('h2 a').nth(24)).toBeFocused();
   await page.reload();
-  await expect(main.locator('h2')).toHaveCount(22);
+  await expect(main.locator('h2')).toHaveCount(26);
 });
 
 test('a stale comparison cannot show an unsaved place, removal offers undo', async ({ page }) => {

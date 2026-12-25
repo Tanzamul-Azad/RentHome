@@ -4,6 +4,8 @@
  *   pnpm api:setup     download, create the database, load the sample people and places (once)
  *   pnpm api           run it on http://localhost:8000; Ctrl+C stops it and the database
  *   pnpm api:jobs      the same, with the background worker (needs Redis, or Memurai on Windows)
+ *   pnpm api:test      the same as `pnpm api`, on a new database with only the sample data, for the
+ *                      browser tests: what they sign up, list and report never reaches yours
  *   pnpm api:stop      stop the database if a window was closed without Ctrl+C
  *   pnpm api:check     what CI runs: format, lint, types, migrations, schema, tests
  *   pnpm api:manage …  any manage.py command, for example `pnpm api:manage make_admin <email>`
@@ -40,6 +42,7 @@ const tool = (name) => join(pg, 'bin', `${name}.exe`);
 // Not 5432, so this and the Docker stack can both be installed.
 const PORT = 5433;
 const REDIS = 'redis://127.0.0.1:6379/5';
+const REDIS_TESTS = 'redis://127.0.0.1:6379/6';
 const login = 'renthome:renthome@127.0.0.1';
 
 const downloads = [
@@ -207,12 +210,32 @@ async function setup() {
   console.log('Ready. Start it with: pnpm api');
 }
 
-async function start({ jobs }) {
+/** The browser tests' own world: made anew each time, beside the one people work in. */
+function testWorld() {
+  const name = 'renthome_e2e';
+  const at = ['-h', '127.0.0.1', '-p', String(PORT), '-U', 'renthome'];
+  const media = join(home, 'media-e2e');
+  startDatabase();
+  run(tool('dropdb'), [...at, '--if-exists', '--force', name]);
+  run(tool('createdb'), [...at, name]);
+  rmSync(media, { recursive: true, force: true });
+  const world = {
+    DATABASE_URL: `postgis://${login}:${PORT}/${name}`,
+    MEDIA_ROOT: media,
+  };
+  for (const step of ['migrate', 'seed_sample', 'rebuild_search']) manage([step], world);
+  return world;
+}
+
+async function start({ jobs = false, tests = false }) {
   const redis = await redisAnswers();
   if (jobs && !redis) throw new Error('The worker needs Redis (or Memurai) on port 6379.');
   startDatabase();
   // Without a worker, background jobs (sign-in codes, alerts) run inside the request.
-  const extra = redis ? { REDIS_URL: REDIS, CELERY_EAGER: jobs ? '' : '1' } : {};
+  const extra = {
+    ...(redis ? { REDIS_URL: tests ? REDIS_TESTS : REDIS, CELERY_EAGER: jobs ? '' : '1' } : {}),
+    ...(tests ? testWorld() : {}),
+  };
   manage(['migrate', '--noinput'], extra);
   const children = [['manage.py', 'runserver', '127.0.0.1:8000']];
   if (jobs) {
@@ -254,8 +277,9 @@ function check() {
 
 const commands = {
   setup,
-  start: () => start({ jobs: false }),
+  start: () => start({}),
   jobs: () => start({ jobs: true }),
+  test: () => start({ tests: true }),
   stop: stopDatabase,
   check,
   manage() {

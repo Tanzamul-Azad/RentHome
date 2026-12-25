@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { checkKinds, type ListingCard as Card } from '@renthome/contracts';
 import { fill, formatAgo, formatDay, formatNumber, formatShortDate } from '@renthome/i18n/format';
@@ -5,6 +6,7 @@ import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import { FreshChip } from '@renthome/ui/fresh-chip';
 import { Skeleton } from '@renthome/ui/skeleton';
+import { HomeIcon } from '@/components/home-icons';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ListingCard } from '../search/listing-card';
 import { findListing, freshestListings, nearbyListings } from './data';
@@ -29,7 +31,8 @@ async function live(id: string) {
 /** Freshness and when someone can move in: the first thing under the photos. */
 export async function ListingStatus({ id, locale, t }: LiveProps) {
   const { now, listing } = await live(id);
-  if (!listing) return null;
+  // Rented or taken down since the page around this was kept: say so, instead of a price alone.
+  if (!listing) notFound();
   const d = t.detail;
   const confirmedAt = new Date(listing.confirmedAt);
   const ago = formatAgo(confirmedAt, now, locale);
@@ -63,21 +66,27 @@ export async function ListingChecks({ id, locale, t }: LiveProps) {
   const { listing } = await live(id);
   if (!listing) return null;
   return (
-    <ul className="grid gap-px overflow-hidden rounded-md bg-line sm:grid-cols-2 xl:grid-cols-4">
+    <ul className="grid gap-3 sm:grid-cols-2">
       {checkKinds.map((kind) => {
         const done = listing.checks.find((check) => check.kind === kind);
         return (
-          <li key={kind} className="bg-surface p-4 md:p-5">
-            <p
-              className={cn(
-                'tracking-[-0.03em]',
-                done ? 'text-2xl leading-tight text-fresh-ink' : 'text-base text-muted',
-              )}
-            >
-              {done ? formatShortDate(new Date(done.at), locale) : t.detail.checks.notYet}
-            </p>
-            <h3 className="mt-1.5 text-[15px] font-medium text-ink">{t.safetyPage.names[kind]}</h3>
-            {done && <p className="mt-1 text-sm text-muted">{t.detail.checks[kind]}</p>}
+          <li
+            key={kind}
+            className={cn(
+              'flex gap-3 rounded-md p-3.5',
+              done ? 'bg-tint-mint' : 'border border-dashed border-line-strong',
+            )}
+          >
+            <HomeIcon name={kind} className={cn('size-7', done ? 'text-navy' : 'text-muted')} />
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap justify-between gap-x-3 text-[15px] font-medium text-ink">
+                {t.safetyPage.names[kind]}
+                <span className={cn('font-normal', done ? 'text-fresh-ink' : 'text-muted')}>
+                  {done ? formatShortDate(new Date(done.at), locale) : t.detail.checks.notYet}
+                </span>
+              </p>
+              {done && <p className="mt-0.5 text-sm text-ink/75">{t.detail.checks[kind]}</p>}
+            </div>
           </li>
         );
       })}

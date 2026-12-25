@@ -2,10 +2,9 @@ import { blocks, costOf, type ListingDetail } from '@renthome/contracts';
 import { fill, formatDay, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { Wordmark } from '@/components/wordmark';
-import { isSample } from '@/features/search/data';
 import { dictionaryFor, type Dictionary } from '@/i18n/dictionary';
 import { qrMatrix, qrPath } from '@/lib/qr';
-import { siteUrl } from '@/lib/site-url';
+import { siteUrl } from '@/lib/site';
 import './board.css';
 
 const day = (date: Date) =>
@@ -82,10 +81,7 @@ export async function Board({ listing, now }: { listing: ListingDetail; now: Dat
             <Wordmark />
           </p>
         </div>
-        <p className="board-note">
-          {fill(bn.board.printed, { date: formatDay(today, 'bn') })}
-          {isSample(listing.id) && ` ${bn.detail.sample}`}
-        </p>
+        <p className="board-note">{fill(bn.board.printed, { date: formatDay(today, 'bn') })}</p>
       </footer>
     </article>
   );

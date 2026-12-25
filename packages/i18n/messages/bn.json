@@ -17,7 +17,6 @@
     "headingOne": "১টি বাসা এখন খালি",
     "withinDays": "গত {n} দিনের মধ্যে মালিকেরা কনফার্ম করেছেন, সব এখনো খালি।",
     "withinDay": "গত ২৪ ঘণ্টার মধ্যে মালিকেরা কনফার্ম করেছেন, সব এখনো খালি।",
-    "sample": "এগুলো নমুনা। ছবিগুলো আসল বাসার নয়।",
     "resultsLabel": "সার্চের ফলাফল",
     "filtersLabel": "ফিল্টার",
     "filtersActive": "{n}টি চালু",
@@ -201,13 +200,7 @@
     "perMonth": "মাসে, সব মিলিয়ে",
     "perMonthOnly": "মাসে",
     "from": "{amount} থেকে",
-    "rent": "ভাড়া {amount}",
-    "service": "সার্ভিস {amount}",
-    "noService": "সার্ভিস চার্জ নেই",
-    "utilities": "বিল প্রায় {amount}",
     "photoUnavailable": "ছবিটা খুলছে না",
-    "serviceUnknown": "সার্ভিস চার্জ জানা নেই",
-    "utilitiesUnknown": "বিল কত, জানা নেই",
     "moveIn": "উঠতে লাগবে: {amount}",
     "moveInAdvance": "{n} মাসের অগ্রিম",
     "moveInUnknown": "উঠতে লাগবে: অগ্রিম কত, মালিক এখনো জানাননি",
@@ -245,6 +238,8 @@
       "uttara": "উত্তরা হাউজ বিল্ডিং"
     },
     "moveInAdvanceOne": "১ মাসের অগ্রিম",
-    "photoCount": "{n}টি ছবি"
+    "perMonthPartial": "মাসে + অজানা বিল",
+    "message": "মালিককে মেসেজ করুন: {place}",
+    "messageShort": "মালিককে মেসেজ করুন"
   }
 }

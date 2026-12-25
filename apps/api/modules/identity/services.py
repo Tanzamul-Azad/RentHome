@@ -27,7 +27,7 @@ from modules.notifications import templates
 
 from . import google, security
 from .google import GooglePerson
-from .models import Account, CodeChallenge, EventKind, Preferences, SocialLogin
+from .models import Account, CodeChallenge, EventKind, Preferences, SecondStep, SocialLogin
 from .roles import sections_of
 from .security import NO_CLIENT, Client
 from .staff import full_names as full_names
@@ -187,13 +187,11 @@ def password_user(email: str, password: str, now: datetime, client: Client = NO_
         User(password=_DUMMY_HASH).check_password(password)
         raise ApiProblem(400, "INVALID_CREDENTIALS")
     account = account_of(user).public_id
-    lock = security.password_lock(account, now)
+    lock = security.failure_lock(account, "password", now)
     if lock is not None:
         raise ApiProblem(429, "TOO_MANY_ATTEMPTS", retryAfter=_seconds(lock))
     if not user.check_password(password):
-        security.record(EventKind.SIGN_IN_FAILED, account, now, client, method="password")
-        if security.password_lock(account, now) is not None:
-            security.record(EventKind.LOCKED, account, now, client, method="password")
+        security.record_failure(account, "password", now, client)
         raise ApiProblem(400, "INVALID_CREDENTIALS")
     _signed_in(user, "password", now, client)
     return user
@@ -254,6 +252,7 @@ def delete_account(user: User, now: datetime, client: Client) -> None:
     account = account_of(user)
     Preferences.objects.filter(account=account).delete()
     SocialLogin.objects.filter(account=account).delete()
+    SecondStep.objects.filter(account=account).delete()
     account.phone = None
     account.first_name = account.first_name_bn = account.last_name = ""
     account.institution = account.avatar_path = ""
@@ -511,7 +510,7 @@ class SamplePerson:
 
 
 def ensure_sample_account(person: SamplePerson, now: datetime) -> str:
-    """Create or update a synthetic account for sample data. Development only (seed_sample)."""
+    """Create or update a synthetic account for sample data (seed_sample)."""
     account = Account.objects.select_related("user").filter(public_id=person.public_id).first()
     if account is None:
         user = User.objects.create_user(username=person.public_id, email=person.email)

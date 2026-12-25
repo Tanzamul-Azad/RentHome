@@ -8,7 +8,7 @@ const tones: Record<NoticeTone, { box: string; Icon: typeof Info }> = {
   info: { box: 'bg-tint-sky text-navy', Icon: Info },
   success: { box: 'bg-fresh-bg text-fresh-ink', Icon: CircleCheck },
   warning: { box: 'bg-warn-bg text-warn-ink', Icon: TriangleAlert },
-  danger: { box: 'bg-accent-soft text-accent', Icon: CircleAlert },
+  danger: { box: 'bg-sun-soft text-accent', Icon: CircleAlert },
 };
 
 interface NoticeProps {

@@ -1,299 +1,134 @@
-/* What people wrote: a wall of uneven cards on different grounds, the newest one large and dark. */
+/* What people wrote: one story at a time in large type on maroon, the names under it to choose from. */
 .landing .voices {
-  padding-block: 8px clamp(56px, 5vw, 80px);
-}
-.landing .voices-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 20px 48px;
-}
-.landing .voices-sample {
-  justify-self: end;
-  max-width: 40ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.5;
-}
-.landing .voices-wall {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: clamp(28px, 3vw, 44px);
-}
-.landing .voices-row {
-  display: contents;
-}
-.landing .voice {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 28px;
-  grid-column: span 4;
-  margin: 0;
-  border-radius: var(--radius);
-  padding: clamp(22px, 2vw, 30px);
-  background: var(--color-canvas);
-  color: var(--color-midnight);
-}
-.landing .voice blockquote {
-  margin: 0;
-  font-size: 19px;
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-.landing .voice blockquote::before {
-  content: open-quote;
-}
-.landing .voice blockquote::after {
-  content: close-quote;
-}
-.landing .voice blockquote:lang(bn) {
-  font-size: 18px;
-  line-height: 1.65;
-}
-.landing .voice figcaption {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-.landing .voice figcaption b {
-  display: block;
-  font-size: 16px;
-  font-weight: 600;
-}
-.landing .voice-initial {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--color-tint-sky);
-  font-family: var(--display);
-  font-size: 20px;
-  font-weight: 600;
-}
-
-/* The newest one, large, over the roofs of the opening scene (in the browser's cache by now) */
-.landing .voices-wall:not([data-told='0']) .voice:first-child {
-  justify-content: start;
-  grid-column: span 5;
-  padding-bottom: 210px;
-  background: url('/landing/hero/dusk-roofs-wide.webp') 32% 100% / auto 200px no-repeat
-    var(--color-midnight);
+  padding-block: clamp(64px, 6.4vw, 104px);
+  background: var(--color-accent);
   color: var(--color-on-midnight);
 }
-.landing .voices-wall:not([data-told='0']) .voice:first-child blockquote {
-  font-family: var(--display);
-  font-size: clamp(26px, 2.5vw, 38px);
+.landing .voices-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 48px;
+}
+.landing .voices-head :is(h2, p) {
+  margin: 0;
+  font-size: 17px;
   font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
 }
-.landing .voices-wall:not([data-told='0']) .voice:first-child blockquote:lang(bn) {
-  font-size: clamp(23px, 2.1vw, 31px);
-  letter-spacing: 0;
-  line-height: 1.5;
-}
-.landing .voices-wall .voice:first-child .voice-initial {
-  background: var(--color-midnight-2);
-}
-.landing .voice:nth-child(3):not(.voice--yours) {
-  background: var(--color-tint-sky);
-}
-.landing .voice:nth-child(3) .voice-initial {
-  background: var(--color-canvas);
-}
-
-/* The invitation takes what the others leave, so the wall always closes in a straight line */
-.landing .voice--yours {
-  gap: 12px;
-  justify-content: start;
-  background: var(--color-accent-soft);
-}
-.landing .voice--yours h3 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: clamp(24px, 2vw, 30px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-.landing .voice--yours h3:lang(bn) {
-  letter-spacing: 0;
-  line-height: 1.35;
-}
-.landing .voice--yours p {
+.landing .voices-head p,
+.landing .voices-yours p {
   max-width: 44ch;
+  font-size: 15px;
+  font-weight: 400;
+  color: color-mix(in srgb, currentColor 78%, transparent);
+}
+.landing .voices-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: end;
+  gap: 32px clamp(32px, 4vw, 64px);
+  margin-top: clamp(36px, 4.4vw, 72px);
+}
+.landing .voices-told {
+  display: grid;
+  grid-template-columns: repeat(var(--told), minmax(0, 1fr));
+  grid-template-rows: 1fr auto;
+}
+
+/* All stories share one cell, so the longest sets the height and nothing jumps */
+.landing .voices blockquote {
+  grid-area: 1 / 1 / 2 / -1;
+  max-width: 21em;
+  margin: 0 0 clamp(36px, 4vw, 64px);
+  font-family: var(--display);
+  font-size: clamp(28px, 3.7vw, 58px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--display-tracking);
+  text-wrap: pretty;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 320ms var(--ease),
+    transform 320ms var(--ease);
+}
+.landing .voices blockquote:lang(bn) {
+  font-size: clamp(25px, 3.1vw, 48px);
+  line-height: 1.42;
+  letter-spacing: 0;
+}
+.landing .voices input:checked + label + blockquote {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.landing .voices label {
+  grid-row: 2;
+  display: grid;
+  align-content: start;
+  min-height: 76px;
+  padding: 18px 16px 0 0;
+  border-top: 2px solid color-mix(in srgb, currentColor 24%, transparent);
+  font-size: 15px;
+  color: color-mix(in srgb, var(--color-on-midnight) 74%, transparent);
+  cursor: pointer;
+  transition:
+    color 200ms var(--ease),
+    border-color 200ms var(--ease);
+}
+.landing .voices label b {
+  font-size: 18px;
+  font-weight: 500;
+}
+.landing .voices label:hover,
+.landing .voices input:checked + label {
+  color: var(--color-on-midnight);
+}
+.landing .voices input:checked + label {
+  border-color: var(--color-sun);
+}
+.landing .voices input:focus-visible + label {
+  outline: 2px solid var(--color-on-midnight);
+  outline-offset: 4px;
+}
+
+.landing .voices-yours {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.landing .voices-yours h3 {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
-.landing .voice--yours .btn {
-  align-self: start;
-  margin-top: auto;
+.landing .voices-yours p {
+  margin: 0;
 }
-.landing .voices-wall[data-told='0'] .voice--yours {
-  grid-column: 1 / -1;
+.landing .voices-yours .btn {
+  margin-top: 12px;
+  background: var(--color-on-midnight);
+  color: var(--color-ink);
 }
-.landing .voices-wall[data-told='1'] .voice:first-child {
-  grid-column: span 8;
-}
-.landing .voices-wall:is([data-told='2'], [data-told='3'], [data-told='4']) .voice:first-child {
-  grid-row: span 2;
-}
-.landing .voices-wall[data-told='2'] .voice:not(:first-child),
-.landing .voices-wall[data-told='3'] .voice--yours {
-  grid-column: span 7;
-}
-.landing .voices-wall:is([data-told='3'], [data-told='4']) .voice:nth-child(3),
-.landing .voices-wall[data-told='4'] .voice:nth-child(4) {
-  grid-column: span 3;
+.landing .voices-yours .btn:hover {
+  color: var(--color-on-midnight);
 }
 
-/* Phones and tablets: the stories are one row to swipe, out to the edges of the screen, and the
-   invitation stands under it, so the section stays about one screen long. */
 @media (max-width: 859.98px) {
-  .landing .voices {
-    --edge: 16px;
-    padding-bottom: 36px;
-  }
-  .landing .voices-head {
+  .landing .voices-stage {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-  .landing .voices-sample {
-    justify-self: start;
-    max-width: none;
-    font-size: 14px;
-    line-height: 1.45;
-    text-wrap: pretty;
-  }
-  .landing .voices-wall {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 18px;
-  }
-  .landing .voices-row {
-    display: flex;
-    gap: 10px;
-    margin-inline: calc(var(--edge) * -1);
-    padding-inline: var(--edge);
-    overflow: auto hidden;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: var(--edge);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .landing .voices-row:focus-visible {
-    outline-offset: -3px;
-  }
-  .landing .voices .voice {
-    gap: 18px;
-    padding: 20px;
-    overflow-wrap: anywhere;
-    animation: none;
-  }
-  .landing .voices-row .voice {
-    flex: 0 0 84%;
-    scroll-snap-align: start;
-  }
-  .landing .voices-row .voice:only-child {
-    flex-basis: 100%;
-  }
-  .landing .voice blockquote {
-    font-size: 20px;
-    line-height: 1.35;
-  }
-  .landing .voice blockquote:lang(bn) {
-    font-size: 19px;
-    line-height: 1.55;
-  }
-
-  /* The newest one: the roofs in the cut the opening scene has already loaded here */
-  .landing .voices-wall .voices-row .voice:first-child {
-    padding-bottom: 0;
-    background: var(--color-midnight);
-  }
-  .landing .voices-row .voice:first-child::after {
-    content: '';
-    height: 100px;
-    margin: auto -20px 0;
-    border-radius: 0 0 var(--radius) var(--radius);
-    background: url('/landing/hero/dusk-roofs-wide.webp') 50% 0 / cover no-repeat;
-  }
-  .landing .voices-wall .voices-row .voice:first-child blockquote {
-    font-size: 21px;
-    line-height: 1.25;
-  }
-  .landing .voices-wall .voices-row .voice:first-child blockquote:lang(bn) {
-    font-size: 19px;
-    line-height: 1.5;
-  }
-
-  .landing .voices .voice--yours {
-    gap: 8px;
-  }
-  .landing .voice--yours p {
-    max-width: none;
-    font-size: 15px;
-    text-wrap: pretty;
-  }
-  .landing .voice--yours .btn {
-    align-self: stretch;
-    justify-content: center;
-    margin-top: 8px;
-  }
-
-  /* Tablets: two stories and the edge of the next, and the button beside the invitation */
-  @media (min-width: 600px) {
-    .landing .voices {
-      --edge: 24px;
-    }
-    .landing .voices-row .voice {
-      flex-basis: 320px;
-    }
-    .landing .voices-wall[data-told='2'] .voices-row .voice {
-      flex: 1 1 0;
-    }
-    .landing .voices .voice--yours {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 8px 32px;
-    }
-    .landing .voice--yours p {
-      grid-column: 1;
-    }
-    .landing .voice--yours .btn {
-      grid-area: 1 / 2 / 3 / 3;
-      align-self: center;
-      margin-top: 0;
-    }
-  }
-  @media (max-aspect-ratio: 1/1) {
-    .landing .voices-row .voice:first-child::after {
-      background-image: url('/landing/hero/dusk-roofs-tall.webp');
-    }
   }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .landing .voice {
-      animation: voice-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
+/* Phones: the names stand two by two under the story */
+@media (max-width: 699.98px) {
+  .landing .voices-told {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+    grid-auto-rows: auto;
   }
-}
-@keyframes voice-in {
-  from {
-    transform: translateY(48px);
-    opacity: 0;
+  .landing .voices label {
+    grid-row: auto;
   }
 }

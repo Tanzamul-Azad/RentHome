@@ -4,7 +4,7 @@
 
 1. The owner needs to spot a vacancy that needs confirmation, check its price and handle a question.
 2. Use the shared site header, then an inventory with real sample thumbnails, a narrow navigation rail, state filters and one next action per row.
-3. Use midnight navigation on a white page. A row of KPI tiles each has its own ground: mint for showing to renters, maroon blush for needing an answer, sky for open questions, and midnight for the monthly totals on show. The tiles for showing, needing an answer and questions filter the list or open the tab. Next come the overdue card on a blush wash, a segmented filter, and unit cards with a coloured status chip and a 48-hour freshness bar. At xl, a side panel shows the latest questions and the checks per place. Phone actions stay under the unit.
+3. Use midnight navigation on a white page. A row of KPI tiles each has its own ground: mint for showing to renters, sun yellow for needing an answer, sky for open questions, and midnight for the monthly totals on show. The tiles for showing, needing an answer and questions filter the list or open the tab. Next come the overdue card on a sun-yellow wash, a segmented filter, and unit cards with a coloured status chip and a 48-hour freshness bar. At xl, a side panel shows the latest questions and the checks per place. Phone actions stay under the unit.
 4. Reuse the listing fixtures, local photo renditions, draft resume, listing links and cost formatter.
 5. Handle empty filters, no enquiries, declined storage, stale availability, confirmation and undo. The sample workspace never publishes to search.
 
@@ -25,7 +25,7 @@ The founder found the owner page hard to start with. The page now reads top to b
 5. **"Needs you now"**: the overdue card, under a maroon-dot heading.
 6. **"All your places"**: the segmented filter, then the unit cards.
 7. **Aside**:
-   - the Owner Pro "Coming soon" card (ADR 0008);
+   - the Owner Pro "Coming soon" card (ADR 0019);
    - the latest questions and the checks per place, at xl.
 
 Motion: tiles and cards rise in with a 50–60 ms stagger, bars grow with scaleX, and tiles and cards lift 2 px on hover. All of it is transform and opacity only, and off under reduced motion.
@@ -96,7 +96,7 @@ The founder found the dashboard's colours inconsistent: mint, blush and midnight
 |---|---|---|
 | Midnight | The key figures, the page's one bold moment | The head band; the listing's price head |
 | Green (fresh) | Showing to renters, or a check done | The "showing" dot, vacant chips, done checks |
-| Maroon (accent) | Needs you now | "Need your answer" lifts out of the band on accent-soft when above zero; the overdue card; overdue bars |
+| Maroon (accent) | Needs you now | "Need your answer" lifts out of the band on sun-soft when above zero; the overdue card; overdue bars |
 | Navy and sky | In progress, actions | Buttons, guide progress, in-review chips, partial checks |
 | Grey | Set aside | Rented |
 
@@ -107,3 +107,18 @@ Order: the shared site header, then a midnight head band with the title, lede, "
 References for this pass:
 - [Property management dashboards on Dribbble](https://dribbble.com/search/property-management-dashboard): a dark summary band above light work areas.
 - [Stripe Dashboard home](https://dashboard.stripe.com): figures first, few colours, each status colour used for one meaning only (pattern only).
+
+## Messages · /[lang]/messages (26 Dec 2026)
+
+**Job:** a renter and an owner agree on a visit without leaving the site, and each knows where things stand.
+
+- **Panes:** the list of conversations and the conversation; from 1280 px a third pane keeps the place in view (photo, monthly total, freshness, the agreed visit). Below 1024 px one pane at a time.
+- **Visits:** a day and an hour picked from chips (8 am to 8 pm, within 30 days). The visit is a card in the conversation, not a sentence: agree, another time, or cancel. Once agreed, it stays at the top of the conversation.
+- **Quick replies** offer what the person is likely to need next, and only fill the box; nothing is sent by itself.
+- **Seen** shows under the last message once the other person opened it.
+- **WhatsApp:** the owner decides, when listing, whether signed-in renters may ask for their number and whether WhatsApp is fine too. Only then does the WhatsApp mark appear on the place page and in the conversation. The number is asked for on the tap, counted against the daily limit and logged like any other look at a number.
+- **Looks:** midnight head, a soft sky ground, own messages on a navy blend and theirs on white. Blended colour here is the founder's wish.
+
+## Second step for staff (26 Dec 2026)
+
+White on the left with the one thing to do, midnight on the right with the QR code and three numbered steps (ADR 0020). On a phone the QR code gives way to a button that opens the app on that phone.

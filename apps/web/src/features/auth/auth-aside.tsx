@@ -11,8 +11,6 @@ interface AuthAsideProps {
   step: Step;
   /** On the way to list a place: the panel then speaks to an owner. */
   lister: boolean;
-  /** Says that the picture is made with AI. */
-  note: string;
   t: AuthText['panel'];
 }
 
@@ -22,7 +20,7 @@ interface AuthAsideProps {
  * as a short band above the card, so the form stays near the top. It comes after the form in the
  * source, so screen readers and keyboards reach the form first.
  */
-export function AuthAside({ step, lister, note, t }: AuthAsideProps) {
+export function AuthAside({ step, lister, t }: AuthAsideProps) {
   const code = step === 'code';
   const scene = lister ? owner : step === 'start' ? student : room;
   const [title, lead] = code
@@ -74,10 +72,9 @@ export function AuthAside({ step, lister, note, t }: AuthAsideProps) {
           {title}
         </h2>
         <p className="mt-4 max-w-[36ch] text-lg max-lg:hidden">{lead}</p>
-        {!code && <p className="mt-2 text-[12px] text-canvas/85 lg:hidden">{note}</p>}
       </div>
 
-      {code ? (
+      {code && (
         <div
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[21rem] px-6"
@@ -93,10 +90,6 @@ export function AuthAside({ step, lister, note, t }: AuthAsideProps) {
             </div>
           </div>
         </div>
-      ) : (
-        <p className="absolute bottom-4 left-4 rounded-full bg-midnight/75 px-3 py-1 text-[12px] max-lg:hidden">
-          {note}
-        </p>
       )}
     </aside>
   );

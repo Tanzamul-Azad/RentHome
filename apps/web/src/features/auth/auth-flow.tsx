@@ -24,8 +24,6 @@ import { AboutStep, CodeStep, EmailStep, LookingStep, preloadSteps } from './ste
 export interface AuthFlowProps {
   locale: Locale;
   t: AuthText;
-  /** Says that the person in the picture is made with AI. */
-  person: string;
   types: Dictionary['search']['type'];
   /** The ways in that work right now. The rest of the page does not wait for them. */
   methods: Promise<SignInMethod[]>;
@@ -34,7 +32,7 @@ export interface AuthFlowProps {
 }
 
 /** Every sign-in and sign-up step. The step, `next` and how Google ended come from the address. */
-export function AuthFlow({ locale, t, person, types, methods, mode = 'signin' }: AuthFlowProps) {
+export function AuthFlow({ locale, t, types, methods, mode = 'signin' }: AuthFlowProps) {
   const router = useRouter();
   const query = useSignInQuery();
   const ready = query !== null;
@@ -266,12 +264,7 @@ export function AuthFlow({ locale, t, person, types, methods, mode = 'signin' }:
           )}
         </div>
       </section>
-      <AuthAside
-        step={step}
-        lister={!!next && /^\/..\/(list|host)/.test(next)}
-        note={person}
-        t={t.panel}
-      />
+      <AuthAside step={step} lister={!!next && /^\/..\/(list|host)/.test(next)} t={t.panel} />
     </div>
   );
 }

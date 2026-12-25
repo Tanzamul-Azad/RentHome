@@ -16,7 +16,7 @@ import { useUserResource } from './user-resource';
 const SavedContent = lazy(() => import('./saved-content'));
 
 export type SavedText = Pick<Dictionary, 'saved' | 'listing'> &
-  Pick<Dictionary['search'], 'save' | 'why' | 'sort' | 'more' | 'sample'> &
+  Pick<Dictionary['search'], 'save' | 'why' | 'sort' | 'more'> &
   Pick<Dictionary['detail'], 'cost' | 'commute' | 'availability' | 'included' | 'facts'> & {
     advance: string;
     audience: string;
@@ -24,8 +24,6 @@ export type SavedText = Pick<Dictionary, 'saved' | 'listing'> &
     checks: string;
     signIn: string;
     find: string;
-    /** Says that the person in the picture is made with AI. */
-    person: string;
   };
 
 export interface SavedProps {
@@ -75,7 +73,6 @@ export function SavedWorkspace(props: SavedProps) {
       lead={failed ? s.error : user ? s.empty : s.signIn}
       alert={!!failed}
       scene={room}
-      note={text.person}
     >
       <div className="flex flex-wrap gap-3">
         {failed && (

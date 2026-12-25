@@ -2,6 +2,8 @@
 
 **Job:** let a student or job holder on a mid-range Android phone judge a place from its photo, see the full monthly total and how fresh it is, and decide whether to open it.
 
+**Built differently on 26 Dec 2026:** see "A wide page of equal cards" in [search-results.md](search-results.md). What follows is the earlier proposal.
+
 Proposal only, nothing built. It replaces the "keep the horizontal rows" line (search-results.md, 12 Dec), so the founder should approve it first.
 
 ## References (patterns only, no assets taken)

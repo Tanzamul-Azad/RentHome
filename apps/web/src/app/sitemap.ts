@@ -1,13 +1,17 @@
 import type { MetadataRoute } from 'next';
 import { cacheLife } from 'next/cache';
+import { connection } from 'next/server';
 import { SearchResult, areaIds, categories } from '@renthome/contracts';
 import { locales } from '@renthome/i18n/locales';
 import { serverGet } from '@/lib/server-api';
-import { siteUrl } from '@/lib/site-url';
+import { siteUrl } from '@/lib/site';
 
 const PAGE = 100;
 
+/** Every place search shows now, kept for an hour. */
 async function listedIds(): Promise<{ id: string; confirmedAt: string }[]> {
+  'use cache';
+  cacheLife('hours');
   const found: { id: string; confirmedAt: string }[] = [];
   for (let offset = 0; ; offset += PAGE) {
     const page = await serverGet(`/v1/listings?limit=${PAGE}&offset=${offset}`, SearchResult);
@@ -16,10 +20,10 @@ async function listedIds(): Promise<{ id: string; confirmedAt: string }[]> {
   }
 }
 
-/** Every public page in both languages, and every place search shows now. Kept for an hour. */
+/** Every public page in both languages, and every place search shows now. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  'use cache';
-  cacheLife('hours');
+  // Not while building: the production image is built where no API can be reached.
+  await connection();
   const base = siteUrl();
   const fixed = ['', '/search', '/safety', '/about', '/help', '/terms', '/privacy', '/list'];
   const searches = [

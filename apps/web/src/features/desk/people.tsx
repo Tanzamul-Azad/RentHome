@@ -2,13 +2,13 @@
 
 import { useCallback, useState } from 'react';
 import { personGroups, type Person, type PersonGroup } from '@renthome/contracts';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Users } from 'lucide-react';
 import { fill, formatNumber, formatShortDate } from '@renthome/i18n/format';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { Segmented, WorkspaceHead } from '@/features/workspace/shared';
 import { searchPeople } from './desk-api';
 import type { ConsoleData, SectionProps } from './desk-props';
-import { Loaded, More } from './loaded';
+import { Loaded, More, Nothing } from './loaded';
 import { PersonCase } from './person-case';
 import { personName, PersonTags } from './person-name';
 import { address } from './route';
@@ -55,9 +55,7 @@ export function PeopleSection(props: SectionProps) {
       <Loaded from={pages} d={d} className="h-96">
         {({ rows, next, total = 0 }) =>
           rows.length === 0 ? (
-            <p role="status" className="py-6 text-lg text-muted">
-              {words.none}
-            </p>
+            <Nothing icon={Users}>{words.none}</Nothing>
           ) : (
             <>
               <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-surface">

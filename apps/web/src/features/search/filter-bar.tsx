@@ -18,6 +18,7 @@ import {
 import { fill, formatDay, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
+import { HomeIcon } from '@/components/home-icons';
 import type { Dictionary } from '@/i18n/dictionary';
 import { areaOptions } from '@/lib/area-options';
 import { chipBase, chipState } from './chip';
@@ -137,12 +138,13 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
                 href={href({ type: type ? [type] : [] })}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'relative inline-flex h-9 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1 max-md:flex-1 max-md:shrink-0 max-md:justify-center max-md:px-3',
+                  'relative inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1 max-md:flex-1 max-md:shrink-0 max-md:justify-center max-md:px-3',
                   active
                     ? 'bg-surface text-ink shadow-sm shadow-ink/12'
                     : 'text-muted hover:text-ink',
                 )}
               >
+                {type && <HomeIcon name={type} className="max-md:hidden" />}
                 {type ? s.type[type] : s.type.all}
               </Link>
             );
@@ -237,6 +239,7 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
           features={features.map((feature) => ({
             value: feature,
             label: t.listing.features[feature],
+            icon: <HomeIcon name={feature} />,
           }))}
           text={{
             open: s.filtersLabel,

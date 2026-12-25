@@ -5,6 +5,7 @@ real places until these accounts exist. Steps are in the order to start them, be
 days to approve.
 
 **How to hand over a secret (API key, password, token):**
+
 - Never paste it into chat, an issue, a commit or a screenshot.
 - Locally, open `apps/api/.env` (copy `apps/api/.env.example` if it does not exist), add the line
   named in the step, save, and tell Claude "added X". `.env` is ignored by git.
@@ -61,6 +62,7 @@ the web client for `localhost:3000`, and i.m.tanjamul@gmail.com as a test user. 
 
 **Before launch**, once the domain and the Privacy page are live, at console.cloud.google.com with
 the project "bharaghor" chosen → Google Auth Platform:
+
 1. **Branding:** add the home page, the Privacy page, the Terms page and the domain.
 2. **Clients → bharaghor web:** add `https://<domain>` and the redirect URI
    `https://<domain>/api/v1/auth/social/google/callback`.
@@ -74,19 +76,31 @@ On another computer: Clients → bharaghor web → add a secret → Download JSO
 **Facebook** is left out for now. Meta opens Facebook Login to the public only after business
 verification, which needs registered-business papers (ADR 0014).
 
-## 6. The assistant (Gemini)
+## 6. The assistant's language model
 
-The assistant already works without this. With a key, Google's Gemini understands more kinds of
-questions and words the answers. It is free, with a daily limit.
+The assistant already works without this. With a key, a language model understands more kinds of
+questions and words the answers. Google's Gemini is asked first because it is free up to a daily
+limit; OpenAI is asked when Gemini cannot answer; our own rules answer when neither can.
+
+**Gemini (free):**
 
 1. Go to https://aistudio.google.com/apikey → Create API key → choose the project "bharaghor". Do not
    turn on billing: without it the key cannot cost anything.
-2. In a terminal in this folder run `node infra/local/gemini-key.mjs` and paste the key. It stays
+2. In a terminal in this folder run `node infra/local/assistant-key.mjs` and paste the key. It stays
    hidden and goes to `apps/api/.env` on this computer. Never paste it in chat.
-3. Restart the API. The line under the question box then says that Gemini words the answers.
+3. Restart the API. The line under the question box then says that an AI may word the answers.
 
-On the free tier Google may use the questions to improve its products (we take phone numbers and
-emails out first). A paid key does not have that; decide before the public launch (ADR 0018).
+The free key takes only a few questions a minute over all visitors (about seven in our test on
+26 December). Above that the rules answer for a minute, so nobody waits.
+
+**OpenAI (paid):** an account needs credit first (platform.openai.com → Billing). Set a small monthly
+limit there, then run `node infra/local/assistant-key.mjs openai`. Without credit it refuses, and the
+rules answer.
+
+A key that was ever pasted in a chat should be deleted at the provider and made again before launch.
+
+On Gemini's free tier Google may use the questions to improve its products (we take phone numbers
+and emails out first). A paid key does not have that; decide before the public launch (ADR 0018).
 
 ## 7. Hosting
 

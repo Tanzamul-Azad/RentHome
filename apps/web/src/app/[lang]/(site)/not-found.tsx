@@ -11,7 +11,7 @@ export default async function SiteNotFound() {
   return (
     <PageMain>
       <title>{n.metaTitle}</title>
-      <PersonHero title={n.title} lead={n.body} scene={lost} note={t.art.person}>
+      <PersonHero title={n.title} lead={n.body} scene={lost}>
         <div className="flex flex-wrap gap-3">
           <Link href={`/${locale}/search`} className={buttonStyles({ variant: 'on-dark' })}>
             {n.search}

@@ -63,6 +63,21 @@ class Account(models.Model):
         return self.public_id
 
 
+class SecondStep(models.Model):
+    """A member of staff's authenticator app. The secret itself is never stored: it is made from
+    this salt and the server's key (second_step.py)."""
+
+    account = models.OneToOneField(Account, on_delete=models.CASCADE, related_name="second_step")
+    salt = models.CharField(max_length=40)
+    # When the first correct code came; until then the secret may be shown.
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    # The period of the last accepted code, so no code works twice.
+    last_counter = models.BigIntegerField(default=0)
+
+    def __str__(self) -> str:
+        return f"Second step of {self.account}"
+
+
 class SocialLogin(models.Model):
     """A Google account that signs in to this account."""
 
@@ -138,7 +153,7 @@ class SecurityEvent(models.Model):
 
     account = models.SlugField(max_length=24, blank=True)
     kind = models.CharField(max_length=16, choices=EventKind.choices)
-    # sms, email, password or google, for sign-ins.
+    # sms, email, password, google or app (the staff second step).
     method = models.CharField(max_length=8, blank=True)
     network = models.CharField(max_length=49, blank=True)
     user_agent = models.CharField(max_length=160, blank=True)

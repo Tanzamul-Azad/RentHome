@@ -127,6 +127,9 @@ class ListingDetailSerializer(ListingCardSerializer):
     calls = serializers.BooleanField(
         help_text="The lister lets signed-in renters ask for their number."
     )
+    whatsapp = serializers.BooleanField(
+        help_text="They also answer on WhatsApp, at the number shown on request."
+    )
     lister = ListerSerializer()
     commutes = TravelSerializer(many=True)
 

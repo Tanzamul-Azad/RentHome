@@ -13,7 +13,7 @@ from .query import Query
 
 CATEGORIES = ("seat", "room", "mess", "flat")
 FEATURES = ("gas_line", "ips", "lift", "meals", "wifi")
-PAGE_SIZE = 20
+PAGE_SIZE = 24
 MAX_PAGE_SIZE = 100
 # "1": places only for them. "open": every place they can take.
 _AUDIENCE = ("1", "open")

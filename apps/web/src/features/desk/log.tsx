@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { staffActions, type StaffAction, type StaffLog } from '@renthome/contracts';
+import { History } from 'lucide-react';
 import { fill, formatTaka } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
 import { Segmented, WorkspaceHead } from '@/features/workspace/shared';
@@ -9,7 +10,7 @@ import { fetchLog, fetchSignIns } from './desk-api';
 import type { ConsoleData, SectionProps } from './desk-props';
 import { Events, When } from './events';
 import { ByDay } from './by-day';
-import { Loaded, More } from './loaded';
+import { Loaded, More, Nothing } from './loaded';
 import { address, go } from './route';
 import { usePages } from './use-fetched';
 
@@ -101,7 +102,7 @@ function WorkLog({ action, data }: { action: StaffAction | null; data: ConsoleDa
     <Loaded from={pages} d={d} className="h-96">
       {({ rows, next }) =>
         rows.length === 0 ? (
-          <p className="text-lg text-muted">{words.none}</p>
+          <Nothing icon={History}>{words.none}</Nothing>
         ) : (
           <>
             <ByDay rows={rows} data={data}>
@@ -167,7 +168,7 @@ function Line({ entry, data }: { entry: Entry; data: ConsoleData }) {
 /** Where the thing acted on can be opened. */
 function targetAddress({ action, target }: Entry): string | null {
   if (action.startsWith('place_')) return address('places', 'all', target);
-  if (/^(person_|contact_|role_|story_)/.test(action)) return address('people', target);
+  if (/^(person_|second_|contact_|role_|story_)/.test(action)) return address('people', target);
   return null;
 }
 

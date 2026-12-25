@@ -17,7 +17,6 @@ export default async function SignUpPage() {
       <AuthFlow
         locale={locale}
         t={t.auth}
-        person={t.art.person}
         types={t.search.type}
         methods={findSignInMethods()}
         mode="join"

@@ -132,7 +132,7 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
     >
       <Progress step="review" t={t} locale={locale} />
       {attempt > 0 && !ready && (
-        <div ref={alert} tabIndex={-1} role="alert" className="mb-6 rounded-lg bg-accent-soft p-5">
+        <div ref={alert} tabIndex={-1} role="alert" className="mb-6 rounded-lg bg-sun-soft p-5">
           <p>{r.incomplete}</p>
           {answers
             .filter((step) => step.missing.length > 0)
@@ -239,7 +239,7 @@ function SendProblem({
     failed: { text: r.sendFailed, go: null },
   }[problem];
   return (
-    <div role="alert" className="rounded-lg bg-tint-blush p-5 text-ink">
+    <div role="alert" className="rounded-lg bg-sun-soft p-5 text-ink">
       <p>{text}</p>
       {go && (
         <Link

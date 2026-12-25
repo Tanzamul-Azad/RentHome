@@ -53,7 +53,7 @@ export function Cases({
   const items = cases.filter(({ words }) => plain(words).includes(plain(query.trim())));
   // A finished case leaves the list, and with it the choice: phones are back at the list.
   const chosen = items.find(({ id }) => id === selected)?.id;
-  const current = chosen ?? items[0]?.id;
+  const current = chosen ?? (selected && looking ? undefined : items[0]?.id);
   const before = useRef(chosen);
   useLayoutEffect(() => {
     if (before.current === chosen) return;

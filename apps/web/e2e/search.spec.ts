@@ -10,19 +10,19 @@ import { expectNoAxeViolations } from './axe';
 const results = (page: Page) => page.locator('[data-result-index]');
 const firstHeart = (page: Page) => page.getByRole('button', { name: /^Save / }).first();
 
-test('results open 20 at a time; Show more adds the next page and moves focus to it', async ({
+test('results open 24 at a time; Show more adds the next page and moves focus to it', async ({
   page,
 }) => {
   await page.goto('/en/search?max=7000');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('places vacant now');
-  await expect(results(page)).toHaveCount(20);
-  await expect(page.getByText(/^Showing 20 of \d+$/)).toBeVisible();
+  await expect(results(page)).toHaveCount(24);
+  await expect(page.getByText(/^Showing 24 of \d+$/)).toBeVisible();
   await expectNoAxeViolations(page);
 
   await page.getByRole('link', { name: /^Show \d+ more$/ }).click();
-  await expect(page).toHaveURL(/shown=40/);
-  await expect(results(page).nth(20)).toBeVisible();
-  await expect(page.locator('[data-result-index="20"] h2 a')).toBeFocused();
+  await expect(page).toHaveURL(/shown=48/);
+  await expect(results(page).nth(24)).toBeVisible();
+  await expect(page.locator('[data-result-index="24"] h2 a')).toBeFocused();
   await expect(page.getByText('That’s every place that matches.')).toBeVisible();
 });
 

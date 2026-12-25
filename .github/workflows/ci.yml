@@ -72,3 +72,30 @@ jobs:
           python manage.py makemigrations --check --dry-run &&
           python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi.json &&
           pytest"
+
+  server:
+    name: Server (the production containers on ARM)
+    # The free server is ARM (docs/DEPLOY_FREE.md), so the images are built and started on ARM here.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env:
+      # Something on GitHub's machine already listens on 443.
+      HTTP_PORT: 8080
+      HTTPS_PORT: 8443
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the whole site with the example places
+        run: infra/deploy/start.sh localhost --sample
+      - name: Ask for real pages through Caddy
+        # Caddy signs its own certificate for localhost, hence --insecure.
+        run: |
+          get() { curl --insecure --silent --show-error --fail --retry 5 --retry-all-errors "https://localhost:$HTTPS_PORT$1"; }
+          get /api/v1/listings/count | grep '"total":105'
+          get /en > /dev/null
+          get /bn/search | grep -q listing/s-101
+          get /en/listing/s-101 > /dev/null
+          get /sitemap.xml | grep -q listing/s-101
+          get "/$(sed -n 's/^ADMIN_PATH=//p' infra/deploy/.env)login/" > /dev/null
+      - name: Logs
+        if: failure()
+        run: docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env logs --tail 200

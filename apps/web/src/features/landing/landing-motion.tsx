@@ -151,12 +151,14 @@ export function LandingMotion({ locale, text, rows, zones, campuses }: LandingMo
       flag('no-3d');
     };
 
-    // The closing poster plays once, when a good part of it is on screen
+    // The closing poster plays once, when a good part of its prints is on screen
     const advert = byId('advert');
     if (!calm) flag('advert-set');
-    observe(advert, ([entry]) => entry?.isIntersecting && advert?.classList.add('live'), {
-      threshold: 0.35,
-    });
+    observe(
+      advert?.firstElementChild ?? null,
+      ([entry]) => entry?.isIntersecting && advert?.classList.add('live'),
+      { threshold: 0.35 },
+    );
 
     // Page tint follows the section in the middle of the screen
     const tintLayers = [...page.querySelectorAll<HTMLElement>('.tints i')];
@@ -185,7 +187,7 @@ export function LandingMotion({ locale, text, rows, zones, campuses }: LandingMo
       page.querySelectorAll('img').forEach((img) => {
         if (
           img.closest(
-            '.preloader, .tints, .hero, nav, footer, .maplibregl-map, .card, #phone, .advert',
+            '.preloader, .tints, .hero, nav, footer, .maplibregl-map, .card, #app, .advert',
           )
         )
           return;

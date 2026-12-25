@@ -140,11 +140,14 @@ test('the building keeps one caption readable on forward and reverse scroll with
     [0.06, 0],
   ] as const) {
     await chapter.evaluate((el, fraction) => {
+      // The map card rises over the end of the story, by this much.
+      const next = document.querySelector('#areas');
+      const overlap = next ? parseFloat(getComputedStyle(next).marginTop) : 0;
       window.scrollTo(
         0,
         el.getBoundingClientRect().top +
           window.scrollY +
-          (el.clientHeight - window.innerHeight) * fraction,
+          (el.clientHeight - window.innerHeight + overlap) * fraction,
       );
     }, progress);
     const captions = chapter.locator('.how-txt');

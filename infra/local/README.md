@@ -12,6 +12,7 @@ pnpm api           # http://localhost:8000; Ctrl+C stops the API and the databas
 | Command                     | What                                                                                                  |
 | --------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `pnpm api:jobs`             | The API with the background worker and its schedule. Needs Redis, or Memurai on Windows, on port 6379 |
+| `pnpm api:test`             | The API for the browser tests: a new database with only the sample data, made afresh on each start    |
 | `pnpm api:stop`             | Stops the database, if a window was closed without Ctrl+C                                             |
 | `pnpm api:check`            | What CI runs: format, lint, types, migrations, schema, tests                                          |
 | `pnpm api:manage <command>` | Any `manage.py` command, for example `pnpm api:manage make_admin <email>`                             |

@@ -1,6 +1,6 @@
 'use client';
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import type { Audience } from '@renthome/contracts/search-params';
 import { fill, formatNumber } from '@renthome/i18n/format';
@@ -15,6 +15,7 @@ const FilterSheetDialog = lazy(loadDialog);
 export interface SheetOption<Value extends string = string> {
   value: Value;
   label: string;
+  icon?: ReactNode;
 }
 
 export interface SheetText {

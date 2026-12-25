@@ -166,9 +166,9 @@ def test_sorts_by_freshness_or_price(client: Client, make_listing: MakeListing) 
 
 
 def test_pages_through_results(client: Client, make_listing: MakeListing) -> None:
-    for _ in range(25):
+    for _ in range(29):
         make_listing()
-    first, rest = search(client), search(client, "offset=20")
-    assert (len(first["results"]), len(rest["results"]), first["total"]) == (20, 5, 25)
+    first, rest = search(client), search(client, "offset=24")
+    assert (len(first["results"]), len(rest["results"]), first["total"]) == (24, 5, 29)
     assert not set(ids(first)) & set(ids(rest))
-    assert len(search(client, "limit=500")["results"]) == 25
+    assert len(search(client, "limit=500")["results"]) == 29

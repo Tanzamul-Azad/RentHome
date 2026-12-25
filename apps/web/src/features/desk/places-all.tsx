@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { placeStates, type DirectoryPlace, type PlaceState } from '@renthome/contracts';
+import { House } from 'lucide-react';
 import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
 import { monthlyAmount } from '@/features/workspace/unit';
 import { searchPlaces } from './desk-api';
 import type { ConsoleData, SectionProps } from './desk-props';
 import { glimpseName } from './glimpse-name';
-import { Loaded, More } from './loaded';
+import { Loaded, More, Nothing } from './loaded';
 import { Thumb } from './queue-list';
 import { address } from './route';
 import { SearchBox } from './search-box';
@@ -20,7 +21,7 @@ import { usePages, useSettled } from './use-fetched';
 const chip: Record<PlaceState, string> = {
   live: 'bg-tint-mint text-fresh-ink',
   waiting: 'bg-tint-sky text-navy',
-  sent_back: 'bg-accent-soft text-accent',
+  sent_back: 'bg-sun-soft text-accent',
   off: 'bg-subtle text-muted',
   draft: 'bg-subtle text-muted',
 };
@@ -75,9 +76,7 @@ export function PlacesAll({
       <Loaded from={pages} d={d} className="h-96">
         {({ rows, next, total = 0 }) =>
           rows.length === 0 ? (
-            <p role="status" className="py-6 text-lg text-muted">
-              {words.none}
-            </p>
+            <Nothing icon={House}>{words.none}</Nothing>
           ) : (
             <>
               <PlaceRows places={rows} data={data} onTakeDown={setLeaving} />

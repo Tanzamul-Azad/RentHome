@@ -38,12 +38,27 @@ class Conversation(models.Model):
         return self.public_id
 
 
+class VisitState(models.TextChoices):
+    ASKED = "asked"
+    AGREED = "agreed"
+    DECLINED = "declined"
+    CANCELLED = "cancelled"
+    # Another time was suggested instead.
+    CHANGED = "changed"
+
+
 class Message(models.Model):
+    """Words, a time to visit the place, or the answer to one (`visit_of`)."""
+
     conversation = models.ForeignKey(
         Conversation, on_delete=models.CASCADE, related_name="messages"
     )
     sender = models.SlugField(max_length=24, blank=True)
-    text = models.TextField(max_length=1000)
+    # Empty when the message is a visit or its answer: screens word those in the reader's language.
+    text = models.TextField(max_length=1000, blank=True)
+    visit_at = models.DateTimeField(null=True, blank=True)
+    visit_state = models.CharField(max_length=10, choices=VisitState.choices, blank=True)
+    visit_of = models.ForeignKey("self", on_delete=models.CASCADE, null=True, blank=True)
     # Warnings shown to the person who receives it (signals.py).
     warnings = ArrayField(models.CharField(max_length=16), default=list, blank=True)
     sent_at = models.DateTimeField()

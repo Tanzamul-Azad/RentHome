@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { siteUrl } from '@/lib/site-url';
+import { siteUrl } from '@/lib/site';
 
 /** Public pages may be indexed; personal pages, drafts, sign-in and the API may not. */
 export default function robots(): MetadataRoute.Robots {

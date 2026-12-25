@@ -16,6 +16,7 @@
     "api": "node infra/local/api.mjs start",
     "api:setup": "node infra/local/api.mjs setup",
     "api:jobs": "node infra/local/api.mjs jobs",
+    "api:test": "node infra/local/api.mjs test",
     "api:stop": "node infra/local/api.mjs stop",
     "api:check": "node infra/local/api.mjs check",
     "api:manage": "node infra/local/api.mjs manage",

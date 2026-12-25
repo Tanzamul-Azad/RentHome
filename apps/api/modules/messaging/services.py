@@ -10,6 +10,7 @@ from typing import Any
 from django.conf import settings
 from django.db import transaction
 from django.db.models import F, OuterRef, Q, Subquery
+from django.utils import timezone
 
 from common import locks
 from common.days import per_day
@@ -20,13 +21,16 @@ from modules.inventory import services as inventory
 from modules.notifications import services as notifications
 from modules.notifications import templates
 
-from .models import Conversation, Message, Reveal
+from .models import Conversation, Message, Reveal, VisitState
 from .signals import warnings
 
 # A useful conversation: the lister answered within a day (MASTER_PLAN §2.3, the north star).
 QUALIFIED_WITHIN = timedelta(hours=24)
 _REPLY_WINDOW = timedelta(days=90)
 _REPLIES_NEEDED = 3
+# Visits are in daylight or early evening, Dhaka time, and soon enough to still be about this place.
+_VISIT_HOURS = range(8, 20)
+_VISIT_WITHIN = timedelta(days=30)
 
 
 def _iso(moment: datetime | None) -> str | None:
@@ -70,6 +74,15 @@ def _place(public_id: str, now: datetime) -> dict[str, Any]:
     }
 
 
+def _on_whatsapp(conversation: Conversation, now: datetime) -> bool:
+    """The lister chose WhatsApp too, so the renter may ask for the number (`reveal`)."""
+    choice = inventory.contact_choice(conversation.listing)
+    if choice is None or not (choice.reveal and choice.whatsapp) or conversation.blocked_by:
+        return False
+    lister = identity.lister(choice.lister)
+    return lister is not None and lister.has_phone and discovery.is_shown(conversation.listing, now)
+
+
 def _person(account: str) -> dict[str, Any] | None:
     """The first name and picture of the other person, or None once their account is gone."""
     person = identity.lister(account) if account else None
@@ -87,6 +100,12 @@ def _message_json(message: Message, account: str) -> dict[str, Any]:
     return {
         "id": message.pk,
         "text": message.text,
+        "visit": message.visit_at
+        and {
+            "at": _iso(message.visit_at),
+            "state": message.visit_state,
+            "answer": message.visit_of_id is not None,
+        },
         "mine": mine,
         "at": _iso(message.sent_at),
         # The sender is not told their words raised a warning.
@@ -105,6 +124,7 @@ def _summary(conversation: Conversation, account: str, now: datetime) -> dict[st
         "id": conversation.public_id,
         "role": "renter" if conversation.renter == account else "lister",
         "place": _place(conversation.listing, now),
+        "whatsapp": conversation.renter == account and _on_whatsapp(conversation, now),
         "with": _person(_other(conversation, account)),
         "last": _message_json(last, account) if last else None,
         "unread": unread.count(),
@@ -137,6 +157,10 @@ def thread(account: str, public_id: str, now: datetime) -> dict[str, Any]:
     return {
         **_summary(conversation, account, now),
         "messages": [_message_json(m, account) for m in conversation.messages.all()],
+        # When the other person last looked, for "Seen" under the reader's own last message.
+        "seenAt": _iso(
+            getattr(conversation, _read_field(conversation, _other(conversation, account)))
+        ),
     }
 
 
@@ -162,13 +186,18 @@ def _notify(conversation: Conversation, sender: str) -> None:
     )
 
 
-def _send(conversation: Conversation, sender: str, text: str, now: datetime) -> None:
+def _send(conversation: Conversation, sender: str, text: str, now: datetime, **visit: Any) -> None:
     if conversation.blocked_by:
         raise ApiProblem(403, "BLOCKED")
     if not _other(conversation, sender):
         raise ApiProblem(410, "ACCOUNT_GONE")
     Message.objects.create(
-        conversation=conversation, sender=sender, text=text, warnings=warnings(text), sent_at=now
+        conversation=conversation,
+        sender=sender,
+        text=text,
+        warnings=warnings(text),
+        sent_at=now,
+        **visit,
     )
     conversation.last_at = now
     # Answering means having read what came before.
@@ -177,9 +206,8 @@ def _send(conversation: Conversation, sender: str, text: str, now: datetime) -> 
     _notify(conversation, sender)
 
 
-@transaction.atomic
-def start(account: str, listing: str, text: str, now: datetime) -> dict[str, Any]:
-    """A renter's message about a place: opens the conversation, or continues it."""
+def _open(account: str, listing: str, now: datetime) -> Conversation:
+    """The renter's conversation about a place: the one they have, or a new one."""
     _named(account)
     place = inventory.contact_choice(listing)
     if place is None:
@@ -200,8 +228,15 @@ def start(account: str, listing: str, text: str, now: datetime) -> dict[str, Any
         found = Conversation.objects.create(
             listing=listing, renter=account, lister=place.lister, created_at=now, last_at=now
         )
-    _send(found, account, text, now)
-    return thread(account, found.public_id, now)
+    return found
+
+
+@transaction.atomic
+def start(account: str, listing: str, text: str, now: datetime) -> dict[str, Any]:
+    """A renter's message about a place: opens the conversation, or continues it."""
+    conversation = _open(account, listing, now)
+    _send(conversation, account, text, now)
+    return thread(account, conversation.public_id, now)
 
 
 @transaction.atomic
@@ -209,6 +244,59 @@ def reply(account: str, public_id: str, text: str, now: datetime) -> dict[str, A
     conversation = _own(account, public_id, lock=True)
     _named(account)
     _send(conversation, account, text, now)
+    return thread(account, public_id, now)
+
+
+def _suggest(conversation: Conversation, account: str, at: datetime, now: datetime) -> None:
+    """Send a time to visit. A conversation has one visit at a time, so an earlier one gives way."""
+    if not now < at <= now + _VISIT_WITHIN or timezone.localtime(at).hour not in _VISIT_HOURS:
+        raise ApiProblem(400, "VISIT_TIME")
+    conversation.messages.filter(
+        visit_of=None, visit_state__in=[VisitState.ASKED, VisitState.AGREED]
+    ).update(visit_state=VisitState.CHANGED)
+    _send(conversation, account, "", now, visit_at=at, visit_state=VisitState.ASKED)
+
+
+@transaction.atomic
+def ask_visit(account: str, listing: str, at: datetime, now: datetime) -> dict[str, Any]:
+    """A renter asks to see a place, from its page."""
+    conversation = _open(account, listing, now)
+    _suggest(conversation, account, at, now)
+    return thread(account, conversation.public_id, now)
+
+
+@transaction.atomic
+def suggest_visit(account: str, public_id: str, at: datetime, now: datetime) -> dict[str, Any]:
+    """Either person suggests a time, first or instead of the last one."""
+    conversation = _own(account, public_id, lock=True)
+    _named(account)
+    _suggest(conversation, account, at, now)
+    return thread(account, public_id, now)
+
+
+@transaction.atomic
+def answer_visit(
+    account: str, public_id: str, message: int, state: VisitState, now: datetime
+) -> dict[str, Any]:
+    """Agree to a time or decline it (the person who was asked), or cancel it (who asked; once it
+    is agreed, either)."""
+    conversation = _own(account, public_id, lock=True)
+    visit = conversation.messages.filter(pk=message, visit_of=None, visit_at__isnull=False).first()
+    if visit is None:
+        raise ApiProblem(404, "NOT_FOUND")
+    open_now = visit.visit_state == VisitState.ASKED
+    cancelling = state == VisitState.CANCELLED
+    if not open_now and not (cancelling and visit.visit_state == VisitState.AGREED):
+        raise ApiProblem(409, "ALREADY_DECIDED")
+    if open_now and cancelling != (visit.sender == account):
+        raise ApiProblem(403, "FORBIDDEN")
+    if visit.visit_at is None or visit.visit_at <= now:
+        raise ApiProblem(409, "VISIT_OVER")
+    visit.visit_state = state
+    visit.save(update_fields=["visit_state"])
+    _send(
+        conversation, account, "", now, visit_at=visit.visit_at, visit_state=state, visit_of=visit
+    )
     return thread(account, public_id, now)
 
 

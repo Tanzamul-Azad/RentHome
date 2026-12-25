@@ -2,12 +2,13 @@
 
 import { useCallback } from 'react';
 import type { StaffQuestion } from '@renthome/contracts';
+import { MessageCircleQuestion } from 'lucide-react';
 import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
 import { Segmented, WorkspaceHead } from '@/features/workspace/shared';
 import { Cases, type Case } from './cases';
 import { fetchQuestions } from './desk-api';
 import type { SectionProps } from './desk-props';
-import { Loaded } from './loaded';
+import { Loaded, Nothing } from './loaded';
 import { onProblem } from './problem';
 import { QuestionCase } from './question-case';
 import { go } from './route';
@@ -65,7 +66,7 @@ export function QuestionsSection(props: SectionProps) {
           const shown = questions.filter((one) => !!one.answeredAt === (view === 'answered'));
           if (shown.length === 0)
             return view === 'answered' ? (
-              <p className="text-lg text-muted">{words.answeredNone}</p>
+              <Nothing icon={MessageCircleQuestion}>{words.answeredNone}</Nothing>
             ) : null;
           return (
             <Cases

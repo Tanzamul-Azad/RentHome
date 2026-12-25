@@ -121,7 +121,7 @@ export function Conversation({
           </p>
         )}
         {problem && (
-          <div role="alert" className="rounded-md bg-accent-soft p-4">
+          <div role="alert" className="rounded-md bg-sun-soft p-4">
             <p>{a.failed[problem]}</p>
             <button
               type="button"

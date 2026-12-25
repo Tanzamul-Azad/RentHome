@@ -20,7 +20,7 @@ interface WordsSearchProps {
 export function WordsSearch({ locale, asked, t }: WordsSearchProps) {
   const unused = asked.unused.join(', ');
   return (
-    <div className="mb-3">
+    <div className="mb-3 min-[1700px]:mb-0 min-[1700px]:min-w-0 min-[1700px]:flex-1">
       <Form
         // A new search starts from its own words, not from what was typed before it.
         key={asked.words}

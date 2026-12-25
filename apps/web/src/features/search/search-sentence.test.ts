@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { parseSearchQuery, type SearchQuery, type SearchSummary } from '@renthome/contracts';
+import {
+  ListingCard,
+  parseSearchQuery,
+  type SearchQuery,
+  type SearchSummary,
+} from '@renthome/contracts';
 import bn from '@renthome/i18n/messages/bn';
 import en from '@renthome/i18n/messages/en';
+import seed from '../../../../api/seed/sample-listings.json';
 import siteBn from '@renthome/i18n/messages/site.bn';
 import siteEn from '@renthome/i18n/messages/site.en';
 import type { Dictionary } from '@/i18n/dictionary';
 import { alertQuery, searchSentence } from './search-sentence';
-import { sampleListings, sampleAvailableFrom } from '@renthome/contracts/fixtures';
 import { mapBlocks } from './map-blocks';
 import { noChoice, sheetHref, type SheetChoice } from './sheet-choice';
 import { whyItMatches } from './why-it-matches';
@@ -87,8 +92,7 @@ describe('why a place matches', () => {
 });
 
 describe('search consistency across cards, alerts, the phone sheet and the map', () => {
-  const now = new Date('2026-12-11T18:01:00Z');
-  const listings = sampleListings(now);
+  const listings = seed.listings.map((listing) => ListingCard.parse(listing));
   it('preserves a single audience and a valid date through the sheet and alert', () => {
     const choice: SheetChoice = { ...noChoice, audience: 'male', by: '2026-12-13' };
     const href = sheetHref('/en/search', 'sort=price', choice);
@@ -119,10 +123,6 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
       '/en/search?sort=price&near=du',
     );
   });
-  it('uses Dhaka midnight for sample move-in dates', () => {
-    expect(sampleAvailableFrom('s-101', new Date('2026-12-11T17:59:00Z'))).toBe('2026-12-11');
-    expect(sampleAvailableFrom('s-101', now)).toBe('2026-12-12');
-  });
   it('shows a lower bound even for one result with an unknown cost', () => {
     const summary = (monthly: number, monthlyIsPartial: boolean, count = 1): SearchSummary => ({
       blocks: [
@@ -131,7 +131,7 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
           count,
           monthly,
           monthlyIsPartial,
-          firstIndex: 23,
+          firstIndex: 25,
           firstId: 's-9',
           confirmedAt: '2026-12-11T06:00:00Z',
         },
@@ -142,9 +142,9 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
     const block = mapBlocks(summary(6000, true), 'en', tEn, query())[0]!;
     expect(block.price).toBe('from ৳6,000');
     expect(block.label).toContain(block.price);
-    expect(block.href).toBe('/en/search?shown=40#result-s-9');
+    expect(block.href).toBe('/en/search?shown=48#result-s-9');
     const deep = summary(6000, true);
-    deep.blocks[0]!.firstIndex = 100;
+    deep.blocks[0]!.firstIndex = 120;
     expect(mapBlocks(deep, 'en', tEn, query())[0]!.href).toBe('/en/listing/s-9');
     const bangla = mapBlocks(summary(6000, true), 'bn', tBn, query())[0]!;
     expect(bangla.price).toBe('৳৬,০০০ থেকে');

@@ -50,17 +50,27 @@ def record(
     )
 
 
-def password_lock(account: str, now: datetime) -> timedelta | None:
-    """How long until this account may try a password again, if it is locked."""
+def failure_lock(account: str, method: str, now: datetime) -> timedelta | None:
+    """How long until this account may try again this way, if too many wrong tries locked it."""
     window = timedelta(seconds=settings.AUTH_PASSWORD_WINDOW)
     failures = list(
         SecurityEvent.objects.filter(
-            account=account, kind=EventKind.SIGN_IN_FAILED, at__gt=now - window
+            account=account,
+            kind=EventKind.SIGN_IN_FAILED,
+            method=method,
+            at__gt=now - window,
         ).values_list("at", flat=True)[: settings.AUTH_PASSWORD_FAILURES]
     )
     if len(failures) < settings.AUTH_PASSWORD_FAILURES:
         return None
     return failures[-1] + window - now
+
+
+def record_failure(account: str, method: str, now: datetime, client: Client) -> None:
+    """A wrong password or code, and the lock when it was one too many."""
+    record(EventKind.SIGN_IN_FAILED, account, now, client, method=method)
+    if failure_lock(account, method, now) is not None:
+        record(EventKind.LOCKED, account, now, client, method=method)
 
 
 def purge(now: datetime) -> int:

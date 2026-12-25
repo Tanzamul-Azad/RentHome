@@ -46,6 +46,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -137,6 +138,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -223,6 +225,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -310,6 +313,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -393,6 +397,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -480,6 +485,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -566,6 +572,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -654,6 +661,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -744,6 +752,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -839,6 +848,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -925,6 +935,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -1011,6 +1022,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -1101,6 +1113,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -1188,6 +1201,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -1281,6 +1295,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -1376,6 +1391,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -1456,6 +1472,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -1543,6 +1560,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -1631,6 +1649,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -1725,6 +1744,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -1813,6 +1833,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -1900,6 +1921,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -1983,6 +2005,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -2066,6 +2089,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -2148,6 +2172,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -2233,6 +2258,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -2327,6 +2353,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -2415,6 +2442,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -2506,6 +2534,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -2589,6 +2618,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -2678,6 +2708,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -2766,6 +2797,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -2852,6 +2884,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -2934,6 +2967,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -3024,6 +3058,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -3108,6 +3143,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -3192,6 +3228,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -3273,6 +3310,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -3368,6 +3406,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -3454,6 +3493,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -3541,6 +3581,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -3630,6 +3671,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -3724,6 +3766,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -3814,6 +3857,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -3900,6 +3944,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -3983,6 +4028,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -4068,6 +4114,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -4154,6 +4201,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -4241,6 +4289,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -4331,6 +4380,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -4422,6 +4472,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -4512,6 +4563,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -4602,6 +4654,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -4696,6 +4749,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -4790,6 +4844,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -4872,6 +4927,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -4958,6 +5014,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -5050,6 +5107,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -5137,6 +5195,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -5223,6 +5282,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -5304,6 +5364,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -5390,6 +5451,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -5480,6 +5542,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -5566,6 +5629,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -5659,6 +5723,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -5747,6 +5812,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -5837,6 +5903,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -5922,6 +5989,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -6008,6 +6076,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -6092,6 +6161,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -6183,6 +6253,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -6275,6 +6346,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -6370,6 +6442,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -6460,6 +6533,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -6547,6 +6621,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -6625,6 +6700,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -6711,6 +6787,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -6800,6 +6877,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -6889,6 +6967,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -6976,6 +7055,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -7066,6 +7146,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -7153,6 +7234,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -7243,6 +7325,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -7329,6 +7412,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -7420,6 +7504,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -7508,6 +7593,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -7598,6 +7684,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -7689,6 +7776,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -7773,6 +7861,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -7859,6 +7948,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -7944,6 +8034,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -8035,6 +8126,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -8122,6 +8214,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -8208,6 +8301,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -8295,6 +8389,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -8380,6 +8475,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "manager",
         "firstName": {
@@ -8465,6 +8561,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -8556,6 +8653,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -8641,6 +8739,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "owner",
         "firstName": {
@@ -8725,6 +8824,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -8812,6 +8912,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -8895,6 +8996,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -8977,6 +9079,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -9068,6 +9171,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {
@@ -9157,6 +9261,7 @@
       "suits": [],
       "amenities": [],
       "calls": false,
+      "whatsapp": false,
       "lister": {
         "kind": "tenant",
         "firstName": {

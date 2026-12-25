@@ -1,9 +1,10 @@
-import type { Viewport } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, Noto_Sans_Bengali } from 'next/font/google';
 import localFont from 'next/font/local';
 import { locales } from '@renthome/i18n/locales';
 import { Toaster } from '@renthome/ui/toast';
 import { getDictionary } from '@/i18n/dictionary';
+import { developer } from '@/lib/site';
 import '../globals.css';
 
 const bangla = Noto_Sans_Bengali({
@@ -28,6 +29,12 @@ const latin = localFont({
   variable: '--font-latin',
   display: 'swap',
 });
+
+export const metadata: Metadata = {
+  applicationName: 'bharaghor',
+  authors: [developer],
+  creator: developer.name,
+};
 
 /** Lets fixed bottom bars pad for the iPhone home indicator with env(safe-area-inset-bottom). */
 export const viewport: Viewport = { viewportFit: 'cover' };

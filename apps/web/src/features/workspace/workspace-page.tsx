@@ -45,8 +45,14 @@ export async function workspaceData() {
     locale,
     unitText,
     now: Date.now(),
-    t: { ...t.workspace, ...t.common, ...t.panels, skip: t.nav.skip },
-    header: <SiteHeader locale={locale} t={t} />,
+    t: {
+      ...t.workspace,
+      ...t.common,
+      ...t.panels,
+      skip: t.nav.skip,
+      lastMessage: { visit: t.messages.visit, you: t.messages.you },
+    },
+    header: <SiteHeader locale={locale} t={t} variant="desk" />,
     /** Whether this person folded the sidebar: "open", "closed", or not chosen yet. */
     rail: await readPanel('rail'),
   };

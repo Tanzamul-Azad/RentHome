@@ -182,6 +182,7 @@ export default function FilterSheetDialog({
                 checked={choice.has.includes(option.value)}
                 onChange={() => toggleFeature(option.value)}
               >
+                {option.icon}
                 {option.label}
               </Choice>
             ))}

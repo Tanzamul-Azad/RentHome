@@ -11,7 +11,7 @@ import { serverGet } from '@/lib/server-api';
 
 /**
  * Whether a place comes from the API's `seed_sample` data, whose ids are `s-` and a number. Drives
- * the "sample places" notices, which go away by themselves as real places replace them.
+ * the "preview listing" note, which goes away by itself as real places replace them.
  */
 export const isSample = (id: string) => /^s-\d+$/.test(id);
 

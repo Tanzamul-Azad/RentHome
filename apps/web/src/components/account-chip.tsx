@@ -17,7 +17,7 @@ export function AccountChip({ user, t, waiting, className, ...props }: AccountCh
   return (
     <button
       type="button"
-      className={`${pill} gap-2 border border-line-strong bg-surface pl-1.5 hover:border-ink data-[state=open]:border-ink lg:pl-1.5 ${className ?? ''}`}
+      className={`${pill} gap-2 border border-line-strong bg-surface pl-1.5 text-ink hover:border-ink data-[state=open]:border-ink lg:pl-1.5 ${className ?? ''}`}
       {...props}
     >
       <span className="relative size-8 shrink-0 text-sm">

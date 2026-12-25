@@ -10,8 +10,11 @@ import { Wordmark } from './wordmark';
 interface SiteHeaderProps {
   locale: Locale;
   t: Dictionary;
-  /** "bar" sits at the top of app pages; "float" is the same header as a glass pill over the landing's hero. */
-  variant?: 'bar' | 'float';
+  /**
+   * "bar" sits at the top of app pages; "float" is the same header as a glass pill over the landing's
+   * hero; "desk" is the workspaces' navy bar, without the site's own links: people are at work there.
+   */
+  variant?: 'bar' | 'float' | 'desk';
   /** Replaces the language link, for a page that must carry unsent form choices across languages. */
   languageSwitch?: React.ReactNode;
 }
@@ -33,14 +36,15 @@ export function SiteHeader({ locale, t, variant = 'bar', languageSwitch }: SiteH
       className={switchClass}
     />
   );
+  const nav = { locale, t: t.nav, languageSwitch: language, links: variant !== 'desk' };
   return (
-    <HeaderFrame float={float}>
+    <HeaderFrame float={float} desk={variant === 'desk'}>
       <div
         style={float ? { viewTransitionName: 'site-header' } : undefined}
         className={
           float
             ? 'mx-auto flex h-14 w-full max-w-[1280px] items-center gap-4 xl:gap-6 rounded-full border border-line bg-surface/85 pr-1.5 pl-5 shadow-float backdrop-blur-xl transition-colors duration-300 group-data-over/header:border-canvas/25 group-data-over/header:bg-midnight/55 group-data-over/header:text-canvas motion-reduce:transition-none md:h-16 md:pr-2.5'
-            : 'mx-auto flex h-14 w-[min(1440px,100%-32px)] items-center gap-4 xl:gap-6 md:h-16 md:w-[min(1440px,100%-48px)]'
+            : 'page-width mx-auto flex h-14 items-center gap-4 md:h-16 xl:gap-6'
         }
       >
         <Link
@@ -50,12 +54,8 @@ export function SiteHeader({ locale, t, variant = 'bar', languageSwitch }: SiteH
         >
           <Wordmark />
         </Link>
-        <Suspense
-          fallback={
-            <HeaderNavView locale={locale} t={t.nav} pathname={null} languageSwitch={language} />
-          }
-        >
-          <HeaderNav locale={locale} t={t.nav} languageSwitch={language} />
+        <Suspense fallback={<HeaderNavView {...nav} pathname={null} />}>
+          <HeaderNav {...nav} />
         </Suspense>
       </div>
     </HeaderFrame>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { cn } from '@renthome/ui/cn';
 import { Skeleton } from '@renthome/ui/skeleton';
 import { secondary } from '@/features/workspace/shared';
@@ -35,6 +36,25 @@ export function Loaded<T>({
       </div>
     );
   return children(data);
+}
+
+/** A list with nothing in it: what that means, on a ground of its own. */
+export function Nothing({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <div
+      role="status"
+      className="flex flex-col justify-between gap-8 rounded-lg bg-tint-sky p-5 md:gap-10 md:p-10 lg:min-h-80"
+    >
+      <Icon
+        aria-hidden="true"
+        className="size-11 text-navy md:size-16 lg:size-20"
+        strokeWidth={0.9}
+      />
+      <p className="max-w-[24ch] text-2xl font-medium tracking-[-0.03em] text-balance text-ink md:text-[2.25rem] md:leading-[1.12] [&:lang(bn)]:leading-[1.4]">
+        {children}
+      </p>
+    </div>
+  );
 }
 
 /** The end of a long list: how much of it shows, and the next page. */

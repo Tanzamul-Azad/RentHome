@@ -1,0 +1,330 @@
+/* The app advert: a navy ground, the name in white standing up out of the white footer, and a phone
+   rising behind it. Colour and type do the work; the sun is the one accent. */
+.landing .app {
+  position: relative;
+  overflow: clip;
+  background: var(--color-navy);
+  color: var(--color-on-midnight);
+}
+.landing .app-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  padding-block: clamp(72px, 8vw, 128px) 0;
+}
+.landing .app-copy .h2 {
+  font-size: clamp(44px, 6.4vw, 104px);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.landing .app-copy .lede {
+  margin-top: 22px;
+  max-width: 40ch;
+  color: var(--color-on-midnight-muted);
+}
+.landing .app-now {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: clamp(28px, 3vw, 44px);
+}
+.landing .app-code {
+  flex: none;
+  width: 132px;
+  height: 132px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.landing .app-scan {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+.landing .app-how {
+  margin: 4px 0 0;
+  max-width: 34ch;
+  font-size: 15px;
+  color: var(--color-on-midnight-muted);
+}
+.landing .app-install {
+  margin-top: 10px;
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+.landing .app-install:hover {
+  color: var(--color-on-midnight);
+}
+.landing .app-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.landing .app-stores li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* The name: its feet stand on the footer, which is the same white */
+.landing .app-name {
+  position: relative;
+  z-index: 2;
+  margin: clamp(20px, 2.2vw, 44px) 0 0;
+  color: var(--surface);
+  font-family: var(--display);
+  font-size: 22vw;
+  font-weight: 600;
+  line-height: 0.76;
+  letter-spacing: -0.055em;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The phone stands behind the name; its case is cut from the same midnight as our panels */
+.landing .app-show {
+  position: relative;
+  justify-self: center;
+  width: min(330px, 100%);
+  height: 0;
+}
+.landing .app-phone {
+  position: absolute;
+  inset: clamp(-64px, -3.4vw, -20px) 0 auto;
+  padding: 9px;
+  border-radius: 50px;
+  background: var(--color-ink);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.16),
+    0 50px 90px -30px rgb(6 14 26 / 0.7);
+  rotate: 5deg;
+}
+.landing .app-screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 9 / 19;
+  padding: 58px 14px 0;
+  border-radius: 41px;
+  background: var(--color-midnight-2);
+}
+.landing .app-screen::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 88px;
+  height: 24px;
+  margin-left: -44px;
+  border-radius: 999px;
+  background: var(--color-ink);
+}
+.landing .app-inbox {
+  margin: 0 6px 14px;
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.landing .app-screen ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing .app-screen li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  column-gap: 11px;
+  align-items: center;
+  padding: 9px;
+  border-radius: 18px;
+  background: var(--color-ink);
+  font-size: 13.5px;
+}
+.landing .app-screen li img {
+  grid-row: span 2;
+  width: 58px;
+  height: 58px;
+  border-radius: 11px;
+  object-fit: cover;
+}
+.landing .app-place {
+  align-self: end;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.landing .app-screen li b {
+  align-self: end;
+  font-weight: 600;
+}
+.landing .app-screen li small {
+  grid-column: 2 / -1;
+  align-self: start;
+  font-size: 12px;
+  color: var(--color-on-midnight-muted);
+}
+.landing .app-screen [data-first] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.landing .app-screen [data-first] img {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 132px;
+  margin-bottom: 9px;
+}
+.landing .app-screen [data-first] small {
+  grid-column: 1 / -1;
+}
+.landing .app-cta {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 999px;
+  background: var(--color-sun);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* The alert that lands beside the phone */
+.landing .app-alert {
+  position: absolute;
+  top: 268px;
+  right: calc(100% - 46px);
+  display: grid;
+  gap: 2px;
+  width: 262px;
+  padding: 16px 18px 18px;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--color-ink);
+  box-shadow: 0 30px 60px -24px rgb(6 14 26 / 0.65);
+  font-size: 15px;
+}
+.landing .app-alert p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.landing .app-alert b {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.landing .app-alert em {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 5px 12px 5px 9px;
+  border-radius: 999px;
+  background: var(--color-sun);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+@media (max-width: 1180px) {
+  .landing .app-alert {
+    top: 196px;
+    right: calc(100% - 96px);
+    width: 236px;
+  }
+}
+
+/* The phone climbs from behind the name as the section comes up, and the alert follows it */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing .app-phone,
+    .landing .app-alert {
+      animation: app-climb linear both;
+      animation-timeline: view();
+      animation-range: cover 5% cover 55%;
+    }
+    .landing .app-alert {
+      --app-from: 420px;
+    }
+  }
+}
+/* Tablets and phones: nobody scans the screen in their own hand, so the code goes and the home
+   screen leads. The phone shows one place, and the alert stands clear under it, above the name. */
+@media (max-width: 1023.98px) {
+  .landing .app-grid {
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 40px;
+  }
+  .landing .app-code,
+  .landing .app-scan,
+  .landing .app-screen li:not([data-first]) {
+    display: none;
+  }
+  .landing .app-now {
+    margin-top: 24px;
+  }
+  .landing .app-how,
+  .landing .app-install {
+    margin-top: 0;
+  }
+  .landing .app-how {
+    font-size: 16px;
+    color: inherit;
+  }
+  .landing .app-show {
+    width: 270px;
+    height: 524px;
+  }
+  .landing .app-phone {
+    inset: 0 0 auto;
+  }
+  .landing .app-alert {
+    top: 372px;
+    right: auto;
+    left: -28px;
+    width: 252px;
+  }
+}
+@media (max-width: 639.98px) {
+  .landing .app-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+  .landing .app-copy .h2 {
+    font-size: clamp(38px, 12.2vw, 72px);
+  }
+  .landing .app-copy .h2:lang(bn) {
+    font-size: clamp(38px, 11.4vw, 62px);
+    line-height: 1.24;
+  }
+}
+/* On a small screen the climb is over by the time the phone is half in view */
+@supports (animation-timeline: view()) {
+  @media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+    .landing .app-phone,
+    .landing .app-alert {
+      --app-from: 120px;
+      animation-range: cover 0% cover 240px;
+    }
+    .landing .app-alert {
+      --app-from: 70px;
+      animation-range: cover 0% cover 130px;
+    }
+  }
+}
+@keyframes app-climb {
+  from {
+    transform: translateY(var(--app-from, 280px));
+  }
+}

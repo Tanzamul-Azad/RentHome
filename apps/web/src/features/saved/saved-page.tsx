@@ -19,7 +19,6 @@ export async function SavedPage({ compare }: { compare: boolean }) {
             why: search.why,
             sort: search.sort,
             more: search.more,
-            sample: search.sample,
             cost: detail.cost,
             advance: t.list.cost.advance,
             audience: t.list.place.gender,
@@ -31,7 +30,6 @@ export async function SavedPage({ compare }: { compare: boolean }) {
             checks: detail.checks.title,
             signIn: t.nav.signin,
             find: t.nav.find,
-            person: t.art.person,
           }}
         />
       </Suspense>

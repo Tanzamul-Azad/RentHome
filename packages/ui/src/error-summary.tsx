@@ -40,7 +40,7 @@ export function ErrorSummary({ title, items, attempt }: ErrorSummaryProps) {
       ref={box}
       tabIndex={-1}
       role="alert"
-      className="rounded-md border border-accent/30 bg-accent-soft px-4 py-3.5 focus:outline-2 focus:outline-offset-2 focus:outline-accent"
+      className="rounded-md border border-accent/30 bg-sun-soft px-4 py-3.5 focus:outline-2 focus:outline-offset-2 focus:outline-accent"
     >
       <p className="flex items-center gap-2 font-medium text-accent">
         <CircleAlert aria-hidden="true" className="size-5" strokeWidth={1.75} />

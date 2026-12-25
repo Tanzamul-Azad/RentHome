@@ -38,8 +38,13 @@
     "listers": "For owners",
     "company": "bharaghor",
     "report": "Report a place",
-    "pilot": "Pilot, all over Dhaka.",
-    "language": "Language"
+    "language": "Language",
+    "legal": {
+      "rights": "© 2026 bharaghor. All rights reserved.",
+      "preview": "Preview edition: until launch, the homes, photos and stories are examples.",
+      "builtBy": "Designed and built by {name}",
+      "developer": "Tanzamul Azad"
+    }
   },
   "saved": {
     "title": "Saved places",
@@ -89,7 +94,6 @@
     "photoOf": "Photo {n} of {total}",
     "prevPhoto": "Previous photo",
     "nextPhoto": "Next photo",
-    "sample": "A sample place with stock photos, for design review.",
     "photoKind": {
       "room": "The room",
       "building": "The building",
@@ -178,8 +182,8 @@
     "contact": {
       "viewCosts": "View costs",
       "message": "Message",
-      "sample": "This is a sample place, so nobody real will answer.",
-      "free": "Free for renters. Never pay before you visit."
+      "free": "Free for renters. Never pay before you visit.",
+      "preview": "Preview listing. Replies start at launch."
     },
     "ask": {
       "title": "Ask {name}",
@@ -187,7 +191,6 @@
       "quick": "Quick questions",
       "questions": [
         "Is it still vacant?",
-        "When can I come and see it?",
         "What does the advance cover?"
       ],
       "send": "Send message",
@@ -299,10 +302,75 @@
       "NO_NUMBER": "The owner prefers messages and shares no number.",
       "REVEAL_LIMIT": "You have opened many numbers today. Try again tomorrow.",
       "RATE_LIMITED": "That was a lot of messages at once. Try again later.",
-      "failed": "That did not work. Check your connection and try again."
+      "failed": "That did not work. Check your connection and try again.",
+      "VISIT_TIME": "Pick a time in the next 30 days, between 8 am and 8 pm.",
+      "VISIT_OVER": "That time has already passed. Suggest another one.",
+      "ALREADY_DECIDED": "This visit was already answered."
     },
     "finish": "Finish sign-up",
-    "more": "More about this conversation"
+    "more": "More about this conversation",
+    "visit": {
+      "open": "Choose a time to visit",
+      "signIn": "Sign in to plan a visit",
+      "suggest": "Suggest a time to visit",
+      "title": "Visit to the place",
+      "day": "Day",
+      "hour": "Time",
+      "pick": "Pick a time",
+      "send": "Ask for {when}",
+      "close": "Not now",
+      "note": "Go in daylight, tell someone where you are going, and pay nothing before you have seen the place.",
+      "yourTurn": "Does this time work for you?",
+      "over": "Nobody answered before this time passed.",
+      "state": {
+        "asked": "Waiting for an answer.",
+        "agreed": "You both agreed to this time.",
+        "declined": "This time was not possible.",
+        "cancelled": "This visit was cancelled.",
+        "changed": "Another time was suggested."
+      },
+      "agree": "Agree",
+      "another": "Another time",
+      "decline": "Not possible",
+      "cancel": "Cancel the visit",
+      "next": "Visit agreed for {when}",
+      "mine": {
+        "asked": "You suggested a visit: {when}",
+        "agreed": "You agreed to {when}.",
+        "declined": "You said {when} is not possible.",
+        "cancelled": "You cancelled the visit on {when}."
+      },
+      "theirs": {
+        "asked": "Suggested a visit: {when}",
+        "agreed": "Agreed to {when}.",
+        "declined": "Said {when} is not possible.",
+        "cancelled": "Cancelled the visit on {when}."
+      }
+    },
+    "seen": "Seen",
+    "quick": {
+      "label": "Quick replies",
+      "renter": [
+        "Is it still vacant?",
+        "What does the advance cover?",
+        "Thank you."
+      ],
+      "lister": [
+        "Yes, it is still vacant.",
+        "Sorry, it has been rented.",
+        "When would you like to visit?"
+      ]
+    },
+    "safe": {
+      "title": "Before you pay",
+      "steps": [
+        "See the place in daylight",
+        "Meet the owner in person",
+        "Pay only against a receipt"
+      ]
+    },
+    "whatsapp": "Write on WhatsApp",
+    "whatsappText": "Hello, I saw your place on bharaghor: {place}. Is it still vacant?"
   },
   "auth": {
     "metaTitle": "Sign in · bharaghor",
@@ -420,7 +488,7 @@
       "institutionHint": "Helps us pick which areas to add next. Only you see it.",
       "institutionTooLong": "Keep it under 80 letters.",
       "adult": "I'm 18 or older",
-      "adultEmpty": "During the pilot, bharaghor is for adults only.",
+      "adultEmpty": "bharaghor is for people aged 18 or older.",
       "terms": "I agree to the terms of use and have read the privacy policy.",
       "termsEmpty": "Tick this to continue.",
       "save": "Continue",
@@ -501,7 +569,7 @@
       "profileTitle": "Your first search",
       "startLead": "Sign in to save a place, write to its owner or hear about new ones.",
       "listTitle": "Renters see exactly what you enter",
-      "listLead": "Free during the pilot. You decide whether your number is shown.",
+      "listLead": "৳299 once, and free until launch. You decide whether your number is shown.",
       "profileLead": "We open the search with the areas and budget you choose. Change them whenever you like."
     },
     "joinMetaTitle": "Make an account · bharaghor"
@@ -538,11 +606,11 @@
     },
     "intro": {
       "title": "List a vacant seat, room, mess or flat",
-      "body": "Free during the pilot. Renters see exactly what you enter, with the full monthly cost.",
+      "body": "Renters see exactly what you enter, with the full monthly cost. ৳299 once, and free until launch.",
       "weekly": "Every week we ask if it is still vacant. One tap keeps it in search.",
       "resume": "Continue your draft",
       "smsFrom": "bharaghor",
-      "smsWhen": "Example message",
+      "smsWhen": "Today",
       "reminder": "Is your room in Block C still vacant? Answer with one tap.",
       "reminderYes": "Still vacant",
       "reminderNo": "Rented",
@@ -696,7 +764,7 @@
     "photos_on_site": "Photos are taken on that visit. We never use edited or AI-made photos of a place.",
     "phone": "The owner's phone number is checked with a one-time code.",
     "freshTitle": "Freshness",
-    "freshBody": "This is when the owner last told us the place is still vacant. Sample places show example times.",
+    "freshBody": "This is when the owner last told us the place is still vacant.",
     "costTitle": "The full cost",
     "costBody": "You will never see “negotiable” or “call for price”. You see the rent plus every monthly charge, and the cash you need on the day you move in. Anything the owner hasn’t told us is marked unknown.",
     "privacyTitle": "Privacy",
@@ -716,9 +784,9 @@
     "title": "Renting in Dhaka shouldn't feel like a gamble",
     "lead": "Students and young workers spend weeks walking lanes, calling numbers on To-Let signs and finding the room already taken. bharaghor lists only places that are vacant now, checked by a person, with the full cost.",
     "pilotTitle": "All over Dhaka",
-    "pilotBody": "You can search and list in every area here. We are still in a pilot, so some areas have few places or none yet, and the search says so. Family flats get more tools after that.",
+    "pilotBody": "You can search and list in every area here. Some have many places, some only a few yet, and the search always says how many.",
     "p3": "The full monthly cost, never “negotiable”.",
-    "p4": "Free for renters. Free for owners during the pilot.",
+    "p4": "Free for renters. One payment for owners, no commission.",
     "cta": "Find a place",
     "receipt": {
       "label": "What a month costs",
@@ -729,7 +797,7 @@
     },
     "behind": {
       "title": "Who's behind bharaghor",
-      "body": "bharaghor is built in Dhaka for people looking for a seat or a room near class or work. During the pilot, our own team does the checking. No agents, no brokers.",
+      "body": "bharaghor is built in Dhaka for people looking for a seat or a room near class or work. Our own team does the checking. No agents, no brokers.",
       "roles": [
         {
           "title": "We visit",
@@ -744,7 +812,8 @@
           "body": "If something is wrong with a place, a reviewer reads your report and acts on it."
         }
       ],
-      "contact": "Write to us from the help page"
+      "contact": "Write to us from the help page",
+      "builtBy": "Designed and built by"
     },
     "areasTitle": "Areas in Dhaka"
   },
@@ -764,7 +833,7 @@
       {
         "topic": "renting",
         "q": "What does “Confirmed 2 h ago” mean?",
-        "a": "This is when the owner last told us the place is still vacant. Sample places show example times."
+        "a": "This is when the owner last told us the place is still vacant."
       },
       {
         "topic": "renting",
@@ -809,7 +878,7 @@
       {
         "topic": "listers",
         "q": "Does it cost anything to list my place?",
-        "a": "No. It is free during the pilot. We visit once before it goes live."
+        "a": "৳299 once for each place. It stays up until it is rented, with no commission and no monthly fee. Until launch it is free. We visit before it goes live."
       },
       {
         "topic": "listers",
@@ -880,9 +949,6 @@
     "body": "The link may be old or mistyped.",
     "home": "Go to the home page",
     "search": "See places vacant now"
-  },
-  "art": {
-    "person": "This picture is made with AI."
   },
   "workspace": {
     "owner": "Owner dashboard",
@@ -996,7 +1062,7 @@
         "The floor, who can stay, and the day it is free"
       ]
     },
-    "proBody": "Put a place at the top of its area, always labelled Sponsored. Order a printed To-Let board and we hang it. Run several places or a mess from one desk. The board you print yourself and the area rent guide stay free.",
+    "proBody": "Put a place at the top of its area, always labelled Sponsored. Order a printed To-Let board and we hang it. Run several places or a mess from one desk. The board you print yourself and the area rent guide stay free. ৳999 a month when it opens.",
     "asked": "{name} asked",
     "reply": "Reply",
     "messages": "Messages",
@@ -1007,11 +1073,11 @@
     "metaDescription": "The rules for using bharaghor to find or list a seat, room, mess or flat in Dhaka, in plain words.",
     "title": "Terms of use",
     "lead": "The rules for using bharaghor, in plain words. Read them before you make an account or list a place.",
-    "updated": "Last updated 14 December 2026",
-    "pilotNote": "This is the pilot version. A lawyer will review these terms before we open to everyone, and we will tell you if anything important changes.",
+    "updated": "Last updated 26 December 2026",
     "shortTitle": "The short version",
     "short": [
       "Searching, saving and messaging owners is free for renters.",
+      "Owners pay once for each place, never a commission. Until launch, listing is free.",
       "We never take rent, advance or a deposit. You pay the owner directly, after you have seen the place.",
       "Owners must have the right to rent the place and must show the full monthly cost.",
       "A check shows what we saw on that date. It is not a promise about the future."
@@ -1027,11 +1093,11 @@
         ]
       },
       {
-        "id": "pilot",
-        "title": "We are in a pilot",
+        "id": "preview",
+        "title": "Before launch",
         "paras": [
-          "Right now we run a pilot across Dhaka. Some places, dates and prices on the site are sample data. Sample places are marked as samples, and you can't contact anyone through them.",
-          "Features may change while we learn. We may also pause the service for maintenance."
+          "bharaghor is open as a preview. Until launch, the homes, photos and stories you see are examples, so please don't plan a move around them. What you list, save or write is kept as these terms say.",
+          "Features may change while we get ready. We may also pause the service for maintenance."
         ]
       },
       {
@@ -1067,8 +1133,19 @@
           "Keep it current. When we ask whether the place is still vacant, answer honestly. If you don't confirm in time, we hide it until you do.",
           "Photos are taken on our visit. Don't send edited or AI-made photos, or photos of another place.",
           "Don't ask renters for money to see a place or to hold it.",
-          "Treat renters fairly. You may say a place is only for women, only for men, or only for students, if that is true. You may not refuse people for their religion, where they come from, or anything else unrelated to the place.",
-          "Listing is free during the pilot. If we add paid plans, we'll announce the price first and never charge you without your clear agreement. Paid placements always show the word \"Sponsored\"."
+          "Treat renters fairly. You may say a place is only for women, only for men, or only for students, if that is true. You may not refuse people for their religion, where they come from, or anything else unrelated to the place."
+        ]
+      },
+      {
+        "id": "fees",
+        "title": "What it costs",
+        "points": [
+          "Renters pay nothing: not for searching, saving, writing to owners or moving in.",
+          "Owners pay ৳299 once for each place. It stays up until it is rented or you take it down. There is no commission and no monthly fee.",
+          "Until launch, listing is free and we take no payment. We won't charge you later for a place you listed before launch.",
+          "From launch, you pay only after our visit, when your place is ready to go live. If we turn it down, you pay nothing.",
+          "Owner Pro, for several places, will cost ৳999 a month when it opens. It is your choice, and you can stop it any time.",
+          "If a price changes, we show the new one before you pay. It never applies to something you have already paid for. Paid placements always show the word \"Sponsored\"."
         ]
       },
       {
@@ -1077,6 +1154,13 @@
         "paras": [
           "Every check on a place shows its name and its date, for example \"Owner permission · 7 Dec\". It means we checked that thing on that day.",
           "A check is not a guarantee. Things change after our visit, and we can make mistakes. Always look for yourself before you pay or move in. If something doesn't match, report it and we will look again."
+        ]
+      },
+      {
+        "id": "assistant",
+        "title": "The assistant and the calculators",
+        "paras": [
+          "The assistant, travel times, rent comparisons and cost totals are there to help you decide. They can be wrong or out of date. The place itself, and what its owner tells you, is what counts."
         ]
       },
       {
@@ -1096,6 +1180,21 @@
         "paras": [
           "Anyone can report a place. A person on our team reads every report and decides what to do.",
           "We may hide a place, ask for changes, or suspend an account if these terms are broken, or to keep people safe. If we do, we tell you why when we can. If you think we got it wrong, write to us through the help page."
+        ]
+      },
+      {
+        "id": "content",
+        "title": "What you write and send us",
+        "paras": [
+          "Your words and photos stay yours. By putting them on bharaghor you let us show them here, resize them and translate them, for as long as they are up. When you delete them or your account, we stop.",
+          "Send only what is yours to send. If you see your work here without your permission, write to us from the help page and we will look into it and take it down if you are right."
+        ]
+      },
+      {
+        "id": "ours",
+        "title": "What belongs to us",
+        "paras": [
+          "The bharaghor name, design, text, drawings and code are protected by copyright. Please don't copy or sell them without asking. You may share a link to any page, and print the To-Let board for your own place."
         ]
       },
       {
@@ -1137,7 +1236,8 @@
     ],
     "contactTitle": "Questions about these terms?",
     "contactBody": "Write to us through the help page. A person on our team will answer.",
-    "contactCta": "Go to the help page"
+    "contactCta": "Go to the help page",
+    "note": "These terms apply now. A lawyer will review them before launch, and if anything important changes we will tell you."
   },
   "panels": {
     "fold": "Fold",
@@ -1415,7 +1515,7 @@
       "empty": "Nothing here yet.",
       "renter": "Renter",
       "owner": "Owner",
-      "sample": "Sample",
+      "sample": "Example",
       "publish": "Show on the site",
       "decline": "Do not show",
       "takeOut": "Take off the site",
@@ -1593,8 +1693,32 @@
         "role_changed": "Changed a role",
         "money_recorded": "Wrote down an amount",
         "money_reversed": "Undid an amount",
-        "admin_changed": "Changed something in Django Admin"
+        "admin_changed": "Changed something in Django Admin",
+        "second_step_set": "Set up the second step at sign-in",
+        "second_step_reset": "Reset someone’s second step"
       }
+    },
+    "secondStep": {
+      "loading": "Checking your sign-in",
+      "title": "One more step",
+      "enter": "Type the 6-digit code from your authenticator app.",
+      "setTitle": "Protect the console with your phone",
+      "setLede": "The console shows people’s phone numbers and money, so a password or email code alone does not open it.",
+      "steps": [
+        "Install Google Authenticator or another authenticator app on your phone.",
+        "In the app, add an account with this code.",
+        "Type the 6 digits the app shows."
+      ],
+      "qr": "QR code for your authenticator app",
+      "onPhone": "Open in the app on this phone",
+      "key": "Or type this key into the app",
+      "code": "6-digit code",
+      "open": "Open the console",
+      "checking": "Checking",
+      "wrong": "That code did not match. Wait for the next one and try again.",
+      "locked": "Too many wrong codes. Try again in 15 minutes.",
+      "failed": "That did not work. Check your connection and try again.",
+      "lost": "Lost your phone? The person who runs the server can reset it."
     }
   },
   "confirm": {
@@ -1733,13 +1857,13 @@
     "metaDescription": "What bharaghor keeps about you, why, who sees it, for how long, and how to delete it.",
     "title": "Privacy policy",
     "lead": "What we keep about you, why, who sees it, and how to delete it.",
-    "updated": "Last updated 25 December 2026",
-    "pilotNote": "This is the pilot version. Before we open to everyone, a lawyer will review it and we will name here the companies that host the site and send our emails and SMS.",
+    "updated": "Last updated 26 December 2026",
     "shortTitle": "The short version",
     "short": [
       "Your number and exact address are never on a public page.",
       "Owners see your first name and what you write to them, nothing else.",
       "We don't sell your details, and there are no ads or trackers on the site.",
+      "The assistant's questions go to an outside company without your name, number or account.",
       "You can delete your account yourself, at once."
     ],
     "contentsLabel": "On this page",
@@ -1749,6 +1873,7 @@
         "title": "What we keep, and why",
         "points": [
           "Your mobile number or email, to sign you in and to send the messages you ask for. If you use Google, we get your first name, your email and Google's own id for you. We never see your Google password.",
+          "A password, if you choose one. It is stored scrambled, so nobody here can read it.",
           "Your name, gender, work or study, and what you are looking for, as you answered them. Gender is used only to leave out places you can't take. Where you study or work helps us choose the next areas.",
           "Your saved places, searches you asked to be alerted about, and the messages you send and get.",
           "If you list a place: its details and photos, what our visit found, and when you last said it was vacant. Location data hidden inside a photo is removed as soon as it reaches us.",
@@ -1757,6 +1882,16 @@
           "The reports you make, and the questions you send us with the email or number you left for the answer.",
           "When and how you signed in, the first part of your network address and a short browser name, to spot someone else trying to get in. We don't keep the full address.",
           "A log of the messages we sent: which kind, when, and the address with most of it hidden. Not what they said."
+        ]
+      },
+      {
+        "id": "why",
+        "title": "What lets us use it",
+        "points": [
+          "Your agreement: when you make an account, turn on an alert, or share your number. You can take it back any time.",
+          "To do what you asked: sign you in, show your place, pass on a message, answer a question.",
+          "To keep people safe: spot someone breaking in, look into a report, stop a fake listing.",
+          "The law, when it asks us to keep or hand over something."
         ]
       },
       {
@@ -1774,10 +1909,20 @@
         "title": "Other companies involved",
         "points": [
           "Google, if you choose to sign in with it.",
-          "Google again, for the assistant, when it says under the box that Gemini words the answers. Your question and the talk so far go to Google with phone numbers and email addresses taken out, and without your name or account. Google may keep them and use them to improve its products, so leave out anything private.",
+          "Google or OpenAI, for the assistant, when the note under the box says an outside service helps. Your question and the talk so far go to one of them with phone numbers and email addresses taken out, and without your name or account. Google may keep them and use them to improve its products. OpenAI says it does not train on them and keeps them for up to 30 days. Leave out anything private.",
           "The map is drawn from OpenFreeMap. When you open a map, your device asks them for that part of the city, so they see your network address, as any website does. They don't get your name or account from us.",
           "WhatsApp, only when you tap a WhatsApp link yourself.",
-          "The companies that run our servers and deliver our emails and SMS handle your details only to do that work."
+          "The companies that run our servers and deliver our emails and SMS handle your details only to do that work.",
+          "Some of these companies keep data outside Bangladesh. We send them only what the job needs."
+        ]
+      },
+      {
+        "id": "safe",
+        "title": "How we protect it",
+        "points": [
+          "Your connection to the site is encrypted. Passwords and sign-in codes are stored scrambled.",
+          "Staff see only what their job needs, and what they do is written to a log.",
+          "If something goes wrong and your details are at risk, we tell you what happened, what it means for you and what to do."
         ]
       },
       {
@@ -1806,14 +1951,14 @@
         "paras": [
           "On your account page you can see what you told us, change it, stop alerts and delete your account. Deleting takes effect at once: your details, saved places, alerts, the messages you wrote and the places you listed are gone.",
           "Three things stay, without your name or number: reports you made, our reviewers' decisions, and the sign-in history until its 180 days are over.",
-          "You can also ask us for a copy of what we keep, or tell us that something is wrong or should not be used. Write to us from the help page."
+          "You can also ask us for a copy of what we keep, ask us to correct or delete something, or tell us to stop using it. Write to us from the help page. We answer within 30 days, free of charge. If you are not happy with our answer, you can complain to the authority that looks after personal data in Bangladesh."
         ]
       },
       {
         "id": "age",
         "title": "Adults only",
         "paras": [
-          "bharaghor is for people aged 18 or older during the pilot. If we learn that an account belongs to a child, we delete it."
+          "bharaghor is for people aged 18 or older. If we learn that an account belongs to a child, we delete it."
         ]
       },
       {
@@ -1826,6 +1971,7 @@
     ],
     "contactTitle": "A question about your data?",
     "contactBody": "Write to us through the help page. A person on our team will answer.",
-    "contactCta": "Write to us"
+    "contactCta": "Write to us",
+    "note": "A lawyer will review this policy before launch, and we will name here the companies that host the site and send our emails and SMS."
   }
 }

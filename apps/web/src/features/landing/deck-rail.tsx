@@ -19,10 +19,9 @@ interface Props {
   locale: Locale;
   text: { previous: string; next: string; cursor: string };
   unavailable: string;
-  sample: string;
 }
 
-export function DeckRail({ groups, locale, text, unavailable, sample }: Props) {
+export function DeckRail({ groups, locale, text, unavailable }: Props) {
   const [index, setIndex] = useState(0);
   const rail = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -107,7 +106,6 @@ export function DeckRail({ groups, locale, text, unavailable, sample }: Props) {
           </article>
         ))}
       </div>
-      {sample && <p className="meta catalogue-sample">{sample}</p>}
     </div>
   );
 }

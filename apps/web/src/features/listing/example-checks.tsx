@@ -5,7 +5,6 @@ import { fill, formatAgo, formatShortDate, formatTaka } from '@renthome/i18n/for
 import type { Locale } from '@renthome/i18n/locales';
 import { FreshChip } from '@renthome/ui/fresh-chip';
 import type { Dictionary } from '@/i18n/dictionary';
-import { isSample } from '../search/data';
 import { examplePlace } from './example-place';
 import { samplePhoto } from './sample-photo';
 
@@ -43,7 +42,7 @@ export function Checks({ locale, t, place }: Props & { place: ListingCard | null
               className="absolute inset-0 -z-10 bg-linear-to-t from-midnight/90 to-midnight/0 to-65%"
             />
             <p className="absolute top-4 left-4 rounded-full bg-midnight/80 px-3 py-1 text-[13px] md:top-6 md:left-6">
-              {isSample(place.id) ? t.detail.sample : s.demoTitle}
+              {s.demoTitle}
             </p>
             <div className="absolute inset-x-0 bottom-0 p-5 md:p-8">
               <Link

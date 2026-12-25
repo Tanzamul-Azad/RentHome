@@ -7,9 +7,9 @@ Date: 25 Dec 2026 · Status: accepted · Replaces the "never calls these AI" rul
 **Decision: the assistant** (`modules/ai`, `POST /v1/assistant`; the panel in `apps/web/src/features/assistant`)
 
 - **Rules first.** Word lists and patterns, in Bangla, Banglish and English, find the search, the home meant ("the second one"), the topic or the page. This works without any key and is what development, tests and an empty quota use.
-- **Gemini when there is a key** (`GEMINI_API_KEY`). The model chooses among our own tools (search, a home, the rent guide, the site's facts, a page) and words the answer. It cannot reach anything else and changes nothing on an account.
+- **A language model when there is a key:** Google's Gemini first, for its free tier (`GEMINI_API_KEY`), then OpenAI, which is paid (`OPENAI_API_KEY`, added 25 Dec 2026). Both sit behind the same tools and the same check of every number. The model chooses among our own tools (search, a home, the rent guide, the site's facts, a page) and words the answer. It cannot reach anything else and changes nothing on an account.
 - **Homes, prices and links always come from our database**, as cards beside the text. A model answer with a number that is not in what the tools returned is thrown away and the rules answer instead. So does any error, timeout or used-up quota (`ASSISTANT_CALLS_PER_DAY`).
-- **Google gets as little as possible.** The free tier may use what is sent to improve Google's products, and people may read it. Phone numbers and email addresses are taken out first, no name or account goes along, and the panel and the Privacy page say so.
+- **They get as little as possible.** Google's free tier may use what is sent to improve its products, and people may read it. OpenAI does not train on API calls by default and keeps them up to 30 days; we ask it to store nothing more. Phone numbers and email addresses are taken out first, no name or account goes along, and the panel and the Privacy page say so.
 - **Nothing is kept.** The conversation lives in the browser tab.
 - **Why not Codex:** its free use belongs to a person's ChatGPT sign-in, for that person's own work. It is not an API a public site may call.
 

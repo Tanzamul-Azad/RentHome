@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { commutePlaces } from '@renthome/contracts';
 import { fill, formatDay, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
+import { buttonStyles } from '@renthome/ui/button';
 import { cn } from '@renthome/ui/cn';
 import { differences } from './compare-facts';
 import type { SavedPlace } from './saved-content';
@@ -15,6 +16,9 @@ interface CompareProps extends SavedProps {
   listingHref: (id: string) => string;
   now: Date;
 }
+
+/** "Mirpur 10" stays on one line: a number never stands alone under its area. */
+const keepNumber = (title: string) => title.replace(/ (?=\p{Nd}+$)/u, '\u00a0');
 
 export function ComparePlaces({ locale, text, places, back, listingHref, now }: CompareProps) {
   const { saved: s, cost, listing: l, commute, availability } = text;
@@ -128,7 +132,18 @@ export function ComparePlaces({ locale, text, places, back, listingHref, now }: 
         {s.compareTitle}
       </h1>
       {places.length !== 2 ? (
-        <p className="mt-5 rounded-lg bg-tint-blush p-5">{s.missing}</p>
+        <div className="mt-6 flex min-h-72 flex-col items-start justify-between gap-10 rounded-xl bg-navy p-6 text-on-midnight md:min-h-96 md:p-12">
+          <p className="max-w-[20ch] text-[1.75rem] leading-[1.12] font-medium tracking-[-0.035em] text-balance md:text-[2.75rem] [&:lang(bn)]:leading-[1.35]">
+            {s.missing}
+          </p>
+          <Link
+            href={`/${locale}/me/saved`}
+            className={buttonStyles({ variant: 'on-dark' })}
+            transitionTypes={['nav-back']}
+          >
+            {s.title}
+          </Link>
+        </div>
       ) : (
         <>
           <div className="mt-6 grid grid-cols-2 gap-2 md:gap-4">
@@ -178,7 +193,7 @@ export function ComparePlaces({ locale, text, places, back, listingHref, now }: 
                       className="inline-flex min-h-11 items-center gap-1 text-navy hover:underline md:text-xl"
                       href={listingHref(listing.id)}
                     >
-                      {title}
+                      {keepNumber(title)}
                       <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
                     </Link>
                   </th>
@@ -214,9 +229,7 @@ export function ComparePlaces({ locale, text, places, back, listingHref, now }: 
               </tbody>
             ))}
           </table>
-          <p className="mt-4 text-[15px] text-muted">
-            {commute.note} {text.sample}
-          </p>
+          <p className="mt-4 text-[15px] text-muted">{commute.note}</p>
         </>
       )}
     </div>

@@ -13,8 +13,6 @@ import { Loaded } from './loaded';
 import { address } from './route';
 import { useFetched } from './use-fetched';
 
-const DAY = 24 * 60 * 60 * 1000;
-
 /** What waits for a person, how busy the last four weeks were, and how the service is doing. */
 export function OverviewSection({ data, overview }: SectionProps) {
   const { d, locale } = data;
@@ -54,46 +52,65 @@ export function OverviewSection({ data, overview }: SectionProps) {
   );
 }
 
-/** Each queue as a door to its section. A wait of more than a day is marked. */
+/** Every queue keeps its own ground, so the eye finds it again; an empty one turns light. */
+const grounds: Record<QueueName, string> = {
+  places: 'bg-navy',
+  reports: 'bg-accent',
+  questions: 'bg-midnight',
+  stories: 'bg-midnight-2',
+};
+
+/** Each queue as a door to its section. The one that has waited longest is marked: start there. */
 function Queues({ mine, seen, data }: { mine: QueueName[]; seen: Overview; data: DeskProps }) {
   const { d, locale, now } = data;
+  const longest = mine
+    .map((name) => seen.queues[name].oldest)
+    .filter((oldest) => oldest !== null)
+    .sort()[0];
   return (
-    <ul className="grid overflow-hidden rounded-lg bg-midnight text-on-midnight sm:auto-cols-fr sm:grid-cols-2 xl:grid-flow-col xl:grid-cols-none">
+    <ul className="grid gap-3 sm:auto-cols-fr sm:grid-cols-2 xl:grid-flow-col xl:grid-cols-none">
       {mine.map((name) => {
         const { waiting, oldest } = seen.queues[name];
-        const late = oldest !== null && now - Date.parse(oldest) > DAY;
         return (
-          <li key={name} className="border-on-midnight/15 not-first:border-t sm:border-l">
+          <li key={name}>
             <a
               href={address(name)}
-              className="group flex h-full flex-col p-5 -outline-offset-4 hover:bg-midnight-2 focus-visible:outline-on-midnight max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto_auto] max-sm:items-center max-sm:gap-x-4 max-sm:py-4 md:p-6"
+              className={cn(
+                'group flex h-full flex-col rounded-lg p-5 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto_auto] max-sm:items-center max-sm:gap-x-3 max-sm:py-4 md:p-6',
+                waiting === 0
+                  ? 'border border-line-strong bg-surface text-muted hover:border-navy'
+                  : [
+                      'text-on-midnight -outline-offset-4 focus-visible:outline-on-midnight',
+                      grounds[name],
+                    ],
+              )}
             >
-              <span className="flex items-center justify-between text-[15px] font-medium max-sm:contents">
+              <span className="flex items-center justify-between text-[17px] font-medium max-sm:contents">
                 {d.nav[name]}
                 <ArrowRight
                   aria-hidden="true"
-                  className="size-4.5 text-on-midnight-muted group-hover:text-on-midnight max-sm:col-start-3 max-sm:row-span-2 max-sm:row-start-1"
+                  className="size-5 max-sm:col-start-3 max-sm:row-span-2 max-sm:row-start-1 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-1"
                   strokeWidth={1.6}
                 />
               </span>
-              <span
-                className={cn(
-                  'text-[2.75rem]/none tracking-[-0.04em] tabular-nums max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1 sm:mt-5 sm:text-[4rem]/none md:text-[5rem]/none',
-                  waiting === 0 && 'text-on-midnight-muted',
-                )}
-              >
+              <span className="text-[2.75rem]/none font-medium tracking-[-0.055em] tabular-nums max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1 sm:mt-10 sm:text-[4.5rem]/none md:text-[6rem]/none">
                 {formatNumber(waiting, locale)}
               </span>
-              <span className="flex items-center gap-1.5 text-sm text-on-midnight-muted max-sm:col-start-1 sm:mt-3">
+              <span
+                className={cn(
+                  'flex items-center gap-1.5 self-start text-sm max-sm:col-start-1 max-sm:mt-1 max-sm:justify-self-start sm:mt-5 sm:min-h-8',
+                  !!oldest && oldest === longest
+                    ? 'rounded-full bg-sun px-3 py-1 font-medium text-ink max-sm:px-2.5 max-sm:text-[0.8125rem] max-sm:whitespace-nowrap'
+                    : waiting > 0 && 'text-on-midnight/75',
+                )}
+              >
                 {oldest ? (
-                  <span className={cn(late && 'font-medium text-on-midnight')}>
-                    {fill(d.overview.since, {
-                      ago: formatAgo(new Date(oldest), new Date(now), locale),
-                    })}
-                  </span>
+                  fill(d.overview.since, {
+                    ago: formatAgo(new Date(oldest), new Date(now), locale),
+                  })
                 ) : (
                   <>
-                    <Check aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                    <Check aria-hidden="true" className="size-4 text-fresh-ink" strokeWidth={1.8} />
                     {d.overview.clear}
                   </>
                 )}

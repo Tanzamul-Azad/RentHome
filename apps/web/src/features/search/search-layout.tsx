@@ -21,19 +21,16 @@ interface SearchLayoutProps {
  */
 export function SearchLayout({ filters, map, sentence, split, t, children }: SearchLayoutProps) {
   return (
-    <main
-      id="main"
-      className="mx-auto w-[min(1440px,100%-32px)] pb-28 md:w-[min(1440px,100%-48px)] lg:pb-16"
-    >
+    <main id="main" data-wide-page className="page-width mx-auto pb-28 lg:pb-16">
       <FoldingBar summary={sentence} open={t.openFilters}>
         {filters}
       </FoldingBar>
       <SplitView
         name="map"
         remembered={split}
-        share={60}
+        share={64}
         min={42}
-        max={72}
+        max={76}
         text={{ resize: t.resize, hide: t.hideMap, show: t.showMap }}
         main={
           <section id="results" aria-labelledby="results-heading" data-results>

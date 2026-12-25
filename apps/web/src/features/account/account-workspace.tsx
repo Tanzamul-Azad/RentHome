@@ -23,8 +23,6 @@ export interface AccountText extends Pick<Dictionary, 'account'> {
     'saved' | 'messages' | 'host' | 'finish' | 'signOut' | 'signedOut' | 'signIn' | 'privacy',
     string
   >;
-  /** Says that the person in the picture is made with AI. */
-  person: string;
 }
 
 export interface AccountProps {
@@ -60,12 +58,7 @@ export function AccountWorkspace({ locale, text }: AccountProps) {
       </Suspense>
     );
   return (
-    <PersonHero
-      title={text.account.title}
-      lead={text.account.signIn}
-      scene={student}
-      note={text.person}
-    >
+    <PersonHero title={text.account.title} lead={text.account.signIn} scene={student}>
       <Link
         className={buttonStyles({ variant: 'on-dark' })}
         // With the part of the page they came for, such as #story
