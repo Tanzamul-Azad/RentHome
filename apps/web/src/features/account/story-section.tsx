@@ -77,7 +77,7 @@ export function StorySection({ owner, locale, text }: StorySectionProps) {
   if (told === undefined) return <Skeleton className="h-44 rounded-lg" />;
   if (told === 'failed')
     return (
-      <Section ground="rose" title={t.title}>
+      <Section ground="white" title={t.title}>
         <div role="alert" className="mt-1 flex flex-wrap items-center gap-3">
           <p>{t.notLoaded}</p>
           <Button variant="secondary" onClick={() => void load()}>
@@ -89,12 +89,13 @@ export function StorySection({ owner, locale, text }: StorySectionProps) {
   return (
     <Section
       anchor={ANCHOR}
-      ground="rose"
+      // Told in the landing's own voice; the form needs a light ground.
+      ground={writing ? 'white' : 'accent'}
       title={t.title}
       action={
         told &&
         !writing && (
-          <Button ref={opener} variant="secondary" size="md" onClick={() => setWriting(true)}>
+          <Button ref={opener} variant="on-dark" size="md" onClick={() => setWriting(true)}>
             {text.account.change}
           </Button>
         )
@@ -113,21 +114,21 @@ export function StorySection({ owner, locale, text }: StorySectionProps) {
         />
       ) : told ? (
         <>
-          <blockquote className="mt-3 max-w-[56ch] text-[17px] break-words whitespace-pre-line">
+          <blockquote className="mt-3 max-w-[36ch] text-xl leading-snug font-medium tracking-[-0.02em] break-words md:text-[1.75rem] [&:lang(bn)]:leading-[1.5] whitespace-pre-line">
             {told.text}
           </blockquote>
-          <p className="mt-2 text-[15px] text-muted">
+          <p className="mt-4 text-[15px] text-on-midnight/75">
             {[t.roles[told.role], told.area && areas[told.area][locale]].filter(Boolean).join(', ')}
           </p>
           <p className="mt-4 max-w-[56ch] text-[15px]">{t[told.status]}</p>
           {stuck && (
-            <p role="alert" className="mt-2 text-accent">
+            <p role="alert" className="mt-2 font-medium">
               {t.notRemoved}
             </p>
           )}
           <Button
             variant="quiet"
-            className="mt-2 -ml-6 text-accent"
+            className="mt-2 -ml-6 text-on-midnight hover:bg-canvas/10 focus-visible:outline-canvas"
             loading={busy}
             loadingText={t.remove}
             onClick={() => void takeBack()}
@@ -137,8 +138,13 @@ export function StorySection({ owner, locale, text }: StorySectionProps) {
         </>
       ) : (
         <>
-          <p className="mt-1 max-w-[52ch] text-[17px] text-muted">{t.none}</p>
-          <Button ref={opener} className="mt-5 max-sm:w-full" onClick={() => setWriting(true)}>
+          <p className="mt-1 max-w-[52ch] text-[17px] text-on-midnight/85">{t.none}</p>
+          <Button
+            ref={opener}
+            variant="on-dark"
+            className="mt-5 max-sm:w-full"
+            onClick={() => setWriting(true)}
+          >
             {t.write}
           </Button>
         </>

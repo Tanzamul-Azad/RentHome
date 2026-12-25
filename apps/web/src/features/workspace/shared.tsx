@@ -69,7 +69,7 @@ export function Shell<K extends string>({
   // Five fit across a phone. Past that the bar shows four, and "More" opens the rest.
   const rest = nav.length > 5 ? nav.slice(4) : [];
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh md:bg-navy md:max-lg:flex md:max-lg:flex-col">
       <a
         className="sr-only focus:not-sr-only focus:fixed focus:top-1 focus:z-50 focus:bg-surface focus:p-4"
         href="#main"
@@ -79,7 +79,7 @@ export function Shell<K extends string>({
       {header}
       <div
         className={cn(
-          'lg:grid',
+          'md:max-lg:flex md:max-lg:grow md:max-lg:flex-col lg:grid',
           folded === true && 'lg:grid-cols-[5.5rem_minmax(0,1fr)]',
           folded === false &&
             'lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]',
@@ -89,8 +89,8 @@ export function Shell<K extends string>({
       >
         {/* The labels follow the rail's own width: beside the icon when open, under it when folded.
             Phones get the same sections as a bottom bar. */}
-        <aside className="@container/rail lg:sticky lg:top-16 lg:flex lg:h-[calc(100dvh-4rem)] lg:flex-col lg:overflow-y-auto lg:border-r lg:border-line lg:bg-surface">
-          <p className="mx-6 mt-8 mb-3 hidden text-sm text-muted @min-[12rem]/rail:lg:block">
+        <aside className="@container/rail lg:sticky lg:top-16 lg:flex lg:h-[calc(100dvh-4rem)] lg:flex-col lg:overflow-y-auto">
+          <p className="mx-6 mt-7 mb-3 hidden text-sm text-on-midnight-muted @min-[12rem]/rail:lg:block">
             {name}
           </p>
           <nav
@@ -108,7 +108,7 @@ export function Shell<K extends string>({
                 aria-current={id === active ? 'page' : undefined}
                 className={cn(
                   railItem,
-                  'aria-[current=page]:bg-navy aria-[current=page]:text-canvas',
+                  'aria-[current=page]:bg-navy aria-[current=page]:text-canvas md:aria-[current=page]:bg-canvas md:aria-[current=page]:font-medium md:aria-[current=page]:text-ink',
                   // Side by side, eight icons and labels need more width than a tablet has.
                   rest.length > 0 &&
                     'md:max-lg:flex-col md:max-lg:gap-y-0.5 md:max-lg:text-[0.8125rem]',
@@ -133,10 +133,7 @@ export function Shell<K extends string>({
           <button
             type="button"
             onClick={fold}
-            className={cn(
-              railItem,
-              'mx-2 mt-auto mb-4 text-muted max-lg:hidden @min-[12rem]/rail:mx-4',
-            )}
+            className={cn(railItem, 'mx-2 mt-auto mb-4 max-lg:hidden @min-[12rem]/rail:mx-4')}
           >
             <PanelLeftClose
               aria-hidden="true"
@@ -152,26 +149,29 @@ export function Shell<K extends string>({
             <span className="@min-[12rem]/rail:hidden">{t.unfold}</span>
           </button>
         </aside>
-        <main
-          id="main"
-          className="mx-auto w-full min-w-0 max-w-[1330px] px-4 pt-6 pb-28 sm:px-8 md:pb-16 lg:pt-10 xl:px-12"
-        >
-          {head && (
-            <WorkspaceHead
-              title={title ?? nav.find((n) => n.id === active)?.label}
-              lede={lede}
-              action={action}
-            />
-          )}
-          {memory && (
-            <p role="alert" className="mb-4 rounded-sm bg-warn-bg p-3 text-warn-ink">
-              {t.memory}
-            </p>
-          )}
-          <div key={active} className="motion-safe:animate-fade-in">
-            {children}
-          </div>
-        </main>
+        {/* The work lies on a light sheet, set into the navy frame of the header and the rail */}
+        <div className="min-w-0 bg-canvas md:max-lg:grow md:max-lg:rounded-t-xl lg:min-h-[calc(100dvh-4rem)] lg:rounded-tl-xl">
+          <main
+            id="main"
+            className="mx-auto w-full min-w-0 max-w-[1330px] px-4 pt-6 pb-28 sm:px-8 md:pb-16 lg:pt-10 xl:px-12"
+          >
+            {head && (
+              <WorkspaceHead
+                title={title ?? nav.find((n) => n.id === active)?.label}
+                lede={lede}
+                action={action}
+              />
+            )}
+            {memory && (
+              <p role="alert" className="mb-4 rounded-sm bg-warn-bg p-3 text-warn-ink">
+                {t.memory}
+              </p>
+            )}
+            <div key={active} className="motion-safe:animate-fade-in">
+              {children}
+            </div>
+          </main>
+        </div>
       </div>
     </div>
   );
@@ -191,7 +191,7 @@ export function WorkspaceHead({
     <header className="mb-8 motion-safe:animate-rise-in md:mb-10">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div className="min-w-0">
-          <h1 className="max-w-[18ch] text-[2rem] leading-[1.08] tracking-[-0.035em] text-balance text-ink sm:text-[2.75rem] lg:text-[3.25rem] [&:lang(bn)]:leading-[1.3]">
+          <h1 className="max-w-[18ch] text-[2rem] leading-[1.04] tracking-[-0.045em] text-balance text-ink sm:text-[2.75rem] lg:text-[3.25rem] [&:lang(bn)]:leading-[1.3]">
             {title}
           </h1>
           {lede && (

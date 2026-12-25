@@ -27,7 +27,7 @@ export function DeskPilot({ measures, data }: { measures: PilotMeasure[]; data: 
             key={measure.key}
             className={cn(
               'flex p-5 max-sm:flex-wrap max-sm:items-baseline max-sm:justify-between max-sm:gap-x-4 max-sm:gap-y-1.5 sm:min-h-48 sm:flex-col md:p-6',
-              lead ? 'bg-tint-sky' : 'bg-surface',
+              lead ? 'bg-navy text-on-midnight *:text-inherit' : 'bg-surface',
             )}
           >
             <h3 className="w-full text-[15px] font-medium text-ink">{text.title}</h3>

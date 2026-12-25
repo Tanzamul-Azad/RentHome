@@ -20,7 +20,7 @@ export function PersonTags({
   return (
     <>
       {suspended && (
-        <span className={cn(tag, 'bg-accent-soft text-accent')}>{d.peopleView.suspendedTag}</span>
+        <span className={cn(tag, 'bg-sun-soft text-accent')}>{d.peopleView.suspendedTag}</span>
       )}
       {role !== 'none' && (
         <span className={cn(tag, 'bg-tint-sky text-navy')}>{d.peopleView.roles[role]}</span>

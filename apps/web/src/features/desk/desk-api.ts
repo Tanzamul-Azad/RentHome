@@ -8,6 +8,7 @@ import {
   PersonContact,
   PersonDetail,
   Pilot,
+  SecondStep,
   SignIns,
   StaffLog,
   StaffPlace,
@@ -27,15 +28,45 @@ import {
   type StaffStory,
   type StoryStatus,
 } from '@renthome/contracts';
-import { api, type Schema } from '@/lib/api';
+import { api as request, ApiError, type Schema } from '@/lib/api';
 
 /** The admin console's calls (/v1/staff/…). The API checks the permission on every one. */
+
+let stepNeeded = () => {};
+
+/** Called when the API asks for the second step again (it lasts a working day). */
+export function onStepNeeded(listener: () => void) {
+  stepNeeded = listener;
+  return () => {
+    stepNeeded = () => {};
+  };
+}
+
+const api: typeof request = async (path, options) => {
+  try {
+    return await request(path, options);
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'SECOND_STEP_NEEDED') stepNeeded();
+    throw error;
+  }
+};
 
 const nothing: Schema<true> = { safeParse: () => ({ success: true, data: true }) };
 const place = (id: string) => `/v1/staff/places/${encodeURIComponent(id)}`;
 const person = (id: string) => `/v1/staff/people/${encodeURIComponent(id)}`;
 const post = <T>(path: string, body: unknown, schema: Schema<T>, idempotencyKey?: string) =>
   api(path, { method: 'POST', body, schema, ...(idempotencyKey ? { idempotencyKey } : {}) });
+
+export const fetchSecondStep = () =>
+  request('/v1/staff/second-step', { schema: SecondStep, fresh: true });
+
+export const sendStepCode = (code: string, idempotencyKey: string) =>
+  request('/v1/staff/second-step', {
+    method: 'POST',
+    body: { code },
+    schema: SecondStep,
+    idempotencyKey,
+  });
 
 export const fetchOverview = () => api('/v1/staff/overview', { schema: Overview, fresh: true });
 

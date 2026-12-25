@@ -191,8 +191,8 @@ export function Owner(
             'sticky top-16 z-10 mb-4 flex min-h-11 items-center rounded-sm px-4 shadow-float max-md:py-2 md:top-[4.5rem]',
             notice === 'saved'
               ? 'bg-midnight text-on-midnight'
-              : // Phones: a hairline keeps the notice apart from the blush card it slides over.
-                'bg-accent-soft text-accent max-md:ring-1 max-md:ring-accent/25',
+              : // Phones: a hairline keeps the notice apart from the yellow card it slides over.
+                'bg-sun-soft text-accent max-md:ring-1 max-md:ring-accent/25',
           )}
         >
           {notice === 'saved' ? t.updated : notice === 'conflict' ? t.conflict : t.actionFailed}

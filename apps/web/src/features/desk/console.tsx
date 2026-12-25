@@ -99,7 +99,7 @@ export function Console(data: ConsoleData) {
           role={notice.ok ? 'status' : 'alert'}
           className={cn(
             'sticky top-16 z-20 mb-4 flex min-h-11 items-center rounded-sm px-4 shadow-float max-md:py-2 md:top-[4.5rem]',
-            notice.ok ? 'bg-midnight text-on-midnight' : 'bg-accent-soft text-accent',
+            notice.ok ? 'bg-midnight text-on-midnight' : 'bg-sun-soft text-accent',
           )}
         >
           {notice.text}

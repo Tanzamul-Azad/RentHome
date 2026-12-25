@@ -1,10 +1,12 @@
 'use client';
 
 import type { Reviewed, StaffReport } from '@renthome/contracts';
+import { History } from 'lucide-react';
 import { formatAgo } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
 import type { DeskProps } from './desk-props';
 import { glimpseName } from './glimpse-name';
+import { Nothing } from './loaded';
 import { Thumb } from './queue-list';
 
 type Outcome = keyof DeskProps['d']['outcome'];
@@ -12,8 +14,8 @@ type Outcome = keyof DeskProps['d']['outcome'];
 /** Green let a place through, maroon stopped one, grey changed nothing. */
 const chip: Record<Outcome, string> = {
   approved: 'bg-tint-mint text-fresh-ink',
-  sent_back: 'bg-accent-soft text-accent',
-  actioned: 'bg-accent-soft text-accent',
+  sent_back: 'bg-sun-soft text-accent',
+  actioned: 'bg-sun-soft text-accent',
   dismissed: 'bg-subtle text-muted',
 };
 
@@ -47,7 +49,7 @@ export function DeskDecided({
     })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
-  if (rows.length === 0) return <p className="text-lg text-muted">{d.logView.none}</p>;
+  if (rows.length === 0) return <Nothing icon={History}>{d.logView.none}</Nothing>;
   return (
     <ol className="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-surface">
       {rows.map(({ key, outcome, place, why, note, at }) => (

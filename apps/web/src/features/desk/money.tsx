@@ -2,14 +2,14 @@
 
 import { useCallback, useState } from 'react';
 import type { MoneyBook, MoneyEntry, MoneyKind } from '@renthome/contracts';
-import { ChevronLeft, ChevronRight, Download, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, HandCoins, Plus } from 'lucide-react';
 import { fill, formatDay, formatMonth, formatTaka } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
 import { primary, secondary, WorkspaceHead } from '@/features/workspace/shared';
 import { Ask } from './ask';
 import { fetchMoney, moneyFile, reverseMoney } from './desk-api';
 import type { ConsoleData, SectionProps } from './desk-props';
-import { Loaded } from './loaded';
+import { Loaded, Nothing } from './loaded';
 import { MoneyAdd } from './money-add';
 import { MonthBars } from './month-bars';
 import { dhakaDay, FIRST_MONTH, shiftMonth } from './months';
@@ -67,9 +67,7 @@ export function MoneySection({ data, path, say }: SectionProps) {
         {(seen) =>
           seen.months.every(({ income, expense }) => income === 0 && expense === 0) &&
           seen.entries.length === 0 ? (
-            <p className="max-w-[52ch] rounded-lg bg-tint-sky p-6 text-lg text-pretty text-ink md:p-8">
-              {words.empty}
-            </p>
+            <Nothing icon={HandCoins}>{words.empty}</Nothing>
           ) : (
             <>
               <Totals book={seen} data={data} />

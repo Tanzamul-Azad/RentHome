@@ -6,7 +6,7 @@ const grounds = {
   sky: 'bg-tint-sky',
   mint: 'bg-tint-mint',
   mist: 'bg-tint-mist',
-  rose: 'bg-accent-soft',
+  accent: 'bg-accent text-on-midnight',
 } as const;
 
 /** One kind of information on the account page, on a ground of its own. */

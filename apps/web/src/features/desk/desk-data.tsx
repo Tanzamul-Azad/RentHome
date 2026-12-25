@@ -7,6 +7,7 @@ import { buttonStyles } from '@renthome/ui/button';
 import { useSession } from '@/features/auth/session';
 import { Gate } from '@/features/workspace/gate';
 import { Console } from './console';
+import { SecondStepGate } from './second-step';
 import type { DeskProps } from './desk-props';
 
 const noSections: StaffSection[] = [];
@@ -18,7 +19,19 @@ export function DeskData(props: DeskProps) {
   const { t, d, locale } = props;
   const sections = user?.staff ?? noSections;
 
-  if (sections.length > 0) return <Console {...props} sections={sections} />;
+  if (sections.length > 0) {
+    return (
+      <SecondStepGate
+        t={d.secondStep}
+        retry={d.retry}
+        errorPrefix={props.errorPrefix}
+        locale={locale}
+        header={props.header}
+      >
+        <Console {...props} sections={sections} />
+      </SecondStepGate>
+    );
+  }
   return (
     <Gate
       header={props.header}

@@ -29,10 +29,10 @@ export function SetupGuide({
   return (
     <section
       aria-label={t.guideTitle}
-      className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg bg-tint-sky px-4 py-4 md:flex-nowrap md:px-6"
+      className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg bg-navy px-4 py-4 md:flex-nowrap md:px-6"
     >
       <div className="shrink-0">
-        <p className="text-sm text-navy tabular-nums">
+        <p className="text-sm text-on-midnight-muted tabular-nums">
           {fill(t.guideProgress, {
             n: number(steps.filter((step) => step.done).length),
             total: number(steps.length),
@@ -42,20 +42,23 @@ export function SetupGuide({
           {steps.map((step) => (
             <span
               key={step.id}
-              className={cn('h-1.5 w-7 rounded-full', step.done ? 'bg-navy' : 'bg-navy/20')}
+              className={cn('h-1.5 w-7 rounded-full', step.done ? 'bg-sun' : 'bg-canvas/25')}
             />
           ))}
         </span>
       </div>
-      <p className="min-w-0 text-[15px] text-ink max-md:basis-full md:flex-1">
+      <p className="min-w-0 text-[15px] text-on-midnight max-md:basis-full md:flex-1">
         <span className="font-medium">{t.steps[next.id].title}.</span> {t.steps[next.id].body}
       </p>
       <div className="flex shrink-0 items-center gap-2">
-        {next.go}
+        {/* The workspace's own buttons are navy, which would vanish on this card. */}
+        <div className="*:bg-canvas *:text-ink *:hover:bg-surface *:focus-visible:outline-canvas">
+          {next.go}
+        </div>
         <button
           type="button"
           onClick={onHide}
-          className="min-h-11 rounded-sm px-3 text-sm font-medium text-navy hover:bg-surface/70"
+          className="min-h-11 rounded-sm px-3 text-sm font-medium text-on-midnight-muted hover:bg-canvas/10 hover:text-canvas focus-visible:outline-canvas"
         >
           {t.guideHide}
         </button>

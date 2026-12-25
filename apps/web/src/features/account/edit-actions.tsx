@@ -16,7 +16,7 @@ export function EditActions({
   return (
     <div>
       {problem && (
-        <p role="alert" className="mb-4 rounded-sm bg-accent-soft px-4 py-3 text-accent">
+        <p role="alert" className="mb-4 rounded-sm bg-sun-soft px-4 py-3 text-accent">
           {problem}
         </p>
       )}

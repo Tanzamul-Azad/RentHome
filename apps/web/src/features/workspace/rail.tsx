@@ -15,9 +15,10 @@ export interface RailSection<K extends string> {
 
 /** One section in the rail, and the button that folds it. */
 export const railItem =
-  'flex min-h-12 items-center justify-center gap-x-2 rounded-sm px-1 py-2 text-sm hover:bg-subtle max-md:flex-col max-md:gap-y-0.5 max-md:py-1.5 max-md:text-[0.8125rem] lg:flex-col lg:gap-y-1 lg:text-center lg:text-xs lg:leading-tight @min-[12rem]/rail:lg:flex-row @min-[12rem]/rail:lg:justify-start @min-[12rem]/rail:lg:gap-3 @min-[12rem]/rail:lg:px-3 @min-[12rem]/rail:lg:text-left @min-[12rem]/rail:lg:text-base';
+  'flex min-h-12 items-center justify-center gap-x-2 rounded-sm px-1 py-2 text-sm hover:bg-subtle md:text-on-midnight-muted md:hover:bg-canvas/10 md:hover:text-canvas md:focus-visible:outline-canvas md:max-lg:gap-x-3.5 max-md:flex-col max-md:gap-y-0.5 max-md:py-1.5 max-md:text-[0.8125rem] lg:flex-col lg:gap-y-1 lg:text-center lg:text-xs lg:leading-tight @min-[12rem]/rail:lg:flex-row @min-[12rem]/rail:lg:justify-start @min-[12rem]/rail:lg:gap-3 @min-[12rem]/rail:lg:px-3 @min-[12rem]/rail:lg:text-left @min-[12rem]/rail:lg:text-base';
 
-const badge = 'grid place-items-center rounded-full bg-accent font-medium text-canvas tabular-nums';
+const badge =
+  'grid place-items-center rounded-full bg-accent font-medium text-canvas tabular-nums in-[[aria-current]]:bg-sun in-[[aria-current]]:text-ink md:bg-sun md:text-ink';
 
 /** A section's icon with how many things in it wait for the person. */
 export function RailIcon({

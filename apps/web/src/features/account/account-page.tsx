@@ -34,7 +34,6 @@ export async function AccountPage() {
               signIn: nav.signin,
               privacy: t.privacy.title,
             },
-            person: t.art.person,
           }}
         />
       </Suspense>

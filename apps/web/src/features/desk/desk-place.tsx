@@ -101,10 +101,7 @@ export function DeskPlace({
       )}
 
       {signals.length > 0 && (
-        <section
-          aria-labelledby="look-closer"
-          className="mt-5 rounded-lg bg-accent-soft p-5 md:p-6"
-        >
+        <section aria-labelledby="look-closer" className="mt-5 rounded-lg bg-sun-soft p-5 md:p-6">
           <h3
             id="look-closer"
             className="flex items-center gap-2 text-[1.0625rem] font-medium text-accent"
