@@ -10,13 +10,19 @@ from rest_framework import serializers
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import BaseThrottle, ScopedRateThrottle
 from rest_framework.views import APIView
 
 from common.idempotency import idempotent, require_key
 from common.paging import PAGE, before
-from common.permissions import StaffPermission
+from common.permissions import (
+    StaffPermission,
+    pass_second_step,
+    require_second_step,
+    second_step_passed,
+)
 
-from . import services, staff
+from . import second_step, security, services, staff
 from .models import EventKind, Intent, Occupation
 from .roles import ROLE_NAMES
 
@@ -88,6 +94,17 @@ class RoleInputSerializer(serializers.Serializer[dict[str, str]]):
     role = serializers.ChoiceField(ROLE_NAMES)
 
 
+class SecondStepSerializer(serializers.Serializer[dict[str, Any]]):
+    passed = serializers.BooleanField()
+    ready = serializers.BooleanField(help_text="An authenticator app is already set up.")
+    key = serializers.CharField(allow_null=True, help_text="Only until the first correct code.")
+    link = serializers.CharField(allow_null=True, help_text="The key as an otpauth:// address.")
+
+
+class CodeInputSerializer(serializers.Serializer[dict[str, str]]):
+    code = serializers.RegexField(r"^[0-9]{6}$")
+
+
 def _private(body: Any) -> Response:
     response = Response(body)
     response["Cache-Control"] = "no-store"
@@ -98,6 +115,37 @@ def _user(request: Request) -> User:
     assert isinstance(request.user, User)  # StaffPermission ran first
     services.account_of(request.user)
     return request.user
+
+
+class AnyStaff(BasePermission):
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return bool(request.user.is_authenticated and getattr(request.user, "is_staff", False))
+
+
+class SecondStepView(APIView):
+    """The second step of a staff sign-in: what is asked for, and the code that answers it."""
+
+    permission_classes = [AnyStaff]
+    throttle_scope = "auth"
+
+    def get_throttles(self) -> list[BaseThrottle]:
+        return [ScopedRateThrottle()] if self.request.method == "POST" else []
+
+    @extend_schema(responses=SecondStepSerializer)
+    def get(self, request: Request) -> Response:
+        return _private(second_step.setup(_user(request), second_step_passed(request)))
+
+    @extend_schema(request=CodeInputSerializer, responses=SecondStepSerializer)
+    def post(self, request: Request) -> Response:
+        # Not stored for replay: a code works once, and the answer says only that it did.
+        require_key(request)
+        data = CodeInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        user = _user(request)
+        code = data.validated_data["code"]
+        second_step.verify(user, code, timezone.now(), security.client_of(request))
+        pass_second_step(request)
+        return _private(second_step.setup(user, passed=True))
 
 
 class PeopleView(APIView):
@@ -166,7 +214,10 @@ class AdminOnly(BasePermission):
     """Giving rights to others stays with admins, whatever a role allows."""
 
     def has_permission(self, request: Request, view: APIView) -> bool:
-        return bool(getattr(request.user, "is_superuser", False))
+        allowed = bool(getattr(request.user, "is_superuser", False))
+        if allowed:
+            require_second_step(request)
+        return allowed
 
 
 class PersonRoleView(APIView):

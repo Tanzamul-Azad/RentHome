@@ -17,7 +17,7 @@ DEBUG = False
 ALLOWED_HOSTS: list[str] = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    "config.admin.StaffAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -152,6 +152,8 @@ AUTH_PASSWORD_FAILURES = 10
 AUTH_PASSWORD_WINDOW = 15 * 60
 # Browser tests only: every code is this value. Refused by a system check unless DEBUG is on.
 AUTH_TEST_CODE = ""
+# Staff also give a code from an authenticator app before the console opens (ADR 0020).
+STAFF_SECOND_STEP = env.bool("STAFF_SECOND_STEP", default=True)
 
 # "console" logs messages (development); "disabled" refuses SMS until a gateway is chosen.
 SMS_BACKEND = env("SMS_BACKEND", default="disabled")

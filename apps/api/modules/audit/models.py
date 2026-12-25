@@ -15,6 +15,8 @@ class Action(models.TextChoices):
     PERSON_RESTORED = "person_restored"
     CONTACT_SEEN = "contact_seen"
     ROLE_CHANGED = "role_changed"
+    SECOND_STEP_SET = "second_step_set"
+    SECOND_STEP_RESET = "second_step_reset"
     MONEY_RECORDED = "money_recorded"
     MONEY_REVERSED = "money_reversed"
     ADMIN_CHANGED = "admin_changed"

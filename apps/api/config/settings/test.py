@@ -16,6 +16,8 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
 # The limits the tests check, whatever the local stack sets for the browser tests.
 AUTH_CODE_RESEND = 60
 AUTH_CODES_PER_HOUR = 5
+# test_second_step.py turns it on.
+STAFF_SECOND_STEP = False
 # No shared cache in tests: every answer is computed, and no test sees another's cached answer.
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
 CELERY_TASK_ALWAYS_EAGER = True

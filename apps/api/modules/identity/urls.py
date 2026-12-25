@@ -6,6 +6,7 @@ from .staff_views import (
     PersonContactView,
     PersonRoleView,
     PersonView,
+    SecondStepView,
     SignInsView,
 )
 from .views import (
@@ -36,6 +37,7 @@ urlpatterns = [
     path("me", AccountView.as_view(), name="me"),
     path("me/profile", ProfileView.as_view(), name="me-profile"),
     path("me/preferences", PreferencesView.as_view(), name="me-preferences"),
+    path("staff/second-step", SecondStepView.as_view(), name="staff-second-step"),
     path("staff/people", PeopleView.as_view(), name="staff-people"),
     path(PERSON, PersonView.as_view(), name="staff-person"),
     path(f"{PERSON}/contact", PersonContactView.as_view(), name="staff-person-contact"),

@@ -16,4 +16,4 @@ Date: 25 Dec 2026 · Status: accepted · Extends ADR 0013; roles extend ADR 0011
 - The team needs one address and one sign-in. Django Admin stays for repairs to single records and needs its own password (`createsuperuser`).
 - Test entries stay in a database's log and money book for good. Do not try things out in production.
 - When plans go on sale, paid orders should write to the same book.
-- An admin signs in like anyone else. A second step at sign-in for staff (master plan §13) is not built and should come before the team grows.
+- An admin signs in like anyone else. The second step for staff came the next day (ADR 0020).
