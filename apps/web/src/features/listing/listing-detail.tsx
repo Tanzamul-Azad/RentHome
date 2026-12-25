@@ -1,17 +1,15 @@
 import { samplePhoto } from '@/features/listing/sample-photo';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Flag, ImageOff, type LucideIcon } from 'lucide-react';
+import { Flag, ImageOff } from 'lucide-react';
 import { blocks, placeName, type ListingDetail as Listing } from '@renthome/contracts';
-import { fill, formatClock, formatNumber } from '@renthome/i18n/format';
+import { fill, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { SaveButton } from '@/features/saved/save-button';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ListingArea } from '../search/map-panel';
-import { isSample } from '../search/data';
-import { Commutes } from './commutes';
 import { ContactPanel, MobileContactBar } from './contact-panel';
-import { featureIcon } from './feature-icons';
+import { ListingFacts } from './listing-facts';
 import { ShareListing } from './share-listing';
 import { Gallery } from './gallery';
 
@@ -42,34 +40,6 @@ export function ListingDetailView({
   const title = fill(t.listing.categoryIn, { category, block });
   const n = (value: number) => formatNumber(value, locale);
   const total = listing.photos.length;
-
-  const facts = [
-    {
-      label: d.facts.floorLabel,
-      value: fill(d.facts.floorOf, { floor: n(listing.floor), floors: n(listing.floors) }),
-    },
-    {
-      label: d.facts.bathLabel,
-      value: listing.bathroom
-        ? listing.bathroom === 'attached'
-          ? d.facts.bathOwn
-          : d.facts.bathTogether
-        : null,
-    },
-    {
-      label: d.facts.forLabel,
-      value: listing.gender === 'any' ? d.facts.forAnyone : t.listing.gender[listing.gender],
-    },
-    { label: d.facts.shareLabel, value: listing.roomShare && n(listing.roomShare) },
-    {
-      label: d.facts.sizeLabel,
-      value: listing.sizeSqft && fill(d.facts.sizeValue, { n: n(listing.sizeSqft) }),
-    },
-    {
-      label: d.facts.gateLabel,
-      value: listing.gateClosesAt ? formatClock(listing.gateClosesAt, locale) : d.facts.gateNone,
-    },
-  ].filter((fact) => fact.value !== null);
 
   // What a renter asks first, under the name on the cover.
   const glance = [
@@ -140,7 +110,6 @@ export function ListingDetailView({
               {d.noSharedPhoto}
             </p>
           )}
-          {isSample(listing.id) && <p className="mt-3 text-[13px] text-muted">{d.sample}</p>}
         </div>
 
         <header className="min-w-0 lg:col-start-1 lg:row-start-2">
@@ -169,52 +138,7 @@ export function ListingDetailView({
         </aside>
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-3">
-          <Section title={d.facts.title}>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
-              {facts.map((fact) => (
-                <div key={fact.label} className="flex flex-col-reverse justify-end">
-                  <dt className="mt-1 text-sm text-muted">{fact.label}</dt>
-                  <dd className="text-xl leading-tight tracking-[-0.025em] text-ink md:text-[1.625rem] [&:lang(bn)]:leading-[1.4]">
-                    {fact.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-8 divide-y divide-line border-t border-line">
-              <Row label={d.included}>
-                {[
-                  ...listing.features.map((feature) => ({
-                    text: t.listing.features[feature],
-                    icon: featureIcon[feature],
-                  })),
-                  ...listing.amenities.map((amenity) => ({
-                    text: d.amenities[amenity],
-                    icon: undefined,
-                  })),
-                ]}
-              </Row>
-              <Row label={d.suits.title}>
-                {listing.suits.map((suit) => ({ text: d.suits[suit] }))}
-              </Row>
-              <Row label={d.rules.title}>
-                {listing.rules.map((rule) => ({ text: d.rules[rule] }))}
-              </Row>
-            </div>
-          </Section>
-
-          <Section id="listing-checks" title={d.checks.title}>
-            {checks}
-            <Link
-              href={`/${locale}/safety`}
-              className="mt-3 inline-flex min-h-11 items-center text-[15px] text-navy underline underline-offset-4"
-            >
-              {d.checks.how}
-            </Link>
-          </Section>
-
-          <Section title={d.commute.title}>
-            <Commutes commutes={listing.commutes} locale={locale} t={t} />
-          </Section>
+          <ListingFacts listing={listing} locale={locale} t={t} checks={checks} />
 
           <Section id="listing-area" title={d.location.title}>
             <p className="mb-5 max-w-[60ch] text-[15px] text-muted">
@@ -232,7 +156,7 @@ export function ListingDetailView({
             />
           </Section>
 
-          <section aria-labelledby="listing-safety" className="rounded-lg bg-tint-blush p-5 md:p-7">
+          <section aria-labelledby="listing-safety" className="rounded-lg bg-sun-soft p-5 md:p-7">
             <h2 id="listing-safety" className="text-xl tracking-tight text-ink">
               {d.safety.title}
             </h2>
@@ -257,44 +181,18 @@ export function ListingDetailView({
   );
 }
 
-/** One part of the page: a heading and a hairline above it, on the page itself rather than in a box. */
-function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
+/** One part of the page under the sheet of facts. */
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-line py-8 md:py-10">
+    <section className="py-8 md:py-10">
       <h2
         id={id}
-        tabIndex={id ? -1 : undefined}
+        tabIndex={-1}
         className="mb-6 scroll-mt-20 text-2xl tracking-[-0.03em] text-ink md:text-[1.75rem]"
       >
         {title}
       </h2>
       {children}
     </section>
-  );
-}
-
-/** A label and what belongs to it on one line; nothing when the owner has not said. */
-function Row({
-  label,
-  children,
-}: {
-  label: string;
-  children: { text: string; icon?: LucideIcon | undefined }[];
-}) {
-  if (!children.length) return null;
-  return (
-    <div className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[9rem_1fr]">
-      <h3 className="text-[15px] text-muted">{label}</h3>
-      <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-ink">
-        {children.map(({ text, icon: Icon }) => (
-          <li key={text} className="inline-flex items-center gap-2">
-            {Icon && (
-              <Icon aria-hidden="true" className="size-4.5 shrink-0 text-navy" strokeWidth={1.5} />
-            )}
-            {text}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

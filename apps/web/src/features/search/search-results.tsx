@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { CircleHelp, Info } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
 import {
   areas,
   audienceOf,
@@ -18,14 +18,7 @@ import { AlertButton } from '@/features/saved/alert-button';
 import { SavedIntents } from '@/features/saved/intents';
 import type { Dictionary } from '@/i18n/dictionary';
 import { askedSearch } from './asked-search';
-import {
-  bestFilterToDrop,
-  closestPlaces,
-  openCount,
-  searchListings,
-  searchSummary,
-  isSample,
-} from './data';
+import { bestFilterToDrop, closestPlaces, openCount, searchListings, searchSummary } from './data';
 import { FilterBar } from './filter-bar';
 import { searchHref } from './href';
 import { ListingCard } from './listing-card';
@@ -67,10 +60,10 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
   return (
     <SearchLayout
       filters={
-        <>
+        <div className="min-[1700px]:flex min-[1700px]:items-start min-[1700px]:gap-4">
           <WordsSearch locale={locale} asked={asked} t={t.search.words} />
           <FilterBar locale={locale} query={query} total={total} t={t} />
-        </>
+        </div>
       }
       map={<MapPanel blocks={blocks} text={t.search.map} />}
       sentence={alert.sentence}
@@ -90,7 +83,7 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
               </h2>
               <ol
                 aria-labelledby="closest-heading"
-                className="mt-4 grid gap-5 md:grid-cols-2 @min-[66rem]:grid-cols-3"
+                className="mt-4 grid gap-5 md:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))]"
               >
                 {closest.map((listing) => (
                   <li key={listing.id}>
@@ -125,16 +118,6 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
               <p className="row-start-2 mt-1 text-ink/75 max-lg:col-span-2 max-md:text-[14px]">
                 {freshnessLine(summary, now, locale, t)}
               </p>
-              {listings.some((listing) => isSample(listing.id)) && (
-                <p className="row-start-3 mt-3 inline-flex items-center gap-2 text-[13px] text-ink/75 max-lg:col-span-2 max-lg:mt-1 max-md:items-start max-md:gap-1.5 max-md:text-[12px]">
-                  <Info
-                    aria-hidden="true"
-                    className="size-4 shrink-0 max-md:mt-0.5 max-md:size-3.5"
-                    strokeWidth={1.5}
-                  />
-                  {t.search.sample}
-                </p>
-              )}
             </div>
             <div className="flex items-start gap-2 lg:shrink-0">
               <MobileMap blocks={blocks} text={t.search.map} />
@@ -144,11 +127,10 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
           <UnknownCosts locale={locale} query={query} hidden={hidden} t={t.search.unknown} />
           <ol
             aria-labelledby="results-heading"
-            className="mt-4 grid gap-5 md:mt-6 md:grid-cols-2 @min-[66rem]:grid-flow-dense @min-[66rem]:grid-cols-3"
+            className="mt-4 grid gap-5 md:mt-6 md:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))]"
           >
             {listings.slice(0, open).map((listing, i) => {
               const fresh = open > PAGE_SIZE && i >= open - lastPage;
-              const wide = isWide(i, open);
               return (
                 <li
                   key={listing.id}
@@ -156,7 +138,6 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
                   data-result-index={i}
                   className={cn(
                     'scroll-mt-24',
-                    wide && 'md:col-span-2',
                     fresh && 'animate-rise-in [animation-fill-mode:both]',
                   )}
                   style={
@@ -173,7 +154,6 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
                     results={t.search}
                     now={now}
                     priority={i === 0}
-                    wide={wide}
                     why={whyItMatches(listing, query, locale, t.search.why)}
                   />
                 </li>
@@ -204,15 +184,6 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
       )}
     </SearchLayout>
   );
-}
-
-/**
- * One wide card, then three pairs, and again. Size follows the position in the chosen order, never
- * the listing. A last card without a neighbour is wide too, so no row ends half empty.
- */
-function isWide(index: number, shown: number): boolean {
-  const place = index % 7;
-  return place === 0 || (place % 2 === 1 && index === shown - 1);
 }
 
 interface AlertProps {

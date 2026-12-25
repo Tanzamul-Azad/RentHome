@@ -10,11 +10,7 @@ import type { StepProps } from './step-types';
 import { useHydrated } from './step-parts';
 
 /** The end of the list flow: the place is with our team, saved to the account, or still a draft. */
-export function DraftResult({
-  locale,
-  t,
-  person,
-}: Pick<StepProps, 'locale' | 't'> & { person: string }) {
+export function DraftResult({ locale, t }: Pick<StepProps, 'locale' | 't'>) {
   const draft = useDraft();
   const hydrated = useHydrated();
   const memoryOnly = useMemoryOnlyDraft();
@@ -35,7 +31,7 @@ export function DraftResult({
               : { href: `/${locale}/list/place`, label: t.list.intro.start },
           };
   return (
-    <PersonHero title={title} lead={lead} scene={owner} note={person}>
+    <PersonHero title={title} lead={lead} scene={owner}>
       <div className="flex flex-wrap gap-3">
         <Link href={go.href} className={buttonStyles({ variant: 'on-dark' })}>
           {go.label}

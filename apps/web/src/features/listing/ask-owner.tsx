@@ -1,12 +1,14 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState } from 'react';
-import { MessageCircle, Phone, Send } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { CalendarDays, MessageCircle, Phone, Send } from 'lucide-react';
 import { fill, localDigits } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { Button, buttonStyles } from '@renthome/ui/button';
 import { cn } from '@renthome/ui/cn';
+import { WhatsAppMark } from '@/components/whatsapp-mark';
 import { useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ApiError } from '@/lib/api';
@@ -21,34 +23,51 @@ interface AskOwnerProps {
   name: string;
   /** The owner lets signed-in renters see their number. */
   calls: boolean;
+  /** They also answer on WhatsApp. */
+  whatsapp: boolean;
   locale: Locale;
   t: Dictionary['detail']['ask'];
   problems: Dictionary['messages']['problems'];
+  visit: Dictionary['messages']['visit'];
   finish: string;
 }
 
+type Action = 'message' | 'number' | 'visit' | 'whatsapp';
 type Shown = Awaited<ReturnType<typeof import('@/features/messages/messages-api').showNumber>>;
 
 /** Same limit as the API's; the contracts package would bring Zod into every listing page. */
 const LONGEST = 1000;
 
-/** "01712345678" as WhatsApp addresses it. */
-const international = (phone: string) => phone.replace(/\D/g, '').replace(/^0/, '880');
-
 // Loaded with the first action, so reading a listing never downloads the messaging code.
 const messaging = () => import('@/features/messages/messages-api');
+
+const VisitPicker = dynamic(() =>
+  import('@/features/messages/visit-picker').then((m) => m.VisitPicker),
+);
 
 /**
  * Write to the owner without leaving the place, or see their number when they allow it. Signed out,
  * the words wait in this tab while the person signs in, and are back in the box when they return.
  */
-export function AskOwner({ id, place, name, calls, locale, t, problems, finish }: AskOwnerProps) {
+export function AskOwner({
+  id,
+  place,
+  name,
+  calls,
+  whatsapp,
+  locale,
+  t,
+  problems,
+  visit,
+  finish,
+}: AskOwnerProps) {
   const user = useSession();
   const box = useRef<HTMLTextAreaElement>(null);
   const field = useId();
   const key = useIdempotencyKey();
   const [text, setText] = useState('');
-  const [busy, setBusy] = useState<'message' | 'number'>();
+  const [busy, setBusy] = useState<Action>();
+  const [picking, setPicking] = useState(false);
   const [sentTo, setSentTo] = useState<string>();
   const [number, setNumber] = useState<Shown>();
   const [problem, setProblem] = useState<{ code: string; text: string }>();
@@ -68,7 +87,7 @@ export function AskOwner({ id, place, name, calls, locale, t, problems, finish }
 
   const signIn = `/${locale}/signin?next=${encodeURIComponent(`/${locale}/listing/${id}`)}`;
 
-  async function run(kind: 'message' | 'number', action: () => Promise<void>) {
+  async function run(kind: Action, action: () => Promise<void>) {
     setBusy(kind);
     setProblem(undefined);
     try {
@@ -86,6 +105,18 @@ export function AskOwner({ id, place, name, calls, locale, t, problems, finish }
       key.reset();
       setSentTo(thread.id);
       setText('');
+    });
+  const visitAt = (at: Date) =>
+    run('visit', async () => {
+      const { askVisit } = await messaging();
+      const thread = await askVisit(id, at, key.get());
+      key.reset();
+      setSentTo(thread.id);
+    });
+  const onWhatsApp = () =>
+    run('whatsapp', async () => {
+      const { writeOnWhatsApp } = await import('@/features/messages/whatsapp');
+      await writeOnWhatsApp(id, fill(t.whatsappText, { place }));
     });
   const reveal = () =>
     run('number', async () => setNumber(await (await messaging()).showNumber(id)));
@@ -177,54 +208,60 @@ export function AskOwner({ id, place, name, calls, locale, t, problems, finish }
         </form>
       )}
 
-      {calls &&
-        (number ? (
-          <div className="mt-3 flex flex-wrap gap-2">
+      {picking && !sentTo && (
+        <div className="mt-4 border-t border-line pt-4">
+          <VisitPicker
+            busy={busy === 'visit'}
+            locale={locale}
+            t={visit}
+            onPick={(at) => void visitAt(at)}
+            onClose={() => setPicking(false)}
+          />
+        </div>
+      )}
+
+      <div className="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2">
+        {!picking && !sentTo && (
+          <Way signIn={signedOut ? signIn : undefined} onPress={() => setPicking(true)}>
+            <CalendarDays aria-hidden="true" strokeWidth={1.7} />
+            {signedOut ? visit.signIn : visit.open}
+          </Way>
+        )}
+        {whatsapp && (
+          <Way
+            signIn={signedOut ? signIn : undefined}
+            busy={busy === 'whatsapp'}
+            onPress={() => void onWhatsApp()}
+          >
+            <WhatsAppMark />
+            {t.whatsapp}
+          </Way>
+        )}
+        {calls &&
+          (number ? (
             <a
               href={`tel:${number.phone}`}
-              className={cn(buttonStyles({ variant: 'secondary' }), 'flex-1 tabular-nums')}
+              className={cn(buttonStyles({ variant: 'secondary', size: 'md' }), 'tabular-nums')}
             >
               <Phone aria-hidden="true" strokeWidth={1.7} />
               {fill(t.call, { phone: localDigits(number.phone, locale) })}
             </a>
-            {number.whatsapp && (
-              <a
-                href={`https://wa.me/${international(number.phone)}?text=${encodeURIComponent(fill(t.whatsappText, { place }))}`}
-                target="_blank"
-                rel="noreferrer noopener"
-                className={cn(buttonStyles({ variant: 'secondary' }), 'flex-1')}
-              >
-                <MessageCircle aria-hidden="true" strokeWidth={1.7} />
-                {t.whatsapp}
-              </a>
-            )}
-            {number.hours && (
-              <p className="w-full text-[13px] text-muted">
-                {formatCallHours(number.hours, locale, t.hours)}
-              </p>
-            )}
-          </div>
-        ) : signedOut ? (
-          <Link
-            href={signIn}
-            className={cn(buttonStyles({ variant: 'secondary', block: true }), 'mt-2.5')}
-          >
-            <Phone aria-hidden="true" strokeWidth={1.7} />
-            {t.numberSignIn}
-          </Link>
-        ) : (
-          <Button
-            type="button"
-            block
-            variant="secondary"
-            className="mt-2.5"
-            loading={busy === 'number'}
-            onClick={() => void reveal()}
-          >
-            <Phone aria-hidden="true" strokeWidth={1.7} />
-            {t.number}
-          </Button>
-        ))}
+          ) : (
+            <Way
+              signIn={signedOut ? signIn : undefined}
+              busy={busy === 'number'}
+              onPress={() => void reveal()}
+            >
+              <Phone aria-hidden="true" strokeWidth={1.7} />
+              {signedOut ? t.numberSignIn : t.number}
+            </Way>
+          ))}
+      </div>
+      {number?.hours && (
+        <p className="mt-2 text-[13px] text-muted">
+          {formatCallHours(number.hours, locale, t.hours)}
+        </p>
+      )}
 
       {problem && (
         <p role="alert" className="mt-3 text-sm text-accent">
@@ -240,5 +277,30 @@ export function AskOwner({ id, place, name, calls, locale, t, problems, finish }
         </p>
       )}
     </section>
+  );
+}
+
+/** One more way to reach the owner; signed out, it leads to sign-in first. */
+function Way({
+  signIn,
+  busy = false,
+  onPress,
+  children,
+}: {
+  signIn: string | undefined;
+  busy?: boolean;
+  onPress: () => void;
+  children: ReactNode;
+}) {
+  if (signIn)
+    return (
+      <Link href={signIn} className={buttonStyles({ variant: 'secondary', size: 'md' })}>
+        {children}
+      </Link>
+    );
+  return (
+    <Button size="md" variant="secondary" loading={busy} onClick={onPress}>
+      {children}
+    </Button>
   );
 }

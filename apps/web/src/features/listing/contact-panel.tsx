@@ -9,6 +9,7 @@ import { AskButton } from '@/features/assistant/ask-button';
 import type { Dictionary } from '@/i18n/dictionary';
 import { isSample } from '../search/data';
 import { AskOwner } from './ask-owner';
+import { CostBar } from './cost-bar';
 
 interface ContactProps {
   listing: ListingDetail;
@@ -74,7 +75,8 @@ export function ContactPanel({ listing, locale, t }: ContactProps) {
       </div>
 
       <div className="p-5 md:p-6">
-        <dl className="flex flex-col gap-2 text-[15px] tabular-nums">
+        <CostBar {...listing} />
+        <dl className="mt-4 flex flex-col gap-2 text-[15px] tabular-nums">
           {rows.map((row) => (
             <div key={row.label} className="flex justify-between gap-4">
               <dt className="text-muted">{row.label}</dt>
@@ -138,13 +140,15 @@ export function ContactPanel({ listing, locale, t }: ContactProps) {
           place={place}
           name={name}
           calls={listing.calls}
+          whatsapp={listing.whatsapp}
           locale={locale}
           t={d.ask}
           problems={t.messages.problems}
+          visit={t.messages.visit}
           finish={t.messages.finish}
         />
         <p className="px-5 pb-5 text-[13px] text-muted md:px-6">
-          {isSample(listing.id) ? d.contact.sample : d.contact.free}
+          {isSample(listing.id) ? d.contact.preview : d.contact.free}
         </p>
       </div>
     </div>
@@ -158,7 +162,7 @@ export function MobileContactBar({ listing, locale, t }: ContactProps) {
       data-bottom-bar="contact"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
     >
-      <div className="mx-auto flex w-[min(1440px,100%-32px)] items-center gap-2.5 pt-3 md:w-[min(1440px,100%-48px)]">
+      <div className="page-width mx-auto flex items-center gap-2.5 pt-3">
         <a href="#listing-cost" className="min-w-0 flex-1">
           <span className="block text-xl leading-tight tracking-[-0.02em] tabular-nums">
             {totalText(listing, locale, t)}

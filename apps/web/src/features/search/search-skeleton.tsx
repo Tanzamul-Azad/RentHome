@@ -1,4 +1,3 @@
-import { cn } from '@renthome/ui/cn';
 import { Skeleton } from '@renthome/ui/skeleton';
 import type { Dictionary } from '@/i18n/dictionary';
 import { SearchLayout } from './search-layout';
@@ -27,25 +26,17 @@ export function SearchSkeleton({ t }: { t: Dictionary }) {
         <Skeleton className="h-11 w-52 md:h-12 md:w-80" />
         <Skeleton className="mt-1 h-5 w-[28rem] lg:mt-3 max-w-full" />
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
-        {[true, false, false].map((wide, i) => (
+      <div className="grid gap-5 md:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))]">
+        {[0, 1, 2, 3].map((i) => (
           <div
             key={i}
-            className={cn(
-              'overflow-hidden rounded-lg border border-line-strong bg-surface',
-              wide && 'md:col-span-2',
-            )}
+            className="overflow-hidden rounded-lg border border-line-strong bg-surface max-md:nth-[n+3]:hidden"
           >
-            <Skeleton
-              className={cn(
-                'rounded-none',
-                wide ? 'aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/9]' : 'aspect-[4/3]',
-              )}
-            />
-            <div className="flex flex-col gap-3 p-4 md:px-5">
-              <Skeleton className="h-4 w-64 max-w-full" />
-              <Skeleton className="h-4 w-48" />
-              <Skeleton className="h-4 w-56 max-w-full" />
+            <Skeleton className="aspect-square rounded-none max-md:aspect-4/3" />
+            <div className="flex flex-col gap-2.5 px-4 pt-3 pb-3.5">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-4 w-48 max-w-full" />
+              <Skeleton className="h-4 w-32" />
             </div>
           </div>
         ))}

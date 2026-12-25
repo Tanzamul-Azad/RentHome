@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ListingCard, parseSearchQuery, type SearchQuery, type SearchSummary } from '@renthome/contracts';
+import {
+  ListingCard,
+  parseSearchQuery,
+  type SearchQuery,
+  type SearchSummary,
+} from '@renthome/contracts';
 import bn from '@renthome/i18n/messages/bn';
 import en from '@renthome/i18n/messages/en';
 import seed from '../../../../api/seed/sample-listings.json';
@@ -126,7 +131,7 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
           count,
           monthly,
           monthlyIsPartial,
-          firstIndex: 23,
+          firstIndex: 25,
           firstId: 's-9',
           confirmedAt: '2026-12-11T06:00:00Z',
         },
@@ -137,9 +142,9 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
     const block = mapBlocks(summary(6000, true), 'en', tEn, query())[0]!;
     expect(block.price).toBe('from ৳6,000');
     expect(block.label).toContain(block.price);
-    expect(block.href).toBe('/en/search?shown=40#result-s-9');
+    expect(block.href).toBe('/en/search?shown=48#result-s-9');
     const deep = summary(6000, true);
-    deep.blocks[0]!.firstIndex = 100;
+    deep.blocks[0]!.firstIndex = 120;
     expect(mapBlocks(deep, 'en', tEn, query())[0]!.href).toBe('/en/listing/s-9');
     const bangla = mapBlocks(summary(6000, true), 'bn', tBn, query())[0]!;
     expect(bangla.price).toBe('৳৬,০০০ থেকে');
