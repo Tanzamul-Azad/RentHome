@@ -187,6 +187,17 @@ export const MoneyBook = MonthTotal.extend({
 });
 export type MoneyBook = z.infer<typeof MoneyBook>;
 
+/** The second step of a staff sign-in: a code from an authenticator app. */
+export const SecondStep = z.object({
+  passed: z.boolean(),
+  /** An app is already set up, so only a code is asked for. */
+  ready: z.boolean(),
+  /** The app's key, as text and as an otpauth:// address for the QR code. Null once it is set up. */
+  key: z.string().nullable(),
+  link: z.string().nullable(),
+});
+export type SecondStep = z.infer<typeof SecondStep>;
+
 export const staffActions = [
   'place_approved',
   'place_sent_back',
@@ -201,6 +212,8 @@ export const staffActions = [
   'person_restored',
   'contact_seen',
   'role_changed',
+  'second_step_set',
+  'second_step_reset',
   'money_recorded',
   'money_reversed',
   'admin_changed',

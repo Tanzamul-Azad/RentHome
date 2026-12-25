@@ -75,6 +75,8 @@ export const ListingDetail = ListingCard.extend({
   amenities: z.array(Amenity),
   /** The lister lets signed-in renters ask for their number. */
   calls: z.boolean(),
+  /** They also answer on WhatsApp, at the number shown on request. */
+  whatsapp: z.boolean(),
   lister: z.object({
     kind: ListerKind,
     firstName: z.object({ bn: z.string(), en: z.string() }),

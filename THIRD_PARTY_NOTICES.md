@@ -60,9 +60,10 @@ Add a row in the same pull request that adds the dependency or asset.
 
 | Item | Use | Licence |
 |---|---|---|
-| City and evening films (`landing/hero/city-*`, `dusk-*`), made with Google Flow for this site | Landing hero | Our own output under Google's terms; the footer says "made with AI" |
-| Unsplash photo 1630987437576-92688f9ad653 (`landing/hero/monsoon-*`), set moving with Google Flow | Landing hero | Unsplash licence; the footer says so |
-| Pictures of people (`landing/advert/`, `src/images/scenes/`), made with Google Flow for this site | Landing advert, page openers, sign-in | Our own output under Google's terms; labelled on every page that shows one. Never used for a listing |
+| WhatsApp mark (glyph from Simple Icons) | Beside the way to write to an owner on WhatsApp | Drawing CC0; the mark is a trademark of WhatsApp LLC, used only to name its service |
+| City and evening films (`landing/hero/city-*`, `dusk-*`), made with Google Flow for this site | Landing hero | Our own output under Google's terms |
+| Unsplash photo 1630987437576-92688f9ad653 (`landing/hero/monsoon-*`), set moving with Google Flow | Landing hero | Unsplash licence, which asks for no credit |
+| Pictures of people (`landing/advert/`, `src/images/scenes/`), made with Google Flow for this site | Landing advert, page openers, sign-in | Our own output under Google's terms. Never used for a listing |
 | Unsplash photos 1767330854970-2d5b44fae382 (`places/street`) and 1794646255627-f556214ee834 (`places/morning`) | Sign-in code step, closing band | Unsplash licence |
 | Unsplash photos (rooms, buildings) | Landing marketing imagery; placeholder photos in sample listings (`apps/api/seed/`) | Unsplash licence |
 | Poly Haven textures (white_stucco, plastered_wall, concrete_pavement, asphalt_04) and HDRI (qwantani_noon_puresky) | 3D chapter; small copies in `landing/street/` | CC0 |

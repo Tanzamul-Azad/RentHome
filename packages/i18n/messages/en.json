@@ -17,7 +17,6 @@
     "headingOne": "1 place vacant now",
     "withinDays": "Availability confirmed in the past {n} days.",
     "withinDay": "Availability confirmed in the past 24 hours.",
-    "sample": "Sample places, with stock photos.",
     "resultsLabel": "Search results",
     "filtersLabel": "Filters",
     "filtersActive": "{n} on",
@@ -201,13 +200,7 @@
     "perMonth": "a month, all in",
     "perMonthOnly": "a month",
     "from": "from {amount}",
-    "rent": "Rent {amount}",
-    "service": "service {amount}",
-    "noService": "no service charge",
-    "utilities": "utilities about {amount}",
     "photoUnavailable": "Photo unavailable",
-    "serviceUnknown": "service charge unknown",
-    "utilitiesUnknown": "utilities unknown",
     "moveIn": "To move in: {amount}",
     "moveInAdvance": "{n} months’ advance",
     "moveInUnknown": "To move in: advance not stated yet",
@@ -245,6 +238,8 @@
       "uttara": "Uttara House Building"
     },
     "moveInAdvanceOne": "1 month’s advance",
-    "photoCount": "{n} photos"
+    "perMonthPartial": "a month + unknown bills",
+    "message": "Message the owner of {place}",
+    "messageShort": "Message the owner"
   }
 }

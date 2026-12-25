@@ -6,7 +6,7 @@ import type { SearchQuery } from './search';
  */
 
 /** Results per page; "Show more" opens this many again. */
-export const PAGE_SIZE = 20;
+export const PAGE_SIZE = 24;
 
 /** The one "who can stay" choice, as menus hold it. "" is no preference. */
 export type Audience = '' | 'female-open' | 'female' | 'male-open' | 'male';

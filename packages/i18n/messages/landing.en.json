@@ -119,7 +119,7 @@
       "free": "{n} vacant",
       "soon": "None yet",
       "minutes": "{n} min",
-      "note": "Estimated daytime travel on foot, by rickshaw or by bus. Map dots are moved a little, so no home can be found from them. Sample data.",
+      "note": "Estimated daytime travel on foot, by rickshaw or by bus. Map dots are moved a little, so no home can be found from them.",
       "map": "Map of vacant places across Dhaka",
       "legendFree": "Vacant place, approximate",
       "legendCampus": "Campus",
@@ -135,36 +135,29 @@
       "from": "Bills and advance are those of",
       "see": "See places up to {amount} a month"
     },
-    "phone": {
-      "title": "Made for your phone. No app to install.",
-      "lede": "Add it to your home screen and it opens like an app.",
-      "points": [
-        {
-          "title": "Check a place between classes",
-          "body": "Full cost and who checked it, on one screen."
-        },
-        {
-          "title": "Keep a shortlist",
-          "body": "Save places and compare them side by side."
-        },
-        {
-          "title": "Message the owner",
-          "body": "Your number stays hidden until you share it."
-        }
-      ],
-      "screen": "How {place} looks on a phone: the photo, when the owner last confirmed it, the monthly cost broken down, and the checks with their dates.",
-      "cta": "Message the owner"
+    "app": {
+      "title": "Dhaka’s To-Lets, in your pocket.",
+      "lede": "Our app is on its way. Until then, keep the site on your phone’s home screen. It opens like one.",
+      "soon": "{store} app coming",
+      "stores": ["Android", "iPhone"],
+      "scan": "Scan to open it on your phone",
+      "install": "Add to home screen",
+      "how": "In your browser’s menu, choose “Add to Home screen”.",
+      "inbox": "New for you",
+      "match": "Vacant now, like you asked",
+      "cta": "Message the owner",
+      "screen": "The bharaghor app on a phone: places vacant now, each with its photo, its full monthly cost and when the owner last confirmed it."
     },
     "owners": {
-      "title": "Got a vacant room? List it for free.",
+      "title": "Got a vacant room? Let the right person find it.",
       "steps": [
         "Say where it is and what it really costs.",
         "We visit once and note your permission.",
         "When we ask if it's still vacant, answer with one tap."
       ],
       "cta": "List your place",
-      "sms": "Example of a vacancy check",
-      "smsTitle": "Example vacancy check",
+      "sms": "The question we send each week, answered with one tap",
+      "smsTitle": "Every week",
       "messages": [
         "Is your Rampura seat still vacant?",
         "Yes, still vacant",
@@ -186,18 +179,19 @@
       "ownersLinks": ["List your place", "Report a place"],
       "areasTitle": "Areas",
       "company": "Company",
-      "companyLinks": ["About", "Help and FAQ", "Sign in", "Terms of use", "Privacy policy"],
-      "copyright": "© 2026 bharaghor · Dhaka, Bangladesh",
-      "credits": "Pilot: the places, dates and prices are sample data. Photos: Unsplash. Opening films and the man in the advert: made with AI"
+      "companyLinks": ["About", "Help and FAQ", "Sign in", "Terms of use", "Privacy policy"]
     },
     "pricing": {
-      "title": "Free to find. Free to list.",
-      "lede": "One account to rent, to list, or both. No card needed.",
+      "title": "Renters pay nothing. Owners pay once.",
+      "lede": "No commission, no monthly fee, no broker. One payment keeps your place up until it is rented.",
       "free": "Free",
       "soon": "Coming soon",
+      "once": "once, for each place",
+      "monthly": "a month",
+      "untilLaunch": "Free until launch",
       "renter": {
-        "who": "For renters",
-        "tagline": "Find a place and move in",
+        "who": "Looking for a place",
+        "tagline": "Free today, free later",
         "cta": "Make a free account",
         "lead": "What you get",
         "perks": [
@@ -208,43 +202,41 @@
         ]
       },
       "owner": {
-        "who": "For owners",
-        "tagline": "List a room and fill it",
-        "cta": "List your place free",
+        "who": "One place to rent out",
+        "tagline": "Up until it is rented, however long that takes",
+        "cta": "List your place",
         "lead": "What you get",
         "perks": [
-          "List seats, rooms, mess and flats",
-          "One visit from us, and your permission noted",
-          "A weekly reminder; one tap keeps your place marked vacant",
-          "Your own page to see and edit your places"
+          "We visit, take the photos and note your permission",
+          "Your place in search and on the map, with every cost added up",
+          "Renters write to you here; your number stays yours",
+          "A weekly check you answer with one tap"
         ]
       },
       "pro": {
-        "who": "Owner Pro",
-        "tagline": "More renters, less chasing",
+        "who": "Several places, or a mess",
+        "tagline": "For owners who always have a seat to fill",
         "cta": "Tell me when it opens",
-        "lead": "Everything for owners, plus",
-        "price": "Price announced at launch",
+        "lead": "Everything above, for all your places, plus",
         "perks": [
-          "Put a place at the top of its area",
-          "A printed To-Let board with a QR code",
-          "A fair-rent guide for your area",
-          "Tools for several places and mess"
+          "A spot at the top of your area",
+          "A printed To-Let board, and we hang it",
+          "All your places and seats on one page"
         ],
-        "note": "A boosted place is always marked Sponsored, and it still needs a fresh owner confirmation."
+        "note": "A place at the top is always marked Sponsored, and its owner still confirms it every week."
       },
       "includesTitle": "Every plan includes",
       "includes": [
-        "No broker fee, ever",
+        "No broker, no commission",
         "The full monthly cost on every place",
-        "Who checked each place, and when",
-        "Your phone stays hidden until you choose to share it"
+        "Who checked it, and on which day",
+        "Your number hidden until you share it"
       ]
     },
     "voices": {
       "title": "They found it here. This is how it went.",
+      "titlePreview": "What finding a home should feel like.",
       "empty": "Nobody has written yet. Yours can be the first.",
-      "sample": "Sample stories for the pilot. Real ones take their place as soon as people write them.",
       "renter": "Renter",
       "owner": "Owner",
       "renterIn": "Renter, {area}",
@@ -259,10 +251,19 @@
       "rented": "Rented",
       "replies": ["Is it still free?", "Check inbox", "Gone yesterday"],
       "answer": "Or search once.",
-      "points": [
-        "Seats, rooms, mess and flats in {n} areas of Dhaka",
-        "Rent, bills and advance added up before you visit",
-        "The date the owner last said it is vacant"
+      "steps": [
+        {
+          "title": "Search",
+          "body": "Seats, rooms, mess and flats in {n} areas of Dhaka, all in one list."
+        },
+        {
+          "title": "Compare",
+          "body": "Rent, bills and advance, added up before you leave home."
+        },
+        {
+          "title": "Visit",
+          "body": "Every place shows the day its owner last said it is vacant."
+        }
       ],
       "count": "{n} vacant now",
       "plain": "See vacant places",

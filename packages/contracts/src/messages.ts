@@ -16,9 +16,19 @@ export type MessageWarning = z.infer<typeof MessageWarning>;
 
 export const messageMax = 1000;
 
+/** A time to see the place, or the answer to one. "changed" gave way to another time. */
+export const Visit = z.object({
+  at,
+  state: z.enum(['asked', 'agreed', 'declined', 'cancelled', 'changed']),
+  answer: z.boolean(),
+});
+export type Visit = z.infer<typeof Visit>;
+
 export const Message = z.object({
   id: z.number().int().positive(),
+  /** Empty on a visit. */
   text: z.string(),
+  visit: Visit.nullable(),
   mine: z.boolean(),
   at,
   /** Only on messages the reader received; the sender is not told. */
@@ -45,6 +55,8 @@ export const Conversation = z.object({
       sinceYear: z.number().int(),
     })
     .nullable(),
+  /** The renter can also reach the lister on WhatsApp. */
+  whatsapp: z.boolean(),
   last: Message.nullable(),
   unread: z.number().int().nonnegative(),
   /** Who stopped the conversation, if anyone; only they can open it again. */
@@ -55,7 +67,11 @@ export type Conversation = z.infer<typeof Conversation>;
 export const Inbox = z.object({ conversations: z.array(Conversation) });
 export type Inbox = z.infer<typeof Inbox>;
 
-export const Thread = Conversation.extend({ messages: z.array(Message) });
+export const Thread = Conversation.extend({
+  messages: z.array(Message),
+  /** When the other person last read the conversation. */
+  seenAt: at.nullable(),
+});
 export type Thread = z.infer<typeof Thread>;
 
 /** A lister's number, after a renter asked for it. Never stored or put in an address. */

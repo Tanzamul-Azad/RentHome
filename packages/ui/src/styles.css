@@ -5,7 +5,7 @@
 @theme static {
   /* Layered grounds (founder, 14 Dec 2026): a cool off-white page, white bands and cards on it,
      soft brand tints for the blocks that matter. Depth comes from these layers, not shadows.
-     Grounds are white, sky, mist and mint, never beige. Blush is for small notes only. */
+     Grounds are white, sky, mist and mint, never beige. Soft sun marks what needs a hand: errors, places sent back, things to check. */
   --color-canvas: #f6f7f9;
   --color-surface: #ffffff;
   --color-ink: #0f1f34;
@@ -17,21 +17,23 @@
   --color-subtle: #f1f3f7;
   --color-on-subtle: #1a3358;
   --color-tint-sky: #edf2f9;
-  --color-tint-blush: #f8eef0;
   --color-tint-mint: #eaf4ee;
   --color-tint-mist: #ebeff5;
-  --color-accent-soft: #f5e4e8;
+  --color-sun-soft: #ffefb5;
   /* Studio bands (heroes, calls to action, footer): midnight ground with soft text */
   --color-midnight: #0f1f34;
   --color-midnight-2: #18304f;
   --color-on-midnight: #f5f7fa;
   --color-on-midnight-muted: #a9b7ca;
-  /* The one button on the closing advert of the landing, and nothing else */
+  /* The one bright note on a navy, midnight or maroon ground: a waiting count, a chosen name, the
+     button of an advert. Never on a light ground and never for a state. */
   --color-sun: #ffca3a;
   /* A lit window in the Dhaka drawings */
   --color-lamp: #f4c35a;
   --color-fresh-bg: #e7f6ef;
   --color-fresh-ink: #0b7a50;
+  /* WhatsApp's own green, for its mark only. */
+  --color-whatsapp: #25d366;
   --color-fresh-dot: #12a26b;
   /* Warnings (code expired, check your number): amber ink on a cool grey, 4.5:1 or better */
   --color-warn-bg: #edf0f5;
@@ -152,6 +154,12 @@
   body:lang(bn) {
     line-height: 1.65;
   }
+  /* One voice with the landing: headings carry weight, not size alone */
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+  }
   :focus-visible {
     outline: 2px solid var(--color-navy);
     outline-offset: 2px;
@@ -191,7 +199,7 @@
     @apply text-navy hover:bg-subtle;
   }
   .ui-button-danger {
-    @apply border border-accent/40 bg-surface text-accent hover:bg-accent-soft;
+    @apply border border-accent/40 bg-surface text-accent hover:bg-sun-soft;
   }
   .ui-button-on-dark {
     @apply bg-canvas text-ink hover:bg-surface;
