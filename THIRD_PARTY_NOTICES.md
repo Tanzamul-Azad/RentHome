@@ -64,7 +64,7 @@ Add a row in the same pull request that adds the dependency or asset.
 | Unsplash photo 1630987437576-92688f9ad653 (`landing/hero/monsoon-*`), set moving with Google Flow | Landing hero | Unsplash licence; the footer says so |
 | Pictures of people (`landing/advert/`, `src/images/scenes/`), made with Google Flow for this site | Landing advert, page openers, sign-in | Our own output under Google's terms; labelled on every page that shows one. Never used for a listing |
 | Unsplash photos 1767330854970-2d5b44fae382 (`places/street`) and 1794646255627-f556214ee834 (`places/morning`) | Sign-in code step, closing band | Unsplash licence |
-| Unsplash photos (rooms, buildings) | Landing marketing imagery; placeholder photos in sample listings (`packages/contracts` fixtures) | Unsplash licence |
+| Unsplash photos (rooms, buildings) | Landing marketing imagery; placeholder photos in sample listings (`apps/api/seed/`) | Unsplash licence |
 | Poly Haven textures (white_stucco, plastered_wall, concrete_pavement, asphalt_04) and HDRI (qwantani_noon_puresky) | 3D chapter; small copies in `landing/street/` | CC0 |
 
 The local demo files in `apps/web/public/sample/` are existing Unsplash renditions from the project image cache. Their filenames retain the source IDs from `https://images.unsplash.com/photo-{id}`. Real listings use on-site photographs.

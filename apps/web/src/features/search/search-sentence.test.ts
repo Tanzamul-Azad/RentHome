@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { parseSearchQuery, type SearchQuery, type SearchSummary } from '@renthome/contracts';
+import { ListingCard, parseSearchQuery, type SearchQuery, type SearchSummary } from '@renthome/contracts';
 import bn from '@renthome/i18n/messages/bn';
 import en from '@renthome/i18n/messages/en';
+import seed from '../../../../api/seed/sample-listings.json';
 import siteBn from '@renthome/i18n/messages/site.bn';
 import siteEn from '@renthome/i18n/messages/site.en';
 import type { Dictionary } from '@/i18n/dictionary';
 import { alertQuery, searchSentence } from './search-sentence';
-import { sampleListings, sampleAvailableFrom } from '@renthome/contracts/fixtures';
 import { mapBlocks } from './map-blocks';
 import { noChoice, sheetHref, type SheetChoice } from './sheet-choice';
 import { whyItMatches } from './why-it-matches';
@@ -87,8 +87,7 @@ describe('why a place matches', () => {
 });
 
 describe('search consistency across cards, alerts, the phone sheet and the map', () => {
-  const now = new Date('2026-12-11T18:01:00Z');
-  const listings = sampleListings(now);
+  const listings = seed.listings.map((listing) => ListingCard.parse(listing));
   it('preserves a single audience and a valid date through the sheet and alert', () => {
     const choice: SheetChoice = { ...noChoice, audience: 'male', by: '2026-12-13' };
     const href = sheetHref('/en/search', 'sort=price', choice);
@@ -118,10 +117,6 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
     expect(sheetHref('/en/search', 'sort=price', { ...noChoice, near: 'du' })).toBe(
       '/en/search?sort=price&near=du',
     );
-  });
-  it('uses Dhaka midnight for sample move-in dates', () => {
-    expect(sampleAvailableFrom('s-101', new Date('2026-12-11T17:59:00Z'))).toBe('2026-12-11');
-    expect(sampleAvailableFrom('s-101', now)).toBe('2026-12-12');
   });
   it('shows a lower bound even for one result with an unknown cost', () => {
     const summary = (monthly: number, monthlyIsPartial: boolean, count = 1): SearchSummary => ({

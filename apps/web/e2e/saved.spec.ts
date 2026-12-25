@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { sampleListingIds } from '@renthome/contracts/fixtures';
+import seed from '../../api/seed/sample-listings.json';
 import { signedIn } from './accounts';
 import { expectNoAxeViolations } from './axe';
 
@@ -50,7 +50,7 @@ test('compare two saved places, keep lower bounds, sorting and selections across
 });
 
 test('opening more saved places focuses the next card and survives refresh', async ({ page }) => {
-  await withSaved(page, sampleListingIds.slice(0, 22));
+  await withSaved(page, seed.listings.slice(0, 22).map((listing) => listing.id));
   await page.goto('/en/me/saved');
   const main = page.getByRole('main');
   await expect(main.locator('h2')).toHaveCount(20);

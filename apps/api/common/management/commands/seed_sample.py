@@ -1,7 +1,6 @@
 """Loads the synthetic sample world, with every time shifted to today, through each module's
 services (no module's models are touched here):
-- seed/sample-listings.json, exported from packages/contracts fixtures by
-  apps/web/src/features/search/api-seed.test.ts;
+- seed/sample-listings.json: vacant seats, rooms, mess and flats across Dhaka;
 - seed/sample-accounts.json: renters with their sign-up answers, saved places and alerts, the
   owners, managers and tenants who list the places, staff (development only), reports and stories.
 Every person is synthetic: common Bangladeshi names and example.com addresses."""

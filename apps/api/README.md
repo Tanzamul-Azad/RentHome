@@ -11,7 +11,7 @@ apps/api/
   config/               settings (base, dev, test, prod), urls, asgi/wsgi
   common/               problem+json errors, health check, domain events, Idempotency-Key, CSRF
   modules/<name>/       one Django app per module, each with its own README
-  seed/                 synthetic sample data (exported from packages/contracts fixtures)
+  seed/                 synthetic sample data for development
 ```
 
 **Run it** with Docker, or on Windows without it (`pnpm api`, see `infra/local/README.md`):
@@ -62,7 +62,7 @@ docker compose -f infra/docker/compose.yaml run --rm api sh -c "ruff format --ch
 
 Every POST, PUT and DELETE needs an `Idempotency-Key` and the CSRF token (`X-CSRFToken`). SMS is sent only when `SMS_BACKEND` names a gateway (`console` in development); until the founder picks one, phone codes answer 503 `SMS_UNAVAILABLE` in production. Email goes through `EMAIL_URL` (SMTP).
 
-**Sample data:** `seed/sample-listings.json` is written by `apps/web/src/features/search/api-seed.test.ts` from the contracts fixtures (run `pnpm --filter @renthome/web exec vitest -u` after changing them); CI fails if the two drift apart. `seed_sample` (in `common/management/commands`, loading through each module's services) shifts every time to today and refuses to run with `DEBUG` off unless given `--allow-production`, which also skips staff accounts.
+**Sample data:** the places in `seed/sample-listings.json` and the people, reports and stories in `seed/sample-accounts.json` are the only sample content in the repository; the site reads them from the database like any other place. A web unit test (`sample-seed.test.ts`) checks the file against the contract. `seed_sample` (in `common/management/commands`, loading through each module's services) shifts every time to today and refuses to run with `DEBUG` off unless given `--allow-production`, which also skips staff accounts.
 
 **Stack:**
 - Python 3.13

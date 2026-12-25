@@ -7,8 +7,7 @@
     ".": "./src/index.ts",
     "./assistant": "./src/assistant.ts",
     "./cost": "./src/cost.ts",
-    "./search-params": "./src/search-params.ts",
-    "./fixtures": "./src/fixtures/index.ts"
+    "./search-params": "./src/search-params.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

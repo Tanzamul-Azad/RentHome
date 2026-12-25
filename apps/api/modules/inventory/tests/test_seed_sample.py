@@ -7,7 +7,7 @@ from django.test import Client
 pytestmark = pytest.mark.django_db
 
 
-def test_loads_the_web_fixtures_into_search(client: Client, settings: Any) -> None:
+def test_loads_the_sample_places_into_search(client: Client, settings: Any) -> None:
     settings.DEBUG = True
     call_command("seed_sample")
     call_command("seed_sample")  # running it again changes nothing
