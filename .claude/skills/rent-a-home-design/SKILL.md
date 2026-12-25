@@ -53,7 +53,7 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
   - Alternate them so neighbouring sections differ.
 - **Every section has a visual device**, not only text, chosen from:
   - a real photo (atmosphere only on non-listing pages);
-  - a person in a Dhaka scene (`components/person-hero.tsx`), taken as **one picture**: person and place share the same light. Never paste a cut-out person on a photo or a flat colour. Say that it is made with AI, and never use one near a listing;
+  - a person in a Dhaka scene (`components/person-hero.tsx`), taken as **one picture**: person and place share the same light. Never paste a cut-out person on a photo or a flat colour; the one exception is the landing's closing advert, the founder's approved storyboard (25 Dec 2026), where big words stand between the man and a street printed in the same navy ink. Say that it is made with AI, and never use one near a listing;
   - a product component shown working (evidence chips, cost receipt, SMS check, area circle);
   - a numbered bento of tinted cards;
   - an annotated photo.

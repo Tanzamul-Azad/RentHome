@@ -1,6 +1,6 @@
 # ADR 0016: Smart features run on rules and our own data
 
-Date: 25 Dec 2026 · Status: accepted
+Date: 25 Dec 2026 · Status: accepted; the assistant is decided in ADR 0018
 
 **Context:** The product should do more than list places, and running costs must stay at 0 taka (ADR 0012). A paid language model would add a bill for every search and could invent facts about a home.
 

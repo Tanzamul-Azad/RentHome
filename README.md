@@ -1,6 +1,6 @@
 # bharaghor (Rent-a-Home)
 
-![The bharaghor landing page: a search bar for seats, rooms and mess over a Dhaka sunset](docs/landing.webp)
+![The bharaghor landing page on sample data: "Every To-Let. One place." over city roofs at dusk, with a search bar for seats, rooms, mess and flats](docs/landing.webp)
 
 **Verified, currently vacant seats, rooms and mess for students and young workers in Dhaka.**
 
@@ -13,6 +13,9 @@ Every listing shows who checked it and when, how recently someone confirmed it i
 ## What works today
 
 - **Search and listings:** find a seat, room or mess on a map and see its full monthly cost
+- **Ask bharaghor:** an assistant on every page that searches, explains renting and opens pages, in English, Bangla or Banglish
+- **Vacancy alerts:** a text or email the moment a home that fits is vacant (sending needs an SMS gateway or email sender)
+- **Admin console:** review places, handle complaints and questions, people, roles, a money book and a log
 - **Post a place:** a step-by-step form that keeps your draft in the browser until you send it for review
 - **Sign in and sign up:** by phone code, email or Google, on the project's own API
 - **Trust, help and about pages** in both languages
@@ -66,4 +69,4 @@ Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-Landing media: photos from Unsplash and 3D textures from Poly Haven (CC0). Everything third-party is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Landing media: photos from Unsplash and 3D textures from Poly Haven (CC0). The moving skylines and the people on our own pages are made with AI; listing photos never are. Everything third-party is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

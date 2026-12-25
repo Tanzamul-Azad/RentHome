@@ -7,7 +7,7 @@ Based on `MASTER_PLAN.md` §6, §7, §15 and §16, with the backend changed to D
 | Path | What lives there | Status |
 |---|---|---|
 | `apps/web` | Next.js 16 PWA: public pages (SSR/ISR), renter and lister workspaces, the landing page | in progress |
-| `apps/api` | Django project: REST API `/v1`, Django Admin (staff console), Celery jobs | after the frontend pages |
+| `apps/api` | Django project: REST API `/v1`, Django Admin (repairs), Celery jobs | after the frontend pages |
 | `apps/api/modules/*` | One Django app per backend module (15, each with a README) | planned |
 | `packages/ui` | Design tokens, Tailwind theme, React components | in progress |
 | `packages/contracts` | TypeScript types and API client generated from the API's OpenAPI; sample data until the API exists | in progress |
@@ -59,7 +59,7 @@ Browser (PWA, bn/en) ─▶ Cloudflare (CDN, WAF) ─▶ Next.js (apps/web) ─�
 | Data | PostgreSQL 16 + PostGIS, pg_trgm (pgvector later) |
 | Jobs | Celery + Redis (Celery beat for schedules) |
 | Realtime | Django Channels (later) |
-| Staff console | Django Admin |
+| Admin console | `/[lang]/admin` in `apps/web` over `/v1/staff/*` (ADR 0017); Django Admin for repairs |
 | Storage | S3-compatible (Cloudflare R2): private evidence bucket, public media via CDN |
 | Observability | Sentry, PostHog (analytics and feature flags) |
 | Tooling | pnpm + Turborepo (JS); uv, ruff, mypy, pytest-django (Python); Docker; GitHub Actions |

@@ -36,7 +36,30 @@ References:
 - [Onboarding checklists on Dribbble](https://dribbble.com/search/onboarding-checklist): progress segments and a "next step" emphasis.
 - [Landlord dashboards on Dribbble](https://dribbble.com/search/landlord-dashboard): owner onboarding inside the dashboard rather than a separate wizard.
 
-## Review desk · /[lang]/admin
+## Admin console · /[lang]/admin
+
+**Job:** the team sees what needs a person now, deals with it, and can say later who did what (ADR 0017).
+
+| The admin asks | Section | The console answers |
+|---|---|---|
+| What needs me now? | Overview | The title counts everything waiting. A midnight panel gives each queue its number and its longest wait, and opens it. |
+| Is the service growing and healthy? | Overview | People, places, conversations and searches: the last seven days against the seven before, and a bar a day for four weeks; the same numbers as a table. Below, six measures against their targets. |
+| May this place go live? | Places | The review desk, described below. |
+| Where is that one place? | Places, all | Any place by code, area, owner or phone, with its state, full monthly cost and "Take down". |
+| Who is complaining, and is it a pattern? | Complaints | The renter's words, other complaints about the same place, then take down, keep or dismiss. |
+| What do people ask us? | Questions | The question and one answer box. It is emailed when they left an email address, saved for a call when they left a phone number. |
+| Is this story fit to show? | Stories | Show on the site, do not show, or take off again. |
+| Who is this person? | People | Masked contact details, places, sign-ins, suspend or allow again, role. |
+| Are we earning or spending? | Money | The month's balance first, then six months above and below one line, then every entry. |
+| Who did this? | Log | Day by day: time, person, action, whom or what it was about, and the note. Nobody can change a line. |
+
+- **Frame:** the section rail on the left from 1024 px. On phones the bottom bar holds the first four sections and "More". The section, and the open case or person, are in the address: a colleague can send a link, and the back button returns to the list.
+- **By role:** a section a person may not open is not in the rail, and its address leads to the first one they may.
+- **Colour:** midnight for the panel of waiting work and the month's balance, maroon only for counts that wait and for destructive actions, green only for a target met. Charts use navy; money that went out is grey, below the line.
+- **Actions that affect someone** (suspend, take down, undo) ask for a reason in a dialog, and the reason goes in the log.
+
+### Places waiting (the review desk)
+
 
 **Job:** a reviewer decides whether a place may go live, often on a phone during the visit (ADR 0013).
 
@@ -50,9 +73,7 @@ References:
 
 - **Layout:** the case on the left, the queue on the right in a panel that resizes and folds. Phones show the list, then one case.
 - **Decision bar:** stays at the bottom of the case. Approve is off until the place has a photo.
-- **Reports:** the renter's words first, then three outcomes: take the place down, keep it, or dismiss.
-- **Decisions:** one record of places and reports, newest first, with the reason.
-- **Pilot:** renters and owners in touch leads the board; every other measure sits against its target from `docs/REQUIREMENTS.md`.
+- **Decisions:** past decisions, newest first, with the reason.
 - **States:** signed out, not a reviewer, loading, failed, nothing waiting, no match, already decided by a colleague, changed underneath.
 
 ## References

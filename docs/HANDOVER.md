@@ -19,7 +19,7 @@ pnpm --filter @renthome/web dev                             # http://localhost:3
 Sign-in codes in development are always the test code in `infra/docker/compose.yaml`
 (`AUTH_TEST_CODE`); the sample people are in `apps/api/seed/sample-accounts.json` (synthetic, never
 real people). The first entry under `listers` owns approved places, so signing in by email as that
-lister shows a full owner dashboard at `/en/host`. Django Admin is at http://localhost:8000/admin/.
+lister shows a full owner dashboard at `/en/host`. The admin console is at `/en/admin`; Django Admin, for repairs, is at http://localhost:8000/admin/.
 
 Without Docker (Windows, about 160 MB of memory): `pnpm api:setup` once, then `pnpm api`. See
 `infra/local/README.md`.

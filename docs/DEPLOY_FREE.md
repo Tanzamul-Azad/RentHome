@@ -54,7 +54,11 @@ server's `infra/deploy/.env` or GitHub's secret settings, never into chat, issue
    git clone https://github.com/Tanzamul-Azad/RentHome.git ~/RentHome
    cd ~/RentHome && cp infra/deploy/.env.example infra/deploy/.env && nano infra/deploy/.env
    docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env up -d --build
-   docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env exec api python manage.py createsuperuser
+   ```
+   To make yourself the admin, sign in on the site once (Google, or an email code), then run this
+   with the same email. The console is at `/en/admin`; give other people their role there.
+   ```sh
+   docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env exec api python manage.py make_admin you@example.com
    ```
    The first build takes 10 to 15 minutes on the ARM server.
 5. **Swap** (the Next.js build needs memory headroom): `sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile`, and add it to `/etc/fstab`.

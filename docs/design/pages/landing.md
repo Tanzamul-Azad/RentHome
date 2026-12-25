@@ -27,12 +27,17 @@
 
 The table above records the first port. Since then:
 
-- **Hero:** the words "Every To-Let. One place." stand behind Dhaka's rooftops. The scene is a sky layer, the words, and a roof layer cut from the same picture. The city film was made with Google Flow and its label says so; two still scenes (monsoon, dusk) are real photos. Save-Data, reduced motion and a failed film keep the still.
-- **Hunt (the advert):** a five-poster campaign: Walk, Call, Scroll, Repeat, then "Or search once". Two inks on midnight, one big word behind the same young man, and what the street really gives you: To-Let papers, a "Rented" stamp, group replies. In the last poster the papers fly into his phone, which shows our own search page. With reduced motion, a short window or an old browser the posters lie in a grid. The people are made with AI, and the section says so.
+- **Order:** hero, vacant now, how we check, distance from class, cost, phone, owners, pricing, voices, five questions, the advert, footer. The Statement and Window chapters are gone: they repeated the promise and showed made-up pins.
+- **Hero:** three moving skylines (city, monsoon, evening), each a sky layer, the words, and a roof layer cut from the same picture. Each scene answers one problem: scattered To-Lets, places already taken, brokers and surprise costs. The monsoon scene is a real photo set moving with Google Flow, the other two are made with it, and the footer says so (the label over the picture was removed at the founder's request, 25 Dec). A clip loads when its turn is near; Save-Data, reduced motion and a failed clip keep the still.
+- **Hero, tidied (founder, 25 Dec):** no label and no visible pause button over the pictures (the button appears when Tab reaches it). One live line, "105 vacant across Dhaka", which follows the Area field of the search. "Near me" sets that field too, so the area is chosen in one place only. Everything starts on one left edge.
+- **Advert (last, before the footer):** the founder's approved storyboard. Four navy prints of one man, "Walk. Call. Scroll. Repeat.", each word behind his head, with a To-Let paper stamped "Rented" and three late replies. The sheet stays still while a card rises over it in full colour: the same man, relaxed, holding our own app, with To-Let papers flying into it, "Or search once.", three facts and the live number of vacant places. On phones the prints stand in one column and the picture sits above the words. Why last: people spend most of their time in the first two screens ([NN/g](https://www.nngroup.com/articles/scrolling-and-attention/)), so real listings come right after the hero and the advert closes the page as its call to act.
+- **Values:** the example costs, dates and names here, on About and on How we check are those of one place in the database that is vacant now (`features/listing/example-place.ts`). Only the owners' SMS stays an example, and says so.
 - **Areas:** the five areas nearest to the chosen university (three on phones), out of 21, with real counts. An area with no place says "None yet".
-- **Voices:** hidden until there are real, permitted quotes.
+- **Voices:** stories people write on their account page (`modules/reputation`). Staff read each one in the admin console before it shows, with the first name only. The newest is large on midnight above our dusk Dhaka roofs, the others sit on white and sky, and the last card invites the reader to write. Four labelled samples show until the first real story is published, then they disappear for good. No stars and no scores.
+- **Header:** stays in view while scrolling, on every page. "List your place" appears once per screen size: in the bottom bar below 1024 px, in the header above.
+- **Films:** the monsoon and evening clips were steadied, because the generated ones shook by about a pixel.
 
-Lessons kept: a cut-out person on another photo looks pasted, and a realistic picture alone reads as AI-made. So person and place are always one picture, and graphic design leads.
+Lessons kept: the man looks AI-made when lit differently from the place behind him. The prints work because man and street share one ink. Hand, phone and face keep natural proportions. Few elements, each one large. One message once: each scene and section says something new.
 
 ## Bold moment
 

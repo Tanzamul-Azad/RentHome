@@ -252,26 +252,33 @@ Founder review: the site read as AI-made (italic accent words, highlight boxes, 
   - a warning beside a message that asks for money before a visit;
   - one-tap reconfirming from a link on days 7, 10 and 13; a place leaves search on day 14;
   - a printable To-Let board with a QR code.
-- **New pages:** messages between renters and owners, account (`/me`), review desk (`/admin`, ADR 0013), confirm (`/confirm`), privacy.
+- **Assistant (ADR 0018, [design note](design/pages/assistant.md)):** "Ask bharaghor" in the hero, in a corner button on wide screens and on phones. It searches, answers about the home that is open, explains renting and the site, opens pages and starts alerts, in English, Bangla and Banglish. It runs on rules; a free Gemini key makes it understand more ([FOUNDER_SETUP.md](FOUNDER_SETUP.md) §6). The model itself has only been tested against recorded answers, because no key is set yet.
+- **Vacancy alerts:** the moment a place opens, every alert it fits is told by email or SMS, with the place, its full cost and a link, and the site shows it as new until it is opened.
+- **New pages:** messages between renters and owners, account (`/me`), admin console (`/admin`, below), confirm (`/confirm`), privacy.
 - **Lister side:** photo uploads with location data removed, a note with a sent-back place, the 14-day cut-off.
 - **Google sign-in (ADR 0014):** set up for localhost. Before launch it needs the production address and publishing in Google Cloud.
-- **Landing:** the motto stands behind the city; a short film and two pictures take turns; an advert tells the problem and the answer; the 3D chapter uses local texture copies. All pictures of people and the hero film are made with AI and say so. Listing photos never are.
+- **Landing:** three steadied moving skylines take turns behind the headline, each answering one problem; a storyboard advert (walk, call, scroll, repeat, or search once) closes the page; the 3D chapter uses local texture copies. The page is about half as long as on 24 December. Example costs, dates and names come from a vacant place in the database. The films and the man in the advert are made with AI and the page says so. Listing photos never are.
+- **Feedback:** a person writes how it went on their account page, staff read it in the console, and it shows on the landing with the first name only (`GET /v1/stories`, `/v1/me/story`, `modules/reputation`). Four labelled sample stories show until the first real one is published.
+- **Admin console (`/[lang]/admin`, ADR 0017):** Overview (what waits, four weeks of activity, targets), Places (review, with a search that reaches every waiting place, find any place, take one down), Complaints, Questions, Stories, People (masked contact details, suspend and allow again, roles), Money (a book kept by hand, six months, spreadsheet) and Log. Roles: Reviewer, Support, Finance, admin. The database refuses to change the log or the money book. `manage.py make_admin <email>` makes the first admin.
+- **Header:** always in view while scrolling, and "List your place" never shows twice on one screen.
+- **Sign-up answers are used:** the category and area a renter gives at sign-up fill the search on every later visit until they change it.
 - **Without Docker:** `pnpm api` runs PostgreSQL with PostGIS, Redis and the API on Windows (`infra/local/README.md`).
 - **Deploy:** nightly database backup, uploaded photos served by the front web server (both stay on the server's disk for now), an ARM-ready PostGIS image. Not yet built on an ARM server.
 - **Speed (production build on this PC, 390 px, CPU ×4, 1.6 Mbps, 150 ms latency):**
 
   | Page            | Largest paint | Initial JS, gzip |
   | --------------- | ------------- | ---------------- |
-  | Landing en / bn | 2.0 s / 2.5 s | 165 KB           |
-  | Search          | 1.6 s         | 170 KB           |
-  | Listing         | 1.6 s         | 170 KB           |
-  | Sign in         | 1.7 s         | 170 KB           |
-  | List your place | 1.8 s         | 159 KB           |
+  | Landing en / bn | 2.0 s / 2.4 s | 167 KB           |
+  | Search          | 1.7 s         | 168 KB           |
+  | Listing         | 1.8 s         | 167 KB           |
+  | Sign in         | 1.7 s         | 167 KB           |
+  | List your place | 1.9 s         | 157 KB           |
+  | Help            | 1.4 s         | 157 KB           |
 
-  Layout shift is 0 on all of them. The signed-in owner page (205 KB) and messages (237 KB) are above the public budget.
+  Layout shift is at most 0.003 on all of them. These are with the assistant in place. The signed-in owner page (205 KB) and messages (237 KB) are above the public budget.
 
 - **Shared looks** (button, input, chip, skeleton) live in the components layer of `packages/ui/src/styles.css`, so a class where they are used wins without `tailwind-merge`. In development the console names any two classes that undo each other.
-- **Checks:** on 25 December, 184 API tests, 81 unit tests, and the browser tests at desktop and phone size (one of them, the language switch, fails on the development server only: it reloads the page while a route compiles, and does not in the production build). Each feature was also followed from the page to its database row and back after a reload. axe finds nothing on the public, renter, owner and review-desk pages except where it cannot see the photo behind the header, and map dots that overlap (the list beside the map has the same places). Lighthouse and a real phone are still to do.
+- **Checks:** on 25 December, 302 API tests, 91 web unit tests, 10 format tests and 165 browser tests on the production build, at desktop and phone size, all passed (19 more are for the other size only). Each feature was also followed from the page to its database row and back after a reload. axe finds nothing on the public, renter, owner and review-desk pages except where it cannot see the photo behind the header, and map dots that overlap (the list beside the map has the same places). Lighthouse and a real phone are still to do.
 
 ## Next steps, in order
 
@@ -282,6 +289,7 @@ The plan for every page is [design/PAGES_PLAN.md](design/PAGES_PLAN.md).
 3. Decide who visits places: covering all of Dhaka means site checks across the whole city.
 4. Try the site on a mid-range Android phone: first paint, scrolling and the 3D chapter. Run Lighthouse (not installed locally).
 5. Before launch:
+   - a second step at sign-in for staff (master plan §13), not built yet;
    - a lawyer's review of the Terms and Privacy pages;
    - a native speaker's review of the Bangla text;
    - replace the sample places with real ones;
@@ -312,3 +320,5 @@ See `adr/`. Short form:
 - 0014 Google sign-in through our own API; no Facebook for now.
 - 0015 All of Dhaka from the start.
 - 0016 Smart features run on rules and our own data.
+- 0017 One admin console; a log and a money book that cannot be rewritten.
+- 0018 An assistant on rules, with Gemini when there is a key; alerts at the moment a home is vacant.

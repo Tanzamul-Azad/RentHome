@@ -74,7 +74,21 @@ On another computer: Clients → bharaghor web → add a secret → Download JSO
 **Facebook** is left out for now. Meta opens Facebook Login to the public only after business
 verification, which needs registered-business papers (ADR 0014).
 
-## 6. Hosting
+## 6. The assistant (Gemini)
+
+The assistant already works without this. With a key, Google's Gemini understands more kinds of
+questions and words the answers. It is free, with a daily limit.
+
+1. Go to https://aistudio.google.com/apikey → Create API key → choose the project "bharaghor". Do not
+   turn on billing: without it the key cannot cost anything.
+2. In a terminal in this folder run `node infra/local/gemini-key.mjs` and paste the key. It stays
+   hidden and goes to `apps/api/.env` on this computer. Never paste it in chat.
+3. Restart the API. The line under the question box then says that Gemini words the answers.
+
+On the free tier Google may use the questions to improve its products (we take phone numbers and
+emails out first). A paid key does not have that; decide before the public launch (ADR 0018).
+
+## 7. Hosting
 
 You asked for no hosting cost (14 Dec 2026). The plan is in [DEPLOY_FREE.md](DEPLOY_FREE.md): one
 Oracle Cloud "Always Free" server in Singapore runs everything. Only you can make the Oracle
@@ -82,7 +96,7 @@ account (it asks for a card to check identity; Always Free resources are not cha
 teammate follows the steps in that file. Secrets go into the server's `infra/deploy/.env` and
 GitHub's secret settings, never into chat.
 
-## 7. Decisions only you can make
+## 8. Decisions only you can make
 
 - **Repository visibility:** GitHub → the repository → Settings → General → Danger zone → Change
   visibility → Private. (Private repositories have a monthly limit on free CI minutes.)
@@ -90,7 +104,7 @@ GitHub's secret settings, never into chat.
 - **Rotating hero phrases:** approve "No runaround / No hidden costs / No stale ads" (bn: ঝামেলা /
   লুকানো খরচ / পুরনো বিজ্ঞাপন ছাড়া) or change them.
 
-## 8. Legal and words
+## 9. Legal and words
 
 1. **Lawyer:** send them the Terms page (`/en/terms`) and ask for: a review of the Terms under
    Bangladeshi law, a Privacy notice (what we collect: phone, email, name, saved places, approximate
@@ -100,7 +114,7 @@ GitHub's secret settings, never into chat.
 2. **Bangla review:** one native reader goes through every page in Bangla (switch with the
    language button) and notes anything that sounds machine-made.
 
-## 9. Real places for launch
+## 10. Real places for launch
 
 1. Pick 15–30 real vacant seats, rooms and messes across Dhaka with owners who agree.
 2. For each: visit, take real photos (no filters, no edits beyond straightening), note the full
