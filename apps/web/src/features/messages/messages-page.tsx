@@ -10,7 +10,6 @@ async function messagesData() {
     locale,
     remembered,
     t: t.messages,
-    person: t.art.person,
     panels: t.panels,
     words: { category: t.listing.category, categoryIn: t.listing.categoryIn },
   };

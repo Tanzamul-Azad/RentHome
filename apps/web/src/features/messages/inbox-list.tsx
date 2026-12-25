@@ -3,9 +3,11 @@ import type { Conversation } from '@renthome/contracts';
 import { ImageOff, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
+import { ProfileAvatar } from '@/components/profile-avatar';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import { samplePhoto } from '@/features/listing/sample-photo';
 import type { MessagesProps } from './messages-page';
+import { lastLine } from './visit-words';
 import { placeName } from './place-name';
 
 /** The conversations, latest first. Folded on a computer it keeps only the photos and the dots. */
@@ -29,16 +31,11 @@ export function InboxList({
     <nav aria-label={t.title} className="flex h-full min-h-0 flex-col">
       <header
         className={cn(
-          'flex items-center justify-between gap-3 border-b border-line px-4 py-4 md:px-5',
+          'flex items-center justify-between gap-3 bg-linear-135 from-midnight to-navy px-4 py-4 text-on-midnight md:px-5',
           folded && 'lg:justify-center lg:px-2',
         )}
       >
-        <p
-          className={cn(
-            'text-2xl tracking-tight text-ink md:text-[1.75rem]',
-            folded && 'lg:sr-only',
-          )}
-        >
+        <p className={cn('text-2xl tracking-tight md:text-[1.75rem]', folded && 'lg:sr-only')}>
           {t.title}
         </p>
         <button
@@ -47,12 +44,12 @@ export function InboxList({
           aria-label={folded ? panels.showList : panels.hideList}
           title={folded ? panels.showList : panels.hideList}
           onClick={onFold}
-          className="grid size-11 place-items-center rounded-full text-navy hover:bg-subtle max-lg:hidden"
+          className="grid size-11 place-items-center rounded-full hover:bg-on-midnight/10 max-lg:hidden"
         >
           <Icon aria-hidden="true" className="size-5" strokeWidth={1.6} />
         </button>
       </header>
-      <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto overscroll-contain">
+      <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
         {rows.map((row) => {
           const person = row.with?.firstName[locale] ?? t.gone;
           const place = placeName(row.place, words, locale);
@@ -63,7 +60,8 @@ export function InboxList({
                 aria-current={row.id === current ? 'page' : undefined}
                 title={folded ? `${person} · ${place}` : undefined}
                 className={cn(
-                  'flex items-start gap-3.5 p-3.5 -outline-offset-2 hover:bg-subtle aria-[current]:bg-tint-sky md:px-5',
+                  'flex items-start gap-3.5 rounded-md p-3 -outline-offset-2 hover:bg-subtle aria-[current]:bg-linear-135 aria-[current]:from-tint-sky aria-[current]:to-tint-mint',
+                  row.unread > 0 && 'bg-sun-soft/60',
                   folded && 'lg:justify-center lg:px-2',
                 )}
               >
@@ -82,6 +80,9 @@ export function InboxList({
                         className="absolute inset-0 m-auto size-5 text-muted"
                       />
                     )}
+                  </span>
+                  <span className="absolute -right-1.5 -bottom-1.5 size-7 rounded-full border-2 border-surface text-xs">
+                    <ProfileAvatar name={row.with ? person : null} path={row.with?.avatarPath} />
                   </span>
                   {row.unread > 0 && (
                     <span
@@ -114,7 +115,7 @@ export function InboxList({
                         row.unread ? 'font-medium text-ink' : 'text-muted',
                       )}
                     >
-                      {row.last.mine ? fill(t.you, { text: row.last.text }) : row.last.text}
+                      {lastLine(row.last, t, locale)}
                     </span>
                   )}
                   {row.unread > 0 && (
