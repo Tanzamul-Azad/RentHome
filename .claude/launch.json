@@ -8,6 +8,12 @@
       "port": 8000
     },
     {
+      "name": "api-test",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["infra/local/api.mjs", "test"],
+      "port": 8000
+    },
+    {
       "name": "prototype",
       "runtimeExecutable": "python",
       "runtimeArgs": [
