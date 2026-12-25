@@ -5,18 +5,22 @@ from urllib.parse import urlencode
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from common.csrf import CsrfProtected
+from common.idempotency import idempotent, require_key
 from common.problems import ApiProblem
 from modules.analytics import services as analytics
 from modules.geo import services as geo
 
 from . import describe, services
 from .cache import public_answer
-from .params import parse_page, parse_query
+from .params import parse_page, parse_query, read_query
 from .serializers import (
     DescribedSearchSerializer,
     ListingDetailListSerializer,
@@ -52,7 +56,7 @@ _FILTERS = [
 ]
 _PAGING = [
     OpenApiParameter("offset", OpenApiTypes.INT),
-    OpenApiParameter("limit", OpenApiTypes.INT, description="At most 100; 20 by default."),
+    OpenApiParameter("limit", OpenApiTypes.INT, description="At most 100; 24 by default."),
 ]
 
 
@@ -68,11 +72,7 @@ class ListingSearchView(APIView):
         auth=[],
     )
     def get(self, request: Request) -> Response:
-        response = public_answer(request, lambda: self._page(request))
-        query = parse_query(request.query_params, geo.area_slugs())
-        if query.is_filtered and parse_page(request.query_params)[0] == 0:
-            analytics.record_search(response.data["total"], timezone.localdate())
-        return response
+        return public_answer(request, lambda: self._page(request))
 
     def _page(self, request: Request) -> dict[str, Any]:
         query = parse_query(request.query_params, geo.area_slugs())
@@ -114,6 +114,7 @@ class ListingSummaryView(APIView):
             ],
             "oldestConfirmedAt": services.iso(oldest) if oldest else None,
             "countsWithout": summary.counts_without,
+            "availability": summary.availability,
         }
 
 
@@ -147,26 +148,46 @@ class ListingDetailView(APIView):
         return public_answer(request, build)
 
 
+class WordsInputSerializer(serializers.Serializer[dict[str, str]]):
+    q = serializers.CharField(max_length=200)
+
+
+class ImpressionInputSerializer(serializers.Serializer[dict[str, str]]):
+    filters = serializers.CharField(max_length=500)
+
+
+class ImpressionView(APIView):
+    permission_classes = [AllowAny, CsrfProtected]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "writes"
+
+    @extend_schema(request=ImpressionInputSerializer, responses={204: None}, auth=[])
+    @idempotent
+    def post(self, request: Request) -> Response:
+        data = ImpressionInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        query = read_query(data.validated_data["filters"], geo.area_slugs())
+        if query.is_filtered:
+            analytics.record_search(services.count(query, timezone.now()), timezone.localdate())
+        return Response(status=204)
+
+
 class DescribeView(APIView):
-    """Turn a sentence ("rampura te 5000 er moddhe meyeder seat, wifi soho") into the ordinary
-    search filters, in English, Bangla or Banglish. `unused` lists words that match no filter, so
-    nothing is ignored silently."""
+    """Translate a private sentence into shareable filters."""
 
-    permission_classes = [AllowAny]
+    permission_classes = [AllowAny, CsrfProtected]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "assistant"
 
-    @extend_schema(
-        parameters=[OpenApiParameter("q", OpenApiTypes.STR, required=True)],
-        responses=DescribedSearchSerializer,
-        auth=[],
-    )
-    def get(self, request: Request) -> Response:
-        text = request.query_params.get("q", "")[:200]
-
-        def build() -> dict[str, Any]:
-            found = describe.understand(text, geo.areas(), timezone.localdate())
-            return {"params": urlencode(found.params), "unused": found.unused}
-
-        return public_answer(request, build)
+    @extend_schema(request=WordsInputSerializer, responses=DescribedSearchSerializer, auth=[])
+    def post(self, request: Request) -> Response:
+        require_key(request)
+        data = WordsInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        found = describe.understand(data.validated_data["q"], geo.areas(), timezone.localdate())
+        response = Response({"params": urlencode(found.params), "unused": found.unused})
+        response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class RentGuideView(APIView):

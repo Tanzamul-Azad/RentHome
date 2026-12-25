@@ -56,9 +56,9 @@ describe('the search as a sentence', () => {
     expect(searchSentence(query(), 'en', tEn)).toBe('Places across Dhaka');
   });
 
-  it('watches the filters only, not paging, order or the unknown-cost choice', () => {
+  it('keeps unknown costs but excludes paging and order', () => {
     expect(alertQuery(query({ type: ['room'], sort: 'price', shown: 40, unknown: '1' }))).toBe(
-      'type=room',
+      'type=room&unknown=1',
     );
   });
 });

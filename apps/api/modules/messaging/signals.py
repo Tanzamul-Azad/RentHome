@@ -57,4 +57,15 @@ _RULES: list[tuple[str, tuple[re.Pattern[str], ...]]] = [
 
 
 def warnings(text: str) -> list[str]:
-    return [name for name, patterns in _RULES if any(p.search(text) for p in patterns)]
+    advice = re.compile(
+        r"\b(?:never|do not|don['\u2019]t)\s+(?:share|send|pay|tell|give|transfer)\b|"
+        r"(?:বলবেন|দেবেন|পাঠাবেন|করবেন|দিবেন)\s+না(?=\s|$)",
+        re.I,
+    )
+    clauses = re.split(r"[!?।\n,]|\.(?=\s|$)|\bbut\b|কিন্তু", text, flags=re.I)
+    requests = "\n".join(part for part in clauses if not advice.search(part))
+    return [
+        name
+        for name, patterns in _RULES
+        if any(p.search(text if name == LINK else requests) for p in patterns)
+    ]

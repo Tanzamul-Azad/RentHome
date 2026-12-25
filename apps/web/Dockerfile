@@ -8,6 +8,8 @@ COPY . .
 RUN pnpm install --frozen-lockfile --filter @renthome/web...
 # Read at build time for the rewrites and the sitemap; compose.prod.yaml passes API_URL and
 # SITE_URL again at run time.
+ARG SITE_STAGE=preview
+ENV SITE_STAGE=$SITE_STAGE
 ARG API_URL=http://api:8000
 ARG SITE_URL
 ARG MEDIA_ORIGIN

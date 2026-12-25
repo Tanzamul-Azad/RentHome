@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const ci = !!process.env.CI;
-const port = 3000;
+const port = Number(process.env.PW_PORT ?? 3000);
 // Locally the installed Chrome is used, so no browser download is needed; CI installs Chromium.
 // PW_CHANNEL=chrome runs the CI setup (production build) on a machine without that Chromium.
 const channel = process.env.PW_CHANNEL ?? (ci ? undefined : 'chrome');

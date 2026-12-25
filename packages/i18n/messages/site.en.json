@@ -22,6 +22,7 @@
       "open": "Account",
       "menu": "Your account",
       "signOut": "Sign out",
+      "signOutFailed": "You may still be signed in. Keep this device with you and try again.",
       "signedOut": "You're signed out",
       "finish": "Finish sign-up",
       "messages": "Messages",
@@ -189,10 +190,7 @@
       "title": "Ask {name}",
       "label": "Your message to {name}",
       "quick": "Quick questions",
-      "questions": [
-        "Is it still vacant?",
-        "What does the advance cover?"
-      ],
+      "questions": ["Is it still vacant?", "What does the advance cover?"],
       "send": "Send message",
       "sending": "Sending",
       "signIn": "Sign in to send",
@@ -217,7 +215,7 @@
     "notFound": {
       "title": "This place is no longer here.",
       "body": "It may have been rented, or the owner took it down.",
-      "back": "See places vacant now",
+      "back": "View listings",
       "fresh": "Vacant right now"
     },
     "allPhotos": "All {n} photos",
@@ -271,6 +269,7 @@
     "unread": "{n} new",
     "back": "All messages",
     "seePlace": "See the place",
+    "earlier": "Load earlier messages",
     "offSearch": "This place is no longer shown in search.",
     "pick": "Pick a conversation",
     "thread": "Conversation",
@@ -350,11 +349,7 @@
     "seen": "Seen",
     "quick": {
       "label": "Quick replies",
-      "renter": [
-        "Is it still vacant?",
-        "What does the advance cover?",
-        "Thank you."
-      ],
+      "renter": ["Is it still vacant?", "What does the advance cover?", "Thank you."],
       "lister": [
         "Yes, it is still vacant.",
         "Sorry, it has been rented.",
@@ -690,7 +685,7 @@
       "right": "Your right to list",
       "owner": "I own this place",
       "agent": "I represent the owner",
-      "permission": "We will ask you for the owner’s permission before the place goes live.",
+      "permission": "You can keep a draft. Only the owner can submit a place during the pilot.",
       "contact": "How renters reach you",
       "date": "Free from",
       "reveal": "Signed-in renters may ask for my number",
@@ -759,7 +754,7 @@
       "photos_on_site": "Photos on site",
       "phone": "Phone verified"
     },
-    "owner_permission": "The owner signs or confirms by OTP that the place may be listed. A manager or tenant can list only with that consent.",
+    "owner_permission": "During the pilot, only owners can submit. Our team records their written permission during review.",
     "site_visit": "Someone from our team goes to the building, sees the room and checks what the ad says.",
     "photos_on_site": "Photos are taken on that visit. We never use edited or AI-made photos of a place.",
     "phone": "The owner's phone number is checked with a one-time code.",
@@ -771,7 +766,7 @@
     "privacyBody": "We never show the exact address, the house number or a precise map pin. Phone numbers stay hidden until you choose to share yours.",
     "reportTitle": "When something is wrong",
     "reportBody": "Tap Report on the place and pick a reason. You get a reference number, and a reviewer looks into it.",
-    "cta": "See places vacant now",
+    "cta": "View listings",
     "flowLive": "Goes live, every check named and dated",
     "demoTitle": "What a renter sees",
     "ctaTitle": "Every check has a name and a date. Look for them.",
@@ -782,7 +777,7 @@
   "about": {
     "metaTitle": "About bharaghor",
     "title": "Renting in Dhaka shouldn't feel like a gamble",
-    "lead": "Students and young workers spend weeks walking lanes, calling numbers on To-Let signs and finding the room already taken. bharaghor lists only places that are vacant now, checked by a person, with the full cost.",
+    "lead": "Students and young workers spend weeks walking lanes, calling numbers on To-Let signs and finding the room already taken. bharaghor shows move-in dates, checks and monthly costs.",
     "pilotTitle": "All over Dhaka",
     "pilotBody": "You can search and list in every area here. Some have many places, some only a few yet, and the search always says how many.",
     "p3": "The full monthly cost, never “negotiable”.",
@@ -948,7 +943,7 @@
     "title": "This page does not exist.",
     "body": "The link may be old or mistyped.",
     "home": "Go to the home page",
-    "search": "See places vacant now"
+    "search": "View listings"
   },
   "workspace": {
     "owner": "Owner dashboard",
@@ -1307,7 +1302,7 @@
     "saysAgent": "Says they represent the owner",
     "hours": "Likes calls from {from} to {to}",
     "checks": "Checks",
-    "checksNote": "Renters see each one with the date you record it.",
+    "checksNote": "Before approval, record owner permission, a visit and photos taken on site. Renters see each date.",
     "record": "Record for today",
     "undo": "Take back",
     "addPhoto": "Add a photo from the visit",
@@ -1371,7 +1366,7 @@
         "body": "Share of new conversations the owner replied to."
       },
       "active": {
-        "title": "Places renters can see",
+        "title": "Available today",
         "body": "Approved, vacant and confirmed."
       },
       "recent": {
@@ -1381,6 +1376,26 @@
       "choice": {
         "title": "Searches with a real choice",
         "body": "Share of searches that found three places or more."
+      },
+      "stale": {
+        "title": "No longer available",
+        "body": "Share unavailable in this week’s independent spot checks."
+      },
+      "relevant": {
+        "title": "Useful replies",
+        "body": "Share answering the renter’s question in the weekly sample."
+      },
+      "returned": {
+        "title": "Second-week return",
+        "body": "Share of the sampled signup group returning in days 8–14."
+      },
+      "fieldCost": {
+        "title": "Field cost per home (Tk)",
+        "body": "Weekly field costs divided by active homes."
+      },
+      "scams": {
+        "title": "Upheld scams per 1,000",
+        "body": "Confirmed cases this week per 1,000 active homes."
       },
       "reviewHours": {
         "title": "Time to a decision",

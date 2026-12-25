@@ -103,6 +103,17 @@ export function takePending(): string | null {
   return pending;
 }
 
+export function clearAssistant() {
+  request += 1;
+  restored = true;
+  set(initial);
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    /* storage blocked */
+  }
+}
+
 export function startOver() {
   request += 1;
   set({ ...fresh, waiting: false, problem: null });
@@ -143,7 +154,8 @@ export async function send({ listing, say }: AskOptions): Promise<AssistantReply
     set({
       messages: [...state.messages, { id: nextId(), who: 'assistant', text: say(reply), reply }],
       params: reply.search?.params ?? state.params,
-      shown: reply.places.length > 0 ? reply.places.map(({ id }) => id) : state.shown,
+      shown:
+        reply.search || reply.places.length > 0 ? reply.places.map(({ id }) => id) : state.shown,
       waiting: false,
     });
     keep();

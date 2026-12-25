@@ -94,7 +94,8 @@ jobs:
           get /en > /dev/null
           get /bn/search | grep -q listing/s-101
           get /en/listing/s-101 > /dev/null
-          get /sitemap.xml | grep -q listing/s-101
+          get /robots.txt | grep -q 'Disallow: /'
+          if get /sitemap.xml | grep -q listing/s-; then exit 1; fi
           get "/$(sed -n 's/^ADMIN_PATH=//p' infra/deploy/.env)login/" > /dev/null
       - name: Logs
         if: failure()

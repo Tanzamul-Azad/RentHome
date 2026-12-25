@@ -7,6 +7,22 @@ const section = (page: Page, name: string) => main(page).getByRole('region', { n
 
 test.beforeEach(async ({ page }) => page.emulateMedia({ reducedMotion: 'reduce' }));
 
+test('sign-out failures leave a retry and confirmed logout clears this tab', async ({ page }) => {
+  await signedIn(page);
+  await page.goto('/en/me');
+  const signout = main(page).getByRole('button', { name: 'Sign out', exact: true });
+  await expect(signout).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem('assistant', 'private'));
+  await page.route('**/api/v1/auth/signout', (route) => route.abort());
+  await signout.click();
+  await expect(page.getByText(/may still be signed in/)).toBeVisible();
+  await expect(page).toHaveURL('/en/me');
+  await page.unroute('**/api/v1/auth/signout');
+  await signout.click();
+  await expect(page).toHaveURL('/en');
+  expect(await page.evaluate(() => sessionStorage.getItem('assistant'))).toBeNull();
+});
+
 test('signed out, the account page offers the way in and back', async ({ page }) => {
   await page.goto('/en/me');
   await expect(main(page).getByRole('link', { name: 'Sign in' })).toHaveAttribute(

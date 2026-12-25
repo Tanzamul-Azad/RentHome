@@ -80,6 +80,7 @@ class ConversationSerializer(_WithField):
 
 
 class ThreadSerializer(ConversationSerializer):
+    hasEarlier = serializers.BooleanField()  # noqa: N815
     messages = MessageSerializer(many=True)
     seenAt = serializers.DateTimeField(allow_null=True)  # noqa: N815
 

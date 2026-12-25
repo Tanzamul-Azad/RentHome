@@ -5,15 +5,17 @@ set: Google's free tier first, then OpenAI's. Whatever goes wrong ends in `NoAns
 rules answer instead.
 """
 
-import json
 import re
 from dataclasses import replace
 from datetime import datetime
 from types import ModuleType
+from urllib.parse import parse_qsl, urlencode
 
+from django.conf import settings
 from django.utils import timezone
 
-from common.words import clean, in_bangla
+from common.words import in_bangla
+from modules.discovery import services as discovery
 from modules.geo import services as geo
 
 from . import gemini, openai
@@ -62,10 +64,23 @@ Facts about the site:
 
 def companies() -> list[ModuleType]:
     """Whose models we may ask, in order: the ones with a key."""
+    if settings.SITE_STAGE == "live":
+        return []
     return [one for one in (gemini, openai) if one.available()]
 
 
 def _instructions(ask: Ask, now: datetime) -> str:
+    ids = list(ask.shown)
+    if ask.listing:
+        ids.append(ask.listing)
+    allowed = {item["id"] for item in discovery.details(ids, now)} if ids else set()
+    params = discovery.known_params(dict(parse_qsl(ask.params)), geo.area_slugs())
+    ask = replace(
+        ask,
+        params=redact(urlencode(params)),
+        shown=tuple(i for i in ask.shown if i in allowed),
+        listing=ask.listing if ask.listing in allowed else None,
+    )
     context = []
     if ask.listing:
         context.append(f'The person is on the page of the home with id "{ask.listing}".')
@@ -87,15 +102,6 @@ def _instructions(ask: Ask, now: datetime) -> str:
     )
 
 
-_FIGURE = re.compile(r"\d[\d,]*")
-
-
-def _figures(text: str) -> set[int]:
-    """Every number of three digits or more. Smaller ones are counts and minutes."""
-    found = (int(one.replace(",", "")) for one in _FIGURE.findall(clean(text)))
-    return {value for value in found if value >= 100}
-
-
 def _plain(text: str) -> str:
     text = re.sub(r"[*_`#]+", "", text)
     return re.sub(r"\s+", " ", text).strip()
@@ -105,24 +111,24 @@ def answer(ask: Ask, now: datetime, chosen: ModuleType) -> Reply:
     desk = Desk(now)
     turns = [replace(turn, text=redact(turn.text)) for turn in ask.turns]
     talk = chosen.Talk(turns, _instructions(ask, now), declarations(sorted(geo.area_slugs())))
-    known = _figures(FACTS) | {now.year, now.year + 1}
-    for turn in ask.turns:
-        known |= _figures(turn.text)
-
+    used = False
     for _ in range(ROUNDS):
         spend(chosen.COMPANY, now)
         calls, said = talk.next()
+        if len(calls) > 4 or any(not isinstance(args, dict) for _, _, args in calls):
+            raise NoAnswerError("invalid tool request")
         if not calls:
             text = _plain(said)
             if not text or len(text) > MAX_TEXT:
                 raise NoAnswerError("the answer is empty or too long")
-            # A price or distance nobody gave it is a guess, and a guess is never shown.
-            if invented := _figures(text) - known:
-                raise NoAnswerError(f"figures without a source: {sorted(invented)}")
+            # Facts including short travel times are rendered from typed tool output only.
+            if not used or re.search(r"\d", text):
+                raise NoAnswerError("use structured answer")
             desk.reply.text = text
             return desk.reply
         results = [(call, name, desk.run(name, given)) for call, name, given in calls]
-        for _call, _name, result in results:
-            known |= _figures(json.dumps(result))
+        if any("error" in result for _, _, result in results):
+            raise NoAnswerError("unknown tool")
+        used = True
         talk.give(results)
     raise NoAnswerError("still calling tools")

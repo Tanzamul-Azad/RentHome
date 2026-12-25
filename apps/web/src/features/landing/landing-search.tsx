@@ -106,7 +106,6 @@ export function LandingSearch({ locale, t, params = {} }: SearchProps & { params
               <AssistantMark />
             </span>
             <input
-              name="q"
               defaultValue={words}
               maxLength={200}
               autoComplete="off"

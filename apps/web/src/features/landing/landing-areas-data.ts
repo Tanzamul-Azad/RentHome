@@ -24,15 +24,15 @@ export interface AreasData {
 
 async function fromApi() {
   'use cache';
-  cacheLife('minutes');
+  cacheLife({ stale: 0, revalidate: 10, expire: 25 });
   const [summary, list] = await Promise.all([
-    serverGet('/v1/listings/summary', SearchSummary),
+    serverGet('/v1/listings/summary?by=now', SearchSummary),
     serverGet('/v1/areas', AreaList),
   ]);
   return { summary, list };
 }
 
-/** Vacant places and travel times per area, from the API; kept for a few minutes. */
+/** Vacant places and travel times per area, from the API; streamed separately from the landing shell. */
 export async function areasData(locale: Locale): Promise<AreasData> {
   const found = await fromApi().catch(() => null);
   const markers = found?.summary.blocks ?? [];

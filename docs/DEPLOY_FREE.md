@@ -84,21 +84,18 @@ server's `infra/deploy/.env` or GitHub's secret settings, never into chat, issue
    ```
 6. **Deploys from GitHub:** make a deploy-only SSH key, put its public half in the server's
    `~/.ssh/authorized_keys`, and add repository secrets `DEPLOY_HOST`, `DEPLOY_USER`,
-   `DEPLOY_SSH_KEY`. Then Actions → Deploy → Run workflow.
+   `DEPLOY_SSH_KEY` and the independently verified host key in `DEPLOY_KNOWN_HOSTS`.
+   Deploy from main only after all three checks succeed. See the [release checklist](runbooks/release.md).
 7. **Email:** Brevo account → verify the sender domain (needs the real domain) → SMTP key → set
    `EMAIL_URL` in `.env` and redeploy.
-8. **Backups:** the `backup` service writes a database dump and a copy of the photos to the
-   `backups` volume every night and keeps 14. They sit on the same server, so also copy them off
-   it (an R2 bucket, or `docker compose … cp backup:/backups .` to a computer now and then).
-   Restore once on a spare machine before launch:
-   `pg_restore --clean --if-exists --dbname=renthome /backups/<day>.dump`.
+8. Preview keeps 14 days of daily dumps and media on the host. Live mode requires a separate encrypted recovery mount and WAL archive. Follow the [restore drill](runbooks/release.md) before taking real data.
 
 ## What this does not cover yet
 
 - Example places are for a preview only. Nobody can sign in as an example person there, so nobody
   answers messages to them, and the footer says that the places are examples. For the launch, start
   with an empty database and set `SITE_STAGE=live` in `.env`.
-- Photos and backups on R2: both stay on the server's disk for now.
+- The operator provisions the protected recovery mount, monitors it externally and enforces retention. No remote storage service is provisioned by this repository.
 - The containers are built and started on an ARM machine by CI (the "Server" check), not yet on
   Oracle's. `postgis/postgis` has no ARM build, so the database image is built from the official
   PostgreSQL one (`infra/deploy/postgis.Dockerfile`).

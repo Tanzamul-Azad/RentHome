@@ -9,6 +9,8 @@ class CheckSerializer(serializers.Serializer[dict[str, str]]):
 
 
 class CommuteSerializer(serializers.Serializer[dict[str, object]]):
+    source = serializers.ChoiceField(["measured", "estimate"])  # type: ignore[assignment]
+    mode = serializers.ChoiceField(["walk", "rickshaw", "bus"])
     minutes = serializers.IntegerField(min_value=1)
     to = serializers.ChoiceField(LANDMARK_SLUGS)
 
@@ -24,6 +26,7 @@ class ListingCardSerializer(serializers.Serializer[dict[str, object]]):
     serviceCharge = serializers.IntegerField(min_value=0, allow_null=True)  # noqa: N815
     utilitiesEstimate = serializers.IntegerField(min_value=0, allow_null=True)  # noqa: N815
     advanceMonths = serializers.IntegerField(min_value=0, allow_null=True)  # noqa: N815
+    availableFrom = serializers.DateField()  # noqa: N815
     commute = CommuteSerializer()
     features = serializers.ListField(child=serializers.CharField())
     photoUrl = serializers.CharField()  # noqa: N815
@@ -49,7 +52,7 @@ class BlockSummarySerializer(serializers.Serializer[dict[str, object]]):
         help_text="Every place at that price has an unknown part: the price is a lower bound."
     )
     firstIndex = serializers.IntegerField(  # noqa: N815
-        min_value=0, help_text="Position of the block's first place in the results."
+        min_value=0, help_text="Position of the cheapest matching place in this block."
     )
     firstId = serializers.CharField()  # noqa: N815
     confirmedAt = serializers.DateTimeField(  # noqa: N815
@@ -60,6 +63,7 @@ class BlockSummarySerializer(serializers.Serializer[dict[str, object]]):
 class SearchSummarySerializer(serializers.Serializer[dict[str, object]]):
     blocks = BlockSummarySerializer(many=True)
     oldestConfirmedAt = serializers.DateTimeField(allow_null=True)  # noqa: N815
+    availability = serializers.DictField(child=serializers.IntegerField(min_value=0))
     countsWithout = serializers.DictField(  # noqa: N815
         child=serializers.IntegerField(min_value=0),
         help_text="For each filter in use (type, area, max, women, men, by or a feature): "
@@ -105,8 +109,9 @@ class ListerSerializer(serializers.Serializer[dict[str, object]]):
 
 class TravelSerializer(serializers.Serializer[dict[str, object]]):
     to = serializers.ChoiceField(LANDMARK_SLUGS)
-    minutes = serializers.IntegerField(min_value=1)
+    source = serializers.ChoiceField(["measured", "estimate"])  # type: ignore[assignment]
     mode = serializers.ChoiceField(["walk", "rickshaw", "bus"])
+    minutes = serializers.IntegerField(min_value=1)
 
 
 class ListingDetailSerializer(ListingCardSerializer):

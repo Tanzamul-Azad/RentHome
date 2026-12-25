@@ -78,10 +78,20 @@ export function Thread({ id, data }: { id: string; data: MessagesProps }) {
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  const count = (thread?.messages.length ?? 0) + outgoing.length;
+  const count = (thread?.messages.at(-1)?.id ?? 0) + ':' + outgoing.length;
 
   const accept = (next: ThreadData) => {
-    setThread(next);
+    setThread((previous) => {
+      if (!previous || previous.id !== next.id || !next.hasEarlier) return next;
+      const cut = previous.messages.findIndex((m) => m.id === next.messages[0]?.id);
+      return cut <= 0
+        ? next
+        : {
+            ...next,
+            hasEarlier: previous.hasEarlier ?? false,
+            messages: [...previous.messages.slice(0, cut), ...next.messages],
+          };
+    });
     setNow(Date.now());
     inbox.update((rows) =>
       [{ ...next, unread: 0 }, ...rows.filter((row) => row.id !== next.id)].sort(
@@ -301,6 +311,33 @@ export function Thread({ id, data }: { id: string; data: MessagesProps }) {
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-linear-160 from-tint-sky to-tint-mint px-4 py-5 md:px-6">
           {!place.shown && <p className="mb-5 text-center text-sm text-muted">{t.offSearch}</p>}
+          {thread.hasEarlier && (
+            <button
+              type="button"
+              disabled={busy}
+              className="block mx-auto min-h-11 px-4 text-sm text-navy underline"
+              onClick={() => {
+                setBusy(true);
+                void fetchThread(id, undefined, thread.messages[0]?.id)
+                  .then(
+                    (older) =>
+                      setThread((current) =>
+                        current?.id === older.id
+                          ? {
+                              ...current,
+                              hasEarlier: older.hasEarlier ?? false,
+                              messages: [...older.messages, ...current.messages],
+                            }
+                          : current,
+                      ),
+                    () => toast(t.loadFailed),
+                  )
+                  .finally(() => setBusy(false));
+              }}
+            >
+              {t.earlier}
+            </button>
+          )}
           <div role="log" aria-label={t.thread}>
             {days.map(([day, messages]) => (
               <div key={day} className="mb-6">
@@ -404,7 +441,7 @@ export function Thread({ id, data }: { id: string; data: MessagesProps }) {
         </footer>
       </section>
       <PlacePane thread={thread} name={name} locale={locale} t={t}>
-        {open && (
+        {open && place.shown && (
           <Button size="md" variant="secondary" onClick={() => setPicking(true)}>
             <CalendarPlus aria-hidden="true" strokeWidth={1.7} />
             {agreed && agreed.state !== 'cancelled' ? t.visit.another : t.visit.suggest}

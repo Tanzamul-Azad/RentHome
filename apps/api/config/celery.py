@@ -12,6 +12,7 @@ app = Celery("bharaghor")
 app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 app.conf.beat_schedule = {
+    "drain-outbox": {"task": "common.drain", "schedule": 5},
     # "At once" alerts go out when a place opens; this sends the daily ones, and what was missed.
     "send-alerts": {"task": "modules.discovery.tasks.send_alerts", "schedule": 600},
     # Mid-morning, so nobody is woken by "still vacant?".

@@ -9,7 +9,6 @@ from conftest import MakeListing
 from modules.discovery.params import free_by
 from modules.inventory import services as inventory
 from modules.inventory.models import Availability, Review
-from modules.verification import services as verification
 
 pytestmark = pytest.mark.django_db
 
@@ -22,6 +21,7 @@ CARD_FIELDS = {
     "serviceCharge",
     "utilitiesEstimate",
     "advanceMonths",
+    "availableFrom",
     "commute",
     "features",
     "photoUrl",
@@ -44,13 +44,17 @@ def ids(data: dict[str, Any]) -> list[str]:
 
 def test_a_card_has_exactly_the_public_fields(client: Client, make_listing: MakeListing) -> None:
     listing = make_listing(public_id="t-1", service_charge=None)
-    verification.replace_checks("t-1", [("owner_permission", timezone.now())])
+
     [card] = search(client)["results"]
     assert set(card) == CARD_FIELDS
     assert card["serviceCharge"] is None
     assert card["photoUrl"] == "https://img.test/t-1/0.jpg"
     assert card["confirmedAt"].endswith("Z")
-    assert [check["kind"] for check in card["checks"]] == ["owner_permission"]
+    assert [check["kind"] for check in card["checks"]] == [
+        "owner_permission",
+        "site_visit",
+        "photos_on_site",
+    ]
     assert "location" not in str(card)
     assert listing.public_id == card["id"]
 
@@ -129,7 +133,7 @@ def test_filters_combine(client: Client, make_listing: MakeListing) -> None:
 @pytest.mark.parametrize(
     ("word", "today", "last"),
     [
-        ("now", date(2026, 12, 28), date(2027, 1, 4)),
+        ("now", date(2026, 12, 28), date(2026, 12, 28)),
         ("next-month", date(2026, 1, 31), date(2026, 2, 28)),
         ("next-month", date(2026, 12, 25), date(2027, 1, 31)),
         ("2026-12-30", date(2026, 12, 25), date(2026, 12, 30)),

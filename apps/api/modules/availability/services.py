@@ -78,25 +78,31 @@ def send_due(now: datetime) -> int:
     """Remind listers whose confirmation is growing old. Returns how many were sent."""
     sent = 0
     oldest = now - settings.LISTING_CONFIRM_WINDOW
-    for place in inventory.confirmed_between(oldest, now - STAGES[0]):
+    places = inventory.confirmed_between(oldest, now - STAGES[0])
+    contacts = identity.contacts({place.lister for place in places})
+    blocks = {block.slug: block for area in geo.areas() for block in area.blocks}
+    for place in places:
         assert place.confirmed_at is not None  # confirmed_between only returns confirmed places
         # A missed day never sends two at once: only the latest stage counts.
         stage = _stage(now - place.confirmed_at)
         with transaction.atomic():
-            _, new = Reminder.objects.get_or_create(
+            reservation, new = Reminder.objects.get_or_create(
                 listing=place.public_id,
                 confirmed_at=place.confirmed_at,
                 stage=stage,
                 defaults={"sent_at": now},
             )
-            if new and _remind(place):
-                sent += 1
+            if new:
+                if _remind(place, contacts.get(place.lister), blocks.get(place.block)):
+                    sent += 1
+                else:
+                    reservation.delete()
     return sent
 
 
-def _remind(place: inventory.Vacancy) -> bool:
-    contact = identity.contact(place.lister)
-    block = geo.block(place.block)
+def _remind(
+    place: inventory.Vacancy, contact: identity.Contact | None, block: geo.BlockInfo | None
+) -> bool:
     if contact is None or block is None:
         return False
     lang = contact.lang
@@ -107,7 +113,7 @@ def _remind(place: inventory.Vacancy) -> bool:
         "block": block.name_bn if lang == "bn" else block.name_en,
     }
     text = templates.VACANT_TEXT[lang].format(link=link, **names)
-    if contact.email:
+    if contact.email and notifications.email_available():
         subject = templates.VACANT_SUBJECT[lang].format(**names)
         notifications.send_email(contact.email, subject, text, "still_vacant")
         return True

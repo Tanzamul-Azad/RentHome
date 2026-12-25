@@ -71,6 +71,15 @@ def open_count() -> int:
     return Report.objects.filter(status=Status.OPEN).count()
 
 
+def upheld_by_owner(owners: dict[str, str]) -> dict[str, int]:
+    from collections import Counter
+
+    places = Report.objects.filter(listing__in=list(owners), status=Status.ACTIONED).values_list(
+        "listing", flat=True
+    )
+    return dict(Counter(owners[place] for place in places))
+
+
 def upheld_against(listings: list[str]) -> int:
     """How many reports about these places staff acted on."""
     return Report.objects.filter(listing__in=listings, status=Status.ACTIONED).count()

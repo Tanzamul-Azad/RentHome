@@ -11,6 +11,43 @@ from modules.identity.models import Account
 from modules.messaging import services as messaging
 from modules.messaging.models import Conversation, Message, Reveal
 
+pytestmark = pytest.mark.django_db(transaction=True)
+
+
+def test_inbox_has_a_bounded_query_count(
+    make_listing: Any, django_assert_max_num_queries: Any
+) -> None:
+    listing = make_listing()
+    now = timezone.now()
+    Conversation.objects.bulk_create(
+        [
+            Conversation(
+                listing=listing.public_id,
+                renter=f"r-{i}",
+                lister=listing.lister,
+                last_at=now,
+                created_at=now,
+            )
+            for i in range(201)
+        ]
+    )
+    with django_assert_max_num_queries(8):
+        assert len(messaging.inbox(listing.lister, now)) == 50
+    assert len(messaging.inbox(listing.lister, now, 200)) == 1
+
+
+def test_protective_advice_is_not_a_payment_request() -> None:
+    from modules.messaging.signals import warnings
+
+    for text in (
+        "Do not share your OTP.",
+        "ওটিপি কাউকে বলবেন না।",
+        "Never send an advance before seeing the room.",
+    ):
+        assert warnings(text) == []
+    assert warnings("Do not share your OTP. Send money now.")
+
+
 PROFILE = {
     "firstName": "Nadia",
     "lastName": "Test",
@@ -215,8 +252,13 @@ def test_reply_time_is_measured_from_real_answers(db: None) -> None:
     messaging.measure_reply_times(now)
     found = identity.lister(quick)
     assert found is not None
-    # The median of 1, 1.5 and the 80 hours still waiting.
-    assert found.replies_within_hours == 2
+    # The open question is not a third reply.
+    assert found.replies_within_hours is None
+    identity.set_reply_time(quick, 2)
+    messaging.measure_reply_times(now + timedelta(days=91))
+    expired = identity.lister(quick)
+    assert expired is not None
+    assert expired.replies_within_hours is None
     unknown = identity.lister(new)
     assert unknown is not None
     assert unknown.replies_within_hours is None

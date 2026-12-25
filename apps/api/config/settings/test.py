@@ -4,6 +4,9 @@ from .base import *  # noqa: F403
 
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
+ALLOW_CONSOLE_SMS = True
+SMS_SEND_ENABLED = False
+SITE_STAGE = "preview"
 SMS_BACKEND = "console"
 # Never a real call to the model, whatever the developer has in .env.
 OPENAI_API_KEY = ""

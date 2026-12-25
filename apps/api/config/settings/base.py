@@ -156,6 +156,12 @@ AUTH_TEST_CODE = ""
 STAFF_SECOND_STEP = env.bool("STAFF_SECOND_STEP", default=True)
 
 # "console" logs messages (development); "disabled" refuses SMS until a gateway is chosen.
+SITE_STAGE = env("SITE_STAGE", default="preview")
+SMS_URL = env("SMS_URL", default="")
+SMS_TOKEN = env("SMS_TOKEN", default="")
+SMS_SEND_ENABLED = env.bool("SMS_SEND_ENABLED", default=False)
+ALLOW_CONSOLE_SMS = False
+EMAIL_TIMEOUT = 6
 SMS_BACKEND = env("SMS_BACKEND", default="disabled")
 # smtp+tls://user:password@host:587 in production; the console in development.
 _email = env.email_url("EMAIL_URL", default="consolemail://")

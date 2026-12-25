@@ -10,13 +10,15 @@ export interface SentenceText {
   listing: Pick<Dictionary['listing'], 'features' | 'places'>;
 }
 
-/** What an alert watches: the filters only, without paging, order or the unknown-cost choice. */
+/** What an alert watches: the filters only, including unknown costs, without paging or order. */
 export function alertQuery(query: SearchQuery): string {
   return searchQueryToParams({
     ...query,
+    area: [...query.area].sort(),
+    type: [...query.type].sort(),
+    has: [...query.has].sort(),
     sort: 'fresh',
     shown: undefined,
-    unknown: undefined,
   }).toString();
 }
 

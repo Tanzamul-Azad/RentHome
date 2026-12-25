@@ -51,6 +51,11 @@ TODAY = date(2026, 12, 24)
         ("ঢাকা বিশ্ববিদ্যালয়ের কাছে সিট, আগামী মাস থেকে", {
             "type": "seat", "near": "du", "by": "2027-01-01"}),
         ("room now", {"type": "room", "by": "2026-12-24"}),
+        ("1 room",{"type":"room"}),
+        ("1 bed in hostel",{"type":"seat"}),
+        ("১ রুম চাই",{"type":"room"}),
+        ("seat or room",{"type":"room,seat"}),
+        ("room from January 2027",{"type":"room","by":"2027-01-01"}),
         ("may I get a room", {"type": "room"}),
         ("room call 01712345678", {"type": "room"}),
         ("", {}),
@@ -74,5 +79,10 @@ def test_words_it_cannot_use_are_handed_back() -> None:
 
 
 def test_the_answer_is_a_link_the_search_page_understands(client: Client) -> None:
-    found = client.get("/v1/describe-search", {"q": "wifi seat rampura under 6000"}).json()
+    found = client.post(
+        "/v1/describe-search",
+        {"q": "wifi seat rampura under 6000"},
+        content_type="application/json",
+        HTTP_IDEMPOTENCY_KEY="abcdefgh",
+    ).json()
     assert found == {"params": "type=seat&area=rampura&max=6000&has=wifi", "unused": []}

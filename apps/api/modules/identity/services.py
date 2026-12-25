@@ -83,6 +83,8 @@ def _seconds(delta: timedelta) -> int:
 def request_code(channel: Channel, to: str, lang: Lang, now: datetime) -> tuple[int, int]:
     """Send a new code. Returns (seconds it works, seconds until another may be sent)."""
     destination = normalize(channel, to)
+    if channel == "email" and not notifications.email_available():
+        raise ApiProblem(503, "EMAIL_UNAVAILABLE")
     recent = list(
         CodeChallenge.objects.select_for_update().filter(
             destination=destination, created_at__gte=now - timedelta(hours=1)
@@ -253,9 +255,19 @@ def delete_account(user: User, now: datetime, client: Client) -> None:
     Preferences.objects.filter(account=account).delete()
     SocialLogin.objects.filter(account=account).delete()
     SecondStep.objects.filter(account=account).delete()
+    from common.idempotency import forget_user
+    from common.jobs import discard_messages
+
+    forget_user(user.pk)
+    destinations = [address for address in (account.phone, user.email) if address]
+    CodeChallenge.objects.filter(destination__in=destinations).delete()
+    discard_messages(destinations)
     account.phone = None
     account.first_name = account.first_name_bn = account.last_name = ""
     account.institution = account.avatar_path = ""
+    account.intent = account.gender = account.occupation = ""
+    account.replies_within_hours = None
+    account.language = "en"
     account.profile_complete = False
     account.version += 1
     account.save()
@@ -423,10 +435,19 @@ class Lister:
     has_phone: bool
 
 
+def listers(ids: set[str]) -> dict[str, Lister]:
+    rows = Account.objects.select_related("user").filter(public_id__in=ids)
+    return {row.public_id: person for row in rows if (person := _public_person(row))}
+
+
 def lister(public_id: str) -> Lister | None:
     """Public facts about a lister, or None when their places must not be shown (no name yet,
     suspended or deleted)."""
     account = Account.objects.select_related("user").filter(public_id=public_id).first()
+    return _public_person(account)
+
+
+def _public_person(account: Account | None) -> Lister | None:
     if account is None or not account.first_name or not account.user.is_active:
         return None
     return Lister(
@@ -460,6 +481,13 @@ def people_count() -> int:
     return Account.objects.filter(user__is_active=True).count()
 
 
+def expire_reply_times(current: set[str]) -> None:
+    for account in Account.objects.filter(replies_within_hours__isnull=False).exclude(
+        public_id__in=current
+    ):
+        set_reply_time(account.public_id, None)
+
+
 def set_reply_time(public_id: str, hours: int | None) -> None:
     """The lister's measured reply time (messaging works it out); None when not known yet."""
     changed = (
@@ -478,6 +506,19 @@ class Contact:
     phone: str | None
     email: str | None
     lang: Lang
+
+
+def contacts(ids: set[str]) -> dict[str, Contact]:
+    return {
+        row.public_id: Contact(
+            phone=row.phone,
+            email=row.user.email or None,
+            lang="bn" if row.language == "bn" else "en",
+        )
+        for row in Account.objects.filter(public_id__in=ids, user__is_active=True).select_related(
+            "user"
+        )
+    }
 
 
 def contact(public_id: str) -> Contact | None:

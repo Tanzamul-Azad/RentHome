@@ -3,7 +3,9 @@ after a refusal. Whatever goes wrong ends in `NoAnswerError`, and the rules answ
 
 import json
 import logging
+from contextvars import ContextVar
 from datetime import datetime
+from time import monotonic
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -12,6 +14,8 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
 
+deadline: ContextVar[float | None] = ContextVar("assistant_deadline", default=None)
+remaining: ContextVar[int] = ContextVar("assistant_calls", default=6)
 logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 7
@@ -30,6 +34,10 @@ def resting(company: str) -> bool:
 
 def spend(company: str, now: datetime) -> None:
     """Counts today's calls, so a busy day ends at our limit and not at the company's."""
+    if deadline.get() is not None:
+        if remaining.get() <= 0 or (deadline.get() or 0) <= monotonic():
+            raise NoAnswerError("deadline")
+        remaining.set(remaining.get() - 1)
     key = f"ai:{company}:calls:{timezone.localdate(now)}"
     cache.add(key, 0, 90_000)
     try:
@@ -56,7 +64,11 @@ def send(company: str, url: str, headers: dict[str, str], body: dict[str, Any]) 
         headers={"Content-Type": "application/json", **headers},
     )
     try:
-        with urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
+        end = deadline.get()
+        timeout = TIMEOUT_SECONDS if end is None else min(TIMEOUT_SECONDS, end - monotonic())
+        if timeout <= 0:
+            raise NoAnswerError("deadline")
+        with urlopen(request, timeout=timeout) as response:  # noqa: S310
             answer: dict[str, Any] = json.load(response)
     except HTTPError as error:
         reason = _reason(error)
@@ -67,4 +79,6 @@ def send(company: str, url: str, headers: dict[str, str], body: dict[str, Any]) 
         raise NoAnswerError(f"{company} answered {error.code} {reason}".strip()) from error
     except (URLError, TimeoutError, ValueError) as error:
         raise NoAnswerError(f"{company} did not answer") from error
+    if not isinstance(answer, dict) or (end and monotonic() >= end):
+        raise NoAnswerError("invalid or late response")
     return answer

@@ -90,7 +90,8 @@ def reused_in(listing: Listing) -> list[str]:
     """Other listings showing a photo that looks the same as one of this listing's. For staff to
     judge: flats in one building may honestly share a photo of the stairs."""
     found: set[str] = set()
-    for fingerprint in listing.photos.values_list("fingerprint", flat=True):
+    for photo in listing.photos.all():
+        fingerprint = photo.fingerprint
         if fingerprint is None:
             continue
         same = (

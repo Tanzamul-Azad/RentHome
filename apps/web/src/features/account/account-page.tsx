@@ -31,6 +31,7 @@ export async function AccountPage() {
               finish: nav.account.finish,
               signOut: nav.account.signOut,
               signedOut: nav.account.signedOut,
+              signOutFailed: nav.account.signOutFailed,
               signIn: nav.signin,
               privacy: t.privacy.title,
             },

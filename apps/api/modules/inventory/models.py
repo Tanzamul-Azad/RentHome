@@ -156,6 +156,7 @@ class Listing(models.Model):
     available_from = models.DateField(null=True, blank=True)
     # The account (identity public id) that listed the place, and how it is related to it.
     lister = models.SlugField(max_length=24, blank=True, db_index=True)
+    declared_at = models.DateTimeField(null=True, blank=True)
     lister_kind = models.CharField(
         max_length=8, choices=ListerKind.choices, default=ListerKind.OWNER
     )

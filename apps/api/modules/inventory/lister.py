@@ -10,6 +10,7 @@ from datetime import date, datetime, time
 from typing import Any
 
 from django.db import transaction
+from django.utils import timezone
 
 from common.problems import ApiProblem
 from modules.geo import services as geo
@@ -94,6 +95,7 @@ def _apply(listing: Listing, data: dict[str, Any]) -> None:
     if listing.floor is not None and listing.floors is not None and listing.floor > listing.floors:
         raise ApiProblem(400, "VALIDATION", errors=[{"field": "floor", "code": "ABOVE_TOP"}])
     if "authority" in data:
+        listing.declared_at = timezone.now()
         listing.lister_kind = (
             ListerKind.MANAGER if data["authority"] == "agent" else ListerKind.OWNER
         )
@@ -189,7 +191,26 @@ def update(account: str, public_id: str, expected: int, data: dict[str, Any]) ->
     _check_version(listing, expected)
     if listing.review not in EDITABLE:
         raise ApiProblem(409, "LISTING_LOCKED", review=listing.review)
+    previous = (
+        listing.block,
+        listing.category,
+        listing.lister_kind,
+        listing.floor,
+        listing.floors,
+        listing.size_sqft,
+    )
     _apply(listing, data)
+    if previous != (
+        listing.block,
+        listing.category,
+        listing.lister_kind,
+        listing.floor,
+        listing.floors,
+        listing.size_sqft,
+    ):
+        verification.replace_checks(public_id, [])
+        if "authority" not in data:
+            listing.declared_at = None
     # A rejected place goes back to being a draft once the lister changes it.
     listing.review = Review.DRAFT
     listing.version += 1
@@ -205,6 +226,7 @@ def _editable(account: str, public_id: str) -> Listing:
 
 
 def _photos_changed(listing: Listing) -> dict[str, Any]:
+    verification.record_check(listing.public_id, "photos_on_site", False, timezone.now())
     listing.version += 1
     listing.save(update_fields=["version", "updated_at"])
     return view(listing)
@@ -242,6 +264,8 @@ def submit(account: str, public_id: str, expected: int, now: datetime) -> dict[s
     if listing.review not in EDITABLE:
         raise ApiProblem(409, "LISTING_LOCKED", review=listing.review)
     gaps = missing(listing)
+    if listing.declared_at is None or listing.lister_kind != ListerKind.OWNER:
+        gaps.append("authority")
     if gaps:
         raise ApiProblem(
             422, "LISTING_INCOMPLETE", errors=[{"field": name, "code": "REQUIRED"} for name in gaps]

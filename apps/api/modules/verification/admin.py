@@ -14,6 +14,12 @@ class CheckAdmin(admin.ModelAdmin[Check]):
     list_filter = ["kind"]
     search_fields = ["listing"]
 
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj: Check | None = None) -> bool:
+        return False
+
     def save_model(
         self, request: HttpRequest, obj: Check, form: ModelForm[Check], change: bool
     ) -> None:

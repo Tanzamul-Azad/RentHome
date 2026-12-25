@@ -1,3 +1,4 @@
+import { areaIds, areas } from '@renthome/contracts';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { fill, formatNumber } from '@renthome/i18n/format';
@@ -25,10 +26,9 @@ interface LandingProps {
   searchParams: PageProps<'/[lang]'>['searchParams'];
 }
 
-export async function LandingPage({ locale, t, searchParams }: LandingProps) {
+export function LandingPage({ locale, t, searchParams }: LandingProps) {
   const l = t.landing;
-  const { rows, zones, counted } = await areasData(locale);
-  const campuses = campusIds.map((id) => ({ id, at: campusPlaces[id], ...l.areas.campuses[id] }));
+  const rows = areaIds.map((id) => ({ id, name: areas[id][locale] }));
   const other = locales.find((code) => code !== locale) ?? locale;
   const number = (value: number) => formatNumber(value, locale);
   const href = (path: string) => `/${locale}${path}`;
@@ -128,84 +128,20 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
         </section>
 
         {/* 4 · Where are rooms free, and how far is that from my campus? */}
-        <section className="section" id="areas" data-tint="sky">
-          <div className="wrap areas-grid">
-            <div className="areas-copy">
-              <h2 className="h2" data-reveal="lines">
-                <TwoTone text={l.areas.title} />
-              </h2>
-              <div className="campus" id="campus" role="group" aria-label={l.areas.campusLabel}>
-                {campuses.map((campus, i) => (
-                  <button
-                    key={campus.id}
-                    type="button"
-                    data-c={i}
-                    className={i === 0 ? 'on' : undefined}
-                    aria-pressed={i === 0}
-                  >
-                    {campus.name === campus.short ? (
-                      campus.name
-                    ) : (
-                      <>
-                        <span className="cl">{campus.name}</span>
-                        <span className="cs" aria-hidden="true">
-                          {campus.short}
-                        </span>
-                      </>
-                    )}
-                  </button>
-                ))}
+        <Suspense
+          fallback={
+            <section id="areas" className="section" data-tint="sky" aria-busy="true">
+              <div className="wrap areas-grid">
+                <h2 className="h2">
+                  <TwoTone text={l.areas.title} />
+                </h2>
+                <div className="map-card" />
               </div>
-              <div className="hl area-list" id="areaList">
-                {rows.map((row, i) => {
-                  const minutes = row.minutes[campusIds[0]];
-                  return (
-                    <button
-                      key={row.id}
-                      type="button"
-                      className={i === 0 ? 'hl-row on' : 'hl-row'}
-                      data-area={row.id}
-                      aria-pressed={i === 0}
-                      hidden={i >= listed.wide}
-                    >
-                      <span className="n">
-                        {!counted ? null : row.vacant > 0 ? (
-                          <span className="live">
-                            <i />
-                            {fill(l.areas.free, { n: number(row.vacant) })}
-                          </span>
-                        ) : (
-                          l.areas.soon
-                        )}
-                      </span>
-                      <span className="t">{row.name}</span>
-                      <b className="s" data-min>
-                        {minutes ? fill(l.areas.minutes, { n: number(minutes) }) : null}
-                      </b>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="note">
-                {l.areas.note}{' '}
-                <Link href={href('/search')}>{fill(l.areas.all, { n: number(rows.length) })}</Link>
-              </p>
-            </div>
-            <div className="map-card" id="mapCard">
-              <div id="map" role="region" aria-label={l.areas.map} />
-              <div className="map-legend" aria-hidden="true">
-                <span>
-                  <i className="lg-dot" />
-                  {l.areas.legendFree}
-                </span>
-                <span>
-                  <i className="lg-uni" />
-                  {l.areas.legendCampus}
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
+            </section>
+          }
+        >
+          <LiveAreas locale={locale} t={t} />
+        </Suspense>
 
         {/* 5 · What will it cost in total? */}
         <Suspense fallback={null}>
@@ -366,17 +302,6 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </div>
         </div>
       </footer>
-
-      <LandingMotion
-        locale={locale}
-        rows={rows}
-        zones={zones}
-        campuses={campuses}
-        text={{
-          free: l.areas.free,
-          minutes: l.areas.minutes,
-        }}
-      />
     </div>
   );
 }
@@ -406,5 +331,107 @@ function FootCol({
         ))}
       </ul>
     </nav>
+  );
+}
+
+async function LiveAreas({ locale, t }: Pick<LandingProps, 'locale' | 't'>) {
+  const l = t.landing;
+  const number = (value: number) => formatNumber(value, locale);
+  const href = (path: string) => '/' + locale + path;
+  const { rows, zones, counted } = await areasData(locale);
+  const campuses = campusIds.map((id) => ({ id, at: campusPlaces[id], ...l.areas.campuses[id] }));
+
+  return (
+    <>
+      {' '}
+      <section className="section" id="areas" data-tint="sky">
+        <div className="wrap areas-grid">
+          <div className="areas-copy">
+            <h2 className="h2" data-reveal="lines">
+              <TwoTone text={l.areas.title} />
+            </h2>
+            <div className="campus" id="campus" role="group" aria-label={l.areas.campusLabel}>
+              {campuses.map((campus, i) => (
+                <button
+                  key={campus.id}
+                  type="button"
+                  data-c={i}
+                  className={i === 0 ? 'on' : undefined}
+                  aria-pressed={i === 0}
+                >
+                  {campus.name === campus.short ? (
+                    campus.name
+                  ) : (
+                    <>
+                      <span className="cl">{campus.name}</span>
+                      <span className="cs" aria-hidden="true">
+                        {campus.short}
+                      </span>
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
+            <div className="hl area-list" id="areaList">
+              {rows.map((row, i) => {
+                const minutes = row.minutes[campusIds[0]];
+                return (
+                  <button
+                    key={row.id}
+                    type="button"
+                    className={i === 0 ? 'hl-row on' : 'hl-row'}
+                    data-area={row.id}
+                    aria-pressed={i === 0}
+                    hidden={i >= listed.wide}
+                  >
+                    <span className="n">
+                      {!counted ? null : row.vacant > 0 ? (
+                        <span className="live">
+                          <i />
+                          {fill(l.areas.free, { n: number(row.vacant) })}
+                        </span>
+                      ) : (
+                        l.areas.soon
+                      )}
+                    </span>
+                    <span className="t">{row.name}</span>
+                    <b className="s" data-min>
+                      {minutes ? fill(l.areas.minutes, { n: number(minutes) }) : null}
+                    </b>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="note">
+              {l.areas.note}{' '}
+              <Link href={href('/search')}>{fill(l.areas.all, { n: number(rows.length) })}</Link>
+            </p>
+          </div>
+          <div className="map-card" id="mapCard">
+            <div id="map" role="region" aria-label={l.areas.map} />
+            <div className="map-legend" aria-hidden="true">
+              <span>
+                <i className="lg-dot" />
+                {l.areas.legendFree}
+              </span>
+              <span>
+                <i className="lg-uni" />
+                {l.areas.legendCampus}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <LandingMotion
+        locale={locale}
+        rows={rows}
+        zones={zones}
+        campuses={campuses}
+        text={{
+          free: l.areas.free,
+          minutes: l.areas.minutes,
+        }}
+      />
+    </>
   );
 }

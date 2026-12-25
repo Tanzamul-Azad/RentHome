@@ -5,7 +5,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from django.conf import settings
-from django.db.models import QuerySet
+from django.db.models import Count, F, Max, Min, Q, QuerySet, Window
+from django.db.models.functions import RowNumber
+from django.utils import timezone
 
 from common import events
 from modules.geo import services as geo
@@ -75,7 +77,13 @@ def refresh(public_id: str) -> None:
         "serviceCharge": facts.service_charge,
         "utilitiesEstimate": facts.utilities_estimate,
         "advanceMonths": facts.advance_months,
-        "commute": {"minutes": first.minutes, "to": first.to},
+        "availableFrom": facts.available_from.isoformat(),
+        "commute": {
+            "minutes": first.minutes,
+            "to": first.to,
+            "mode": first.mode,
+            "source": first.source,
+        },
         "features": list(facts.features),
         "photoUrl": facts.photos[0].url,
         "photoCount": len(facts.photos),
@@ -107,7 +115,12 @@ def refresh(public_id: str) -> None:
             "repliesWithinHours": lister.replies_within_hours,
         },
         "commutes": [
-            {"to": commute.to, "minutes": commute.minutes, "mode": commute.mode}
+            {
+                "to": commute.to,
+                "minutes": commute.minutes,
+                "mode": commute.mode,
+                "source": commute.source,
+            }
             for commute in facts.commutes
         ],
     }
@@ -197,10 +210,10 @@ def search(query: Query, now: datetime, offset: int, limit: int) -> Page:
     hidden = 0
     if query.max_monthly is not None and not query.include_unknown:
         hidden = _matching(query, now, include_unknown=True).count() - total
-    rows = units.values_list("card", "travel")[offset : offset + limit]
+    rows = units.values_list("card", "detail__commutes")[offset : offset + limit]
     # Someone going to a landmark sees the time to it, not to the nearest one.
     cards = [
-        {**card, "commute": {"minutes": travel[query.near], "to": query.near}}
+        {**card, "commute": next(trip for trip in travel if trip["to"] == query.near)}
         if query.near
         else card
         for card, travel in rows
@@ -219,7 +232,7 @@ class BlockSummary:
     monthly_is_partial: bool
     """Every place at that price has an unknown part, so the price is a lower bound."""
     first_index: int
-    """Position of the block's first place in the results, to open the page that shows it."""
+    """Position of the cheapest matching place in the block."""
     first_id: str
     confirmed_at: datetime
     """When an owner in the block last said a place is vacant."""
@@ -229,6 +242,7 @@ class BlockSummary:
 class Summary:
     blocks: list[BlockSummary]
     oldest_confirmed_at: datetime | None
+    availability: dict[str, int]
     counts_without: dict[str, int]
     """For each filter in use: how many places match without it."""
 
@@ -256,28 +270,67 @@ def _without_each(query: Query) -> dict[str, Query]:
 def summary(query: Query, now: datetime) -> Summary:
     """What a results page shows about all its matches at once: map markers, freshness, and
     which filter to drop when the list runs short."""
-    blocks: dict[str, BlockSummary] = {}
-    oldest: datetime | None = None
-    rows = _ordered(query, now).values_list(
-        "public_id", "block", "monthly_total", "monthly_is_partial", "confirmed_at"
+    today = timezone.localdate(now)
+    units = _ordered(query, now)
+    order = [str(key) for key in units.query.order_by]
+    partition = [F("block")]
+    ranked = (
+        units.annotate(
+            position=Window(RowNumber(), order_by=order),
+            cheapest=Window(
+                RowNumber(),
+                partition_by=partition,
+                order_by=["monthly_total", "monthly_is_partial", *order],
+            ),
+            size=Window(Count("pk"), partition_by=partition),
+            newest=Window(Max("confirmed_at"), partition_by=partition),
+        )
+        .filter(cheapest=1)
+        .values(
+            "block",
+            "size",
+            "monthly_total",
+            "monthly_is_partial",
+            "position",
+            "public_id",
+            "newest",
+        )
     )
-    for index, (public_id, block, monthly, partial, confirmed_at) in enumerate(rows):
-        oldest = confirmed_at if oldest is None else min(oldest, confirmed_at)
-        entry = blocks.get(block)
-        if entry is None:
-            blocks[block] = BlockSummary(block, 1, monthly, partial, index, public_id, confirmed_at)
-            continue
-        entry.count += 1
-        entry.confirmed_at = max(entry.confirmed_at, confirmed_at)
-        if monthly < entry.monthly:
-            entry.monthly, entry.monthly_is_partial = monthly, partial
-        elif monthly == entry.monthly:
-            entry.monthly_is_partial = entry.monthly_is_partial and partial
-    counts = {
-        key: _matching(loose, now, loose.include_unknown).count()
-        for key, loose in _without_each(query).items()
-    }
-    return Summary(list(blocks.values()), oldest, counts)
+    blocks = [
+        BlockSummary(
+            row["block"],
+            row["size"],
+            row["monthly_total"],
+            row["monthly_is_partial"],
+            row["position"] - 1,
+            row["public_id"],
+            row["newest"],
+        )
+        for row in ranked
+    ]
+    totals = units.aggregate(
+        oldest=Min("confirmed_at"),
+        today=Count("pk", filter=Q(available_from__lte=today)),
+        week=Count(
+            "pk", filter=Q(available_from__gt=today, available_from__lte=today + timedelta(days=7))
+        ),
+        later=Count("pk", filter=Q(available_from__gt=today + timedelta(days=7))),
+    )
+    oldest = totals.pop("oldest")
+    loose_filters = _without_each(query)
+    counts = (
+        fresh(now).aggregate(
+            **{
+                key: Count(
+                    "pk", filter=Q(pk__in=_matching(loose, now, loose.include_unknown).values("pk"))
+                )
+                for key, loose in loose_filters.items()
+            }
+        )
+        if loose_filters
+        else {}
+    )
+    return Summary(blocks, oldest, totals, counts)
 
 
 def count(query: Query, now: datetime) -> int:
@@ -287,7 +340,7 @@ def count(query: Query, now: datetime) -> int:
 
 def active_count(now: datetime) -> tuple[int, int]:
     """(places renters can see, how many of them were confirmed in the last 72 hours)."""
-    units = fresh(now)
+    units = fresh(now).filter(available_from__lte=timezone.localdate(now))
     return units.count(), units.filter(confirmed_at__gte=now - _RECENT).count()
 
 
@@ -307,6 +360,10 @@ def details(public_ids: list[str], now: datetime) -> list[dict[str, Any]]:
     """The public details of those places still shown, in the order asked."""
     found = {unit.public_id: unit for unit in fresh(now).filter(public_id__in=public_ids)}
     return [{**found[i].card, **found[i].detail} for i in public_ids if i in found]
+
+
+def shown_ids(ids: list[str], now: datetime) -> set[str]:
+    return set(fresh(now).filter(public_id__in=ids).values_list("public_id", flat=True))
 
 
 def is_shown(public_id: str, now: datetime) -> bool:

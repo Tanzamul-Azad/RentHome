@@ -5,13 +5,16 @@ successful answer is stored and replayed for the same key, so a retry after a lo
 does the work twice. Keys are scoped to the account or session that sent them.
 """
 
+import json
 import re
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from functools import wraps
 from typing import Any
 
+from django.db import transaction
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -50,12 +53,25 @@ def idempotent[View: Callable[..., Response]](view: View) -> View:
         scope = _scope(request)
         # The same key arriving twice at once (a double tap on a slow connection) waits for the
         # first to finish, then gets its answer.
-        with locks.alone(f"idempotency:{scope}:{key}"):
+        content = (
+            request.data
+            if isinstance(request.data, bytes)
+            else json.dumps(request.data, sort_keys=True, separators=(",", ":")).encode()
+        )
+        fingerprint = salted_hmac(
+            "write", request.get_full_path().encode() + b"\0" + content, algorithm="sha256"
+        ).hexdigest()
+        with transaction.atomic():
+            locks.until_commit(f"idempotency:{scope}:{key}")
             found = IdempotencyRecord.objects.filter(
                 scope=scope, key=key, created_at__gte=timezone.now() - KEEP_FOR
             ).first()
             if found is not None:
-                if found.method != request.method or found.path != request.path:
+                if (
+                    found.method != request.method
+                    or found.path != request.path
+                    or found.fingerprint != fingerprint
+                ):
                     raise ApiProblem(422, "IDEMPOTENCY_KEY_REUSED")
                 return Response(found.body, status=found.status)
             response = view(self, request, *args, **kwargs)
@@ -64,6 +80,7 @@ def idempotent[View: Callable[..., Response]](view: View) -> View:
                     scope=scope,
                     key=key,
                     defaults={
+                        "fingerprint": fingerprint,
                         "method": request.method,
                         "path": request.path,
                         "status": response.status_code,
@@ -74,6 +91,10 @@ def idempotent[View: Callable[..., Response]](view: View) -> View:
             return response
 
     return wrapper  # type: ignore[return-value]
+
+
+def forget_user(user_id: int) -> None:
+    IdempotencyRecord.objects.filter(scope=f"u:{user_id}").delete()
 
 
 def purge(now: datetime | None = None) -> int:

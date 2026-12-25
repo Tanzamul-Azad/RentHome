@@ -92,7 +92,7 @@ def test_the_model_searches_and_words_the_answer(
     make_listing(public_id="r", category="room", rent=5000)
     model.answers += [model.says(SEARCH), model.says(text="One **room** fits, Tk 6,000 in all.")]
     body = post(api, "a room in rampura under 7000, call me on 01712 345678")
-    assert body["text"] == "One room fits, Tk 6,000 in all."
+    assert body["text"] is None  # The structured card renders the amount.
     assert body["search"]["params"] == "type=room&area=rampura&max=7000"
     assert [card["id"] for card in body["places"]] == ["r"]
     # Contact details stay here.
@@ -174,7 +174,19 @@ def test_it_cannot_leave_the_site_or_act(api: Api, model: Model) -> None:
     assert (body["go"], body["pages"], body["offerAlert"]) == ("saved", [], False)
 
 
+def test_malformed_arguments_fall_back(api: Api, model: Model) -> None:
+    malformed: Any = []
+    model.answers.append(model.says(("search_homes", malformed)))
+    assert post(api, "room in rampura")["text"] is None
+
+
+def test_numbers_need_a_tool(api: Api, model: Model) -> None:
+    model.answers.append(model.says(text="Tk 5000 rent and a 12 minute walk."))
+    assert post(api, "budget 5000")["text"] is None
+
+
 def test_contact_details_are_taken_out() -> None:
+    assert redact("call 017.1234.5678") == "call [number]"
     assert redact("রুম ৬,০০০ টাকায়, ফোন ০১৭১২-৩৪৫৬৭৮") == "রুম ৬,০০০ টাকায়, ফোন [number]"
     assert redact("mail rafi@example.com, budget 12000 to 15000") == (
         "mail [email], budget 12000 to 15000"

@@ -12,7 +12,7 @@ from modules.audit.models import Entry
 from modules.trust import services
 from modules.trust.models import Question, Report
 
-pytestmark = pytest.mark.django_db
+pytestmark = pytest.mark.django_db(transaction=True)
 
 
 def ask(reply_to: str) -> str:

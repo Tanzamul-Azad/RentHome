@@ -13,7 +13,7 @@ from conftest import Api
 from modules.trust import services
 from modules.trust.models import Question
 
-pytestmark = pytest.mark.django_db
+pytestmark = pytest.mark.django_db(transaction=True)
 
 BODY = {"topic": "privacy", "text": "What do you keep about me?", "replyTo": "Rafi@Example.com "}
 

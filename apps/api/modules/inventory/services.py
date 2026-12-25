@@ -69,6 +69,7 @@ __all__ = [
     "public_facts",
     "public_ids",
     "review_decisions",
+    "review_history",
     "review_hours",
     "review_queue",
     "take_down",
@@ -76,4 +77,8 @@ __all__ = [
     "vacancy",
     "waiting_count",
     "waiting_place",
+    "whatsapp_ids",
 ]
+
+from .facts import whatsapp_ids as whatsapp_ids
+from .review import review_history as review_history

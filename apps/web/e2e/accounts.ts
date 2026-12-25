@@ -138,6 +138,7 @@ export async function waitingPlace(baseURL: string): Promise<string> {
       serviceCharge: 500,
       utilitiesEstimate: 600,
       advanceMonths: 1,
+      authority: 'owner',
       availableFrom: '2027-02-01',
       floor: 3,
       floors: 6,

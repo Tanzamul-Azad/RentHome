@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
+from django.conf import settings
 from django.db.models import QuerySet
 
 from common import events
@@ -17,6 +18,7 @@ from .models import (
     Availability,
     Commute,
     HouseRule,
+    ListerKind,
     ListerOption,
     Listing,
     Photo,
@@ -35,6 +37,7 @@ class CommuteFacts:
     to: str
     minutes: int
     mode: str
+    source: str = "measured"
 
 
 @dataclass(frozen=True)
@@ -72,6 +75,16 @@ class PublicFacts:
     # Approved, available, confirmed at least once, with a photo, a commute and a lister.
     # Freshness is checked when searching, since it changes with time alone.
     listed: bool
+
+
+def evidence_complete(listing: Listing) -> bool:
+    """Owner pilot. The preview fixtures can never enter live search."""
+    if listing.public_id.startswith("s-"):
+        return settings.SITE_STAGE == "preview" and listing.review == Review.APPROVED
+    if not listing.declared_at or listing.lister_kind != ListerKind.OWNER:
+        return False
+    checks = {kind for kind, _ in verification.checks_for(listing.public_id)}
+    return {"owner_permission", "site_visit", "photos_on_site"} <= checks
 
 
 def public_facts(public_id: str) -> PublicFacts | None:
@@ -131,6 +144,7 @@ def public_facts(public_id: str) -> PublicFacts | None:
             and bool(photos)
             and bool(commutes)
             and bool(listing.lister)
+            and evidence_complete(listing)
         ),
     )
 
@@ -144,7 +158,7 @@ def _commutes(listing: Listing) -> tuple[CommuteFacts, ...]:
     return (
         *measured,
         *(
-            CommuteFacts(to=travel.to, minutes=travel.minutes, mode=travel.mode)
+            CommuteFacts(to=travel.to, minutes=travel.minutes, mode=travel.mode, source="estimate")
             for travel in geo.travel_from(listing.block)
             if travel.to not in known
         ),
@@ -182,6 +196,14 @@ class ContactChoice:
     hours: str
 
 
+def whatsapp_ids(ids: list[str]) -> set[str]:
+    return set(
+        Listing.objects.filter(
+            public_id__in=ids, contact_reveal=True, contact_whatsapp=True
+        ).values_list("public_id", flat=True)
+    )
+
+
 def contact_choice(public_id: str) -> ContactChoice | None:
     listing = Listing.objects.filter(public_id=public_id).first()
     if listing is None or not listing.lister:
@@ -209,7 +231,7 @@ class Vacancy:
 
 
 def _vacancy(listing: Listing) -> Vacancy:
-    cover = listing.photos.first()
+    cover = next(iter(listing.photos.all()), None)
     return Vacancy(
         public_id=listing.public_id,
         lister=listing.lister,
@@ -235,7 +257,11 @@ def vacancy(public_id: str) -> Vacancy | None:
 
 def confirmed_between(oldest: datetime, newest: datetime) -> list[Vacancy]:
     """Listed places last confirmed in that span, oldest confirmation first."""
-    rows = _listed().filter(confirmed_at__gt=oldest, confirmed_at__lte=newest)
+    rows = (
+        _listed()
+        .prefetch_related("photos")
+        .filter(confirmed_at__gt=oldest, confirmed_at__lte=newest)
+    )
     return [_vacancy(listing) for listing in rows.order_by("confirmed_at")]
 
 

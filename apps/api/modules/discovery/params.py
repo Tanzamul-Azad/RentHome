@@ -20,7 +20,7 @@ _AUDIENCE = ("1", "open")
 
 
 def _positive_int(value: str | None) -> int | None:
-    if value is None or not value.isdigit():
+    if not value or len(value) > 9 or not value.isdecimal():
         return None
     number = int(value)
     return number if number > 0 else None
@@ -33,9 +33,9 @@ def _listed(value: str | None, allowed: Iterable[str]) -> tuple[str, ...]:
 
 
 def free_by(value: str | None, today: date) -> date | None:
-    """A day, or the last day that suits someone moving "now" (a week) or "next-month"."""
+    """A day, or the last day that suits someone moving "now" (today) or "next-month"."""
     if value == "now":
-        return today + timedelta(days=7)
+        return today
     if value == "next-month":
         after_next = (today.replace(day=1) + timedelta(days=63)).replace(day=1)
         return after_next - timedelta(days=1)
@@ -81,6 +81,8 @@ def known_params(params: dict[str, str], areas: set[str]) -> dict[str, str]:
             known[who] = params[who]
     if free_by(params.get("by"), timezone.localdate()):
         known["by"] = params["by"]
+    if params.get("unknown") == "1":
+        known["unknown"] = "1"
     if params.get("sort") == "price":
         known["sort"] = "price"
     return {key: value for key, value in known.items() if value}

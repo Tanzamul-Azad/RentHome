@@ -12,6 +12,12 @@ from modules.ai.topics import page_asked, topic_of
 pytestmark = pytest.mark.django_db
 
 
+def test_removals_keep_other_constraints() -> None:
+    before = "type=room&max=6000&has=wifi,lift"
+    assert rules.merged(before, [], "remove wifi") == {"type": "room", "max": "6000", "has": "lift"}
+    assert rules.merged(before, [], "বাজেট বাদ") == {"type": "room", "has": "lift,wifi"}
+
+
 def ask(text: str, **fields: Any) -> Ask:
     return Ask(turns=(Turn("person", text),), lang="en", **fields)
 

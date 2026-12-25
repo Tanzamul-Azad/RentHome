@@ -9,4 +9,7 @@ from .models import DiscoverableUnit
 
 
 def fresh(now: datetime) -> QuerySet[DiscoverableUnit]:
-    return DiscoverableUnit.objects.filter(confirmed_at__gte=now - settings.LISTING_CONFIRM_WINDOW)
+    rows = DiscoverableUnit.objects.all()
+    if settings.SITE_STAGE == "live":
+        rows = rows.exclude(public_id__startswith="s-")
+    return rows.filter(confirmed_at__gte=now - settings.LISTING_CONFIRM_WINDOW)

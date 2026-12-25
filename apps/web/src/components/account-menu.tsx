@@ -74,7 +74,10 @@ export default function AccountMenu({ locale, user, t }: AccountMenuProps) {
       )}
       <MenuAction
         onSelect={async () => {
-          await signOut();
+          if (!(await signOut())) {
+            toast(t.signOutFailed);
+            return;
+          }
           toast(t.signedOut);
         }}
       >

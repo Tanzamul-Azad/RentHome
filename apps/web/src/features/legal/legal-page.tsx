@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isPreview } from '@/lib/site';
 import { ArrowRight, Check } from 'lucide-react';
 import { formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
@@ -20,7 +21,10 @@ export interface LegalText {
 }
 
 /** The terms and the privacy policy: a short summary, then every section with a contents list. */
-export function LegalPage({ text: s, locale }: { text: LegalText; locale: Locale }) {
+export function LegalPage({ text, locale }: { text: LegalText; locale: Locale }) {
+  const s = isPreview()
+    ? text
+    : { ...text, sections: text.sections.filter((section) => section.id !== 'preview') };
   return (
     <PageMain>
       <PageHero

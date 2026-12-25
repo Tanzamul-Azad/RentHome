@@ -18,8 +18,8 @@
       "live": {
         "locate": "Near me",
         "locating": "Finding you…",
-        "vacantIn": "vacant in {area}",
-        "vacantAll": "vacant across Dhaka",
+        "vacantIn": "listings in {area}",
+        "vacantAll": "listings across Dhaka",
         "noneNow": "Nothing vacant right this minute",
         "away": "{km} km from you",
         "live": "Live",
@@ -54,7 +54,7 @@
       "ask": "Ask"
     },
     "deck": {
-      "title": "Vacant right now",
+      "title": "Latest listings",
       "more": "See all {n} places",
       "previous": "Previous place",
       "next": "Next place",
@@ -146,7 +146,7 @@
       "inbox": "New for you",
       "match": "Vacant now, like you asked",
       "cta": "Message the owner",
-      "screen": "The bharaghor app on a phone: places vacant now, each with its photo, its full monthly cost and when the owner last confirmed it."
+      "screen": "The bharaghor app on a phone: places for rent, each with its photo, its full monthly cost and when the owner last confirmed it."
     },
     "owners": {
       "title": "Got a vacant room? Let the right person find it.",
@@ -265,7 +265,7 @@
           "body": "Every place shows the day its owner last said it is vacant."
         }
       ],
-      "count": "{n} vacant now",
+      "count": "{n} listings",
       "plain": "See vacant places",
       "list": "List your place"
     }

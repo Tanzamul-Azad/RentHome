@@ -189,7 +189,8 @@ def _move_in(reader: _Reader, today: date) -> date | None:
             else word(*names)
         )
         if reader.take(pattern):
-            year = today.year + (number < today.month)
+            explicit = reader.take(r"\b20[2-9]\d\b")
+            year = int(explicit[0]) if explicit else today.year + (number < today.month)
             return max(date(year, number, 1), today)
     return today if reader.take(_NOW) else None
 
@@ -239,25 +240,29 @@ def understand(text: str, areas: list[AreaInfo], today: date) -> Described:
 
     near = _near(reader)
     in_area = [slug for slug, pattern in _areas(areas) if reader.take_all(pattern)]
+    alternative = bool(re.search(r"\bor\b|অথবা| বা | kimba ", reader.text))
     counted = reader.take(_ROOM_COUNT)
     types = [slug for slug, pattern in _TYPES.items() if reader.take_all(pattern)]
     women, men = reader.take_all(_WOMEN), reader.take_all(_MEN)
 
     if counted:
-        found["type"] = "flat"
-    elif types:
-        found["type"] = types[0]
+        if "flat" in types or "bhk" in counted[0]:
+            types = ["flat"]
+        else:
+            types.insert(0, "seat" if re.search(r"\bbed\b|বেড", counted[0]) else "room")
+    if types:
+        found["type"] = ",".join(sorted(set(types))) if alternative else types[0]
     if in_area:
         found["area"] = ",".join(sorted(set(in_area)))
     if near:
         found["near"] = near
+    move_in = _move_in(reader, today)
     budget = _budget(reader)
     if budget:
         found["max"] = str(budget)
     # Both together ("boys or girls") rules nobody out.
     if women != men:
         found["women" if women else "men"] = "1"
-    move_in = _move_in(reader, today)
     if move_in:
         found["by"] = move_in.isoformat()
     features = _wanted(reader)

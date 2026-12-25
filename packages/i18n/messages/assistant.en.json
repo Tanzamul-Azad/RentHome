@@ -35,7 +35,7 @@
     "none": "Nothing vacant matches this right now: {search}. I can tell you the moment something does.",
     "one": "One home matches: {search}.",
     "many": "{n} homes match: {search}.",
-    "all": "{n} homes are vacant now.",
+    "all": "I found {n} homes.",
     "unused": "There is no filter for “{words}” yet, so ask the owner."
   },
   "seeAll": "See all {n}",

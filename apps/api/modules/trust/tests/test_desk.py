@@ -21,6 +21,15 @@ def desk(api: Api) -> Api:
     return api
 
 
+def test_approved_requires_all_three_checks(desk: Api, make_listing: Any) -> None:
+    home = make_listing(review="in_review", submitted_at=timezone.now())
+    path = f"/v1/staff/places/{home.public_id}/decision"
+    assert (
+        desk.call("POST", path, {"decision": "approved", "version": 1}).json()["code"]
+        == "EVIDENCE_REQUIRED"
+    )
+
+
 def test_the_queue_says_how_many_wait_beyond_the_page(desk: Api, make_listing: Any) -> None:
     for _ in range(52):
         make_listing(photos=0, review="in_review", submitted_at=timezone.now())
@@ -69,12 +78,18 @@ def test_the_queue_shows_why_to_look_closer(desk: Api, make_listing: Any, settin
 def test_a_reviewer_records_a_visit_and_approves(desk: Api, make_listing: Any) -> None:
     waiting = make_listing(review="in_review", submitted_at=timezone.now())
     path = f"/v1/staff/places/{waiting.public_id}"
-    checked = desk.call("POST", f"{path}/checks", {"kind": "site_visit", "passed": True}).json()
+    checked = desk.call(
+        "POST", f"{path}/checks", {"version": 1, "kind": "site_visit", "passed": True}
+    ).json()
     assert [c["kind"] for c in checked["checks"]] == ["site_visit"]
-    undone = desk.call("POST", f"{path}/checks", {"kind": "site_visit", "passed": False}).json()
+    undone = desk.call(
+        "POST", f"{path}/checks", {"version": 1, "kind": "site_visit", "passed": False}
+    ).json()
     assert undone["checks"] == []
-    desk.call("POST", f"{path}/checks", {"kind": "owner_permission", "passed": True})
+    desk.call("POST", f"{path}/checks", {"version": 1, "kind": "owner_permission", "passed": True})
 
+    for kind in ("site_visit", "photos_on_site"):
+        desk.call("POST", f"{path}/checks", {"version": 1, "kind": kind, "passed": True})
     decision = {"version": undone["version"], "decision": "approved"}
     assert desk.call("POST", f"{path}/decision", decision).status_code == 204
     assert desk.get(f"/v1/listings/{waiting.public_id}").status_code == 200

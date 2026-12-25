@@ -8,7 +8,7 @@ from django.utils import timezone
 from conftest import Api, person
 from modules.identity.models import CodeChallenge
 
-pytestmark = pytest.mark.django_db
+pytestmark = pytest.mark.django_db(transaction=True)
 
 
 def test_a_new_number_signs_up_and_a_second_sign_in_finds_the_same_account(api: Api) -> None:

@@ -7,6 +7,7 @@ from conftest import Api
 pytestmark = pytest.mark.django_db
 
 READY = {
+    "authority": "owner",
     "category": "seat",
     "block": "east-rampura",
     "gender": "female",
@@ -23,6 +24,37 @@ def _draft(api: Api, body: dict[str, Any] | None = None) -> dict[str, Any]:
     assert created.status_code == 201, created.json()
     data: dict[str, Any] = created.json()
     return data
+
+
+def test_key_is_bound_to_the_request(api: Api) -> None:
+    api.sign_in()
+    first = api.call("POST", "/v1/me/places", READY, key="draft-12345")
+    replay = api.call(
+        "POST", "/v1/me/places", dict(reversed(list(READY.items()))), key="draft-12345"
+    )
+    assert first.json() == replay.json()
+    changed = api.call("POST", "/v1/me/places", {**READY, "rent": 5300}, key="draft-12345")
+    assert changed.json()["code"] == "IDEMPOTENCY_KEY_REUSED"
+
+
+def test_material_edits_invalidate_evidence(api: Api, make_listing: Any) -> None:
+    from django.utils import timezone
+
+    from modules.inventory import services as inventory
+
+    account = api.sign_in()["user"]["id"]
+    listing = make_listing(lister=account)
+    inventory.take_down(
+        listing.public_id, inventory.Verdict(False, "u-reviewer", timezone.now(), reason="photos")
+    )
+    path = f"/v1/me/places/{listing.public_id}"
+    price = api.call("PATCH", path, {"version": 2, "rent": 5700}).json()
+    assert len(price["checks"]) == 3
+    moved = api.call(
+        "PATCH", path, {"version": 3, "block": "banasree-c", "authority": "agent"}
+    ).json()
+    assert moved["checks"] == []
+    assert api.call("POST", path + "/submit", {"version": 4}).status_code == 422
 
 
 def test_places_need_an_account(api: Api) -> None:
@@ -85,6 +117,7 @@ def test_submit_needs_the_required_answers_then_locks_the_draft(api: Api) -> Non
     early = api.call("POST", f"{path}/submit", {"version": 1})
     assert early.status_code == 422
     assert {e["field"] for e in early.json()["errors"]} == {
+        "authority",
         "block",
         "gender",
         "rent",

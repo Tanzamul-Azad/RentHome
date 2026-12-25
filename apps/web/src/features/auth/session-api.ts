@@ -39,6 +39,8 @@ const session: Schema<Session> = {
 
 const empty: Schema<Record<string, never>> = { safeParse: () => ({ success: true, data: {} }) };
 
-export const fetchSession = () => api('/v1/auth/session', { schema: session });
+export const fetchSession = () =>
+  api('/v1/auth/session', { schema: session, fresh: true, signal: AbortSignal.timeout(8000) });
 
-export const signOutRequest = () => api('/v1/auth/signout', { method: 'POST', schema: empty });
+export const signOutRequest = () =>
+  api('/v1/auth/signout', { method: 'POST', schema: empty, signal: AbortSignal.timeout(8000) });

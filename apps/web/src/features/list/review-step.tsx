@@ -90,7 +90,7 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
     missing: step.missing.filter((name) => name !== false),
   }));
 
-  const contactDone = !!draft.available && !!draft.authority;
+  const contactDone = !!draft.available && draft.authority === 'owner';
   const ready = contactDone && answers.every((step) => step.missing.length === 0);
 
   async function send() {

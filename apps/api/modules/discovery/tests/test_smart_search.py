@@ -37,7 +37,12 @@ def test_near_keeps_places_within_half_an_hour_and_shows_that_time(
     make_listing(commute=("motijheel", 45))
     found = client.get("/v1/listings?near=motijheel").json()
     assert [card["id"] for card in found["results"]] == [near.public_id]
-    assert found["results"][0]["commute"] == {"minutes": 25, "to": "motijheel"}
+    assert found["results"][0]["commute"] == {
+        "minutes": 25,
+        "to": "motijheel",
+        "mode": "walk",
+        "source": "measured",
+    }
     assert client.get("/v1/listings?near=atlantis").json()["total"] == 2
     summary = client.get("/v1/listings/summary?near=motijheel").json()
     assert summary["countsWithout"] == {"near": 2}

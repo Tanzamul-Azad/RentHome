@@ -1,9 +1,12 @@
 """What the model may say about the site. The same facts as the help page (`help` and `assistant`
 in packages/i18n): change both together."""
 
-FACTS = """\
+from django.conf import settings
+
+_PREVIEW = "It is a preview until launch. Homes shown in preview are examples."
+FACTS = f"""\
 bharaghor is a website for finding and listing vacant seats, rooms, mess places and flats in Dhaka.
-It is a preview until launch: the homes on it now are examples, and nobody answers for those.
+{_PREVIEW if settings.SITE_STAGE == "preview" else ""}
 
 Money: renters pay nothing. Owners pay 299 taka once for each place, which then stays up until it is
 rented; until launch listing is free and no payment is taken. No broker, commission or monthly fee.

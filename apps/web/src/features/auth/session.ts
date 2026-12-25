@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 import type { SessionUser } from '@renthome/contracts';
+import { clearAssistant } from '../assistant/store';
 import { fetchSession, signOutRequest } from './session-api';
 
 /*
@@ -13,18 +14,50 @@ import { fetchSession, signOutRequest } from './session-api';
 type State = SessionUser | null | undefined;
 
 let state: State;
+let epoch = 0;
+const channel =
+  typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined'
+    ? new BroadcastChannel('bharaghor-account')
+    : null;
+if (channel)
+  channel.onmessage = () => {
+    epoch++;
+    clearAssistant();
+    loading = null;
+    emit(undefined);
+    void load();
+  };
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
 function emit(next: State) {
+  if (next !== undefined) {
+    let before = state?.id;
+    try {
+      before ??= sessionStorage.getItem('assistant-owner') ?? undefined;
+      if (next) sessionStorage.setItem('assistant-owner', next.id);
+      else sessionStorage.removeItem('assistant-owner');
+    } catch {
+      /* storage blocked */
+    }
+    if (before && before !== next?.id) clearAssistant();
+  }
   state = next;
   listeners.forEach((listener) => listener());
 }
 
 function load() {
+  const mine = epoch;
   loading ??= fetchSession()
-    .then((session) => emit(session.user))
-    .catch(() => emit(null));
+    .then((session) => {
+      if (mine === epoch) emit(session.user);
+    })
+    .catch(() => {
+      if (mine === epoch) {
+        loading = null;
+        if (state === undefined) emit(null);
+      }
+    });
   return loading;
 }
 
@@ -35,13 +68,22 @@ export async function sessionKnown(): Promise<SessionUser | null> {
 }
 
 export function setSessionUser(user: SessionUser | null) {
+  epoch++;
+  if (!user) clearAssistant();
+  if (state?.id !== user?.id || !user) channel?.postMessage('changed');
   loading = Promise.resolve();
   emit(user);
 }
 
 export async function signOut() {
-  await signOutRequest().catch(() => undefined);
+  try {
+    await signOutRequest();
+  } catch {
+    const session = await fetchSession().catch(() => undefined);
+    if (!session || session.user !== null) return false;
+  }
   setSessionUser(null);
+  return true;
 }
 
 const subscribe = (listener: () => void) => {

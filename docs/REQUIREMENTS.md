@@ -61,15 +61,15 @@ Condensed from `MASTER_PLAN.md` (§2, §3.3, §5.4, §13, §14) and the design s
 
 | Page | Surface | Status |
 |---|---|---|
-| Landing | public | prototype done (`prototype/v4-blend.html`) |
-| Search results | public | next |
-| Listing detail | public | planned |
-| Owner listing flow | lister | planned |
-| Trust and safety, About, Help, Terms, Privacy | public | planned |
-| Sign-in (OTP) | auth | planned |
-| Saved, Messages, Alerts, Settings | renter | planned |
-| Units dashboard, Unit detail, Enquiries | lister | planned |
-| Review queues, Cases, Audit log | admin | planned |
+| Landing | public | built, area counts stream independently |
+| Search results | public | built, 24 per page with map and date groups |
+| Listing detail | public | built |
+| Owner listing flow | lister | built, owner submissions only during the pilot |
+| Trust and safety, About, Help, Terms, Privacy | public | built |
+| Sign-in (OTP) | auth | built, channels depend on configuration |
+| Saved, Messages, Alerts, Settings | renter | built |
+| Units dashboard, Unit detail, Enquiries | lister | built through My places and Messages |
+| Review queues, Cases, Audit log | admin | staff console and audit events built |
 
 ## 4. Trust rules (product-critical, never break)
 
