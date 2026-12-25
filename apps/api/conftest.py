@@ -113,3 +113,13 @@ class Api:
 def api(db: None, settings: Any) -> Api:
     settings.AUTH_TEST_CODE = "123456"
     return Api()
+
+
+def staff(api: Api, role: str) -> str:
+    """Signs `api` in as a member of staff with this role (roles.py), or "admin"."""
+    email = f"{role.lower()}@example.com"
+    account = person(f"u-{role.lower()}", role.capitalize(), email=email, role=role)
+    to = {"channel": "email", "to": email}
+    assert api.call("POST", "/v1/auth/otp/request", to).status_code == 200
+    assert api.call("POST", "/v1/auth/otp/verify", {**to, "code": "123456"}).status_code == 200
+    return account

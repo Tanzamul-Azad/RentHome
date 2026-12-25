@@ -1,6 +1,6 @@
 # apps/api: Django backend
 
-One Django project serving the REST API (`/v1`, OpenAPI 3.1), the staff console (Django Admin), and background jobs (Celery).
+One Django project serving the REST API (`/v1`, OpenAPI 3.1), the API behind the admin console, Django Admin for repairs, and background jobs (Celery).
 Each folder in `modules/` is a Django app with a strict boundary (see `docs/ARCHITECTURE.md`).
 
 ```
@@ -18,7 +18,7 @@ apps/api/
 ```
 docker compose -f infra/docker/compose.yaml up -d                 # PostGIS + API on http://localhost:8000
 docker compose -f infra/docker/compose.yaml exec api python manage.py seed_sample
-docker compose -f infra/docker/compose.yaml exec api python manage.py createsuperuser   # for /admin/
+docker compose -f infra/docker/compose.yaml exec api python manage.py make_admin you@example.com   # after you signed in on the site once
 ```
 Migrations run when the API container starts. The source folder is mounted, so edits reload. After a deploy that changes what search stores, run `manage.py rebuild_search`.
 
@@ -37,7 +37,7 @@ To start over, remove the database volume (`docker compose -f infra/docker/compo
 **Security:**
 - Passwords: Argon2id. Ten wrong passwords for one account in 15 minutes lock password sign-in for the rest of the window; codes still work.
 - Every sign-in, failure, lock, sign-out, suspension and deletion goes to the security log (`SecurityEvent`) with only a network prefix (/24 or /48) and the browser name.
-- Staff roles are Django groups kept in step after every migrate (`modules/identity/roles.py`): **Reviewer** decides reports (`GET /v1/staff/reports`, `POST /v1/staff/reports/{reference}/decision`) and reviews listings and checks; **Support** looks up accounts and their sign-in history and suspends or restores them (Django Admin action). A suspended account is signed out, cannot sign in, and its places leave search.
+- Staff roles are Django groups kept in step after every migrate (`modules/identity/roles.py`): **Reviewer** decides places and complaints; **Support** answers questions, reads stories, looks up people and suspends or restores them; **Finance** keeps the money book; an admin does everything and gives the roles, in the console. Every staff action is written in a log that the database refuses to change (`modules/audit`). A suspended account is signed out, cannot sign in, and its places leave search.
 - `DELETE /v1/me` erases the person's contact details, names, preferences, saved places and alerts.
 - Production (`config/settings/prod.py`) requires `REDIS_URL`, uses `__Host-` cookies, HSTS, `DENY` framing and a 5-second statement timeout; `ADMIN_PATH` moves the staff console and `NUM_PROXIES` says how many proxies to trust for client addresses.
 
@@ -55,7 +55,9 @@ docker compose -f infra/docker/compose.yaml run --rm api sh -c "ruff format --ch
 - Public: `GET /v1/health`, `/v1/areas`, `/v1/listings` (search), `/v1/listings/summary` (map markers, oldest confirmation, counts without each filter), `/v1/listings/count` (how many places a search finds, for the filter sheet), `/v1/listings/{id}` (detail), `/v1/listings/details?ids=` (several, for a saved list).
 - Sign-in (identity): `GET /v1/auth/session` (also sets the `csrftoken` cookie), `POST /v1/auth/otp/request`, `/v1/auth/otp/verify`, `/v1/auth/password`, `GET /v1/auth/methods` (the ways in that are set up), `POST /v1/auth/social/google` and its `/callback` (ADR 0014), `/v1/auth/signout`, `/v1/me/profile`, `/v1/me/preferences`.
 - The renter's lists (discovery): `GET /v1/me/saved`, `PUT`/`DELETE /v1/me/saved/{id}`, `GET`/`POST /v1/me/alerts`.
-- Reports (trust): `POST /v1/reports`, decided by staff in Django Admin.
+- Reports and questions (trust): `POST /v1/reports`, `POST /v1/questions`.
+- The admin console (ADR 0017), each behind one permission: `GET /v1/staff/overview`, `/pilot`, `/places`, `/directory`, `/reports`, `/questions`, `/stories`, `/people`, `/sign-ins`, `/money` (and `/money/export`), `/log`, with the actions under them.
+- Feedback (reputation): `GET /v1/stories` (public, first names only), `GET`/`POST`/`DELETE /v1/me/story`. Staff read a story in the console before it shows.
 - `/schema/` (OpenAPI 3.1), `/admin/`.
 
 Every POST, PUT and DELETE needs an `Idempotency-Key` and the CSRF token (`X-CSRFToken`). SMS is sent only when `SMS_BACKEND` names a gateway (`console` in development); until the founder picks one, phone codes answer 503 `SMS_UNAVAILABLE` in production. Email goes through `EMAIL_URL` (SMTP).
@@ -89,4 +91,4 @@ Every POST, PUT and DELETE needs an `Idempotency-Key` and the CSRF token (`X-CSR
 
 **The frontend contract:** drf-spectacular generates `openapi.json`. `packages/contracts` generates the TypeScript types and client from it, so web types never drift from the API.
 
-**Status:** `geo`, `inventory`, `verification`, `discovery` (search, detail, saved places, alerts), `identity` (accounts, codes, sessions), `notifications` (SMS and email with a delivery log) and `trust` (reports) are built. Next: the lister's own listings and drafts, then availability. See `docs/STATUS.md`.
+**Status:** `geo`, `inventory`, `verification`, `discovery` (search, detail, saved places, alerts), `identity` (accounts, codes, sessions), `notifications` (SMS and email with a delivery log), `trust` (reports, questions, the console), `reputation` (feedback), `audit` (the log) and `commerce` (the money book) are built. Next: the lister's own listings and drafts, then availability. See `docs/STATUS.md`.

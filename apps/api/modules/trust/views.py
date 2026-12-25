@@ -1,5 +1,6 @@
 from typing import Any
 
+from django.db import transaction
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -16,6 +17,7 @@ from common.lang import request_lang
 from common.parsers import JpegParser, photo_upload, read_photo
 from common.permissions import StaffPermission
 from common.problems import ApiProblem
+from modules.audit import services as audit
 from modules.identity import services as identity
 from modules.inventory import services as inventory
 from modules.verification import services as verification
@@ -92,6 +94,8 @@ class StaffReportSerializer(serializers.Serializer[dict[str, Any]]):
     details = serializers.CharField()
     status = serializers.ChoiceField(Status.values)
     decisionNote = serializers.CharField()  # noqa: N815
+    # Other open reports about the same place.
+    others = serializers.IntegerField()
     createdAt = serializers.DateTimeField()  # noqa: N815
     decidedAt = serializers.DateTimeField(allow_null=True)  # noqa: N815
 
@@ -142,8 +146,9 @@ class StaffDecisionView(APIView):
             reference,
             data.validated_data["status"],
             data.validated_data["note"].strip(),
+            identity.signed_in_id(request.user),
             timezone.now(),
-            _reviewer(request) if data.validated_data["takeDown"] else None,
+            take_down=data.validated_data["takeDown"],
         )
         return Response(decided)
 
@@ -208,12 +213,6 @@ class CheckInputSerializer(serializers.Serializer[dict[str, Any]]):
     passed = serializers.BooleanField()
 
 
-def _reviewer(request: Request) -> str:
-    account = identity.account_id(request.user)
-    assert account is not None  # StaffPermission ran first
-    return account
-
-
 def _private(body: Any, status: int = 200) -> Response:
     """Review answers hold a lister's number, so no browser or proxy keeps a copy."""
     response = Response(body, status=status)
@@ -251,7 +250,7 @@ class StaffPlaceDecisionView(APIView):
         data.is_valid(raise_exception=True)
         verdict = inventory.Verdict(
             approve=data.validated_data["decision"] == inventory.Decision.APPROVED,
-            reviewer=_reviewer(request),
+            reviewer=identity.signed_in_id(request.user),
             at=timezone.now(),
             reason=data.validated_data.get("reason", ""),
             note=data.validated_data["note"].strip(),
@@ -274,9 +273,15 @@ class StaffPlaceCheckView(APIView):
         data.is_valid(raise_exception=True)
         now = timezone.now()
         inventory.waiting_place(public_id)
-        verification.record_check(
-            public_id, data.validated_data["kind"], data.validated_data["passed"], now
-        )
+        kind, passed = data.validated_data["kind"], data.validated_data["passed"]
+        with transaction.atomic():
+            verification.record_check(public_id, kind, passed, now)
+            audit.record(
+                identity.signed_in_id(request.user),
+                audit.Action.PLACE_CHECKED,
+                public_id,
+                kind if passed else f"{kind} taken back",
+            )
         return _private(desk.one(public_id, now))
 
 

@@ -38,6 +38,9 @@ INSTALLED_APPS = [
     "modules.messaging",
     "modules.availability",
     "modules.analytics",
+    "modules.reputation",
+    "modules.audit",
+    "modules.commerce",
 ]
 
 MIDDLEWARE = [
@@ -223,6 +226,14 @@ SPECTACULAR_SETTINGS = {
         "PhotoKindEnum": "modules.inventory.models.PhotoKind.values",
         "SentBackReasonEnum": "modules.inventory.models.SentBackReason.values",
         "ReportReasonEnum": "modules.trust.models.Reason.values",
+        "StoryRoleEnum": "modules.reputation.models.Role.values",
+        "MessageRoleEnum": ["renter", "lister"],
+        "StaffRoleEnum": "modules.identity.roles.ROLE_NAMES",
+        "AccountEventEnum": "modules.identity.models.EventKind.values",
+        "MoneyKindEnum": "modules.commerce.models.Kind.values",
+        "MoneyCategoryEnum": "modules.commerce.models.Category.values",
+        "ReportStatusEnum": "modules.trust.models.Status.values",
+        "StoryStatusEnum": "modules.reputation.models.Status.values",
     },
 }
 

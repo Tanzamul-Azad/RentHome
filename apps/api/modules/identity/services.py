@@ -10,8 +10,9 @@ import hmac
 import re
 import secrets
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Literal
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
@@ -19,6 +20,7 @@ from django.contrib.auth.models import Group, User
 from django.db import transaction
 
 from common import events
+from common.days import per_day
 from common.problems import ApiProblem
 from modules.notifications import services as notifications
 from modules.notifications import templates
@@ -26,7 +28,11 @@ from modules.notifications import templates
 from . import google, security
 from .google import GooglePerson
 from .models import Account, CodeChallenge, EventKind, Preferences, SocialLogin
+from .roles import sections_of
 from .security import NO_CLIENT, Client
+from .staff import full_names as full_names
+from .staff import ids_matching as ids_matching
+from .staff import set_suspended as set_suspended
 
 Channel = Literal["sms", "email"]
 Lang = Literal["bn", "en"]
@@ -240,17 +246,6 @@ def signed_out(user: Any, now: datetime, client: Client) -> None:
         security.record(EventKind.SIGNED_OUT, account_of(user).public_id, now, client)
 
 
-def set_suspended(public_id: str, suspended: bool, by: str, now: datetime) -> None:
-    """Staff stop (or allow again) an account. A suspended account is signed out everywhere at
-    its next request, cannot sign in, and its places leave search."""
-    account = Account.objects.select_related("user").get(public_id=public_id)
-    account.user.is_active = not suspended
-    account.user.save(update_fields=["is_active"])
-    kind = EventKind.SUSPENDED if suspended else EventKind.RESTORED
-    security.record(kind, public_id, now, by=by)
-    events.publish(events.ACCOUNT_CHANGED, public_id)
-
-
 @transaction.atomic
 def delete_account(user: User, now: datetime, client: Client) -> None:
     """The person's own request to delete their account. Their contact details, names and
@@ -297,6 +292,30 @@ def account_id(user: Any) -> str | None:
     return account_of(user).public_id
 
 
+def signed_in_id(user: Any) -> str:
+    """The public id of a request's user, once a permission class let them in."""
+    account = account_id(user)
+    assert account is not None
+    return account
+
+
+_OPEN_TO = {"woman": "women", "man": "men"}
+
+
+def own_search(account: Account) -> str:
+    """The search a person's own answers describe, as a query string (packages/contracts
+    SearchQuery); empty when they told us nothing. Places kept for the other gender are left out."""
+    wants = Preferences.objects.filter(account=account).first() or Preferences()
+    search = {
+        "type": ",".join(wants.categories),
+        "area": ",".join(wants.areas),
+        "max": str(wants.max_budget or ""),
+        _OPEN_TO.get(account.gender, ""): "open",
+        "by": wants.move_in if wants.move_in != "later" else "",
+    }
+    return urlencode({key: value for key, value in search.items() if key and value}, safe=",")
+
+
 def session_user(user: User) -> dict[str, Any]:
     """The signed-in person as packages/contracts SessionUser."""
     account = account_of(user)
@@ -308,8 +327,9 @@ def session_user(user: User) -> dict[str, Any]:
         "email": user.email or None,
         "intent": account.intent or None,
         "profileComplete": account.profile_complete,
-        # Shows the way to the review desk; every staff call checks the permission again.
-        "reviewer": user.is_staff and user.has_perm("inventory.change_listing"),
+        "search": own_search(account),
+        # Shows the way to the staff console; every staff call checks the permission again.
+        "staff": sections_of(user),
     }
 
 
@@ -360,6 +380,7 @@ def details(user: User) -> dict[str, Any]:
             "maxBudget": wants.max_budget,
             "moveIn": wants.move_in or None,
         },
+        "search": own_search(account),
     }
 
 
@@ -417,6 +438,27 @@ def lister(public_id: str) -> Lister | None:
         replies_within_hours=account.replies_within_hours,
         has_phone=bool(account.phone),
     )
+
+
+def first_names(public_ids: list[str]) -> dict[str, dict[str, str]]:
+    """First names to show in public, in both languages. People without one or suspended are left
+    out."""
+    found = Account.objects.filter(public_id__in=public_ids, user__is_active=True)
+    return {
+        account.public_id: {
+            "bn": account.first_name_bn or account.first_name,
+            "en": account.first_name,
+        }
+        for account in found.exclude(first_name="")
+    }
+
+
+def joined_per_day(since: datetime) -> dict[date, int]:
+    return per_day(Account.objects.all(), "created_at", since)
+
+
+def people_count() -> int:
+    return Account.objects.filter(user__is_active=True).count()
 
 
 def set_reply_time(public_id: str, hours: int | None) -> None:

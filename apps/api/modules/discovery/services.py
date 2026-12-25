@@ -128,8 +128,9 @@ def rebuild() -> int:
 class Query:
     """Search filters; the same meaning as packages/contracts SearchQuery."""
 
-    category: str | None = None
-    area: str | None = None
+    categories: tuple[str, ...] = ()
+    areas: tuple[str, ...] = ()
+    """Several kinds or areas: a place in any one of them matches."""
     near: str | None = None
     """A landmark slug: only places within NEAR_MINUTES of it."""
     max_monthly: int | None = None
@@ -155,10 +156,10 @@ class Page:
 
 def _matching(query: Query, now: datetime, include_unknown: bool) -> QuerySet[DiscoverableUnit]:
     units = fresh(now)
-    if query.category:
-        units = units.filter(category=query.category)
-    if query.area:
-        units = units.filter(area=query.area)
+    if query.categories:
+        units = units.filter(category__in=query.categories)
+    if query.areas:
+        units = units.filter(area__in=query.areas)
     if query.near:
         units = units.filter(**{f"travel__{query.near}__lte": NEAR_MINUTES})
     if query.max_monthly is not None:
@@ -229,10 +230,10 @@ class Summary:
 
 def _without_each(query: Query) -> dict[str, Query]:
     loosened: dict[str, Query] = {}
-    if query.category:
-        loosened["type"] = replace(query, category=None)
-    if query.area:
-        loosened["area"] = replace(query, area=None)
+    if query.categories:
+        loosened["type"] = replace(query, categories=())
+    if query.areas:
+        loosened["area"] = replace(query, areas=())
     if query.near:
         loosened["near"] = replace(query, near=None)
     if query.max_monthly is not None:

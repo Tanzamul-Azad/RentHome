@@ -1,9 +1,11 @@
 """The inventory module's public interface. Other modules import only from here.
 
 - facts.py: what may be public about a listing, and small look-ups other modules need;
-- lister.py: a lister's own places; review.py: staff decisions; photos.py: stored photos.
+- lister.py: a lister's own places; review.py: staff decisions; photos.py: stored photos;
+- directory.py: every place, for staff.
 """
 
+from .directory import STATES, added_per_day, oldest_waiting, places
 from .facts import (
     CommuteFacts,
     ContactChoice,
@@ -38,6 +40,7 @@ from .review import (
 from .serializers import GlimpseSerializer, PlaceSerializer
 
 __all__ = [
+    "STATES",
     "Change",
     "CommuteFacts",
     "ContactChoice",
@@ -51,6 +54,7 @@ __all__ = [
     "Vacancy",
     "Verdict",
     "add_visit_photo",
+    "added_per_day",
     "change_availability",
     "confirmed_between",
     "contact_choice",
@@ -60,6 +64,8 @@ __all__ = [
     "ids_listed_by",
     "listing_changed",
     "load_sample",
+    "oldest_waiting",
+    "places",
     "public_facts",
     "public_ids",
     "review_decisions",

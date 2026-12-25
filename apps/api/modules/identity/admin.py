@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from . import services
 from .models import Account, Preferences, SecurityEvent
+from .staff import ERASED
 
 
 @admin.register(Account)
@@ -38,11 +39,12 @@ class AccountAdmin(admin.ModelAdmin[Account]):
         self._set(request, accounts, suspended=False)
 
     def _set(self, request: HttpRequest, accounts: QuerySet[Account], *, suspended: bool) -> None:
-        by = request.user.get_username()
-        for account in accounts:
+        by = services.account_id(request.user) or ""
+        for account in accounts.exclude(ERASED):
             services.set_suspended(account.public_id, suspended, by, timezone.now())
         word = "Suspended" if suspended else "Restored"
-        self.message_user(request, f"{word} {accounts.count()} account(s).", messages.SUCCESS)
+        count = accounts.exclude(ERASED).count()
+        self.message_user(request, f"{word} {count} account(s).", messages.SUCCESS)
 
 
 @admin.register(Preferences)

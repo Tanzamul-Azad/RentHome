@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from common.permissions import StaffPermission
 
 from . import pilot
+from .overview import overview
 
 
 class MeasureSerializer(serializers.Serializer[dict[str, Any]]):
@@ -48,3 +49,41 @@ class PilotView(APIView):
                 ]
             }
         )
+
+
+class QueueSerializer(serializers.Serializer[dict[str, Any]]):
+    waiting = serializers.IntegerField()
+    oldest = serializers.DateTimeField(allow_null=True)
+
+
+class QueuesSerializer(serializers.Serializer[dict[str, Any]]):
+    places = QueueSerializer()
+    reports = QueueSerializer()
+    questions = QueueSerializer()
+    stories = QueueSerializer()
+
+
+class DaySerializer(serializers.Serializer[dict[str, Any]]):
+    day = serializers.DateField()
+    people = serializers.IntegerField()
+    places = serializers.IntegerField()
+    chats = serializers.IntegerField()
+    searches = serializers.IntegerField()
+
+
+class OverviewSerializer(serializers.Serializer[dict[str, Any]]):
+    queues = QueuesSerializer()
+    people = serializers.IntegerField()
+    places = serializers.IntegerField(help_text="Places renters can find now.")
+    days = DaySerializer(many=True)
+
+
+class OverviewView(APIView):
+    """What waits for staff now, and the last four weeks day by day."""
+
+    permission_classes = [StaffPermission]
+    required_permission = "analytics.view_searchday"
+
+    @extend_schema(responses=OverviewSerializer)
+    def get(self, request: Request) -> Response:
+        return Response(overview(timezone.now()))

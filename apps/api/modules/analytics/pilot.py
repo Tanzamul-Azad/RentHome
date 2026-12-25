@@ -9,7 +9,6 @@ from django.db.models import Sum
 from modules.discovery import services as discovery
 from modules.inventory import services as inventory
 from modules.messaging import services as messaging
-from modules.trust import services as trust
 
 from .models import SearchDay
 
@@ -54,6 +53,4 @@ def measures(now: datetime) -> list[Measure]:
             based_on=searches["all"],
         ),
         Measure("reviewHours", hours, "hours", 48, at_most=True, based_on=decided),
-        Measure("waiting", inventory.waiting_count(), "count"),
-        Measure("reports", trust.open_count(), "count"),
     ]

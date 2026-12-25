@@ -1,5 +1,13 @@
 from django.urls import path
 
+from .staff_views import (
+    PeopleView,
+    PersonAccessView,
+    PersonContactView,
+    PersonRoleView,
+    PersonView,
+    SignInsView,
+)
 from .views import (
     AccountView,
     GoogleCallbackView,
@@ -14,6 +22,8 @@ from .views import (
     SignOutView,
 )
 
+PERSON = "staff/people/<slug:public_id>"
+
 urlpatterns = [
     path("auth/session", SessionView.as_view(), name="auth-session"),
     path("auth/otp/request", OtpRequestView.as_view(), name="auth-otp-request"),
@@ -26,4 +36,10 @@ urlpatterns = [
     path("me", AccountView.as_view(), name="me"),
     path("me/profile", ProfileView.as_view(), name="me-profile"),
     path("me/preferences", PreferencesView.as_view(), name="me-preferences"),
+    path("staff/people", PeopleView.as_view(), name="staff-people"),
+    path(PERSON, PersonView.as_view(), name="staff-person"),
+    path(f"{PERSON}/contact", PersonContactView.as_view(), name="staff-person-contact"),
+    path(f"{PERSON}/access", PersonAccessView.as_view(), name="staff-person-access"),
+    path(f"{PERSON}/role", PersonRoleView.as_view(), name="staff-person-role"),
+    path("staff/sign-ins", SignInsView.as_view(), name="staff-sign-ins"),
 ]

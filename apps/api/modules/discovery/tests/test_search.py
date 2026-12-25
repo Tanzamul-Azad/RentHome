@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 import pytest
@@ -6,6 +6,7 @@ from django.test import Client
 from django.utils import timezone
 
 from conftest import MakeListing
+from modules.discovery.params import free_by
 from modules.inventory import services as inventory
 from modules.inventory.models import Availability, Review
 from modules.verification import services as verification
@@ -117,8 +118,26 @@ def test_filters_combine(client: Client, make_listing: MakeListing) -> None:
     assert ids(search(client, "men=1")) == ["t-2"]
     assert ids(search(client, "women=1&men=1")) == ["t-1"]
     assert ids(search(client, "area=banasree")) == ["t-3"]
+    # Several areas or kinds: any one of them will do. Unknown names are passed over.
+    assert len(ids(search(client, "area=banasree,rampura,mars"))) == 4
+    assert sorted(ids(search(client, "type=seat,room&has=lift"))) == ["t-1", "t-2", "t-3"]
     by = (timezone.localdate() + timedelta(7)).isoformat()
     assert "t-4" not in ids(search(client, f"by={by}"))
+    assert "t-4" not in ids(search(client, "by=now"))
+
+
+@pytest.mark.parametrize(
+    ("word", "today", "last"),
+    [
+        ("now", date(2026, 12, 28), date(2027, 1, 4)),
+        ("next-month", date(2026, 1, 31), date(2026, 2, 28)),
+        ("next-month", date(2026, 12, 25), date(2027, 1, 31)),
+        ("2026-12-30", date(2026, 12, 25), date(2026, 12, 30)),
+        ("soon", date(2026, 12, 25), None),
+    ],
+)
+def test_when_a_place_must_be_free(word: str, today: date, last: date | None) -> None:
+    assert free_by(word, today) == last
 
 
 def test_open_to_women_also_finds_places_for_everyone(

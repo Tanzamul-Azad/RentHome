@@ -28,8 +28,12 @@ from .serializers import (
 )
 
 _FILTERS = [
-    OpenApiParameter("type", OpenApiTypes.STR, enum=["seat", "room", "mess", "flat"]),
-    OpenApiParameter("area", OpenApiTypes.STR),
+    OpenApiParameter(
+        "type",
+        OpenApiTypes.STR,
+        description="seat, room, mess or flat; several separated by commas.",
+    ),
+    OpenApiParameter("area", OpenApiTypes.STR, description="An area; several separated by commas."),
     OpenApiParameter(
         "near",
         OpenApiTypes.STR,
@@ -184,13 +188,14 @@ class RentGuideView(APIView):
     )
     def get(self, request: Request) -> Response:
         query = parse_query(request.query_params, geo.area_slugs())
-        category = query.category
-        if category is None:
+        if len(query.categories) != 1:
             raise ApiProblem(400, "VALIDATION", errors=[{"field": "type", "code": "required"}])
+        (category,) = query.categories
+        area = query.areas[0] if len(query.areas) == 1 else None
 
         def build() -> dict[str, Any]:
             found = services.rent_guide(
-                category, query.area, timezone.now(), request.query_params.get("not", "")
+                category, area, timezone.now(), request.query_params.get("not", "")
             )
             return {"range": asdict(found) if found else None}
 

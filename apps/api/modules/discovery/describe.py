@@ -267,7 +267,7 @@ def understand(text: str, areas: list[AreaInfo], today: date) -> Described:
     elif types:
         found["type"] = types[0]
     if in_area:
-        found["area"] = in_area[0]
+        found["area"] = ",".join(sorted(set(in_area)))
     if near:
         found["near"] = near
     budget = _budget(reader)

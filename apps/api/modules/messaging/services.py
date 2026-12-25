@@ -3,7 +3,7 @@
 import math
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from statistics import median
 from typing import Any
 
@@ -12,6 +12,7 @@ from django.db import transaction
 from django.db.models import F, OuterRef, Q, Subquery
 
 from common import locks
+from common.days import per_day
 from common.problems import ApiProblem
 from modules.discovery import services as discovery
 from modules.identity import services as identity
@@ -297,6 +298,10 @@ def measure_reply_times(now: datetime) -> int:
         known = len(hours) >= _REPLIES_NEEDED
         identity.set_reply_time(lister, max(1, math.ceil(median(hours))) if known else None)
     return len(waits)
+
+
+def started_per_day(since: datetime) -> dict[date, int]:
+    return per_day(Conversation.objects.all(), "created_at", since)
 
 
 def qualified_connections(since: datetime) -> tuple[int, int]:

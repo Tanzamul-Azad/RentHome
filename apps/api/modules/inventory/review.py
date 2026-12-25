@@ -8,6 +8,7 @@ from typing import Any
 from django.db import transaction
 
 from common.problems import ApiProblem
+from modules.audit import services as audit
 
 from . import lister, photos
 from .facts import glimpses, listing_changed
@@ -75,6 +76,8 @@ def decide_review(public_id: str, expected: int, verdict: Verdict) -> None:
         submitted_at=listing.submitted_at,
         decided_at=verdict.at,
     )
+    action = audit.Action.PLACE_APPROVED if verdict.approve else audit.Action.PLACE_SENT_BACK
+    audit.record(verdict.reviewer, action, public_id, verdict.note)
     listing.review = Review.APPROVED if verdict.approve else Review.REJECTED
     listing.version += 1
     listing.save(update_fields=["review", "version", "updated_at"])
@@ -82,16 +85,16 @@ def decide_review(public_id: str, expected: int, verdict: Verdict) -> None:
 
 
 @transaction.atomic
-def take_down(public_id: str, verdict: Verdict) -> None:
-    """Send an approved place back after a report was upheld: it leaves search at once, and its
-    lister reads why, corrects it and sends it again. A place that is not shown stays as it is."""
+def take_down(public_id: str, verdict: Verdict) -> bool:
+    """Send an approved place back: it leaves search at once, and its lister reads why, corrects
+    it and sends it again. False when the place was not approved, so nothing changed."""
     listing = (
         Listing.objects.select_for_update()
         .filter(public_id=public_id, review=Review.APPROVED)
         .first()
     )
     if listing is None:
-        return
+        return False
     if listing.lister == verdict.reviewer:
         raise ApiProblem(403, "OWN_LISTING")
     ReviewDecision.objects.create(
@@ -104,10 +107,12 @@ def take_down(public_id: str, verdict: Verdict) -> None:
         submitted_at=None,
         decided_at=verdict.at,
     )
+    audit.record(verdict.reviewer, audit.Action.PLACE_TAKEN_DOWN, public_id, verdict.note)
     listing.review = Review.REJECTED
     listing.version += 1
     listing.save(update_fields=["review", "version", "updated_at"])
     listing_changed(public_id)
+    return True
 
 
 def waiting_count() -> int:

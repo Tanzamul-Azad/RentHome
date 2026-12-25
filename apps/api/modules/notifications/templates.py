@@ -52,6 +52,23 @@ ANSWER_SUBJECT: dict[Lang, str] = {
     "bn": "আপনার প্রশ্ন {reference}-এর উত্তর",
 }
 
+REPORT_SUBJECT: dict[Lang, str] = {
+    "en": "We looked at your report {reference}",
+    "bn": "আপনার অভিযোগ {reference} আমরা দেখেছি",
+}
+
+REPORT_ACTIONED: dict[Lang, str] = {
+    "en": "Thank you for report {reference}. You were right to tell us, and we acted on it.",
+    "bn": "অভিযোগ {reference}-এর জন্য ধন্যবাদ। আপনার কথা ঠিক ছিল, আমরা ব্যবস্থা নিয়েছি।",
+}
+
+REPORT_KEPT: dict[Lang, str] = {
+    "en": "Thank you for report {reference}. We checked the place and found nothing to change. "
+    "If you see something new, please report it again.",
+    "bn": "অভিযোগ {reference}-এর জন্য ধন্যবাদ। জায়গাটা দেখেছি, বদলানোর মতো কিছু পাইনি। "
+    "নতুন কিছু চোখে পড়লে আবার জানান।",
+}
+
 ALERT_SUBJECT: dict[Lang, str] = {
     "en": "New places for your search",
     "bn": "আপনার খোঁজের নতুন জায়গা",

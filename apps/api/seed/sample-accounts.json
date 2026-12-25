@@ -696,5 +696,35 @@
       "status": "dismissed",
       "decisionNote": "Reviewer visited on the date shown on the check. The washroom matches the photo."
     }
+  ],
+  "stories": [
+    {
+      "account": "u-sample-nadia",
+      "role": "renter",
+      "area": "aftabnagar",
+      "language": "en",
+      "text": "I saw the full monthly cost before I left home, so I only visited two places. The second one is where I live now."
+    },
+    {
+      "account": "u-sample-arif",
+      "role": "renter",
+      "area": "banasree",
+      "language": "bn",
+      "text": "আগে ফোন দিলেই শুনতাম ভাড়া হয়ে গেছে। এখানে কবে খালি আছে জানানো হয়েছে, সেই তারিখটা দেখেই ফোন দিয়েছি।"
+    },
+    {
+      "account": "u-lister-rashida-owner",
+      "role": "owner",
+      "area": "rampura",
+      "language": "bn",
+      "text": "ঘর ভাড়া হয়ে গেলে একটা ট্যাপেই লিস্টিং নামিয়ে দিই। সারাদিন আর ফোন ধরতে হয় না।"
+    },
+    {
+      "account": "u-sample-tasnim",
+      "role": "renter",
+      "area": "aftabnagar",
+      "language": "en",
+      "text": "The women-only filter saved me weeks. I messaged three owners from my phone and moved in with one of them."
+    }
   ]
 }

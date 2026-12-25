@@ -3,6 +3,8 @@ from django.forms import ModelForm
 from django.http import HttpRequest
 from django.utils import timezone
 
+from modules.identity import services as identity
+
 from . import services
 from .models import Question, Report, Status
 
@@ -56,7 +58,7 @@ class QuestionAdmin(admin.ModelAdmin[Question]):
     ) -> None:
         if not obj.answer or obj.answered_at:
             return
-        if services.answer(obj, timezone.now()):
+        if services.answer(obj, identity.signed_in_id(request.user), timezone.now()):
             self.message_user(request, f"Answer sent to {obj.reply_to}.")
         else:
             self.message_user(request, f"Saved. Now call {obj.reply_to} with this answer.")

@@ -3,7 +3,7 @@ services (no module's models are touched here):
 - seed/sample-listings.json, exported from packages/contracts fixtures by
   apps/web/src/features/search/api-seed.test.ts;
 - seed/sample-accounts.json: renters with their sign-up answers, saved places and alerts, the
-  owners, managers and tenants who list the places, staff (development only) and reports.
+  owners, managers and tenants who list the places, staff (development only), reports and stories.
 Every person is synthetic: common Bangladeshi names and example.com addresses."""
 
 import json
@@ -20,6 +20,7 @@ from modules.discovery import renter
 from modules.identity import services as identity
 from modules.identity.services import SamplePerson
 from modules.inventory import services as inventory
+from modules.reputation import services as reputation
 from modules.trust import services as trust
 
 SEED = Path(settings.BASE_DIR) / "seed"
@@ -74,11 +75,13 @@ class Command(BaseCommand):
                 )
             for report in people["reports"]:
                 trust.load_sample(report, now)
+            for story in people["stories"]:
+                reputation.load_sample(story, now)
         self.stdout.write(
             self.style.SUCCESS(
                 f"Loaded {len(listings['listings'])} listings, {len(listers)} listers, "
-                f"{len(people['renters'])} renters, {len(staff)} staff and "
-                f"{len(people['reports'])} reports."
+                f"{len(people['renters'])} renters, {len(staff)} staff, "
+                f"{len(people['reports'])} reports and {len(people['stories'])} stories."
             )
         )
 

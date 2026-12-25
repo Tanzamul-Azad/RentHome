@@ -1,15 +1,17 @@
 """Reads search filters from the query string. A bad value means "no filter", never an error,
 so an old or hand-edited link still opens results (packages/contracts SearchQuery)."""
 
-from datetime import date
+from collections.abc import Iterable
+from datetime import date, timedelta
 
 from django.http import QueryDict
+from django.utils import timezone
 
 from modules.geo.services import LANDMARK_SLUGS
 
 from .services import Query
 
-CATEGORIES = {"seat", "room", "mess", "flat"}
+CATEGORIES = ("seat", "room", "mess", "flat")
 FEATURES = ("gas_line", "ips", "lift", "meals", "wifi")
 PAGE_SIZE = 20
 MAX_PAGE_SIZE = 100
@@ -24,7 +26,19 @@ def _positive_int(value: str | None) -> int | None:
     return number if number > 0 else None
 
 
-def _date(value: str | None) -> date | None:
+def _listed(value: str | None, allowed: Iterable[str]) -> tuple[str, ...]:
+    """The allowed values in a comma-separated list, each once and in one order."""
+    wanted = set((value or "").split(","))
+    return tuple(sorted(wanted.intersection(allowed)))
+
+
+def free_by(value: str | None, today: date) -> date | None:
+    """A day, or the last day that suits someone moving "now" (a week) or "next-month"."""
+    if value == "now":
+        return today + timedelta(days=7)
+    if value == "next-month":
+        after_next = (today.replace(day=1) + timedelta(days=63)).replace(day=1)
+        return after_next - timedelta(days=1)
     try:
         return date.fromisoformat(value) if value else None
     except ValueError:
@@ -32,21 +46,18 @@ def _date(value: str | None) -> date | None:
 
 
 def parse_query(params: QueryDict, areas: set[str]) -> Query:
-    category = params.get("type")
-    area = params.get("area")
     near = params.get("near")
     women, men = params.get("women") in _AUDIENCE, params.get("men") in _AUDIENCE
-    wanted = set((params.get("has") or "").split(","))
     return Query(
-        category=category if category in CATEGORIES else None,
-        area=area if area in areas else None,
+        categories=_listed(params.get("type"), CATEGORIES),
+        areas=_listed(params.get("area"), areas),
         near=near if near in LANDMARK_SLUGS else None,
         max_monthly=_positive_int(params.get("max")),
         # As on the web: women wins when both are set.
         gender="female" if women else "male" if men else None,
         gender_only=params.get("women" if women else "men") != "open",
-        available_by=_date(params.get("by")),
-        features=tuple(feature for feature in FEATURES if feature in wanted),
+        available_by=free_by(params.get("by"), timezone.localdate()),
+        features=_listed(params.get("has"), FEATURES),
         sort="price" if params.get("sort") == "price" else "fresh",
         include_unknown=params.get("unknown") == "1",
     )

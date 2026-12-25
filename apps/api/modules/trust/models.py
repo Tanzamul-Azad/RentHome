@@ -55,8 +55,8 @@ class Topic(models.TextChoices):
 
 
 class Question(models.Model):
-    """Something a person wrote to the team from the help page. Staff answer it in Django Admin;
-    an answer to an email address is sent from there. Kept 180 days after the answer."""
+    """Something a person wrote to the team from the help page. Staff answer it in the console,
+    which emails the answer when they left an email address. Kept 180 days after the answer."""
 
     reference = models.CharField(max_length=12, unique=True, default=new_question_reference)
     topic = models.CharField(max_length=8, choices=Topic.choices)

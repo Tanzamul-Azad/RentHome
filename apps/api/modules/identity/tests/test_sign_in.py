@@ -139,3 +139,19 @@ def test_profile_and_preferences(api: Api) -> None:
     assert kept["preferences"] == preferences
     assert kept["gender"] == PROFILE["gender"]
     assert api.get("/v1/me").json() == kept
+    # Their answers come back as the search every page can open.
+    assert kept["search"] == "type=seat&area=rampura&max=7000&by=now"
+    assert api.get("/v1/auth/session").json()["user"]["search"] == kept["search"]
+
+
+def test_the_search_of_someone_with_several_answers(api: Api) -> None:
+    api.sign_in()
+    api.call("POST", "/v1/me/profile", {**PROFILE, "gender": "woman"})
+    answers = {
+        "categories": ["seat", "room"],
+        "areas": ["dhanmondi", "mohammadpur"],
+        "maxBudget": None,
+        "moveIn": "later",
+    }
+    kept = api.call("POST", "/v1/me/preferences", answers).json()
+    assert kept["search"] == "type=seat,room&area=dhanmondi,mohammadpur&women=open"

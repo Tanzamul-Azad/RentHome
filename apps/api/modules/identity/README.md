@@ -7,6 +7,8 @@
 
 **Google (25 Dec 2026):** `google.py` runs the code flow with PKCE; `SocialLogin` links Google's id for a person to our account; `GET /v1/auth/methods` lists the ways in that are set up (ADR 0014).
 
-Step-up auth for sensitive actions. Passwords hashed with argon2id; opaque session tokens in httpOnly cookies.
+**People and roles (25 Dec 2026):** `staff.py` finds people, shows masked contact details, suspends, restores and gives roles; `roles.py` says what each role may do and which console sections it opens. `manage.py make_admin <email>` makes the first admin (ADR 0017). A deleted account is not a suspended one: nobody can restore it.
+
+Planned: step-up auth for sensitive actions. Passwords hashed with argon2id; opaque session tokens in httpOnly cookies.
 
 Django app. Boundary: other modules use it only through `services.py` and its domain events, never its models. See `apps/api/README.md` and `docs/MASTER_PLAN.md` §6.

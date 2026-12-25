@@ -66,6 +66,9 @@ def test_words_it_cannot_use_are_handed_back() -> None:
     # Basabo is another neighbourhood, not a "basa" (a home).
     basabo = understand("বাসাবো তে রুম", geo.areas(), TODAY)
     assert dict(basabo.params) == {"type": "room", "area": "khilgaon"}
+    # Two areas: a place in either.
+    either = understand("room in dhanmondi or mohammadpur", geo.areas(), TODAY)
+    assert dict(either.params) == {"type": "room", "area": "dhanmondi,mohammadpur"}
     # A place we do not cover is said so, never swapped for one we do.
     assert understand("সাভারে রুম", geo.areas(), TODAY).unused == ["সাভারে"]
 

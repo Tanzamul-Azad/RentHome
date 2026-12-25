@@ -1,5 +1,11 @@
 from django.urls import path
 
+from .console_views import (
+    DirectoryView,
+    StaffAnswerView,
+    StaffQuestionsView,
+    TakeDownView,
+)
 from .views import (
     QuestionView,
     ReportView,
@@ -22,6 +28,10 @@ urlpatterns = [
         StaffDecisionView.as_view(),
         name="staff-report-decision",
     ),
+    path("staff/questions", StaffQuestionsView.as_view(), name="staff-questions"),
+    path("staff/questions/<str:reference>/answer", StaffAnswerView.as_view(), name="staff-answer"),
+    path("staff/directory", DirectoryView.as_view(), name="staff-directory"),
+    path(f"{PLACE}/take-down", TakeDownView.as_view(), name="staff-place-take-down"),
     path("staff/places", StaffPlacesView.as_view(), name="staff-places"),
     path(f"{PLACE}/decision", StaffPlaceDecisionView.as_view(), name="staff-place-decision"),
     path(f"{PLACE}/checks", StaffPlaceCheckView.as_view(), name="staff-place-checks"),

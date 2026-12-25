@@ -2,7 +2,8 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, User
+from django.core.management import CommandError, call_command
 from django.utils import timezone
 
 from conftest import Api, MakeListing, person
@@ -74,3 +75,17 @@ def test_staff_roles_exist_after_migrate() -> None:
     assert (
         Group.objects.get(name="Support").permissions.filter(codename="view_securityevent").exists()
     )
+
+
+def test_an_account_that_signs_in_is_made_admin_and_put_back() -> None:
+    person("u-rafi", "Rafi", email="rafi@example.com")
+    call_command("make_admin", "Rafi@example.com")
+    user = User.objects.get(email="rafi@example.com")
+    assert user.is_staff
+    assert user.is_superuser
+    call_command("make_admin", "rafi@example.com", "--remove")
+    user.refresh_from_db()
+    assert not user.is_staff
+    assert not user.is_superuser
+    with pytest.raises(CommandError):
+        call_command("make_admin", "nobody@example.com")

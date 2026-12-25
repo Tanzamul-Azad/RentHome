@@ -37,7 +37,11 @@ def test_an_upheld_report_can_take_the_place_out_of_search(make_listing: MakeLis
     listing = make_listing()
     path = f"/v1/listings/{listing.public_id}"
     reviewer = _signed_in("Reviewer")
-    assert reviewer.get("/v1/auth/session").json()["user"]["reviewer"] is True
+    assert reviewer.get("/v1/auth/session").json()["user"]["staff"] == [
+        "overview",
+        "places",
+        "reports",
+    ]
 
     kept = services.report(listing.public_id, "other", "", None)
     body: dict[str, object] = {"status": "actioned", "note": "Spoke to the owner."}

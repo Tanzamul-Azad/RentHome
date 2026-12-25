@@ -2,6 +2,8 @@
 
 from rest_framework import serializers
 
+from .roles import SECTIONS
+
 
 class OtpRequestSerializer(serializers.Serializer[dict[str, str]]):
     channel = serializers.ChoiceField(["sms", "email"])
@@ -44,7 +46,13 @@ class SessionUserSerializer(serializers.Serializer[dict[str, object]]):
     email = serializers.CharField(allow_null=True)
     intent = serializers.ChoiceField(["find", "list", "both"], allow_null=True)
     profileComplete = serializers.BooleanField()  # noqa: N815
-    reviewer = serializers.BooleanField(help_text="May open the review desk.")
+    search = serializers.CharField(
+        allow_blank=True, help_text="The search their answers describe, as a query string."
+    )
+    staff = serializers.ListField(
+        child=serializers.ChoiceField(list(SECTIONS)),
+        help_text="The staff console sections this person may open.",
+    )
 
 
 class SessionSerializer(serializers.Serializer[dict[str, object]]):
@@ -119,3 +127,4 @@ class AccountDetailsSerializer(serializers.Serializer[dict[str, object]]):
     since = serializers.DateTimeField()
     version = serializers.IntegerField()
     preferences = PreferencesInputSerializer()
+    search = serializers.CharField(allow_blank=True)
