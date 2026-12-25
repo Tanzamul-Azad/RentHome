@@ -11,14 +11,15 @@ from django.utils import timezone
 
 from modules.analytics import services as analytics
 
-from . import gemini, rules
+from . import model, rules
 from .reply import Ask, Reply
+from .wire import NoAnswerError, resting
 
 logger = logging.getLogger(__name__)
 
 
 def uses_model() -> bool:
-    return gemini.available()
+    return bool(model.companies())
 
 
 def answer(ask: Ask, now: datetime) -> Reply:
@@ -29,9 +30,11 @@ def answer(ask: Ask, now: datetime) -> Reply:
 
 
 def _answer(ask: Ask, now: datetime) -> Reply:
-    if gemini.available():
+    for chosen in model.companies():
+        if resting(chosen.COMPANY):
+            continue
         try:
-            return gemini.answer(ask, now)
-        except gemini.NoAnswerError as reason:
-            logger.warning("Assistant fell back to the rules: %s", reason)
+            return model.answer(ask, now, chosen)
+        except NoAnswerError as reason:
+            logger.warning("No answer from a model: %s", reason)
     return rules.answer(ask, now)

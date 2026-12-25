@@ -19,7 +19,7 @@ Job: get people to the right home, answer or page by asking. · Users: renters w
 | Answer     | "Which ones?"           | Plain sentence, then up to three homes with photo, full cost and last confirmation | [Real-estate assistant slideover, Dribbble](https://dribbble.com/atippins)                                                                               |
 | Next steps | "And cheaper?"          | At most two chips that change this search                                          | NN/g, as above                                                                                                                                           |
 | Alert      | "Nothing fits"          | The alert button for exactly this search                                           |                                                                                                                                                          |
-| Note       | "Who is answering?"     | One line: automatic, or worded by Gemini, with the Privacy link                    |                                                                                                                                                          |
+| Note       | "Who is answering?"     | One line: automatic, or worded by an outside AI, with the Privacy link             |                                                                                                                                                          |
 
 ## Bold moment
 

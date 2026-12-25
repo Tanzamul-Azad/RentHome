@@ -6,6 +6,7 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 SMS_BACKEND = "console"
 # Never a real call to the model, whatever the developer has in .env.
+OPENAI_API_KEY = ""
 GEMINI_API_KEY = ""
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
     "auth": "1000/min",

@@ -80,7 +80,7 @@ class AssistantView(APIView):
 
     @extend_schema(responses=AboutSerializer, auth=[])
     def get(self, request: Request) -> Response:
-        """Whether an outside language model words the answers, which people are told."""
+        """Whether an outside language model may word the answers, which people are told."""
         return Response({"model": services.uses_model()})
 
     @extend_schema(request=AskSerializer, responses=ReplySerializer)

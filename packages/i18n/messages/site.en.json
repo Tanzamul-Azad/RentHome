@@ -1774,7 +1774,7 @@
         "title": "Other companies involved",
         "points": [
           "Google, if you choose to sign in with it.",
-          "Google again, for the assistant, when it says under the box that Gemini words the answers. Your question and the talk so far go to Google with phone numbers and email addresses taken out, and without your name or account. Google may keep them and use them to improve its products, so leave out anything private.",
+          "Google or OpenAI, for the assistant, when it says under the box that their AI may word the answers. Your question and the talk so far go to one of them with phone numbers and email addresses taken out, and without your name or account. Google may keep them and use them to improve its products. OpenAI says it does not train on them and keeps them for up to 30 days. Leave out anything private.",
           "The map is drawn from OpenFreeMap. When you open a map, your device asks them for that part of the city, so they see your network address, as any website does. They don't get your name or account from us.",
           "WhatsApp, only when you tap a WhatsApp link yourself.",
           "The companies that run our servers and deliver our emails and SMS handle your details only to do that work."

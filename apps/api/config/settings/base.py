@@ -171,8 +171,11 @@ GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
 GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
 
 # The assistant's language model (ADR 0018). Without a key the assistant answers from rules alone.
+# Google's free tier is asked first, then OpenAI, which is paid.
 GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
 GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.5-flash-lite")
+OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
+OPENAI_MODEL = env("OPENAI_MODEL", default="gpt-6-luna")
 # Calls to the model in a day, over everyone; a question takes two or three.
 ASSISTANT_CALLS_PER_DAY = env.int("ASSISTANT_CALLS_PER_DAY", default=900)
 

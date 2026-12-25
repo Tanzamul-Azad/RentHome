@@ -2,7 +2,7 @@
   "name": "Ask bharaghor",
   "about": "Homes, renting and this site",
   "note": "Automatic answers from our listings and help pages.",
-  "modelNote": "Google’s Gemini words the answers. Leave out names, numbers and addresses.",
+  "modelNote": "AI from Google or OpenAI may word the answers. Leave out names, numbers and addresses.",
   "modelMore": "Privacy",
   "close": "Close",
   "again": "New conversation",
