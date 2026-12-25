@@ -51,6 +51,15 @@ export const ListerPlace = z.object({
   minStayMonths: z.number().int().positive().nullable(),
   gateClosesAt: z.string().nullable(),
   options: z.array(z.string()),
+  fee: z
+    .object({
+      state: z.enum(['due', 'pending', 'paid', 'refunded']),
+      amount: z.number().int().positive(),
+      reference: z.uuid(),
+      receipt: z.string().nullable(),
+      enabled: z.boolean(),
+    })
+    .nullish(),
   authority: z.enum(['owner', 'agent']),
   contact: z.object({ reveal: z.boolean(), whatsapp: z.boolean(), hours: z.string() }),
   photos: z.array(z.object({ id: z.number().int().positive(), url: PhotoUrl, kind: PhotoKind })),
@@ -66,3 +75,20 @@ export type ListerPlace = z.infer<typeof ListerPlace>;
 
 export const ListerPlaces = z.object({ places: z.array(ListerPlace) });
 export type ListerPlaces = z.infer<typeof ListerPlaces>;
+
+export const OwnerGrants = z.array(
+  z.object({
+    id: z.uuid(),
+    listing: z.string(),
+    agent: z.string(),
+    names: z.object({ en: z.string().optional(), bn: z.string().optional() }),
+    block: BlockId,
+    floor: z.number().int(),
+    rent: z.number().int(),
+    version: z.number().int(),
+    active: z.boolean(),
+    expires: z.iso.datetime({ offset: true }),
+  }),
+);
+export const CheckoutResult = z.object({ url: z.url({ protocol: /^https$/ }).nullable() });
+export const ConsentSaved = z.object({});

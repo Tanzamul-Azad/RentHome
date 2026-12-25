@@ -9,6 +9,8 @@ from django.conf import settings
 from django.db.models import QuerySet
 
 from common import events
+from modules.authority import services as authority
+from modules.commerce import services as commerce
 from modules.geo import services as geo
 from modules.verification import services as verification
 
@@ -75,13 +77,19 @@ class PublicFacts:
     # Approved, available, confirmed at least once, with a photo, a commute and a lister.
     # Freshness is checked when searching, since it changes with time alone.
     listed: bool
+    consent_until: datetime | None = None
 
 
 def evidence_complete(listing: Listing) -> bool:
-    """Owner pilot. The preview fixtures can never enter live search."""
+    """Only explicit declarations or a current mandate can pass review."""
     if listing.public_id.startswith("s-"):
         return settings.SITE_STAGE == "preview" and listing.review == Review.APPROVED
-    if not listing.declared_at or listing.lister_kind != ListerKind.OWNER:
+    if not listing.declared_at:
+        return False
+    if listing.lister_kind == ListerKind.MANAGER:
+        if not authority.valid_until(listing.public_id, listing.lister):
+            return False
+    elif listing.lister_kind != ListerKind.OWNER:
         return False
     checks = {kind for kind, _ in verification.checks_for(listing.public_id)}
     return {"owner_permission", "site_visit", "photos_on_site"} <= checks
@@ -137,6 +145,9 @@ def public_facts(public_id: str) -> PublicFacts | None:
         ),
         calls=listing.contact_reveal,
         whatsapp=listing.contact_reveal and listing.contact_whatsapp,
+        consent_until=authority.valid_until(public_id, listing.lister)
+        if listing.lister_kind == ListerKind.MANAGER
+        else None,
         listed=(
             listing.review == Review.APPROVED
             and listing.availability == Availability.AVAILABLE
@@ -145,6 +156,7 @@ def public_facts(public_id: str) -> PublicFacts | None:
             and bool(commutes)
             and bool(listing.lister)
             and evidence_complete(listing)
+            and commerce.cleared(public_id)
         ),
     )
 

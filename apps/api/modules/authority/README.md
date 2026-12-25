@@ -3,6 +3,6 @@
 **Owns:** owner and representative grants, scope, validity, revocation.
 **Phase:** MVP.
 
-Pilot restriction under ADR 0021. Representatives may keep drafts. Submission and publication require the owner's own declaration and a documented review. A future grant flow must support direct owner consent, expiry and same-transaction withdrawal on revocation.
+A submission binds a representative to one place. The owner signs in by SMS and approves in their own workspace. Requests expire after 48 hours, grants after 90 days. Either withdrawal or expiry invalidates review. The staff checks remain separate. SMS is off by default.
 
 Django app. Boundary: other modules use it only through `services.py` and its domain events, never its models. See `apps/api/README.md` and `docs/MASTER_PLAN.md` §6.

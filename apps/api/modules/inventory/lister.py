@@ -13,6 +13,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from common.problems import ApiProblem
+from modules.authority import services as authority
+from modules.commerce import services as commerce
 from modules.geo import services as geo
 from modules.verification import services as verification
 
@@ -170,7 +172,23 @@ def mine(account: str) -> list[dict[str, Any]]:
         Listing.objects.filter(lister=account).prefetch_related("photos").order_by("-updated_at")
     )
     checks = verification.checks_by_listing(listing.public_id for listing in rows)
-    return [view(listing, checks.get(listing.public_id, [])) for listing in rows]
+    fees = commerce.fees(account)
+    return [
+        {**view(listing, checks.get(listing.public_id, [])), "fee": fees.get(listing.public_id)}
+        for listing in rows
+    ]
+
+
+def payable(public_id: str, account: str) -> bool:
+    from .facts import evidence_complete
+
+    listing = _own(account, public_id)
+    return (
+        listing.lister_kind == ListerKind.OWNER
+        and listing.review == Review.APPROVED
+        and listing.availability == Availability.AVAILABLE
+        and evidence_complete(listing)
+    )
 
 
 def get(account: str, public_id: str) -> dict[str, Any]:
@@ -257,18 +275,30 @@ def remove_photo(account: str, public_id: str, photo: int) -> dict[str, Any]:
 
 
 @transaction.atomic
-def submit(account: str, public_id: str, expected: int, now: datetime) -> dict[str, Any]:
+def submit(
+    account: str, public_id: str, expected: int, now: datetime, owner_phone: str | None = None
+) -> dict[str, Any]:
     """Send a finished draft to staff. Sending it is also the lister saying it is vacant now."""
     listing = _own(account, public_id, lock=True)
     _check_version(listing, expected)
     if listing.review not in EDITABLE:
         raise ApiProblem(409, "LISTING_LOCKED", review=listing.review)
     gaps = missing(listing)
-    if listing.declared_at is None or listing.lister_kind != ListerKind.OWNER:
+    agent = listing.lister_kind == ListerKind.MANAGER
+    if listing.declared_at is None or (
+        listing.lister_kind != ListerKind.OWNER and not (agent and owner_phone)
+    ):
         gaps.append("authority")
     if gaps:
         raise ApiProblem(
             422, "LISTING_INCOMPLETE", errors=[{"field": name, "code": "REQUIRED"} for name in gaps]
+        )
+    if agent:
+        assert owner_phone
+        assert listing.rent is not None
+        assert listing.floor is not None
+        authority.invite(
+            public_id, account, owner_phone, listing.block, listing.rent, listing.floor, now
         )
     listing.review = Review.IN_REVIEW
     listing.availability = Availability.AVAILABLE
@@ -310,5 +340,27 @@ def forget(account: str) -> None:
         for photo in list(listing.photos.all()):
             photos.remove(listing, photo.pk)
         public_id = listing.public_id
+        authority.close(public_id)
         listing.delete()
+        listing_changed(public_id)
+
+
+def lock_represented(public_id: str) -> None:
+    Listing.objects.select_for_update().filter(public_id=public_id).first()
+
+
+@transaction.atomic
+def withdraw_permission(public_id: str) -> None:
+    listing = (
+        Listing.objects.select_for_update()
+        .filter(public_id=public_id, lister_kind=ListerKind.MANAGER)
+        .first()
+    )
+    authority.close(public_id)
+    if listing:
+        listing.review = Review.DRAFT
+        listing.version += 1
+        listing.declared_at = None
+        listing.save()
+        verification.replace_checks(public_id, [])
         listing_changed(public_id)

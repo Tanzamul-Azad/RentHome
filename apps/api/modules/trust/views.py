@@ -172,6 +172,7 @@ class SignalSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class StaffPlaceSerializer(inventory.PlaceSerializer):
+    consent = serializers.BooleanField()
     submittedAt = serializers.DateTimeField(allow_null=True)  # noqa: N815
     lister = serializers.CharField()
     listerName = serializers.CharField(allow_null=True)  # noqa: N815

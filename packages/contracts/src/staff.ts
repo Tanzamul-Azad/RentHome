@@ -32,6 +32,7 @@ export const Signal = z.object({
 export type Signal = z.infer<typeof Signal>;
 
 export const StaffPlace = ListerPlace.extend({
+  consent: z.boolean().optional(),
   submittedAt: at.nullable(),
   lister: z.string(),
   listerName: z.string().nullable(),

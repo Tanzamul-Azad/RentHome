@@ -29,4 +29,11 @@ class Command(BaseCommand):
             raise CommandError("No sign-in channel")
         if not Path(str(settings.MEDIA_ROOT)).is_dir():
             raise CommandError("Media volume unavailable")
+        if settings.BACKUP_MARKER:
+            try:
+                age = now.timestamp() - int(Path(settings.BACKUP_MARKER).read_text())
+            except (OSError, ValueError) as exc:
+                raise CommandError("Missing backup marker") from exc
+            if not 0 <= age < 900:
+                raise CommandError("Backup marker outside recovery window")
         self.stdout.write("Release health OK")

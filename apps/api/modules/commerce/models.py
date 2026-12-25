@@ -1,4 +1,5 @@
 import secrets
+import uuid
 
 from django.db import models
 
@@ -80,3 +81,19 @@ class Entry(models.Model):
 
     def __str__(self) -> str:
         return self.reference
+
+
+class Fee(models.Model):
+    """One collection per newly approved owner listing. Outstanding fees fail closed."""
+
+    reference = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    listing = models.SlugField(max_length=24, unique=True)
+    payer = models.SlugField(max_length=24, db_index=True)
+    amount = models.PositiveIntegerField(default=299)
+    state = models.CharField(max_length=10, default="due")
+    receipt = models.OneToOneField(Entry, null=True, on_delete=models.PROTECT)
+    settlement = models.CharField(max_length=96, unique=True, null=True)  # noqa: DJ001
+    checked_at = models.DateTimeField(null=True)
+
+    def __str__(self) -> str:
+        return str(self.reference)

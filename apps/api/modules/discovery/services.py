@@ -139,6 +139,7 @@ def refresh(public_id: str) -> None:
             "available_from": facts.available_from,
             "features": list(facts.features),
             "confirmed_at": facts.confirmed_at,
+            "consent_until": facts.consent_until,
             "travel": {commute.to: commute.minutes for commute in facts.commutes},
             "card": card,
             "detail": detail,

@@ -8,6 +8,7 @@ import { cn } from '@renthome/ui/cn';
 import { EditPlaceLink } from '@/features/list/edit-place-link';
 import { StartButton } from '@/features/list/start-button';
 import { ListingPhoto } from '@/features/listing/listing-photo';
+import { Permissions } from './permissions';
 import { ChecksTable } from './checks-table';
 import { PlaceCard } from './place-card';
 import { leavesSearch, needsOwner, placeState, type PlaceState } from './place-state';
@@ -184,6 +185,7 @@ export function Owner(
       title={tab === 'listings' ? status.title : undefined}
       lede={tab === 'listings' ? status.next : t.checksLede}
     >
+      <Permissions {...props} />
       {notice && (
         <p
           role={notice === 'saved' ? 'status' : 'alert'}

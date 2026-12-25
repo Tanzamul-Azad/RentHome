@@ -685,7 +685,9 @@
       "right": "Your right to list",
       "owner": "I own this place",
       "agent": "I represent the owner",
-      "permission": "You can keep a draft. Only the owner can submit a place during the pilot.",
+      "permission": "The owner must sign in by phone to approve. Never ask for their code.",
+      "ownerPhone": "Owner’s mobile number",
+      "smsOff": "Permission texts are unavailable. Your draft is saved.",
       "contact": "How renters reach you",
       "date": "Free from",
       "reveal": "Signed-in renters may ask for my number",
@@ -946,6 +948,26 @@
     "search": "View listings"
   },
   "workspace": {
+    "payment": {
+      "due": "Listing fee due",
+      "pending": "Awaiting payment confirmation",
+      "paid": "Listing fee paid",
+      "refunded": "Listing fee refunded",
+      "receipt": "Receipt",
+      "pay": "Continue to payment",
+      "sync": "Check payment status"
+    },
+    "consent": {
+      "retry": "Reload permissions",
+      "signIn": "Sign out and sign back in with a phone code to approve.",
+      "active": "Active permission",
+      "request": "Request to list on your behalf",
+      "scope": "{name} · {block} · Floor {floor} · {price} · Expires {date}",
+      "term": "Only approve a representative you recognise. Permission lasts 90 days for this place. Revoking it hides the listing immediately.",
+      "approve": "Allow for 90 days",
+      "revoke": "Revoke permission",
+      "reject": "Decline"
+    },
     "owner": "Owner dashboard",
     "memory": "Storage unavailable. Changes last until you leave this page.",
     "listings": "My places",
@@ -1299,6 +1321,7 @@
     "call": "Call to book the visit",
     "noPhone": "There is no phone number on this account.",
     "saysOwner": "Says they own the place",
+    "agentConsent": "Owner consent received",
     "saysAgent": "Says they represent the owner",
     "hours": "Likes calls from {from} to {to}",
     "checks": "Checks",

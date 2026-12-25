@@ -12,6 +12,7 @@ export function placeState(place: ListerPlace, now: number): PlaceState {
   if (place.review === 'rejected') return 'sentBack';
   if (place.review === 'in_review') return 'review';
   if (place.availability === 'rented') return 'rented';
+  if (place.fee && place.fee.state !== 'paid') return 'hidden';
   if (place.availability === 'paused' || !place.confirmedAt) return 'hidden';
   return now >= leavesSearch(place.confirmedAt) ? 'hidden' : 'live';
 }

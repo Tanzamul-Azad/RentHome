@@ -20,7 +20,7 @@ from .serializers import (
     DraftSerializer,
     PlaceListSerializer,
     PlaceSerializer,
-    VersionSerializer,
+    SubmitSerializer,
 )
 
 
@@ -75,11 +75,19 @@ class PlaceSubmitView(APIView):
 
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(request=VersionSerializer, responses=PlaceSerializer)
+    @extend_schema(request=SubmitSerializer, responses=PlaceSerializer)
     @idempotent
     def post(self, request: Request, public_id: str) -> Response:
-        version = _valid(VersionSerializer, request)["version"]
-        return Response(lister.submit(_account(request), public_id, version, timezone.now()))
+        data = _valid(SubmitSerializer, request)
+        return Response(
+            lister.submit(
+                _account(request),
+                public_id,
+                data["version"],
+                timezone.now(),
+                data.get("ownerPhone"),
+            )
+        )
 
 
 class PlacePhotoListView(APIView):

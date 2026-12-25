@@ -35,6 +35,7 @@ class DiscoverableUnit(models.Model):
     # The account that listed it, so a changed first name refreshes its places.
     lister = models.SlugField(max_length=24, blank=True, db_index=True)
     # When the place last came into search.
+    consent_until = models.DateTimeField(null=True)
     listed_at = models.DateTimeField(default=timezone.now, db_index=True)
 
     class Meta:

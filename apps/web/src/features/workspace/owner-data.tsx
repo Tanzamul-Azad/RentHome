@@ -27,7 +27,9 @@ export function OwnerData(props: WorkspaceProps & { resume: string }) {
   async function onChange(place: ListerPlace, action: AvailabilityAction): Promise<ChangeResult> {
     try {
       const next = await changeAvailability(place, action, newIdempotencyKey());
-      places.update((list) => list.map((item) => (item.id === next.id ? next : item)));
+      places.update((list) =>
+        list.map((item) => (item.id === next.id ? { ...next, fee: item.fee } : item)),
+      );
       return 'saved';
     } catch (error) {
       if (error instanceof ApiError && error.code === 'VERSION_CONFLICT' && user) {

@@ -9,11 +9,13 @@ from django.db import transaction
 
 from common.problems import ApiProblem
 from modules.audit import services as audit
+from modules.authority import services as authority
+from modules.commerce import services as commerce
 from modules.verification import services as verification
 
 from . import lister, photos
 from .facts import evidence_complete, glimpses, listing_changed
-from .models import Decision, Listing, Review, ReviewDecision
+from .models import Decision, ListerKind, Listing, Review, ReviewDecision
 
 
 @dataclass(frozen=True)
@@ -32,7 +34,13 @@ def review_queue(limit: int, only: list[str] | None = None) -> list[dict[str, An
         rows = rows.filter(public_id__in=only)
     batch = list(rows.prefetch_related("photos")[:limit])
     checks = verification.checks_by_listing(row.public_id for row in batch)
-    return [staff_view(row, checks.get(row.public_id, [])) for row in batch]
+    mandates = authority.approved(
+        [row.public_id for row in batch if row.lister_kind == ListerKind.MANAGER]
+    )
+    return [
+        staff_view(row, checks.get(row.public_id, []), (row.public_id, row.lister) in mandates)
+        for row in batch
+    ]
 
 
 def waiting_place(public_id: str, *, lock: bool = False) -> dict[str, Any]:
@@ -44,12 +52,16 @@ def waiting_place(public_id: str, *, lock: bool = False) -> dict[str, Any]:
 
 
 def staff_view(
-    listing: Listing, checks: list[tuple[str, datetime]] | None = None
+    listing: Listing, checks: list[tuple[str, datetime]] | None = None, consent: bool | None = None
 ) -> dict[str, Any]:
     """The lister's own view, plus who sent it, when, and where its photos were seen before."""
     return {
         **lister.view(listing, checks),
         "lister": listing.lister,
+        "consent": consent
+        if consent is not None
+        else listing.lister_kind == ListerKind.MANAGER
+        and authority.valid_until(listing.public_id, listing.lister) is not None,
         "submittedAt": listing.submitted_at.isoformat() if listing.submitted_at else None,
         "photosAlsoOn": photos.reused_in(listing),
     }
@@ -84,6 +96,10 @@ def decide_review(public_id: str, expected: int, verdict: Verdict) -> None:
     )
     action = audit.Action.PLACE_APPROVED if verdict.approve else audit.Action.PLACE_SENT_BACK
     audit.record(verdict.reviewer, action, public_id, verdict.note)
+    if verdict.approve and listing.lister_kind == ListerKind.OWNER:
+        commerce.require_fee(public_id, listing.lister, listing.created_at)
+    if not verdict.approve:
+        authority.close(public_id)
     listing.review = Review.APPROVED if verdict.approve else Review.REJECTED
     listing.version += 1
     listing.save(update_fields=["review", "version", "updated_at"])
@@ -114,6 +130,7 @@ def take_down(public_id: str, verdict: Verdict) -> bool:
         decided_at=verdict.at,
     )
     audit.record(verdict.reviewer, audit.Action.PLACE_TAKEN_DOWN, public_id, verdict.note)
+    authority.close(public_id)
     listing.review = Review.REJECTED
     listing.version += 1
     listing.save(update_fields=["review", "version", "updated_at"])
