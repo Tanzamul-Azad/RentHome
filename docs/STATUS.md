@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 25 Dec 2026. Update this file at the end of every working session.
+Last updated: 26 Dec 2026. Update this file at the end of every working session.
 
 ## Where we are
 
@@ -18,7 +18,7 @@ Last updated: 25 Dec 2026. Update this file at the end of every working session.
   - **Saved places** `/[lang]/me/saved` and **Compare** `/[lang]/me/saved/compare` use the signed-in account’s saved IDs.
   - Shared header and footer, view transitions between pages (`nav-forward` / `nav-back`).
   - A crawl from both landings followed every internal link (300 pages, 623 `#anchor` links): no 404s, no missing anchors.
-  - Shared packages: `packages/ui` (tokens, chips, buttons, fields, choice cards, code input, dialog, menu, toasts, error summary), `packages/i18n` (bn/en messages and formatters, tested), `packages/contracts` (Zod shapes and sample fixtures).
+  - Shared packages: `packages/ui` (tokens, chips, buttons, fields, choice cards, code input, dialog, menu, toasts, error summary), `packages/i18n` (bn/en messages and formatters, tested), `packages/contracts` (Zod shapes and prices).
   - **Every page reads the Django API (14 Dec 2026):** search, listing detail and nearby places, landing deck and area counts, help's report form, saved places and comparison, sign-in, saved hearts and alerts. The MSW mock API is gone. The owner workspace shows the signed-in lister's own places from `/v1/me/places` (sign-in prompt when signed out); confirm, rented and reopen go to the API with the version read, and a stale one shows the latest. Staff approve or send back submitted places in Django Admin (ADR 0005). The reviewer page in Next.js stays a development-only preview over sample places. The data is the synthetic sample set, and the pages say so.
 - **Sign in and sign up (page 1 of PAGES_PLAN Phase A, 11 Dec 2026):** one route, `/[lang]/signin?step=…&next=…`.
   - Ways in: mobile number with a 6-digit SMS code, Google, email with a code, email with a password.
@@ -46,7 +46,7 @@ Last updated: 25 Dec 2026. Update this file at the end of every working session.
   - Modules built: `geo` (Dhaka's 21 areas and their blocks, `GET /v1/areas`), `inventory` (listings with independent review and availability states, photos, a private exact location that never leaves the module), `verification` (dated checks for evidence chips), `discovery` (the `discoverable_units` projection and `GET /v1/listings`).
   - Search reads only the projection, which holds allowlisted fields of approved, available, photographed places and is rewritten in the same transaction as each change. A place leaves search when its last confirmation is older than 14 days (`LISTING_CONFIRM_WINDOW_DAYS`, interim until the availability module).
   - Filters, budget lower bounds (`hiddenByUnknown`), sorting and paging behave exactly like the web's fixture search: with the sample data both give 57 places, and 23 plus 9 hidden for a ৳7,000 budget.
-  - Sample data: `python manage.py seed_sample` loads `apps/api/seed/sample-listings.json`, which a web unit test exports from the contracts fixtures and keeps in step. It refuses to run with `DEBUG` off unless told.
+  - Sample data: `python manage.py seed_sample` loads `apps/api/seed/sample-listings.json`, the only copy of the sample places. It refuses to run with `DEBUG` off unless told.
   - **Search is connected (14 Dec 2026):** the web's search page reads `GET /v1/listings` (the open pages), `/v1/listings/summary` (map markers, the oldest confirmation, the best filter to drop) and `/v1/listings/count` (the phone sheet's live count) from the Next server (`API_URL`, `apps/web/src/lib/server-api.ts`). Next proxies `/api` to Django for the browser. If the API is down, the page shows the localized "The list did not load" error with Try again. The fixture search in the web is gone; the API is the one implementation.
   - **Accounts, lists and reports (14 Dec 2026):**
     - `identity`: accounts beside Django's user, 6-digit codes by SMS or email (stored as a keyed hash; 5 minutes, 5 tries then a lock, one resend a minute, 5 an hour), email and password, sessions, profile and preferences. Google sign-in (ADR 0014); Facebook is left out until there are business papers.
@@ -252,12 +252,12 @@ Founder review: the site read as AI-made (italic accent words, highlight boxes, 
   - a warning beside a message that asks for money before a visit;
   - one-tap reconfirming from a link on days 7, 10 and 13; a place leaves search on day 14;
   - a printable To-Let board with a QR code.
-- **Assistant (ADR 0018, [design note](design/pages/assistant.md)):** "Ask bharaghor" in the hero, in a corner button on wide screens and on phones. It searches, answers about the home that is open, explains renting and the site, opens pages and starts alerts, in English, Bangla and Banglish. It runs on rules; a free Gemini key makes it understand more ([FOUNDER_SETUP.md](FOUNDER_SETUP.md) §6). The model itself has only been tested against recorded answers, because no key is set yet.
+- **Assistant (ADR 0018, [design note](design/pages/assistant.md)):** "Ask bharaghor" in the hero, in a corner button on wide screens and on phones. It searches, answers about the home that is open, explains renting and the site, opens pages and starts alerts, in English, Bangla and Banglish. It runs on rules; with a key it understands more. Gemini is asked first (its free tier needs no card), then OpenAI ([FOUNDER_SETUP.md](FOUNDER_SETUP.md) §6). A real answer from either has not been seen yet: no Gemini key is set, and the OpenAI account has no credit.
 - **Vacancy alerts:** the moment a place opens, every alert it fits is told by email or SMS, with the place, its full cost and a link, and the site shows it as new until it is opened.
 - **New pages:** messages between renters and owners, account (`/me`), admin console (`/admin`, below), confirm (`/confirm`), privacy.
 - **Lister side:** photo uploads with location data removed, a note with a sent-back place, the 14-day cut-off.
 - **Google sign-in (ADR 0014):** set up for localhost. Before launch it needs the production address and publishing in Google Cloud.
-- **Landing:** three steadied moving skylines take turns behind the headline, each answering one problem; a storyboard advert (walk, call, scroll, repeat, or search once) closes the page; the 3D chapter uses local texture copies. The page is about half as long as on 24 December. Example costs, dates and names come from a vacant place in the database. The films and the man in the advert are made with AI and the page says so. Listing photos never are.
+- **Landing:** three steadied moving skylines take turns behind the headline, each answering one problem; a storyboard advert (walk, call, scroll, repeat, or search once) closes the page; the 3D chapter uses local texture copies. The page is about half as long as on 24 December. Example costs, dates and names come from a vacant place in the database. The films and the man in the advert are illustrations; listing photos are always real.
 - **Feedback:** a person writes how it went on their account page, staff read it in the console, and it shows on the landing with the first name only (`GET /v1/stories`, `/v1/me/story`, `modules/reputation`). Four labelled sample stories show until the first real one is published.
 - **Admin console (`/[lang]/admin`, ADR 0017):** Overview (what waits, four weeks of activity, targets), Places (review, with a search that reaches every waiting place, find any place, take one down), Complaints, Questions, Stories, People (masked contact details, suspend and allow again, roles), Money (a book kept by hand, six months, spreadsheet) and Log. Roles: Reviewer, Support, Finance, admin. The database refuses to change the log or the money book. `manage.py make_admin <email>` makes the first admin.
 - **Header:** always in view while scrolling, and "List your place" never shows twice on one screen.
@@ -268,17 +268,27 @@ Founder review: the site read as AI-made (italic accent words, highlight boxes, 
 
   | Page            | Largest paint | Initial JS, gzip |
   | --------------- | ------------- | ---------------- |
-  | Landing en / bn | 2.0 s / 2.4 s | 167 KB           |
+  | Landing en / bn | 2.0 s / 2.4 s | 168 KB           |
   | Search          | 1.7 s         | 168 KB           |
-  | Listing         | 1.8 s         | 167 KB           |
-  | Sign in         | 1.7 s         | 167 KB           |
+  | Listing         | 1.8 s         | 169 KB           |
+  | Sign in         | 1.4 s         | 166 KB           |
   | List your place | 1.9 s         | 157 KB           |
   | Help            | 1.4 s         | 157 KB           |
 
   Layout shift is at most 0.003 on all of them. These are with the assistant in place. The signed-in owner page (205 KB) and messages (237 KB) are above the public budget.
 
 - **Shared looks** (button, input, chip, skeleton) live in the components layer of `packages/ui/src/styles.css`, so a class where they are used wins without `tailwind-merge`. In development the console names any two classes that undo each other.
-- **Checks:** on 25 December, 302 API tests, 91 web unit tests, 10 format tests and 165 browser tests on the production build, at desktop and phone size, all passed (19 more are for the other size only). Each feature was also followed from the page to its database row and back after a reload. axe finds nothing on the public, renter, owner and review-desk pages except where it cannot see the photo behind the header, and map dots that overlap (the list beside the map has the same places). Lighthouse and a real phone are still to do.
+- **Checks:** on 26 December, 324 API tests, 90 web unit tests, 10 format tests and 170 browser tests on the production build with a new test database, at desktop and phone size, all passed (20 more are for the other size only). Each feature was also followed from the page to its database row and back after a reload. axe finds nothing on the public, renter, owner and review-desk pages except where it cannot see the photo behind the header, and map dots that overlap (the list beside the map has the same places). Lighthouse and a real phone are still to do.
+
+## Founder review · 26 December 2026
+
+- **Search:** a wide page of equal cards with bigger photos and our own icons, 24 at a time ([note](design/pages/search-results.md)). All details of a place are on one sheet on its page ([note](design/pages/listing-detail.md)).
+- **Messages:** visits with a day and hour that are agreed, moved or cancelled; quick replies; "Seen"; the place beside the conversation; WhatsApp when the owner allows it ([note](design/pages/workspaces.md)).
+- **Landing:** the map and the answer to the four problems rise as cards; pricing with real numbers (ADR 0019); an "add it to your phone" part; a full footer with the developer's credit; no light pink, no labels about how pictures were made.
+- **Terms and Privacy** rewritten for how the product works today. A lawyer still has to read them.
+- **Staff second step** (ADR 0020), also in front of Django Admin.
+- **One sample data source:** `apps/api/seed/sample-listings.json`. The second copy in TypeScript is gone, and so is the web's fixture search.
+- **Browser tests have a database of their own** (`pnpm api:test`), and one test follows a place from its owner's form through review, search, messages and a visit to a sign-off.
 
 ## Next steps, in order
 
@@ -289,7 +299,6 @@ The plan for every page is [design/PAGES_PLAN.md](design/PAGES_PLAN.md).
 3. Decide who visits places: covering all of Dhaka means site checks across the whole city.
 4. Try the site on a mid-range Android phone: first paint, scrolling and the 3D chapter. Run Lighthouse (not installed locally).
 5. Before launch:
-   - a second step at sign-in for staff (master plan §13), not built yet;
    - a lawyer's review of the Terms and Privacy pages;
    - a native speaker's review of the Bangla text;
    - replace the sample places with real ones;
@@ -322,3 +331,5 @@ See `adr/`. Short form:
 - 0016 Smart features run on rules and our own data.
 - 0017 One admin console; a log and a money book that cannot be rewritten.
 - 0018 An assistant on rules, with Gemini when there is a key; alerts at the moment a home is vacant.
+- 0019 One price for owners, once per place; Owner Pro later.
+- 0020 Staff give a code from their phone before the console opens.

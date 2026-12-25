@@ -32,8 +32,16 @@ alerts by email would need a scheduled job instead of Celery beat.
 - Vercel Hobby for the site: its terms allow personal, non-commercial use only.
 - Render free: the API sleeps after 15 minutes (about a minute to wake), and the free Postgres is
   deleted 30 days after it is made.
-- Cloudflare Workers for the Next.js site: 100,000 requests a day and 10 ms CPU on the free plan,
-  and the Next.js adapter does not yet cover everything this app uses.
+- Cloudflare alone, checked on 26 Dec 2026. The site needs two things running: the Next.js server and
+  the API with its database.
+  - The API cannot run there for free: [Containers](https://developers.cloudflare.com/containers/pricing/)
+    are only on the paid plan (5 dollars a month), and they do not include PostGIS or Redis.
+  - The Next.js server could run on Workers, at a `*.workers.dev` address, through
+    [OpenNext](https://opennext.js.org/cloudflare) or vinext. The free plan allows
+    [10 ms of CPU a request](https://developers.cloudflare.com/workers/platform/limits/), which is
+    little for pages rendered on the server; this has not been measured with our pages.
+  - [Pages](https://developers.cloudflare.com/pages/framework-guides/nextjs/) (`*.pages.dev`) is meant
+    for static exports, and search, sign-in and messages are not static.
 
 ## Steps (Plan A)
 

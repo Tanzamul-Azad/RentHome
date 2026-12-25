@@ -104,3 +104,13 @@ Pricing references:
 
 - [Pricing sections on Dribbble](https://dribbble.com/tags/pricing-section): two calm tiers with one emphasised tier.
 - [Pricing plans on Dribbble](https://dribbble.com/tags/pricing_plan): a "coming soon" ribbon on the emphasised tier.
+
+## Order, pricing and footer (26 Dec 2026, founder review)
+
+- **The map rises as a card** over the end of the 3D street, at the reader's own scrolling speed.
+- **The closing advert is two screens:** the four problem prints, then the answer rises over them as one card with its steps.
+- **Pricing (ADR 0019):** free for renters; ৳299 once per place for owners; Owner Pro ৳999 a month, coming soon. The numbers live in `packages/contracts/src/price.ts`.
+- **"Take it with you"** stands before the footer: how to add the site to a phone, with a QR code on a computer. No app store badge until there is an app.
+- **Footer:** links, company and legal lines, and the developer's credit. One quiet line says this is a preview until `SITE_STAGE=live`.
+- **No light pink:** yellow (`sun`, `sun-soft`) carries the warm notes.
+- **No labels about how pictures were made,** and no photo credits on the page; licences are in `THIRD_PARTY_NOTICES.md`.

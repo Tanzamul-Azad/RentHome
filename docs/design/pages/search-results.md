@@ -118,3 +118,16 @@ Use the warm page background with a thin divider between results. The photo and 
 - Preserve the layout while loading. Keep missing images explicit, partial totals marked, sample notices visible and navigation usable when requests fail.
 
 References reviewed for patterns only. [TripBooking](https://www.tripbooking.ai/) carries the selected destination into results. [Windy Terrace](https://sharetrip.net/hotel-deals/windy-terrace/HSTHC050d4e45bf2d4cb8a71dd7ef61908396) shows five views and a photo count. [Havenlist](https://dribbble.com/shots/27841231-Property-Details-Page-for-Real-Estate-Platform-Havenlist) keeps the selected photo recognisable. [Homely](https://www.pinterest.com/pin/1108378158346843198/) pairs mobile discovery with map and details. [HouseMade](https://dribbble.com/shots/27622383-HouseMade-Real-Estate-Property-Details-Page) groups essentials with the next action. No reference assets imported.
+
+## A wide page of equal cards · 26 December 2026 (founder review)
+
+The founder saw empty space at the sides, cards of different sizes for no reason, cards that were too long, and generic options. This replaces the rows described above.
+
+- **The page uses the width it has:** 1440 px of content, up to 2320 px on very wide screens, with the map beside the results.
+- **Every card is the same size.** Nothing is larger unless it says why. 24 places at a time, which fills rows of two, three and four.
+- **The photo is bigger than the words:** square, melting into the card's own ground. On it: who it is for, and how fresh it is.
+- **Only what decides a click:** monthly total, what and where, the journey, three features as icons and how many more, and the strongest dated check. The bill, the other checks and the rest are on the place page.
+- **Two actions on the card:** save, and message the owner.
+- **Our own icons** (`components/home-icons.tsx`) on the type tabs, the filters, the cards and the place page.
+
+Patterns looked at: [Baymard on the split view](https://baymard.com/blog/accommodations-split-view), [Flatstep search results](https://dribbble.com/shots/15062029-Flatstep-search-results), [Rentier](https://dribbble.com/shots/17873008-Rentier-platform-for-apartment-rentals). No asset or layout was copied.

@@ -21,7 +21,7 @@
 - **Openers:** About, the list intro, the 404 page and the signed-out Saved, Messages and Account pages open with `PersonHero`: one wide picture that holds a person and a Dhaka place in the same light. The words lie on a midnight shade at its left; on a phone the picture stands under the words. Each page has its own scene (`src/images/scenes`): a student hunting along a wall of To-Lets (About), an owner at his gate with the keys (list), a student on a bench (404), a student at her desk (saved), a student reading good news (messages, account).
 - **Why one picture:** a cut-out person on another photo looked pasted (founder, 25 Dec 2026).
 - **Sign in:** the form on the page, and beside it a panel that follows the step: a renter or an owner on the way in, a phone receiving the code, then a student choosing.
-- **Disclosure:** every such picture carries "This picture is made with AI." None is used near a listing, a check or a team page.
+- **Labels:** the pictures carry no note about how they were made (founder, 26 Dec 2026). None is used near a listing, a check or a team page, and none is captioned as a real named place.
 - **Safety** leads with a working place page whose evidence is labelled and dated, not with a person: there the proof is the subject.
 - **Grounds:** cool white, pale blue and mint. No cream, no blobs.
 

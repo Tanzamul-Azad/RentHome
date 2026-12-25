@@ -66,3 +66,10 @@ The sections were plain text on one ground. Each kind of information now sits on
 - before you pay: warm, with maroon step numbers.
 
 The price card opens with the full monthly total on midnight, the same "key figure on midnight" as the owner's head band. The breakdown, the move-in cost and the lister sit on white below it. The jump links are pills. App surfaces stay flat: no gradients.
+
+## All details on one sheet (26 Dec 2026, founder review)
+
+The card says little, so the place page says everything, once and in one place:
+- **One sheet** (`listing-facts.tsx`) holds the facts with our icons, what the rent includes, who it suits and the house rules, every dated check, and the journeys. It replaces separate cards for each.
+- **The cost bar** (rent, service, bills) stands above the rows of the bill in the price card.
+- **Ways to reach the owner:** ask, plan a visit, and, when the owner allows it, the number or WhatsApp.

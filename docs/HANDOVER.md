@@ -22,7 +22,12 @@ real people). The first entry under `listers` owns approved places, so signing i
 lister shows a full owner dashboard at `/en/host`. The admin console is at `/en/admin`; Django Admin, for repairs, is at http://localhost:8000/admin/.
 
 Without Docker (Windows, about 160 MB of memory): `pnpm api:setup` once, then `pnpm api`. See
-`infra/local/README.md`.
+`infra/local/README.md`. `pnpm api:test` starts it on a new database for the browser tests.
+
+The console asks staff for a code from an authenticator app (ADR 0020). It is off on your computer;
+set `STAFF_SECOND_STEP=1` to try it. In production a lost phone needs
+`manage.py reset_second_step <email>`. At launch, set `SITE_STAGE=live` for the web app: it takes the
+preview line off the footer.
 
 ## 2. Checks before every push
 

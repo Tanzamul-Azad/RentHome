@@ -53,7 +53,7 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
   - Alternate them so neighbouring sections differ.
 - **Every section has a visual device**, not only text, chosen from:
   - a real photo (atmosphere only on non-listing pages);
-  - a person in a Dhaka scene (`components/person-hero.tsx`), taken as **one picture**: person and place share the same light. Never paste a cut-out person on a photo or a flat colour; the one exception is the landing's closing advert, the founder's approved storyboard (25 Dec 2026), where big words stand between the man and a street printed in the same navy ink. Say that it is made with AI, and never use one near a listing;
+  - a person in a Dhaka scene (`components/person-hero.tsx`), taken as **one picture**: person and place share the same light. Never paste a cut-out person on a photo or a flat colour; the one exception is the landing's closing advert, the founder's approved storyboard (25 Dec 2026), where big words stand between the man and a street printed in the same navy ink. No label about how it was made (founder, 26 Dec 2026), never one near a listing, and never captioned as a real named place;
   - a product component shown working (evidence chips, cost receipt, SMS check, area circle);
   - a numbered bento of tinted cards;
   - an annotated photo.
@@ -63,12 +63,12 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
 - **Motion:**
   - Content pages may reveal sections as they scroll into view, using CSS `animation-timeline: view()` on opacity and transform, as a progressive enhancement that is off under reduced motion.
   - Every page keeps one designed moment.
-- **Colour combination:** midnight (#0F1F34) and navy for weight, the four tints for rhythm, maroon (#6B1428 / accent-soft) for the one accent, and freshness green only for freshness. No purple, neon or gradient text.
+- **Colour combination:** midnight (#0F1F34) and navy for weight, the four tints for rhythm, maroon (#6B1428) for the one accent, sun yellow (`sun`, `sun-soft`) for warm notes and numbers, and freshness green only for freshness. No light pink or blush anywhere (founder, 26 Dec 2026), no purple, neon or gradient text.
 - **Blended washes (founder preference):**
   - Grounds on content pages are soft blends of two neighbouring palette colours across the whole surface, for example sky→mint, sky→white, or midnight→midnight-2.
   - Use linear blends at about 135° (midnight about 160°), with Tailwind `bg-linear-135 from-… to-…`.
   - Never a one-sided glow, radial light blob, spotlight or neon edge, which read as generic AI.
-  - This overrides the "one gradient per screen" limit in §3 for content pages and bands only. App surfaces (results, listing, forms) stay flat.
+  - This overrides the "one gradient per screen" limit in §3 for content pages and bands only. App surfaces (forms, dashboards) stay flat; listing cards and the message panel are blended, at the founder's wish (26 Dec 2026).
 - **Brand moments are adverts, not listing cards** (the landing's hunt chapter): one idea per poster, a big word behind the person, two inks, real things from the street (a To-Let paper, a "Rented" stamp, group replies). Graphic design leads, because a plain realistic picture alone reads as AI-made.
 - **Still true:** trust rules (§2) win over decoration; no invented metrics, testimonials or logos; listing photos are real; app surfaces carry no decorative gradients (a photo scrim is fine).
 
@@ -100,7 +100,7 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
 - Bangla numerals and lakh grouping in `bn` (৳১,২০,০০০); lakh grouping in `en` too (BDT 1,20,000).
 
 **Icons**
-- Lucide (1.5 stroke, 20 px UI / 16 px dense) + the custom Dhaka set. One set per context. Icons inherit text colour.
+- Everything about a home (type, features, rules, journeys) uses our own drawings, `HomeIcon` in `components/home-icons.tsx`; Lucide (1.5 stroke, 20 px UI / 16 px dense) for the rest. One set per context. Icons inherit text colour.
 - **No emoji as icons.** No rounded-square icon tile above every heading.
 
 **Copy**
