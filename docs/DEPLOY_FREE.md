@@ -22,7 +22,16 @@ cold starts, background jobs work, and the database is ours.
 | SMS                           | none is free                                    | Keep `SMS_BACKEND=disabled`: people sign in by email until a paid gateway is chosen.                                                                                                                                                                                                                                                                    |
 | CI                            | GitHub Actions                                  | Free for public repositories; a private one gets a monthly minute allowance.                                                                                                                                                                                                                                                                            |
 
-**Plan B, if Oracle has no ARM capacity or refuses the sign-up:** Google Cloud's free e2-micro
+**Without a card (checked 26 Dec 2026): Azure for Students**, for a full-time university student of
+18 or more with a university email address. It gives 100 dollars of credit for a year, again each
+year while a student, and asks for no card. When the credit ends the server is switched off, not
+billed. The same two scripts run there: Ubuntu 24.04, size `B2pls v2` (ARM, 2 processors, 4 GB),
+region Central India, ports 80 and 443 open. Azure's public price list has that size at 16 to 23
+dollars a month there, before the disk and the public address, so the credit lasts about three to
+five months. The sizes that are free by the hour have 1 GB of memory, too little for the whole
+stack. Azure's pages do not name Bangladesh either way; the sign-up shows it.
+
+**Plan B, if neither works:** Google Cloud's free e2-micro
 (1 GB RAM, US regions only) is too small for the whole stack. Split it instead: the API on the
 e2-micro with Celery off, the database on Neon Free (PostGIS is available, 100 compute-hours a
 month, 0.5 to 1 GB), Redis on a free Upstash database. Slower for Bangladesh (US region) and
@@ -99,6 +108,8 @@ server's `infra/deploy/.env` or GitHub's secret settings, never into chat, issue
 
 - Oracle Always Free resources (read 26 Dec 2026): https://docs.oracle.com/iaas/Content/FreeTier/resourceref.htm
 - Oracle sign-up, card and home region (read 26 Dec 2026): https://docs.oracle.com/en-us/iaas/Content/GSG/Tasks/signingup.htm
+- Azure for Students: https://learn.microsoft.com/en-us/azure/education-hub/about-azure-for-students , https://azure.microsoft.com/en-us/free/students/
+- Azure prices: https://prices.azure.com/api/retail/prices
 - Reported 2026 A1 limit change: https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/
 - Google Cloud free e2-micro: https://cloud.google.com/free/docs/compute-getting-started
 - Neon free plan: https://neon.com/docs/introduction/free-plan
