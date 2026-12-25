@@ -106,8 +106,12 @@ function MapCanvas({
         container: container.current,
         style: STYLE_URL,
         bounds: boundsOf(blocks),
-        fitBoundsOptions: { padding: 64, maxZoom: 14.5 },
-        attributionControl: { compact: true },
+        // The note at the top must not cover a price.
+        fitBoundsOptions: {
+          padding: { top: 108, right: 72, bottom: 64, left: 64 },
+          maxZoom: 14.5,
+        },
+        attributionControl: false,
         dragRotate: false,
         pitchWithRotate: false,
         fadeDuration: reduceMotion ? 0 : 300,
@@ -116,6 +120,8 @@ function MapCanvas({
       queueMicrotask(fail);
       return;
     }
+    // On the left: the assistant's button is in the right corner.
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     const timer = window.setTimeout(fail, 12000);
     window.addEventListener('offline', fail);
     map.touchZoomRotate.disableRotation();

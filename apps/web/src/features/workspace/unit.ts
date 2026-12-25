@@ -48,9 +48,18 @@ export interface Unit {
   checks: { kind: CheckKind; label: string; date: string | null }[];
 }
 
+type Costs = Pick<UnitSource, 'rent' | 'serviceCharge' | 'utilitiesEstimate'>;
+
+/** The full monthly cost in words: "from" while a part is unknown, "unknown" without a rent. */
+export function monthlyAmount(costs: Costs, locale: Locale, text: UnitText) {
+  const { rent, serviceCharge, utilitiesEstimate } = costs;
+  const monthly = (rent ?? 0) + (serviceCharge ?? 0) + (utilitiesEstimate ?? 0);
+  const partial = serviceCharge === null || utilitiesEstimate === null;
+  const amount = rent === null ? text.unknown : formatTotal(monthly, partial, locale, text.from);
+  return { monthly, partial, amount };
+}
+
 export function toUnit(item: UnitSource, locale: Locale, text: UnitText): Unit {
-  const monthly = (item.rent ?? 0) + (item.serviceCharge ?? 0) + (item.utilitiesEstimate ?? 0);
-  const partial = item.serviceCharge === null || item.utilitiesEstimate === null;
   return {
     id: item.id,
     name:
@@ -60,9 +69,7 @@ export function toUnit(item: UnitSource, locale: Locale, text: UnitText): Unit {
             block: blocks[item.block].name[locale],
           })
         : text.untitled,
-    amount: item.rent === null ? text.unknown : formatTotal(monthly, partial, locale, text.from),
-    monthly,
-    partial,
+    ...monthlyAmount(item, locale, text),
     rent: item.rent === null ? text.unknown : formatTaka(item.rent, locale),
     confirmedAt: item.confirmedAt,
     photos: item.photos.map((photo, index) => ({

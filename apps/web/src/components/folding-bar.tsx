@@ -84,9 +84,7 @@ export function FoldingBar({ summary, open: openLabel, children }: FoldingBarPro
           setOpen(true);
         }}
         className={cn(
-          'fixed top-3 left-1/2 z-30 flex h-11 max-w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 items-center gap-2.5 rounded-full border border-line bg-surface/90 pr-3 pl-4 text-sm font-medium text-ink shadow-float backdrop-blur-xl transition-[opacity,translate] duration-300 ease-soft hover:border-navy motion-reduce:transition-none',
-          // The header comes back on the way up; the pill then waits under it.
-          '[html:has([data-site-header]:not([data-tucked]))_&]:translate-y-16',
+          'fixed top-19 left-1/2 z-30 flex h-11 max-w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 items-center gap-2.5 rounded-full border border-line bg-surface/90 pr-3 pl-4 text-sm font-medium text-ink shadow-float backdrop-blur-xl transition-[opacity,translate] duration-300 ease-soft hover:border-navy motion-reduce:transition-none',
           (!passed || open) && 'pointer-events-none -translate-y-6! opacity-0',
         )}
       >

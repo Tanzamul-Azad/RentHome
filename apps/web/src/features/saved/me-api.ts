@@ -28,5 +28,8 @@ export const deleteAlert = (id: string, idempotencyKey: string) =>
     idempotencyKey,
   });
 
+export const seenAlert = (id: string) =>
+  api(`/v1/me/alerts/${encodeURIComponent(id)}/seen`, { method: 'PUT', schema: NoContent });
+
 export const createAlert = (input: AlertInput, idempotencyKey: string) =>
   api('/v1/me/alerts', { method: 'POST', body: input, schema: Alert, idempotencyKey });

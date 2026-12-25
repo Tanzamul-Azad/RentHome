@@ -26,6 +26,8 @@
   --color-midnight-2: #18304f;
   --color-on-midnight: #f5f7fa;
   --color-on-midnight-muted: #a9b7ca;
+  /* The one button on the closing advert of the landing, and nothing else */
+  --color-sun: #ffca3a;
   /* A lit window in the Dhaka drawings */
   --color-lamp: #f4c35a;
   --color-fresh-bg: #e7f6ef;

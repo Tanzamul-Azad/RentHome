@@ -3,15 +3,7 @@ import { connection } from 'next/server';
 import { areas, blocks, SearchSummary } from '@renthome/contracts';
 import type { Locale } from '@renthome/i18n/locales';
 import { serverGet } from '@/lib/server-api';
-import { dhakaPlaces } from './dhaka-places';
-import type { BlockTable, NamedPlace, VacantBlock } from './near';
-
-/** Dhaka's neighbourhoods in one language, in reading order for the picker. */
-export function namedPlaces(locale: Locale): NamedPlace[] {
-  return dhakaPlaces
-    .map((place) => ({ name: place.name[locale], at: place.at }))
-    .sort((a, b) => a.name.localeCompare(b.name, locale));
-}
+import type { BlockTable, VacantBlock } from './near';
 
 /** Every block's area and position, to read the API's counts with. */
 export function blockTable(locale: Locale): BlockTable {

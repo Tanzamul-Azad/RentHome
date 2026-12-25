@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { StaffReport } from '@renthome/contracts';
 import { ArrowUpRight } from 'lucide-react';
-import { formatAgo } from '@renthome/i18n/format';
+import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
 import { Field } from '@renthome/ui/field';
 import { primary, secondary } from '@/features/workspace/shared';
@@ -56,9 +56,12 @@ export function DeskReport({
 
   return (
     <article className="rounded-lg border border-line-strong bg-surface p-5 motion-safe:animate-fade-in md:p-7">
-      <header className="flex flex-wrap items-center gap-4">
-        <Thumb photo={report.place?.photo ?? null} className="h-20 w-28 md:h-24 md:w-36" />
-        <div className="min-w-0 flex-1">
+      <header className="flex flex-wrap items-center gap-4 max-sm:items-start max-sm:gap-y-2">
+        <Thumb
+          photo={report.place?.photo ?? null}
+          className="h-16 w-20 sm:h-20 sm:w-28 md:h-24 md:w-36"
+        />
+        <div className="min-w-0 flex-1 max-sm:basis-1/2">
           <p className="text-sm text-muted">{glimpseName(report.place, data)}</p>
           <h2 className="text-2xl tracking-tight text-ink md:text-[1.75rem]">
             {data.reportReason[report.reason]}
@@ -66,10 +69,15 @@ export function DeskReport({
           <p className="mt-0.5 text-sm text-muted">
             {report.reference} · {formatAgo(new Date(report.createdAt), new Date(data.now), locale)}
           </p>
+          {report.others > 0 && (
+            <p className="mt-1 text-sm text-accent">
+              {fill(d.common.others, { n: formatNumber(report.others, locale) })}
+            </p>
+          )}
         </div>
         <Link
           href={`/${locale}/listing/${report.listing}`}
-          className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-navy underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 text-sm font-medium max-sm:w-full text-navy underline-offset-4 hover:underline"
         >
           {d.seeListing}
           <ArrowUpRight aria-hidden="true" className="size-4" />

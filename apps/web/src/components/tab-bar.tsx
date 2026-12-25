@@ -1,8 +1,9 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { CircleHelp, Heart, House, HousePlus, Search, type LucideIcon } from 'lucide-react';
+import { Heart, House, HousePlus, Search, type LucideIcon } from 'lucide-react';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
+import { AskButton } from '@/features/assistant/ask-button';
 import { TabLink } from './tab-link';
 import styles from './tab-bar.module.css';
 
@@ -12,22 +13,22 @@ export interface TabBarText {
   search: string;
   saved: string;
   list: string;
-  help: string;
+  ask: string;
 }
 
 interface Tab {
   href: string;
   label: string;
   icon: LucideIcon;
+  own?: boolean;
 }
 
 function tabs(locale: Locale, t: TabBarText): Tab[] {
   return [
     { href: `/${locale}`, label: t.home, icon: House },
-    { href: `/${locale}/search`, label: t.search, icon: Search },
+    { href: `/${locale}/search`, label: t.search, icon: Search, own: true },
     { href: `/${locale}/me/saved`, label: t.saved, icon: Heart },
     { href: `/${locale}/list`, label: t.list, icon: HousePlus },
-    { href: `/${locale}/help`, label: t.help, icon: CircleHelp },
   ];
 }
 
@@ -35,11 +36,12 @@ const tabStyles =
   'group flex h-full flex-col items-center justify-center gap-0.5 px-1 text-muted max-sm:px-0 aria-[current=page]:text-ink';
 
 /**
- * Phones and tablets: the main sections as icon tabs in the thumb zone, above the home indicator.
+ * Phones and tablets: the main sections as icon tabs in the thumb zone, above the home indicator,
+ * and the assistant, which opens over the page and so sits on a tint of its own.
  * Named for the view transition so the page animating under it never paints over it. Only the links
  * run in the browser; until the address is known (pages prerendered without it) no tab is marked.
  */
-export function TabBar({ locale, t }: { locale: Locale; t: TabBarText }) {
+export function TabBar({ locale, t, news }: { locale: Locale; t: TabBarText; news: string }) {
   const home = `/${locale}`;
 
   return (
@@ -53,7 +55,7 @@ export function TabBar({ locale, t }: { locale: Locale; t: TabBarText }) {
       )}
     >
       <ul className="mx-auto grid h-14 max-w-lg grid-cols-5">
-        {tabs(locale, t).map(({ href, label, icon: Icon }) => {
+        {tabs(locale, t).map(({ href, label, icon: Icon, own }) => {
           const face = (
             <>
               <span className="inline-grid h-7 w-14 place-items-center rounded-full group-aria-[current=page]:bg-navy">
@@ -77,13 +79,23 @@ export function TabBar({ locale, t }: { locale: Locale; t: TabBarText }) {
                   </Link>
                 }
               >
-                <TabLink href={href} home={home} className={tabStyles}>
+                <TabLink href={href} home={home} own={own} className={tabStyles}>
                   {face}
                 </TabLink>
               </Suspense>
             </li>
           );
         })}
+        <li className="min-w-0">
+          <AskButton
+            locale={locale}
+            news={news}
+            className={cn(tabStyles, 'w-full')}
+            markClassName="inline-grid h-7 w-14 place-items-center rounded-full bg-tint-sky text-navy"
+          >
+            <span className="max-w-full truncate text-xs leading-5">{t.ask}</span>
+          </AskButton>
+        </li>
       </ul>
     </nav>
   );

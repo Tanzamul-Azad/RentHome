@@ -37,10 +37,10 @@ test('a lister confirms a place is still vacant on the server', async ({ page })
   await expect(page.getByText(/days left to confirm/).first()).toBeVisible();
 });
 
-test('the review desk is closed to everyone but reviewers', async ({ page }) => {
+test('the admin console is closed to everyone but our team', async ({ page }) => {
   await page.goto('/en/admin');
   await expect(
-    page.getByRole('heading', { name: 'Sign in to open the review desk' }),
+    page.getByRole('heading', { name: 'Sign in to open the admin console' }),
   ).toBeVisible();
   await signedIn(page);
   await page.reload();
@@ -59,7 +59,7 @@ test('a reviewer records a check and sends a place back with a reason', async ({
   const more = await Promise.all(Array.from({ length: 5 }, () => waitingPlace(baseURL ?? '')));
   expect(more).toHaveLength(5);
   await signedInAsReviewer(page);
-  await page.goto('/en/admin');
+  await page.goto('/en/admin#places');
   const search = page.getByLabel('Search by place, owner or area');
   await search.fill('xxyyzz');
   await expect(page.getByText('No results for this search.')).toBeVisible();
@@ -82,8 +82,6 @@ test('a reviewer records a check and sends a place back with a reason', async ({
   await page.reload();
   await page.getByRole('button', { name: 'Decisions' }).click();
   await expect(page.getByText(`Add a photo of the room, ${owner}.`)).toBeVisible();
-  await page.getByRole('button', { name: 'Pilot' }).click();
-  await expect(page.getByRole('heading', { name: 'Renters and owners in touch' })).toBeVisible();
   await expectNoAxeViolations(page);
 });
 

@@ -1,0 +1,14 @@
+@supports (animation-timeline: scroll()) {
+  .late {
+    animation: arrive linear both;
+    animation-timeline: scroll(root);
+    animation-range: 50vh 80vh;
+  }
+}
+
+@keyframes arrive {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+}

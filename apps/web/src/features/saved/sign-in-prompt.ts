@@ -12,6 +12,8 @@ export type PromptReason = 'save' | 'alert';
 export interface PromptRequest {
   reason: PromptReason;
   intent: Record<string, string>;
+  /** Where the action is finished, when that is not the page people are on. */
+  at?: string | undefined;
   /** The button that asked, focused again when the prompt closes. */
   opener: HTMLElement | null;
 }
@@ -44,9 +46,9 @@ export function usePromptRequest(): PromptRequest | null {
   );
 }
 
-/** The sign-in page, returning here with the intent added. */
-export function signInHref(locale: string, intent: Record<string, string>): string {
-  const here = new URL(window.location.href);
+/** The sign-in page, returning here (or to `at`) with the intent added. */
+export function signInHref(locale: string, intent: Record<string, string>, at?: string): string {
+  const here = new URL(at ?? window.location.href, window.location.origin);
   for (const [key, value] of Object.entries(intent)) here.searchParams.set(key, value);
   const next = `${here.pathname}${here.search}`;
   return `/${locale}/signin?next=${encodeURIComponent(next)}`;

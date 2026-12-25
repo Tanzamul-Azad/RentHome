@@ -10,6 +10,7 @@ import { AccountSkeleton, type AccountProps } from './account-workspace';
 import { AlertsSection } from './alerts-section';
 import { DataSection } from './data-section';
 import { LookingSection } from './looking-section';
+import { StorySection } from './story-section';
 
 /** A signed-in person's account: who they are to us, and everything they told us, to change. */
 export default function AccountContent({
@@ -54,6 +55,9 @@ export default function AccountContent({
       <div className="grid gap-5">
         {user.profileComplete && <AboutSection {...section} />}
         {details.intent !== 'list' && <LookingSection {...section} />}
+        {user.profileComplete && (
+          <StorySection owner={details.intent === 'list'} locale={locale} text={text} />
+        )}
         <AlertsSection user={user} locale={locale} text={text} />
         <DataSection locale={locale} text={text} />
       </div>

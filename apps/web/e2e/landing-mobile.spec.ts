@@ -52,7 +52,8 @@ test('landing navigation uses the shared tabs at compact widths and leaves searc
     return;
   }
   await expect(tabs).toBeVisible();
-  await expect(tabs.getByRole('link')).toHaveCount(5);
+  await expect(tabs.getByRole('link')).toHaveCount(4);
+  await expect(tabs.getByRole('button', { name: 'জিজ্ঞেস' })).toBeVisible();
   await expect(tabs.locator('[aria-current="page"]')).toHaveAttribute('href', '/bn');
   await expect(page.getByRole('banner').getByRole('button', { name: 'English' })).toBeInViewport();
   const submit = page.locator('form.search:visible button.go');

@@ -17,6 +17,8 @@ interface SaveButtonProps {
   /** What is saved, for the button's name ("Save Seat in East Rampura"). */
   place: string;
   t: Dictionary['search']['save'];
+  /** Beside a photo instead of on it: no disc behind the heart. */
+  plain?: boolean;
   className?: string;
 }
 
@@ -24,7 +26,7 @@ interface SaveButtonProps {
  * The heart on a place. It fills at once and changes back if the server says no. Signed out, it
  * asks to sign in and the place is saved on return (`?save=<id>`).
  */
-export function SaveButton({ id, place, t, className }: SaveButtonProps) {
+export function SaveButton({ id, place, t, plain = false, className }: SaveButtonProps) {
   const user = useSession();
   const saved = useUserResource(savedPlaces, user === undefined ? undefined : (user?.id ?? null));
   const on = saved.data.has(id);
@@ -50,7 +52,10 @@ export function SaveButton({ id, place, t, className }: SaveButtonProps) {
       aria-label={fill(t.label, { place })}
       onClick={() => void toggle()}
       className={cn(
-        'z-10 grid size-11 place-items-center rounded-full bg-surface/90 text-ink shadow-sm shadow-ink/20 backdrop-blur-sm hover:bg-surface',
+        'z-10 grid size-11 place-items-center rounded-full text-ink',
+        plain
+          ? 'hover:bg-subtle'
+          : 'bg-surface/90 shadow-sm shadow-ink/20 backdrop-blur-sm hover:bg-surface',
         className,
       )}
     >

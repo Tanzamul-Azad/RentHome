@@ -2,7 +2,7 @@ import { samplePhoto } from '@/features/listing/sample-photo';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Flag, ImageOff, type LucideIcon } from 'lucide-react';
-import { blocks, type ListingDetail as Listing } from '@renthome/contracts';
+import { blocks, placeName, type ListingDetail as Listing } from '@renthome/contracts';
 import { fill, formatClock, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { SaveButton } from '@/features/saved/save-button';
@@ -37,7 +37,7 @@ export function ListingDetailView({
   nearby,
 }: ListingDetailViewProps) {
   const d = t.detail;
-  const block = blocks[listing.block].name[locale];
+  const block = placeName(listing.block, locale);
   const category = t.listing.category[listing.category];
   const title = fill(t.listing.categoryIn, { category, block });
   const n = (value: number) => formatNumber(value, locale);

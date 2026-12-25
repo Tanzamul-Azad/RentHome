@@ -52,7 +52,9 @@ export function DialogContent({
           target.focus();
         }}
         className={cn(
-          'fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-lg bg-surface px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-float',
+          'fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-lg bg-surface px-5 pt-6 shadow-float',
+          // The actions bring their own room: under a sticky bar, padding would let the text show through.
+          actions ? 'pb-0' : 'pb-[calc(1.5rem+env(safe-area-inset-bottom))]',
           'data-[state=open]:animate-rise-in focus:outline-none',
           'sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[min(480px,calc(100%-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:p-7',
           className,
@@ -79,7 +81,7 @@ export function DialogContent({
         {children && <div className="mt-5">{children}</div>}
         {actions && (
           // On phones the actions stay at the bottom of a long sheet, so they are never below the fold.
-          <div className="sticky bottom-0 -mx-5 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] mt-6 flex flex-col-reverse gap-2.5 border-t border-line bg-surface px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:p-0">
+          <div className="sticky bottom-0 -mx-5 mt-6 flex flex-col-reverse gap-2.5 border-t border-line bg-surface px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:p-0">
             {actions}
           </div>
         )}

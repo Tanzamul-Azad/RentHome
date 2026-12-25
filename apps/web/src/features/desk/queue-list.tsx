@@ -1,8 +1,9 @@
 import { fill, formatNumber } from '@renthome/i18n/format';
-import { ImageOff, Search, X } from 'lucide-react';
+import { ImageOff } from 'lucide-react';
 import { cn } from '@renthome/ui/cn';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import type { DeskProps } from './desk-props';
+import { SearchBox } from './search-box';
 
 export interface QueueItem {
   id: string;
@@ -11,7 +12,8 @@ export interface QueueItem {
   detail: string;
   /** How long it has waited. */
   when: string;
-  photo: string | null;
+  /** Left out when the thing has no picture; null when it should have one. */
+  photo?: string | null;
   /** The strongest thing to look at closer. */
   flag?: string | undefined;
 }
@@ -39,8 +41,10 @@ export function QueueList({
   current,
   more,
   query,
+  looking,
   onQuery,
   onSelect,
+  label,
   data: { d, locale },
 }: {
   items: QueueItem[];
@@ -49,42 +53,23 @@ export function QueueList({
   more: number;
   /** Null hides the search: a handful is quicker to read than to search. */
   query: string | null;
+  looking: boolean;
   onQuery: (query: string) => void;
   onSelect: (id: string) => void;
+  /** What the search looks through. */
+  label: string;
   data: DeskProps;
 }) {
   return (
     <div className="flex flex-col lg:sticky lg:top-[5.5rem] lg:max-h-[calc(100dvh-7rem)]">
       {query !== null && (
-        <div className="relative mb-3 shrink-0">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-3.5 left-3 size-5 text-muted"
-            strokeWidth={1.6}
-          />
-          <input
-            type="search"
-            aria-label={d.search}
-            placeholder={d.search}
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            className="ui-input px-10 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button
-              type="button"
-              aria-label={d.clear}
-              onClick={() => onQuery('')}
-              className="absolute top-0.5 right-0.5 grid size-11 place-items-center text-muted hover:text-ink"
-            >
-              <X aria-hidden="true" className="size-4.5" />
-            </button>
-          )}
+        <div className="mb-3 shrink-0">
+          <SearchBox label={label} clear={d.clear} value={query} onChange={onQuery} />
         </div>
       )}
       {items.length === 0 && (
         <p role="status" className="py-6 text-muted">
-          {d.noMatches}
+          {looking ? d.loading : d.noMatches}
         </p>
       )}
       <ul className="divide-y divide-line overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-line-strong bg-surface empty:hidden">
@@ -96,14 +81,20 @@ export function QueueList({
               onClick={() => onSelect(item.id)}
               className="flex w-full items-start gap-3.5 p-3.5 text-left -outline-offset-2 hover:bg-subtle lg:aria-current:bg-tint-sky"
             >
-              <Thumb photo={item.photo} className="h-16 w-20" />
-              <span className="min-w-0 flex-1 text-sm">
+              {item.photo !== undefined && <Thumb photo={item.photo} className="h-16 w-20" />}
+              <span className="min-w-0 flex-1 text-sm md:max-lg:grid md:max-lg:grid-cols-[minmax(0,1fr)_auto] md:max-lg:gap-x-6">
                 <span className="block text-[15px] leading-snug font-medium text-ink">
                   {item.title}
                 </span>
-                <span className="block text-muted tabular-nums">{item.detail}</span>
-                <span className="block text-muted">{item.when}</span>
-                {item.flag && <span className="mt-1 block text-accent">{item.flag}</span>}
+                <span className="line-clamp-2 text-muted tabular-nums md:max-lg:col-start-1">
+                  {item.detail}
+                </span>
+                <span className="block text-muted md:max-lg:col-start-2 md:max-lg:row-start-1">
+                  {item.when}
+                </span>
+                {item.flag && (
+                  <span className="mt-1 block text-accent md:max-lg:col-start-1">{item.flag}</span>
+                )}
               </span>
             </button>
           </li>

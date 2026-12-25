@@ -1,4 +1,5 @@
 export * from './areas';
+export * from './assistant';
 export * from './landmarks';
 export * from './auth';
 export * from './cost';
@@ -11,4 +12,6 @@ export * from './report';
 export * from './lister';
 export * from './messages';
 export * from './staff';
+export * from './console';
+export * from './story';
 export * from './vacancy';

@@ -62,24 +62,6 @@
   animation: none;
 }
 
-/* What sticks right under the header follows it when it tucks away (components/header-frame.tsx). */
-.under-header {
-  transition: transform 300ms var(--ease-soft);
-}
-body:has([data-site-header][data-tucked]) .under-header {
-  transform: translateY(-3.5rem);
-}
-@media (min-width: 768px) {
-  body:has([data-site-header][data-tucked]) .under-header {
-    transform: translateY(-4rem);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .under-header {
-    transition: none;
-  }
-}
-
 @keyframes vt-fade {
   from {
     opacity: 0;

@@ -1,10 +1,11 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
-import { formatTaka } from '@renthome/i18n/format';
 import { PageMain } from '@/components/page-main';
 import { PersonHero, PlaceScrim } from '@/components/person-hero';
+import { ExampleReceipt, ReceiptSkeleton } from '@/features/listing/example-receipt';
 import { areaOptions } from '@/lib/area-options';
 import { getDictionary } from '@/i18n/dictionary';
 import walk from '@/images/scenes/walk.webp';
@@ -18,13 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** An example of how a cost is shown, labelled as such: amounts in taka. */
-const exampleCost = { rent: 4500, service: 500, utilities: 800 };
-
 export default async function AboutPage() {
   const { locale, t } = await getDictionary();
   const a = t.about;
-  const total = exampleCost.rent + exampleCost.service + exampleCost.utilities;
 
   return (
     <PageMain>
@@ -46,21 +43,10 @@ export default async function AboutPage() {
           <p className="mt-4 max-w-[36ch] text-[17px] md:text-lg">{a.p4}</p>
         </div>
         <div className="w-full max-w-sm rounded-lg bg-surface p-6 text-ink shadow-float md:p-8 lg:justify-self-end">
-          <h3 id="receipt-label" className="mb-6 text-xl">
-            {a.receipt.label}
-          </h3>
-          <dl aria-labelledby="receipt-label">
-            {(['rent', 'service', 'utilities'] as const).map((part) => (
-              <div key={part} className="mt-3 flex justify-between gap-4">
-                <dt className="text-muted">{a.receipt[part]}</dt>
-                <dd className="tabular-nums">{formatTaka(exampleCost[part], locale)}</dd>
-              </div>
-            ))}
-            <div className="mt-5 flex items-baseline justify-between gap-4 border-t border-dashed border-line-strong pt-4">
-              <dt>{a.receipt.total}</dt>
-              <dd className="text-3xl font-medium tabular-nums">{formatTaka(total, locale)}</dd>
-            </div>
-          </dl>
+          <h3 className="text-xl">{a.receipt.label}</h3>
+          <Suspense fallback={<ReceiptSkeleton />}>
+            <ExampleReceipt locale={locale} t={t} />
+          </Suspense>
         </div>
       </section>
 

@@ -99,6 +99,8 @@ export const AccountDetails = z.object({
   since: z.iso.datetime({ offset: true }),
   version: z.number().int().positive(),
   preferences: PreferencesInput,
+  /** The search those answers describe, encoded; empty when they gave none. */
+  search: z.string(),
 });
 export type AccountDetails = z.infer<typeof AccountDetails>;
 
@@ -108,6 +110,19 @@ export const AccountEdit = ProfileInput.omit({ adult: true, terms: true }).exten
   version: z.number().int().positive(),
 });
 export type AccountEdit = z.infer<typeof AccountEdit>;
+
+export const staffSections = [
+  'overview',
+  'places',
+  'reports',
+  'questions',
+  'stories',
+  'people',
+  'money',
+  'log',
+] as const;
+export const StaffSection = z.enum(staffSections);
+export type StaffSection = z.infer<typeof StaffSection>;
 
 export const SessionUser = z.object({
   id: z.string(),
@@ -123,8 +138,10 @@ export const SessionUser = z.object({
   intent: Intent.nullable(),
   /** False until "About you" is saved: the app sends the person back there. */
   profileComplete: z.boolean(),
-  /** May open the review desk; every staff call checks the permission again. */
-  reviewer: z.boolean(),
+  /** Their own search, encoded (see AccountDetails): where "Find a place" opens for them. */
+  search: z.string(),
+  /** The console sections they may open; every staff call checks the permission again. */
+  staff: z.array(StaffSection),
 });
 export type SessionUser = z.infer<typeof SessionUser>;
 

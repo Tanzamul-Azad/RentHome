@@ -4,6 +4,8 @@ import { locales } from '@renthome/i18n/locales';
 import { SiteHeader, switchClass } from '@/components/site-header';
 import { SkipLink } from '@/components/skip-link';
 import { TabBar } from '@/components/tab-bar';
+import { Assistant } from '@/features/assistant/assistant';
+import { SignInPromptHost } from '@/features/saved/sign-in-prompt-host';
 import { getLandingDictionary } from '@/i18n/dictionary';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,7 +42,9 @@ export default async function Landing({ searchParams }: PageProps<'/[lang]'>) {
         }
       />
       <LandingPage locale={locale} t={t} searchParams={searchParams} />
-      <TabBar locale={locale} t={t.nav.tabs} />
+      <TabBar locale={locale} t={t.nav.tabs} news={t.common.ask.news} />
+      <Assistant locale={locale} t={t.common.ask} late />
+      <SignInPromptHost locale={locale} t={t.search.prompt} />
     </>
   );
 }

@@ -79,7 +79,8 @@ test('desktop deck stacks and fans out before filtering', async ({ page, isMobil
     page.evaluate(([y, n]) => window.scrollTo(0, y! + innerHeight * n!), [top, screens]);
   await scrollPast(0.35);
   await expect.poll(spread).toBeLessThan(120);
-  await scrollPast(1.26);
+  // The end of the pinned stretch: open, with the filters still on the screen.
+  await scrollPast(0.68);
   await expect.poll(spread).toBeGreaterThan(850);
   await deck.getByRole('link', { name: 'Flat', exact: true }).click();
   await expect(cards.first()).toContainText('Flat in');

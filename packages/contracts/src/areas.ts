@@ -119,6 +119,13 @@ export const blocks = Object.fromEntries(
   }),
 ) as Record<BlockId, Block>;
 
+/** A block with the area it is in: "Jigatola, Dhanmondi", but only "Dhanmondi 27". */
+export function placeName(id: BlockId, locale: keyof LocalName): string {
+  const name = blocks[id].name[locale];
+  const area = areas[blocks[id].area][locale];
+  return name.includes(area) ? name : `${name}, ${area}`;
+}
+
 /** Where an area's name stands on a map, [lng, lat]: its namesake block, or the middle of its blocks. */
 export function areaCenter(area: AreaId): [number, number] {
   const all = Object.values(blocks);

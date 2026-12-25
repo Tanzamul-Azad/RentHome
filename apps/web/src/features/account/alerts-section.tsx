@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Bell } from 'lucide-react';
 import type { Alert, SessionUser } from '@renthome/contracts';
 import { parseSearchQuery } from '@renthome/contracts';
-import { fill, listFormat } from '@renthome/i18n/format';
+import { fill, formatNumber, listFormat } from '@renthome/i18n/format';
 import { Button } from '@renthome/ui/button';
 import { Skeleton } from '@renthome/ui/skeleton';
 import { toast } from '@renthome/ui/toast';
@@ -80,6 +80,11 @@ export function AlertsSection({ user, locale, text }: AccountProps & { user: Ses
                   >
                     {sentence}
                   </Link>
+                  {alert.newPlaces.length > 0 && (
+                    <span className="ml-2 inline-block rounded-full bg-fresh-bg px-2.5 text-sm leading-6 text-fresh-ink">
+                      {fill(t.new, { n: formatNumber(alert.newPlaces.length, locale) })}
+                    </span>
+                  )}
                   <p className="text-sm text-muted">
                     {fill(a.onDetail, {
                       frequency: a[alert.frequency],

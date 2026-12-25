@@ -1,9 +1,8 @@
 'use client';
 
-import type { StaffReport } from '@renthome/contracts';
+import type { Reviewed, StaffReport } from '@renthome/contracts';
 import { formatAgo } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
-import type { DeskData } from './desk-api';
 import type { DeskProps } from './desk-props';
 import { glimpseName } from './glimpse-name';
 import { Thumb } from './queue-list';
@@ -18,14 +17,14 @@ const chip: Record<Outcome, string> = {
   dismissed: 'bg-subtle text-muted',
 };
 
-/** The record: every recent decision with who it was about, why, and when, newest first. */
+/** The record: recent decisions with what they were about, why, and when, newest first. */
 export function DeskDecided({
-  decided,
-  closed,
+  decided = [],
+  closed = [],
   data,
 }: {
-  decided: DeskData['decided'];
-  closed: StaffReport[];
+  decided?: Reviewed[];
+  closed?: StaffReport[];
   data: DeskProps;
 }) {
   const { d, locale, now } = data;
@@ -48,7 +47,7 @@ export function DeskDecided({
     })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
-  if (rows.length === 0) return <p className="text-lg text-muted">{d.decidedNone}</p>;
+  if (rows.length === 0) return <p className="text-lg text-muted">{d.logView.none}</p>;
   return (
     <ol className="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-surface">
       {rows.map(({ key, outcome, place, why, note, at }) => (

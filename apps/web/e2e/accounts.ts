@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { request as playwright, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, request as playwright, type APIRequestContext, type Page } from '@playwright/test';
 
 /**
  * Synthetic test values that the local API accepts (apps/api/seed/sample-accounts.json and
@@ -75,32 +75,59 @@ export async function signedIn(
 
 type SampleGroup = 'listers' | 'staff';
 
-/** Signs this browser in as the first sample person of a group (seed_sample). */
-async function signedInAsSample(page: Page, group: SampleGroup) {
+/** Signs this browser in as a sample person of a group (seed_sample): the first, or by `id`. */
+async function signedInAsSample(page: Page, group: SampleGroup, id?: string) {
   const seed = join(__dirname, '../../api/seed/sample-accounts.json');
   const people = JSON.parse(readFileSync(seed, 'utf8')) as Record<
     SampleGroup,
-    Record<string, { email: string }>
+    Record<string, { id: string; email: string }>
   >;
-  const to = Object.values(people[group])[0]?.email;
-  if (!to) throw new Error(`No sample ${group} in the seed file`);
+  const to = Object.values(people[group]).find((one) => !id || one.id === id)?.email;
+  if (!to) throw new Error(`No sample ${id ?? group} in the seed file`);
   const api = page.context().request;
   await api.get('/api/v1/auth/session');
-  await call(api, 'POST', '/v1/auth/otp/request', { channel: 'email', to });
-  await call(api, 'POST', '/v1/auth/otp/verify', { channel: 'email', to, code: testAccounts.code });
+  // Tests share these people, and a second request for a code ends the first one's.
+  await expect(async () => {
+    await call(api, 'POST', '/v1/auth/otp/request', { channel: 'email', to });
+    const code = testAccounts.code;
+    await call(api, 'POST', '/v1/auth/otp/verify', { channel: 'email', to, code });
+  }).toPass({ timeout: 15_000 });
 }
 
 /** A lister who has approved places. */
 export const signedInAsLister = (page: Page) => signedInAsSample(page, 'listers');
 
-/** A reviewer, who may use the review desk. */
+/** A reviewer, who checks places and complaints in the console. */
 export const signedInAsReviewer = (page: Page) => signedInAsSample(page, 'staff');
+
+/** An admin, who may do everything in the console. */
+export const signedInAsAdmin = (page: Page) => signedInAsSample(page, 'staff', 'u-staff-admin');
+
+/** Someone else, signed in outside this browser with a finished profile. */
+export async function someoneElse(baseURL: string, prefix = 'Test') {
+  const api = await playwright.newContext({ baseURL });
+  const name = uniqueName(prefix);
+  await signUp(api, name);
+  return {
+    name,
+    state: () => api.storageState(),
+    call: (method: string, path: string, body?: unknown) => call(api, method, path, body),
+    /** The status alone, for what should be refused. */
+    status: async (path: string) => (await api.get(`/api${path}`)).status(),
+    close: () => api.dispose(),
+  };
+}
+
+/** A name no other test uses, to find one person among many. */
+export function uniqueName(prefix: string): string {
+  const letters = Array.from({ length: 7 }, () => String.fromCharCode(97 + randomInt(0, 26)));
+  return prefix + letters.join('');
+}
 
 /** A complete place that a new owner sent for review, without photos. Returns the owner's name. */
 export async function waitingPlace(baseURL: string): Promise<string> {
   const api = await playwright.newContext({ baseURL });
-  const letters = Array.from({ length: 7 }, () => String.fromCharCode(97 + randomInt(0, 26)));
-  const owner = `Test${letters.join('')}`;
+  const owner = uniqueName('Test');
   try {
     await signUp(api, owner);
     const place = (await call(api, 'POST', '/v1/me/places', {

@@ -70,14 +70,16 @@ export function searchSummary(query: SearchQuery): Promise<SearchSummary> {
   return serverGet(`/v1/listings/summary?${filterParams(query)}`, SearchSummary);
 }
 
-/** For a short or empty result: the single filter whose removal brings back the most places. */
+/**
+ * For a short or empty result: the single filter whose removal brings back the most places. The
+ * area goes last: someone who asked for Dhanmondi is not helped by the rest of the city.
+ */
 export function bestFilterToDrop(
   query: SearchQuery,
   summary: SearchSummary,
 ): { patch: Partial<SearchQuery>; count: number; key: string } | null {
   const candidates: { key: string; patch: Partial<SearchQuery> }[] = [
-    ...(query.type ? [{ key: 'type', patch: { type: undefined } }] : []),
-    ...(query.area ? [{ key: 'area', patch: { area: undefined } }] : []),
+    ...(query.type.length > 0 ? [{ key: 'type', patch: { type: [] } }] : []),
     ...(query.near ? [{ key: 'near', patch: { near: undefined } }] : []),
     ...(query.max ? [{ key: 'max', patch: { max: undefined } }] : []),
     ...(query.women ? [{ key: 'women', patch: { women: undefined } }] : []),
@@ -93,5 +95,29 @@ export function bestFilterToDrop(
     const count = summary.countsWithout[candidate.key] ?? 0;
     if (count > 0 && (!best || count > best.count)) best = { ...candidate, count };
   }
+  const everywhere = summary.countsWithout.area ?? 0;
+  if (!best && query.area.length > 0 && everywhere > 0)
+    return { key: 'area', patch: { area: [] }, count: everywhere };
   return best;
+}
+
+/** How many of the closest places an empty result shows. */
+const CLOSEST = 6;
+
+/**
+ * What to show when nothing matches: the cheapest places without the one filter that keeps most
+ * out, or, when no single filter does, whatever is vacant in the same areas for the same people.
+ */
+export async function closestPlaces(
+  query: SearchQuery,
+  drop: { patch: Partial<SearchQuery> } | null,
+): Promise<ListingCard[]> {
+  if (!drop && query.area.length === 0) return [];
+  const { area, women, men } = query;
+  const wider: SearchQuery = drop
+    ? { ...query, ...drop.patch }
+    : { type: [], area, women, men, has: [], sort: 'price' };
+  const params = filterParams({ ...wider, sort: 'price' });
+  params.set('limit', String(CLOSEST));
+  return (await serverGet(`/v1/listings?${params}`, SearchResult)).results;
 }

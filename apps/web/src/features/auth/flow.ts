@@ -1,7 +1,5 @@
 import type { AccountDetails, AuthErrorCode, SessionUser } from '@renthome/contracts';
 import type { Locale } from '@renthome/i18n/locales';
-import { mySearch } from '@/features/account/my-search';
-import { searchHref } from '@/features/search/href';
 
 export const steps = ['start', 'code', 'email', 'about', 'looking'] as const;
 export type Step = (typeof steps)[number];
@@ -34,14 +32,23 @@ export function maskPhone(digits: string): string {
   return `${digits.slice(0, 3)} ••••• ${digits.slice(-3)}`;
 }
 
-/** After signing in: the page they came from, else their first search, else the list flow. */
+/** The results page, unless something started there still has to finish (features/saved/intents). */
+const isResults = (page: string, locale: Locale) =>
+  page.startsWith(`/${locale}/search`) && !/[?&](save|alert)=/.test(page);
+
+/**
+ * After signing in: the page they came from, else the list flow, else the search their answers
+ * describe. Answers given just now also win over the results page they signed up from.
+ */
 export function destination(
   locale: Locale,
   next: string | null,
   user: SessionUser,
   details: AccountDetails | null,
 ): string {
-  if (next) return next;
+  const own = details?.search ?? user.search;
+  const answered = details !== null && /(^|&)(type|area|max|by)=/.test(details.search);
+  if (next && !(answered && isResults(next, locale))) return next;
   if (user.intent === 'list') return `/${locale}/list`;
-  return details ? searchHref(locale, mySearch(details)) : `/${locale}/search`;
+  return `/${locale}/search${own && `?${own}`}`;
 }

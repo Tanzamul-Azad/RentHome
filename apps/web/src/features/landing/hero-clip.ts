@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
+
 /**
- * The hero clip carries a second picture: a strip under the city that says, frame by frame, which
+ * A hero clip carries a second picture: a strip under the city that says, frame by frame, which
  * rows of buildings stand in front of the motto (white) and which behind it (black). The page
  * shows the city itself in the video element; `drawFront` paints only the front buildings on a
  * canvas above the motto, so the real, moving city covers its feet.
@@ -30,7 +32,7 @@ void main() {
 }`;
 
 /** Paints every new frame of the clip until stopped. Null when the browser cannot. */
-export function drawFront(video: HTMLVideoElement, canvas: HTMLCanvasElement) {
+function drawFront(video: HTMLVideoElement, canvas: HTMLCanvasElement) {
   if (!('requestVideoFrameCallback' in video)) return null;
   const gl = canvas.getContext('webgl', { antialias: false, depth: false });
   if (!gl) return null;
@@ -83,4 +85,34 @@ export function drawFront(video: HTMLVideoElement, canvas: HTMLCanvasElement) {
   };
   frame = video.requestVideoFrameCallback(follow);
   return { draw, stop: () => video.cancelVideoFrameCallback(frame) };
+}
+
+/**
+ * One scene's clip: its video, the canvas for its front buildings, and whether it can play to its
+ * end yet. Fetched once `wanted`.
+ */
+export function useClip(scene: string, wanted: boolean) {
+  const video = useRef<HTMLVideoElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+  const [moves, setMoves] = useState(false);
+  useEffect(() => {
+    const film = video.current;
+    if (!wanted || !film || !front.current) return;
+    const buildings = drawFront(film, front.current);
+    if (!buildings) return;
+    const tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
+    const ready = () => {
+      buildings.draw();
+      setMoves(true);
+    };
+    film.addEventListener('canplaythrough', ready, { once: true });
+    film.src = `/landing/hero/${scene}-${tall ? 'tall' : 'wide'}.mp4`;
+    return () => {
+      buildings.stop();
+      film.removeEventListener('canplaythrough', ready);
+      film.removeAttribute('src');
+      setMoves(false);
+    };
+  }, [scene, wanted]);
+  return [video, front, moves] as const;
 }

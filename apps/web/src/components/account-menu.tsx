@@ -64,7 +64,7 @@ export default function AccountMenu({ locale, user, t }: AccountMenuProps) {
           {t.host}
         </Link>
       </MenuLink>
-      {user.reviewer && (
+      {user.staff.length > 0 && (
         <MenuLink>
           <Link href={`/${locale}/admin`}>
             <ListChecks aria-hidden="true" className="text-navy" strokeWidth={1.75} />

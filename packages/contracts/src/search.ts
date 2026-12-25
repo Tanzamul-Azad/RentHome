@@ -1,32 +1,39 @@
 import { z } from 'zod';
-import { AreaId, BlockId } from './areas';
+import { areaIds, BlockId } from './areas';
 import { CommutePlace } from './landmarks';
-import { Category, Feature, ListingCard } from './listing';
+import { categories, features, ListingCard } from './listing';
 
 export const budgetSteps = [5000, 7000, 10000, 15000] as const;
 export const sorts = ['fresh', 'price'] as const;
 export type Sort = (typeof sorts)[number];
 
+/** A comma-separated list in an address: the known values, each once, in the contract's order. */
+const listOf = <Value extends string>(known: readonly Value[]) =>
+  z
+    .string()
+    .optional()
+    .transform((value) => {
+      const asked = (value ?? '').split(',');
+      return known.filter((one) => asked.includes(one));
+    })
+    .catch([]);
+
 /** Search filters as they appear in the URL. Bad values fall back to "no filter" instead of failing. */
 export const SearchQuery = z.object({
-  type: Category.optional().catch(undefined),
-  area: AreaId.optional().catch(undefined),
+  /** Several kinds or areas: a place in any one of them matches. Empty is every one. */
+  type: listOf(categories),
+  area: listOf(areaIds),
   near: CommutePlace.optional().catch(undefined),
   max: z.coerce.number().int().positive().optional().catch(undefined),
-  by: z.iso.date().optional().catch(undefined),
+  /** Free by a day, or by when someone moving "now" or "next-month" needs it. */
+  by: z
+    .union([z.iso.date(), z.enum(['now', 'next-month'])])
+    .optional()
+    .catch(undefined),
   /** Who can stay: "1" is places only for them, "open" is every place they can take. */
   men: z.enum(['1', 'open']).optional().catch(undefined),
   women: z.enum(['1', 'open']).optional().catch(undefined),
-  has: z
-    .string()
-    .optional()
-    .transform(
-      (value) =>
-        [
-          ...new Set((value ?? '').split(',').filter((f) => Feature.safeParse(f).success)),
-        ] as Feature[],
-    )
-    .catch([]),
+  has: listOf(features),
   sort: z.enum(sorts).catch('fresh'),
   /** Include places whose monthly total is only a lower bound (a part is unknown). */
   unknown: z.literal('1').optional().catch(undefined),
@@ -34,6 +41,19 @@ export const SearchQuery = z.object({
   shown: z.coerce.number().int().positive().max(1000).optional().catch(undefined),
 });
 export type SearchQuery = z.infer<typeof SearchQuery>;
+
+const DAY = 86_400_000;
+
+/** The day `by` stands for, in Dhaka. The API counts the words the same way (discovery/params.py). */
+export function freeBy(by: NonNullable<SearchQuery['by']>, now = new Date()): string {
+  const today = new Date(now.getTime() + 6 * 3_600_000);
+  if (by === 'now') return new Date(today.getTime() + 7 * DAY).toISOString().slice(0, 10);
+  if (by === 'next-month')
+    return new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 2, 0))
+      .toISOString()
+      .slice(0, 10);
+  return by;
+}
 
 type RawParams = Record<string, string | string[] | undefined>;
 

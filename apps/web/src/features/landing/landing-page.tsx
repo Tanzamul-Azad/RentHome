@@ -1,17 +1,20 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
+import { fill, formatNumber } from '@renthome/i18n/format';
 import { locales, type Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { Hero } from './hero';
+import { ExampleCost, ExampleFresh } from './how-example';
+import { LandingAdvert } from './landing-advert';
+import { LandingBudget } from './landing-budget';
 import { LandingDeck } from './landing-deck';
-import { LandingHunt } from './landing-hunt';
 import { campusIds, listed } from './landing-areas';
 import { areasData, campusPlaces } from './landing-areas-data';
 import { LandingMotion } from './landing-motion';
 import { LandingPhone } from './landing-phone';
 import { TwoTone } from './two-tone';
 import { LandingPricing } from './landing-pricing';
+import { LandingVoices } from './landing-voices';
 import { PreloaderGate } from './preloader-gate';
 import './landing.css';
 
@@ -50,10 +53,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
         {/* 1 · Hero: can I find something for me? */}
         <Hero locale={locale} t={t} searchParams={searchParams} />
 
-        {/* 2 · Why not just keep asking around? */}
-        <LandingHunt locale={locale} t={t} />
-
-        {/* 3 · What is free right now? */}
+        {/* 2 · What is free right now? */}
         <section className="deck-sec" id="deck" data-tint="white">
           <div className="deck-head wrap">
             <h2 className="h2" data-reveal="words">
@@ -65,24 +65,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </Suspense>
         </section>
 
-        {/* 4 · Can I trust it? */}
-        <section className="statement wrap" data-tint="white">
-          <p className="fill" id="fill">
-            {l.statement.a}{' '}
-            <span className="inl">
-              {/* eslint-disable-next-line @next/next/no-img-element -- inline pill photos are sized by the text */}
-              <img id="i1" alt="" />
-            </span>{' '}
-            {l.statement.b} <em>{l.statement.c}</em> {l.statement.d}{' '}
-            <span className="inl">
-              {/* eslint-disable-next-line @next/next/no-img-element -- inline pill photos are sized by the text */}
-              <img id="i2" alt="" />
-            </span>{' '}
-            {l.statement.e}
-          </p>
-        </section>
-
-        {/* 5 · How do you check? */}
+        {/* 3 · How do you check? */}
         <section className="how" id="how">
           <div className="how-stage" id="howStage">
             <div className="how-sky" aria-hidden="true" />
@@ -95,6 +78,8 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
               data-open={l.how.open}
               data-lamp={l.how.lamp}
             />
+            <div className="how-haze left" aria-hidden="true" />
+            <div className="how-haze right" aria-hidden="true" />
             <p className="how-hint" aria-hidden="true">
               {l.how.hint}
             </p>
@@ -108,16 +93,14 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
               </div>
             ))}
             <div className="anchor" id="aFocus">
-              <span className="fresh">
-                <span className="dot" />
-                {l.how.focus}
-              </span>
+              <Suspense fallback={null}>
+                <ExampleFresh locale={locale} t={t} />
+              </Suspense>
             </div>
             <div className="anchor" id="aCost">
-              <div className="cost-chip">
-                <small>{l.how.cost}</small>
-                <b>{formatTaka(18600, locale)}</b>
-              </div>
+              <Suspense fallback={null}>
+                <ExampleCost locale={locale} t={t} />
+              </Suspense>
             </div>
             <div className="how-progress" aria-hidden="true">
               {[0, 1, 2, 3].map((i) => (
@@ -143,51 +126,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           ))}
         </section>
 
-        {/* 6 · What is it like inside? */}
-        <div className="win-pin" id="winPin">
-          <section className="win cine" id="win">
-            <div className="win-cw" id="winCityW">
-              {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed scene photos, zoomed by the scroll story */}
-              <img className="win-city" id="winCity" alt={l.window.city} />
-              <div id="winLights" aria-hidden="true" />
-            </div>
-            <div className="win-shade" />
-            <div className="win-glow" id="winGlow" />
-            <div className="win-mask" id="winMask">
-              {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed scene photos, zoomed by the scroll story */}
-              <img className="win-room" id="winRoom" alt={l.window.room} />
-              <i className="rl rl-warm" aria-hidden="true" />
-              <i className="rl rl-cloud" aria-hidden="true" />
-              <span id="motes" aria-hidden="true" />
-            </div>
-            <h2 className="win-t win-t1" id="winT1">
-              {l.window.top}
-            </h2>
-            <h2 className="win-t win-t2" id="winT2">
-              {l.window.bottom}
-            </h2>
-            <div className="pin pin-a">
-              <span className="pt" />
-              <span className="ln2" />
-              <span className="fresh">
-                <span className="dot" />
-                {l.window.pinFresh}
-              </span>
-            </div>
-            <div className="pin pin-b">
-              <span className="pt" />
-              <span className="ln2" />
-              <span className="ev">{l.window.pinOwner}</span>
-            </div>
-            <div className="pin pin-c">
-              <span className="pt" />
-              <span className="ln2" />
-              <span className="ev">{l.window.pinPhotos}</span>
-            </div>
-          </section>
-        </div>
-
-        {/* 7 · Where are rooms free, and how far is that from my campus? */}
+        {/* 4 · Where are rooms free, and how far is that from my campus? */}
         <section className="section" id="areas" data-tint="sky">
           <div className="wrap areas-grid">
             <div className="areas-copy">
@@ -267,71 +206,17 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </div>
         </section>
 
-        {/* 8 · What will it cost in total? */}
-        <section className="section budget" id="budget" data-tint="mist">
-          <div className="wrap bgrid">
-            <div>
-              <h2 className="h2" data-reveal="lines">
-                <TwoTone text={l.budget.title} />
-              </h2>
-              <div className="range" data-fade>
-                <input
-                  type="range"
-                  id="rent"
-                  min="3000"
-                  max="15000"
-                  step="50"
-                  defaultValue="5800"
-                  aria-label={l.budget.range}
-                />
-                <div className="ticks">
-                  <span>{formatTaka(3000, locale)}</span>
-                  <span>{formatTaka(9000, locale)}</span>
-                  <span>{formatTaka(15000, locale)}</span>
-                </div>
-              </div>
-            </div>
-            <div className="receipt" data-fade>
-              <p className="meta">{l.budget.moveIn}</p>
-              <div className="bignum num" id="total" aria-live="polite">
-                {formatTaka(18600, locale)}
-              </div>
-              <div className="bars">
-                <div className="bar">
-                  <span>{l.budget.rent}</span>
-                  <i>
-                    <b id="b1" />
-                  </i>
-                  <span id="v1">{formatTaka(5800, locale)}</span>
-                </div>
-                <div className="bar">
-                  <span>{l.budget.bills}</span>
-                  <i>
-                    <b id="b2" />
-                  </i>
-                  <span id="v2">{formatTaka(1200, locale)}</span>
-                </div>
-                <div className="bar">
-                  <span>{l.budget.advance}</span>
-                  <i>
-                    <b id="b3" />
-                  </i>
-                  <span id="v3">{formatTaka(11600, locale)}</span>
-                </div>
-              </div>
-              <p className="kind" id="kind">
-                {l.budget.kinds[0]}
-              </p>
-            </div>
-          </div>
-        </section>
+        {/* 5 · What will it cost in total? */}
+        <Suspense fallback={null}>
+          <LandingBudget locale={locale} t={t} />
+        </Suspense>
 
-        {/* 9 · Can I use it on my phone? */}
+        {/* 6 · Can I use it on my phone? */}
         <Suspense fallback={null}>
           <LandingPhone locale={locale} t={t} />
         </Suspense>
 
-        {/* 10 · Owners: how do I list? */}
+        {/* 7 · Owners: how do I list? */}
         <section className="section" id="owners" data-tint="mint">
           <div className="wrap own">
             <div>
@@ -364,8 +249,15 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </div>
         </section>
 
+        {/* 8 · What does it cost me to use? */}
         <LandingPricing locale={locale} t={t} />
 
+        {/* 9 · How did it go for others? */}
+        <Suspense fallback={null}>
+          <LandingVoices locale={locale} t={t} />
+        </Suspense>
+
+        {/* 10 · What else should I know? */}
         <section className="section wrap faq-sec" id="faq" data-tint="white">
           <div className="faqg">
             <div className="faq-side">
@@ -383,7 +275,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
               </p>
             </div>
             <div className="faq" id="faqList">
-              {t.help.faq.map((item) => (
+              {t.help.faq.slice(0, 5).map((item) => (
                 <details key={item.q}>
                   <summary>
                     <span className="q">{item.q}</span>
@@ -397,23 +289,10 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
             </div>
           </div>
         </section>
-      </main>
 
-      <section className="foot-cta" data-tint="white">
-        <div className="wrap">
-          <h2 className="display" data-reveal="lines">
-            <TwoTone text={l.footer.title} />
-          </h2>
-          <div className="acts">
-            <Link className="btn btn--primary" href={href('/search')}>
-              {l.footer.find}
-            </Link>
-            <Link className="btn btn--ghost" href={href('/list')}>
-              {l.footer.list}
-            </Link>
-          </div>
-        </div>
-      </section>
+        {/* 11 · What now? */}
+        <LandingAdvert locale={locale} t={t} />
+      </main>
 
       <footer className="foot">
         <div className="wrap">
@@ -496,7 +375,6 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
         text={{
           free: l.areas.free,
           minutes: l.areas.minutes,
-          kinds: l.budget.kinds,
         }}
       />
     </div>

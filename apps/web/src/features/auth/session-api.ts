@@ -22,7 +22,9 @@ function isUser(value: unknown): value is SessionUser {
     isTextOrNull(user.email) &&
     (user.intent === null || intents.includes(user.intent)) &&
     typeof user.profileComplete === 'boolean' &&
-    typeof user.reviewer === 'boolean'
+    isText(user.search) &&
+    Array.isArray(user.staff) &&
+    user.staff.every(isText)
   );
 }
 

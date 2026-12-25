@@ -14,6 +14,15 @@ export function keepAlert(alert: Alert) {
   savedAlerts.update((alerts) => [...alerts.filter((other) => other.query !== alert.query), alert]);
 }
 
+/** The person has opened what this alert found. */
+export function markAlertSeen({ id }: Alert) {
+  savedAlerts.update((alerts) =>
+    alerts.map((alert) => (alert.id === id ? { ...alert, newPlaces: [] } : alert)),
+  );
+  // If this does not reach the server, the homes are simply new again on the next visit.
+  void import('./me-api').then((api) => api.seenAlert(id)).catch(() => undefined);
+}
+
 /* The page asks the alert button to open its dialog (after sign-in with `?alert=1`). */
 let requested = false;
 const requestListeners = new Set<() => void>();

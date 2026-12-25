@@ -18,7 +18,7 @@ test('a new renter signs up with a phone number and lands on their first search'
 
   // Nothing typed: the field says what is wrong and takes focus.
   await main(page).getByRole('button', { name: 'Continue', exact: true }).click();
-  const phone = page.getByLabel('Mobile number');
+  const phone = page.getByRole('textbox', { name: 'Mobile number' });
   await expect(phone).toBeFocused();
   await expect(phone).toHaveAttribute('aria-invalid', 'true');
 
@@ -63,10 +63,55 @@ test('a new renter signs up with a phone number and lands on their first search'
   await expectNoAxeViolations(page);
   await page.getByText('Seat', { exact: true }).click();
   await page.getByText('Rampura', { exact: true }).click();
-  await main(page).getByRole('button', { name: 'Show my places' }).click();
+  await main(page)
+    .getByRole('button', { name: /^Show (my|\d+) places?$/ })
+    .click();
 
   await expect(page).toHaveURL(/\/en\/search\?.*type=seat/);
   await expect(page.getByText('Welcome to bharaghor, Rafi')).toBeVisible();
+});
+
+test('what a new renter asks for is what every visit shows', async ({ page }) => {
+  await page.goto('/en/signin');
+  const number = newPhone();
+  const enter = async () => {
+    await page.getByRole('textbox', { name: 'Mobile number' }).fill(number);
+    await main(page).getByRole('button', { name: 'Continue', exact: true }).click();
+    await page.getByRole('textbox', { name: '6-digit code' }).pressSequentially(testAccounts.code);
+  };
+  await enter();
+  await page.getByLabel('First name').fill('Rafi');
+  await page.getByRole('radio', { name: 'Find a place' }).check({ force: true });
+  await page.getByText('Prefer not to say', { exact: true }).click();
+  await page.getByText('Student', { exact: true }).click();
+  await page.getByText("I'm 18 or older").click();
+  await page.getByText(/I agree to the/).click();
+  await main(page).getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByText('Seat', { exact: true }).click();
+  const all = page.getByRole('button', { name: /^All \d+ areas$/ });
+  if (await all.isVisible()) await all.click();
+  await page.getByText('Dhanmondi', { exact: true }).click();
+
+  // The button counts what they will see, and the results are exactly those.
+  const finish = main(page).getByRole('button', { name: /^Show \d+ places?$/ });
+  const count = Number((await finish.innerText()).match(/\d+/)?.[0]);
+  await finish.click();
+  const asked = /\/en\/search\?(?=.*type=seat)(?=.*area=dhanmondi)/;
+  await expect(page).toHaveURL(asked);
+  await expect(main(page).getByText('These are the answers you gave us.')).toBeVisible();
+  const cards = main(page).getByRole('article');
+  await expect(cards).toHaveCount(count);
+  for (const card of await cards.all()) await expect(card).toContainText('Dhanmondi');
+
+  // Coming back later, by the menu or by signing in again, opens the same places.
+  await page.goto('/en/help');
+  await expect(page.getByRole('button', { name: /Rafi/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Find a place' }).first().click();
+  await expect(page).toHaveURL(asked);
+  await page.context().clearCookies();
+  await page.goto('/en/signin');
+  await enter();
+  await expect(page).toHaveURL(asked);
 });
 
 test('a returning account signs in with email and password and goes back to the page it came from', async ({
@@ -118,7 +163,7 @@ test('Google is asked with the page to come back to, and its answer is explained
 
 test('a reload keeps the sign-up step and where to return', async ({ page }) => {
   await page.goto('/en/signin?next=%2Fen%2Fhelp');
-  await page.getByLabel('Mobile number').fill(newPhone());
+  await page.getByRole('textbox', { name: 'Mobile number' }).fill(newPhone());
   await main(page).getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('textbox', { name: '6-digit code' }).pressSequentially(testAccounts.code);
   await expect(page).toHaveURL(/step=about&next=%2Fen%2Fhelp/);
@@ -140,15 +185,15 @@ test('too many requests counts down and blocks the button', async ({ page }) => 
       : route.continue(),
   );
   await page.goto('/en/signin');
-  await page.getByLabel('Mobile number').fill(limited);
+  await page.getByRole('textbox', { name: 'Mobile number' }).fill(limited);
   await main(page).getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(main(page).getByRole('alert')).toContainText('Too many requests');
   // A failed send keeps the number in the box.
-  await expect(page.getByLabel('Mobile number')).toHaveValue('017 0000 0000');
+  await expect(page.getByRole('textbox', { name: 'Mobile number' })).toHaveValue('017 0000 0000');
   await expect(main(page).getByRole('button', { name: 'Continue', exact: true })).toBeDisabled();
 
   // The limit is per number, so another number may be tried straight away.
-  await page.getByLabel('Mobile number').fill('01812345678');
+  await page.getByRole('textbox', { name: 'Mobile number' }).fill('01812345678');
   await expect(main(page).getByRole('alert')).toBeHidden();
   await expect(main(page).getByRole('button', { name: 'Continue', exact: true })).toBeEnabled();
 });

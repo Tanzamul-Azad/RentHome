@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { settled } from './settled';
 
 /**
  * Text over a photo, measured from pixels: axe cannot see the picture behind it. The words are
@@ -6,9 +7,7 @@ import { expect, type Page } from '@playwright/test';
  * 3 %). WCAG AA: 4.5, or 3 for large text.
  */
 export async function expectReadableOverPhoto(page: Page, part: string) {
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running'),
-  );
+  await settled(page);
   const box = await page.locator(part).boundingBox();
   if (!box) throw new Error(`Nothing at ${part}`);
   const lines = await page.locator(part).evaluate((root) => {

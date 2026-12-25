@@ -79,7 +79,7 @@ test('an alert is stopped, and the account deleted for good', async ({ page }) =
   await signedIn(page);
   await page.goto('/en/search?type=mess&area=banasree');
   await main(page)
-    .getByRole('button', { name: 'Alert me about new places like these' })
+    .getByRole('button', { name: 'Tell me when one like this is vacant' })
     .filter({ visible: true })
     .first()
     .click();
@@ -133,4 +133,30 @@ test('the privacy policy is one click from sign-in, the terms and the footer', a
   await expectNoAxeViolations(page);
   await main(page).getByRole('link', { name: 'Write to us' }).click();
   await expect(page).toHaveURL('/en/help#write');
+});
+
+test('a person writes how it went from the front page, changes it and takes it back', async ({
+  page,
+}) => {
+  await signedIn(page);
+  await page.goto('/en');
+  await page.getByRole('link', { name: 'Write yours' }).click();
+  await expect(page).toHaveURL('/en/me#story');
+  const story = section(page, 'Your story');
+  const words = story.getByRole('textbox', { name: 'How did it go?' });
+  await words.fill('Good');
+  await story.getByRole('button', { name: 'Save changes' }).click();
+  await expect(words).toBeFocused();
+  await expect(story.getByText('Write at least 20 characters.')).toBeVisible();
+  await words.fill('I knew the whole monthly cost before I went.');
+  await story.getByLabel('Area').selectOption({ label: 'Rampura' });
+  await expectNoAxeViolations(page);
+  await story.getByRole('button', { name: 'Save changes' }).click();
+  await expect(story).toContainText('We are reading it.');
+
+  await page.reload();
+  await expect(story).toContainText('I knew the whole monthly cost before I went.');
+  await expect(story).toContainText('Renter, Rampura');
+  await story.getByRole('button', { name: 'Take it back' }).click();
+  await expect(story.getByRole('button', { name: 'Write your story' })).toBeVisible();
 });

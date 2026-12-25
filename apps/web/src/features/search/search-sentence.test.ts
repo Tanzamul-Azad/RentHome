@@ -12,6 +12,8 @@ import { noChoice, sheetHref, type SheetChoice } from './sheet-choice';
 import { whyItMatches } from './why-it-matches';
 
 const query = (patch: Partial<SearchQuery> = {}): SearchQuery => ({
+  type: [],
+  area: [],
   has: [],
   sort: 'fresh',
   ...patch,
@@ -22,8 +24,8 @@ const tBn: Dictionary = { ...bn, ...siteBn };
 describe('the search as a sentence', () => {
   it('reads naturally in English and Bangla', () => {
     const q = query({
-      type: 'seat',
-      area: 'rampura',
+      type: ['seat'],
+      area: ['rampura'],
       max: 7000,
       women: '1',
       has: ['wifi', 'lift'],
@@ -34,12 +36,23 @@ describe('the search as a sentence', () => {
     expect(searchSentence(q, 'bn', tBn)).toMatch(/^রামপুরা এলাকায় সিট, মাসে ৳৭,০০০ পর্যন্ত/);
   });
 
+  it('keeps a move-in date in the middle of the sentence', () => {
+    const q = query({ type: ['seat'], by: '2027-01-01' });
+    expect(searchSentence(q, 'en', tEn)).toBe('Seats across Dhaka, vacant by 1 Jan 2027');
+  });
+
+  it('names every kind and area that was picked', () => {
+    const q = parseSearchQuery({ type: 'room,seat,castle', area: 'mohammadpur,dhanmondi' });
+    expect(q.type).toEqual(['seat', 'room']);
+    expect(searchSentence(q, 'en', tEn)).toBe('Seats and Rooms in Dhanmondi and Mohammadpur');
+  });
+
   it('names the whole city when no area is chosen', () => {
     expect(searchSentence(query(), 'en', tEn)).toBe('Places across Dhaka');
   });
 
   it('watches the filters only, not paging, order or the unknown-cost choice', () => {
-    expect(alertQuery(query({ type: 'room', sort: 'price', shown: 40, unknown: '1' }))).toBe(
+    expect(alertQuery(query({ type: ['room'], sort: 'price', shown: 40, unknown: '1' }))).toBe(
       'type=room',
     );
   });
@@ -56,6 +69,9 @@ describe('why a place matches', () => {
     expect(whyItMatches(listing({}), query({ max: 6000 }), 'en', tEn.search.why)).toEqual([
       'Within your budget',
     ]);
+    expect(whyItMatches(listing({}), query({ max: 5000 }), 'en', tEn.search.why)).toEqual([
+      '৳1,000 over your budget',
+    ]);
   });
 
   it('never claims a place with an unknown cost is under budget', () => {
@@ -66,7 +82,7 @@ describe('why a place matches', () => {
   });
 
   it('says nothing when no budget or women-only filter is on', () => {
-    expect(whyItMatches(listing({}), query({ type: 'seat' }), 'en', tEn.search.why)).toEqual([]);
+    expect(whyItMatches(listing({}), query({ type: ['seat'] }), 'en', tEn.search.why)).toEqual([]);
   });
 });
 

@@ -94,8 +94,8 @@ test('an alert is turned on for the search, with at least one way to reach the p
 }) => {
   await signedIn(page);
   await page.goto('/en/search?type=seat');
-  await page.getByRole('button', { name: 'Alert me about new places like these' }).first().click();
-  const dialog = page.getByRole('dialog', { name: 'Get told about new places like these' });
+  await page.getByRole('button', { name: 'Tell me when one like this is vacant' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Hear when a home like this is vacant' });
   await expect(dialog).toContainText('Seats across Dhaka');
   await expectNoAxeViolations(page);
 
@@ -107,13 +107,13 @@ test('an alert is turned on for the search, with at least one way to reach the p
 
   await dialog.getByText(/SMS to/).click();
   await expect(sms).toBeChecked();
-  await dialog.getByText('As they come').click();
+  await dialog.getByText('As soon as one is vacant').click();
   await dialog.getByRole('button', { name: 'Turn on alert' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/^Alert on\. /)).toBeVisible();
   const results = page.locator('header').filter({ hasText: 'vacant now' });
   await expect(results.getByRole('button', { name: 'Change' })).toBeFocused();
-  await expect(results).toContainText('As they come, by SMS');
+  await expect(results).toContainText('As soon as one is vacant, by SMS');
 });
 
 test('on a phone, the filter sheet loads on demand, counts matches and applies them', async ({

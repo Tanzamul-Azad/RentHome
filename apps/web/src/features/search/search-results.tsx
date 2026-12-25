@@ -1,14 +1,16 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { CircleHelp, Info } from 'lucide-react';
 import {
+  areas,
   audienceOf,
   PAGE_SIZE,
   searchQueryToParams,
   type SearchQuery,
   type SearchSummary,
 } from '@renthome/contracts';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
+import { fill, formatNumber, formatTaka, listFormat } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import { readPanel } from '@/lib/panels-server';
@@ -16,11 +18,19 @@ import { AlertButton } from '@/features/saved/alert-button';
 import { SavedIntents } from '@/features/saved/intents';
 import type { Dictionary } from '@/i18n/dictionary';
 import { askedSearch } from './asked-search';
-import { bestFilterToDrop, openCount, searchListings, searchSummary, isSample } from './data';
+import {
+  bestFilterToDrop,
+  closestPlaces,
+  openCount,
+  searchListings,
+  searchSummary,
+  isSample,
+} from './data';
 import { FilterBar } from './filter-bar';
 import { searchHref } from './href';
 import { ListingCard } from './listing-card';
 import { MapPanel, MobileMap } from './map-panel';
+import { OwnSearch } from './own-search';
 import { ResultsFooter } from './results-footer';
 import { alertQuery, nearLabel, searchSentence } from './search-sentence';
 import { mapBlocks } from './map-blocks';
@@ -43,6 +53,8 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
     searchListings(query),
     searchSummary(query),
   ]);
+  const drop = bestFilterToDrop(query, summary);
+  const closest = total === 0 ? await closestPlaces(query, drop) : [];
   const blocks = mapBlocks(summary, locale, t, query);
   const open = openCount(query, total);
   const lastPage = open - (Math.ceil(open / PAGE_SIZE) - 1) * PAGE_SIZE;
@@ -66,15 +78,38 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
       t={t.panels}
     >
       <SavedIntents t={t.search.save} />
+      <OwnSearch locale={locale} t={t.search.own} />
       {total === 0 ? (
-        <EmptyState
-          locale={locale}
-          query={query}
-          summary={summary}
-          hidden={hidden}
-          alert={alert}
-          t={t}
-        />
+        <EmptyState locale={locale} query={query} drop={drop} hidden={hidden} alert={alert} t={t}>
+          {closest.length > 0 && (
+            <section aria-labelledby="closest-heading" className="mt-10">
+              <h2 id="closest-heading" className="text-[1.375rem] font-medium tracking-[-0.02em]">
+                {drop
+                  ? t.search.empty.closest
+                  : fill(t.search.empty.closestIn, { area: areaNames(query, locale) })}
+              </h2>
+              <ol
+                aria-labelledby="closest-heading"
+                className="mt-4 grid gap-5 md:grid-cols-2 @min-[66rem]:grid-cols-3"
+              >
+                {closest.map((listing) => (
+                  <li key={listing.id}>
+                    <ListingCard
+                      source={listingQuery}
+                      listing={listing}
+                      locale={locale}
+                      t={t.listing}
+                      results={t.search}
+                      now={now}
+                      priority={false}
+                      why={whyItMatches(listing, query, locale, t.search.why)}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </EmptyState>
       ) : (
         <>
           <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 pt-1 md:pt-2 lg:flex lg:items-end lg:justify-between lg:gap-6">
@@ -163,7 +198,7 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
             }
             firstNew={open - lastPage}
             added={fill(t.search.more.added, { n: formatNumber(lastPage, locale) })}
-            end={<EndOfList locale={locale} query={query} summary={summary} alert={alert} t={t} />}
+            end={<EndOfList locale={locale} query={query} drop={drop} alert={alert} t={t} />}
           />
         </>
       )}
@@ -234,17 +269,16 @@ function UnknownCosts({
 function EndOfList({
   locale,
   query,
-  summary,
+  drop,
   alert,
   t,
 }: {
   locale: Locale;
   query: SearchQuery;
-  summary: SearchSummary;
+  drop: ReturnType<typeof bestFilterToDrop>;
   alert: AlertProps;
   t: Dictionary;
 }) {
-  const drop = bestFilterToDrop(query, summary);
   return (
     <div className="rounded-lg bg-tint-sky px-6 py-8 text-center max-md:px-4 max-md:py-6">
       <p className="text-lg max-md:text-[17px]">{t.search.more.end}</p>
@@ -280,9 +314,13 @@ function freshnessLine(summary: SearchSummary, now: Date, locale: Locale, t: Dic
     : fill(t.search.withinDays, { n: formatNumber(days, locale) });
 }
 
+const areaNames = (query: SearchQuery, locale: Locale) =>
+  listFormat(locale).format(query.area.map((area) => areas[area][locale]));
+
 function filterName(key: string, query: SearchQuery, locale: Locale, t: Dictionary): string {
-  if (key === 'type' && query.type) return t.search.type[query.type];
-  if (key === 'area') return t.search.area.label;
+  if (key === 'type')
+    return listFormat(locale).format(query.type.map((type) => t.search.type[type]));
+  if (key === 'area') return areaNames(query, locale);
   if (key === 'near' && query.near) return nearLabel(query.near, t);
   if (key === 'max' && query.max)
     return fill(t.search.budget.upTo, { amount: formatTaka(query.max, locale) });
@@ -295,61 +333,66 @@ function filterName(key: string, query: SearchQuery, locale: Locale, t: Dictiona
 function EmptyState({
   locale,
   query,
-  summary,
+  drop,
   hidden,
   alert,
   t,
+  children,
 }: {
   locale: Locale;
   query: SearchQuery;
-  summary: SearchSummary;
+  drop: ReturnType<typeof bestFilterToDrop>;
   hidden: number;
   alert: AlertProps;
   t: Dictionary;
+  /** The closest places, under the message. */
+  children: ReactNode;
 }) {
-  const drop = bestFilterToDrop(query, summary);
   return (
-    <div className="rounded-lg border border-line px-8 py-12 max-md:px-5 max-md:py-8">
-      <h1
-        id="results-heading"
-        className="text-2xl font-normal tracking-[-0.02em] max-md:text-[1.375rem]"
-      >
-        {t.search.empty.title}
-      </h1>
-      {drop && (
-        <p className="mt-3 text-muted">
-          {fill(t.search.empty.relax, {
-            filter: filterName(drop.key, query, locale, t),
-            n: formatNumber(drop.count, locale),
-          })}{' '}
-          <Link
-            href={searchHref(locale, query, drop.patch)}
-            className="py-3 font-medium text-navy underline underline-offset-4"
-          >
-            {t.search.empty.relaxLink}
-          </Link>
-        </p>
-      )}
-      {hidden > 0 && (
-        <div className="mt-5">
-          <UnknownCosts locale={locale} query={query} hidden={hidden} t={t.search.unknown} />
-        </div>
-      )}
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Link
-          href={searchHref(locale, { has: [], sort: query.sort })}
-          className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-sm font-medium text-canvas max-md:w-full"
+    <>
+      <div className="rounded-lg border border-line px-8 py-12 max-md:px-5 max-md:py-8">
+        <h1
+          id="results-heading"
+          className="text-2xl font-normal tracking-[-0.02em] max-md:text-[1.375rem]"
         >
-          {t.search.empty.clear}
-        </Link>
-        <AlertButton
-          {...alert}
-          locale={locale}
-          t={t.search.alert}
-          answersRequests
-          className="max-md:w-full"
-        />
+          {t.search.empty.title}
+        </h1>
+        {drop && (
+          <p className="mt-3 text-muted">
+            {fill(t.search.empty.relax, {
+              filter: filterName(drop.key, query, locale, t),
+              n: formatNumber(drop.count, locale),
+            })}{' '}
+            <Link
+              href={searchHref(locale, query, drop.patch)}
+              className="py-3 font-medium text-navy underline underline-offset-4"
+            >
+              {t.search.empty.relaxLink}
+            </Link>
+          </p>
+        )}
+        {hidden > 0 && (
+          <div className="mt-5">
+            <UnknownCosts locale={locale} query={query} hidden={hidden} t={t.search.unknown} />
+          </div>
+        )}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link
+            href={searchHref(locale, { type: [], area: [], has: [], sort: query.sort })}
+            className="inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-sm font-medium text-canvas max-md:w-full"
+          >
+            {t.search.empty.clear}
+          </Link>
+          <AlertButton
+            {...alert}
+            locale={locale}
+            t={t.search.alert}
+            answersRequests
+            className="max-md:w-full"
+          />
+        </div>
       </div>
-    </div>
+      {children}
+    </>
   );
 }

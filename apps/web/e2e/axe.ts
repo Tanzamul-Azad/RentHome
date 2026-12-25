@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { settled } from './settled';
 
 /**
  * WCAG 2.1 A/AA problems on the settled screen (not a dialog halfway through fading in).
@@ -7,9 +8,7 @@ import { expect, type Page } from '@playwright/test';
  * page's colour instead of the photo's, so measure its contrast with expectReadableOverPhoto.
  */
 export async function expectNoAxeViolations(page: Page, overPhoto?: string) {
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== 'running'),
-  );
+  await settled(page);
   const axe = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
   if (overPhoto) axe.exclude(overPhoto);
   const results = await axe.analyze();

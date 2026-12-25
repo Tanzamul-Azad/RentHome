@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import { SiteHeader } from '@/components/site-header';
+import { Assistant } from '@/features/assistant/assistant';
+import { SignInPromptHost } from '@/features/saved/sign-in-prompt-host';
 import { getDictionary } from '@/i18n/dictionary';
 import { readPanel } from '@/lib/panels-server';
 import { OwnerData } from './owner-data';
@@ -16,7 +18,13 @@ export function OwnerPage() {
 
 async function Prepared() {
   const [data, { t }] = await Promise.all([workspaceData(), getDictionary()]);
-  return <OwnerData {...data} resume={t.list.intro.resume} />;
+  return (
+    <>
+      <OwnerData {...data} resume={t.list.intro.resume} />
+      <Assistant locale={data.locale} t={t.common.ask} />
+      <SignInPromptHost locale={data.locale} t={t.search.prompt} />
+    </>
+  );
 }
 
 /** What both workspaces, the owner's and the review desk, get from the server. */
@@ -38,7 +46,7 @@ export async function workspaceData() {
     unitText,
     now: Date.now(),
     t: { ...t.workspace, ...t.common, ...t.panels, skip: t.nav.skip },
-    header: <SiteHeader locale={locale} t={t} tucks={false} />,
+    header: <SiteHeader locale={locale} t={t} />,
     /** Whether this person folded the sidebar: "open", "closed", or not chosen yet. */
     rail: await readPanel('rail'),
   };

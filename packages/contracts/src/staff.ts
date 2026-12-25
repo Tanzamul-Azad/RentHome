@@ -3,7 +3,7 @@ import { BlockId } from './areas';
 import { ListerPlace, SentBackReason } from './lister';
 import { Category, PhotoUrl } from './listing';
 
-/* The review desk (GET /v1/staff/…). Staff only: it carries listers' phone numbers. */
+/* Checking places and reports (GET /v1/staff/…). Staff only: it carries listers' phone numbers. */
 
 const at = z.iso.datetime({ offset: true });
 const taka = z.number().int().nonnegative().nullable();
@@ -75,6 +75,8 @@ export const StaffReport = z.object({
   reason: z.enum(['taken', 'incorrect', 'scam', 'harassment', 'other']),
   details: z.string(),
   status: z.enum(['open', 'actioned', 'dismissed']),
+  /** Other open reports about the same place. */
+  others: z.number().int().nonnegative(),
   decisionNote: z.string(),
   createdAt: at,
   decidedAt: at.nullable(),

@@ -52,10 +52,16 @@ test('Save-Data keeps the listing deck usable without video, a map or pinned scr
   await page.goto('/en');
   await expect(page.locator('html')).toHaveClass(/no-motion/);
   await expect(page.locator('html')).toHaveClass(/no-map/);
-  // No clip is fetched: the hero stays on its photo.
-  await expect(page.locator('.hero video')).toHaveJSProperty('currentSrc', '');
+  // No clip is fetched: the hero stays on its photos.
+  const clips = page.locator('.hero video');
+  await expect(clips).toHaveCount(3);
+  expect(
+    await clips.evaluateAll((all: HTMLVideoElement[]) => all.map((v) => v.currentSrc)),
+  ).toEqual(['', '', '']);
   const cards = page.locator('#deckEl .card');
   await expect(cards).toHaveCount(5);
+  // The row streams in: it is in the document before it is on the page.
+  await expect(cards.first()).toBeVisible();
   const positions = await cards.evaluateAll((items) =>
     items.map((el) => {
       const { x, y } = el.getBoundingClientRect();
@@ -101,7 +107,7 @@ test('an owner can finish a draft with storage writes blocked and without Map.gr
   await expect(page).toHaveURL(/\/list\/review$/);
   await expect(page.getByRole('main')).toContainText('৫,৫০০');
   // Nothing could be stored, so the page says so and the answers stay while it is open.
-  await expect(page.getByRole('main')).toContainText('ব্রাউজার খসড়াটি সেভ করতে পারেনি');
+  await expect(page.getByRole('main')).toContainText('ব্রাউজার খসড়াটা রাখতে পারেনি');
   await submit.click();
   await expect(page.locator('input[name=available]')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByRole('main').getByRole('alert')).toContainText('কয়েকটা উত্তর বাকি');
@@ -143,13 +149,16 @@ test('the building keeps one caption readable on forward and reverse scroll with
   }
 });
 
-test('the hero takes words too, and Enter searches in the same language', async ({ page }) => {
+test('the live count follows the area chosen in the search, and opens the same places', async ({
+  page,
+}) => {
   await page.goto('/en');
-  await page.locator('.preloader').waitFor({ state: 'hidden' });
-  await page.getByRole('button', { name: 'Say it in your own words' }).click();
-  const line = page.getByRole('textbox', { name: 'Say what you need in your own words' });
-  await expect(line).toBeFocused();
-  await line.fill('room in Banasree');
-  await line.press('Enter');
-  await expect(page).toHaveURL(/\/en\/search\?q=room\+in\+Banasree$/);
+  const live = page.getByRole('group', { name: 'Live from bharaghor' });
+  await expect(live.getByRole('link')).toContainText('vacant across Dhaka');
+  await page.locator('#hero-area').selectOption('dhanmondi');
+  const link = live.getByRole('link', { name: /vacant in Dhanmondi/ });
+  await expect(link).toHaveAttribute('href', '/en/search?area=dhanmondi');
+  const count = Number((await link.innerText()).match(/\d+/)?.[0]);
+  const answer = await page.request.get('/api/v1/listings/count?area=dhanmondi');
+  expect(await answer.json()).toEqual({ total: count });
 });

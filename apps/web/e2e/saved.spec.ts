@@ -44,9 +44,9 @@ test('compare two saved places, keep lower bounds, sorting and selections across
   await expect(page).toHaveURL(comparison);
   await page.getByRole('banner').locator('a[hreflang="bn"]').click();
   await expect(table).toContainText('৳১৮,৫০০ থেকে');
-  await main.getByRole('link', { name: 'বাছাই বদলান' }).click();
+  await main.getByRole('link', { name: 'অন্য দুটো বাছুন' }).click();
   await expect(main.getByRole('combobox')).toHaveValue('price');
-  await expect(main.getByRole('button', { pressed: true, name: /^বাছাই করেছেন/ })).toHaveCount(2);
+  await expect(main.getByRole('button', { pressed: true, name: /^বেছেছেন/ })).toHaveCount(2);
 });
 
 test('opening more saved places focuses the next card and survives refresh', async ({ page }) => {

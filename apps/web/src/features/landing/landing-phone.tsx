@@ -1,10 +1,10 @@
-import { blocks, costOf, type ListingCard } from '@renthome/contracts';
+import { costOf, placeName, type ListingCard } from '@renthome/contracts';
 import { fill, formatAgo, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { formatTotal } from '../listing/format-total';
 import { samplePhoto } from '../listing/sample-photo';
-import { exampleRoom } from './landing-places';
+import { examplePlace } from '../listing/example-place';
 import { TwoTone } from './two-tone';
 
 /**
@@ -14,7 +14,7 @@ import { TwoTone } from './two-tone';
  * copy says exactly that.
  */
 export async function LandingPhone({ locale, t }: { locale: Locale; t: LandingDictionary }) {
-  const place = await exampleRoom();
+  const place = await examplePlace();
   const now = new Date();
   const p = t.landing.phone;
   return (
@@ -70,7 +70,7 @@ function PhoneScreen({
     value === null ? c.unknown : value === 0 ? c.none : formatTaka(value, locale);
   const title = fill(l.categoryIn, {
     category: l.category[place.category],
-    block: blocks[place.block].name[locale],
+    block: placeName(place.block, locale),
   });
   return (
     <figure

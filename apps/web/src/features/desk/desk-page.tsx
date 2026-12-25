@@ -43,6 +43,8 @@ async function Prepared() {
         smoke: t.detail.rules.no_smoking,
         guests: t.detail.rules.guests_daytime,
       }}
+      occupation={t.auth.about.occupations}
+      topics={t.help.write.topics}
       gallery={{
         prevLabel: t.detail.prevPhoto,
         nextLabel: t.detail.nextPhoto,

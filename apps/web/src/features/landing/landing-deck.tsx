@@ -4,7 +4,8 @@ import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { isSample } from '../search/data';
 import { DeckRail } from './deck-rail';
-import { freshPlaces, toPlace } from './landing-places';
+import { freshPlaces } from '../listing/example-place';
+import { toPlace } from './landing-places';
 
 const types = ['all', 'flat', 'room', 'seat', 'mess'] as const;
 

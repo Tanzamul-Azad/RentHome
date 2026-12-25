@@ -4,7 +4,7 @@ import { ListingPhoto } from '../listing/listing-photo';
 import Link from 'next/link';
 import { ViewTransition, type ReactNode } from 'react';
 import { Check, CircleCheck, Images, Mars, Venus } from 'lucide-react';
-import { blocks, costOf, type ListingCard as Listing } from '@renthome/contracts';
+import { costOf, placeName, type ListingCard as Listing } from '@renthome/contracts';
 import { fill, formatAgo, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
@@ -49,7 +49,7 @@ export function ListingCard({
 }: ListingCardProps) {
   const cost = costOf(listing);
   const taka = (value: number) => formatTaka(value, locale);
-  const block = blocks[listing.block].name[locale];
+  const block = placeName(listing.block, locale);
   const title = fill(t.categoryIn, { category: t.category[listing.category], block });
   const confirmedAt = new Date(listing.confirmedAt);
   const fresh = now.getTime() - confirmedAt.getTime() < 24 * 3_600_000;

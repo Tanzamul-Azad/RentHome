@@ -28,7 +28,7 @@ export default function SignInPromptDialog({ locale, t, request }: SignInPromptD
               {t.notNow}
             </DialogClose>
             <Link
-              href={signInHref(locale, request.intent)}
+              href={signInHref(locale, request.intent, request.at)}
               onClick={closeSignInPrompt}
               className={buttonStyles({ variant: 'primary', size: 'md' })}
             >

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { neighbourhood, vacantAround, type VacantBlock } from './near';
+import { vacantAround, vacantIn, type VacantBlock } from './near';
 
 const block = (area: string, at: [number, number], count: number, hour: string): VacantBlock => ({
   area,
@@ -13,11 +13,6 @@ const blocks = [
   block('rampura', [90.4168, 23.7642], 4, '08'),
   block('aftabnagar', [90.444, 23.769], 5, '07'),
 ];
-const places = [
-  { name: 'Rampura', at: [90.4208, 23.7652] as const },
-  { name: 'Dhanmondi', at: [90.3742, 23.7461] as const },
-];
-
 describe('what is vacant around a visitor', () => {
   it('counts every place when no location is given', () => {
     expect(vacantAround(null, blocks)).toEqual({
@@ -44,8 +39,8 @@ describe('what is vacant around a visitor', () => {
     expect(vacantAround([90.42, 23.76], []).kind).toBe('none');
   });
 
-  it('names a neighbourhood only when it is close', () => {
-    expect(neighbourhood([90.42, 23.766], places)).toBe('Rampura');
-    expect(neighbourhood([90.4, 23.87], places)).toBeNull();
+  it('counts one chosen area, and nothing where nothing is vacant', () => {
+    expect(vacantIn('rampura', blocks)?.count).toBe(13);
+    expect(vacantIn('gulshan', blocks)).toBeNull();
   });
 });

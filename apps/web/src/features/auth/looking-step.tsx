@@ -1,16 +1,22 @@
 'use client';
 
 import { use, useState, type FormEvent } from 'react';
-import type { AccountDetails, PreferencesInput, SignInMethod } from '@renthome/contracts';
+import {
+  parseSearchQuery,
+  type AccountDetails,
+  type PreferencesInput,
+  type SignInMethod,
+} from '@renthome/contracts';
+import { fill, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { Button } from '@renthome/ui/button';
 import { CheckRow } from '@renthome/ui/choice';
 import { FieldSet } from '@renthome/ui/field';
 import { fetchAccount } from '@/features/account/account-api';
-import { mySearch } from '@/features/account/my-search';
 import { keepAlert } from '@/features/saved/alerts-store';
 import { createAlert } from '@/features/saved/me-api';
 import { alertQuery } from '@/features/search/search-sentence';
+import { useMatchCount } from '@/features/search/use-match-count';
 import type { Dictionary } from '@/i18n/dictionary';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { savePreferences } from './auth-api';
@@ -25,14 +31,34 @@ interface LookingStepProps {
   methods: Promise<SignInMethod[]>;
   /** How this account can be reached. A channel the server cannot send on is not offered. */
   channels: { sms: boolean; email: boolean };
+  /** The search their first answers already describe (who can stay), encoded. */
+  known: string;
   /** What we now know about them, or null when it could not be read. */
   onDone: (details: AccountDetails | null) => void;
 }
 
 const nothing: PreferencesInput = { categories: [], areas: [], maxBudget: null, moveIn: null };
 
+/** The same words the API uses for these answers, to count places while they choose. */
+function answers({ categories, areas, maxBudget, moveIn }: PreferencesInput): string {
+  const params = new URLSearchParams();
+  if (categories.length > 0) params.set('type', categories.join(','));
+  if (areas.length > 0) params.set('area', areas.join(','));
+  if (maxBudget) params.set('max', String(maxBudget));
+  if (moveIn && moveIn !== 'later') params.set('by', moveIn);
+  return params.toString();
+}
+
 /** Sign-up, part 2 (only for people looking): enough to open a useful first search. All optional. */
-export function LookingStep({ t, types, locale, methods, channels, onDone }: LookingStepProps) {
+export function LookingStep({
+  t,
+  types,
+  locale,
+  methods,
+  channels,
+  known,
+  onDone,
+}: LookingStepProps) {
   const l = t.looking;
   const ways = use(methods);
   const bySms = channels.sms && ways.includes('sms');
@@ -45,6 +71,16 @@ export function LookingStep({ t, types, locale, methods, channels, onDone }: Loo
   const key = useIdempotencyKey();
   const alertKey = useIdempotencyKey();
 
+  const answered = answers(preferences);
+  const { total, waiting } = useMatchCount(`?${[known, answered].filter(Boolean).join('&')}`, 0);
+  const counted = answered !== '' && !waiting ? total : null;
+  const finish =
+    counted === 1
+      ? l.finishOne
+      : counted
+        ? fill(l.finishMany, { n: formatNumber(counted, locale) })
+        : l.finish;
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
@@ -52,7 +88,9 @@ export function LookingStep({ t, types, locale, methods, channels, onDone }: Loo
     try {
       const details = await savePreferences(preferences, key.get());
       if (sms || email) {
-        const query = alertQuery(mySearch(details));
+        const query = alertQuery(
+          parseSearchQuery(Object.fromEntries(new URLSearchParams(details.search))),
+        );
         keepAlert(
           await createAlert(
             { query, channels: { sms, email }, frequency: 'daily' },
@@ -105,9 +143,12 @@ export function LookingStep({ t, types, locale, methods, channels, onDone }: Loo
 
       <AuthError shown={shown} t={t} locale={locale} onExpire={() => setShown(null)} />
 
+      <p role="status" className="text-[15px] text-ink/75 empty:hidden">
+        {counted === 0 && l.none}
+      </p>
       <div className="flex flex-col gap-2.5 sm:flex-row-reverse">
         <Button type="submit" block className="sm:flex-1" loading={busy} loadingText={l.finishing}>
-          {l.finish}
+          {finish}
         </Button>
         <Button
           variant="secondary"

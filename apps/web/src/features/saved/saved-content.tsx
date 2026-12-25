@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { Check, Columns2, Plus } from 'lucide-react';
-import { blocks, costOf, PAGE_SIZE, type ListingDetail } from '@renthome/contracts';
+import { costOf, PAGE_SIZE, placeName, type ListingDetail } from '@renthome/contracts';
 import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
 import { Button, buttonStyles } from '@renthome/ui/button';
 import { cn } from '@renthome/ui/cn';
@@ -24,7 +24,7 @@ function savedPlace(listing: ListingDetail, now: Date, { locale, text }: SavedPr
   const amount = (value: number) => formatTotal(value, cost.monthlyIsPartial, locale, t.from);
   const title = fill(t.categoryIn, {
     category: t.category[listing.category],
-    block: blocks[listing.block].name[locale],
+    block: placeName(listing.block, locale),
   });
   return {
     listing: { ...listing, photoUrl: samplePhoto(listing.photoUrl) },

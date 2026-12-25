@@ -12,9 +12,10 @@ import {
   searchQueryToParams,
   sorts,
   features,
+  freeBy,
   type SearchQuery,
 } from '@renthome/contracts';
-import { fill, formatDay, formatTaka } from '@renthome/i18n/format';
+import { fill, formatDay, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
@@ -44,6 +45,7 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
   const s = t.search;
   const upTo = (max: number) => fill(s.budget.upTo, { amount: formatTaka(max, locale) });
   const places = areaOptions(locale);
+  const areaNames = query.area.map((area) => areas[area][locale]);
   const audience = audienceOf(query);
   const budgetLabel = query.max ? upTo(query.max) : s.budget.any;
   const sortMenu = (compact: boolean) => (
@@ -62,7 +64,13 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
       ))}
     </Menu>
   );
-  // The bar shows area, budget and audience; the rest are set in the sheet and listed here to remove.
+  const areaChips = query.area.map((area) => ({
+    key: area,
+    label: areas[area][locale],
+    href: href({ area: query.area.filter((other) => other !== area) }),
+  }));
+  // The bar shows one area, budget and audience; the rest are set in the sheet and listed here to
+  // remove.
   const applied = [
     ...(query.near
       ? [{ key: 'near', label: nearLabel(query.near, t), href: href({ near: undefined }) }]
@@ -71,7 +79,7 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
       ? [
           {
             key: 'by',
-            label: fill(s.byDate, { date: formatDay(query.by, locale) }),
+            label: fill(s.byDate, { date: formatDay(freeBy(query.by), locale) }),
             href: href({ by: undefined }),
           },
         ]
@@ -82,12 +90,11 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
       href: href({ has: query.has.filter((f) => f !== feature) }),
     })),
   ];
-  const anyFilter = Boolean(query.area || query.max || audience || applied.length);
+  const listed = [...(areaChips.length > 1 ? areaChips : []), ...applied];
+  const anyFilter = Boolean(query.area.length || query.max || audience || applied.length);
   // Phones have no search bar, so area, budget and audience join the removable chips there.
   const phoneApplied = [
-    ...(query.area
-      ? [{ key: 'area', label: areas[query.area][locale], href: href({ area: undefined }) }]
-      : []),
+    ...areaChips,
     ...(query.max ? [{ key: 'max', label: upTo(query.max), href: href({ max: undefined }) }] : []),
     ...(audience
       ? [
@@ -103,7 +110,7 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
   const clearAll = (
     <Link
       href={href({
-        area: undefined,
+        area: [],
         near: undefined,
         max: undefined,
         women: undefined,
@@ -123,11 +130,11 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
       <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <div className="flex rounded-full bg-subtle p-1 max-md:w-full max-md:overflow-x-auto max-md:[scrollbar-width:none]">
           {[undefined, ...categories].map((type) => {
-            const active = query.type === type;
+            const active = type ? query.type.includes(type) : query.type.length === 0;
             return (
               <Link
                 key={type ?? 'all'}
-                href={href({ type })}
+                href={href({ type: type ? [type] : [] })}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
                   'relative inline-flex h-9 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1 max-md:flex-1 max-md:shrink-0 max-md:justify-center max-md:px-3',
@@ -144,16 +151,20 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
         <div className="flex items-center gap-1 rounded-full border border-line-strong bg-surface p-1 shadow-rest max-md:hidden">
           <Menu
             variant="field"
-            label={query.area ? areas[query.area][locale] : s.area.all}
-            active={Boolean(query.area)}
+            label={
+              areaNames.length > 1
+                ? `${areaNames[0]} +${formatNumber(areaNames.length - 1, locale)}`
+                : (areaNames[0] ?? s.area.all)
+            }
+            active={areaNames.length > 0}
             prefix={s.area.label}
             wide
           >
             {[{ value: undefined, label: s.area.all }, ...places].map(({ value, label }) => (
               <MenuLink
                 key={value ?? 'all'}
-                href={href({ area: value })}
-                active={query.area === value}
+                href={href({ area: value ? [value] : [] })}
+                active={value ? query.area.includes(value) : areaNames.length === 0}
               >
                 {label}
               </MenuLink>
@@ -196,16 +207,17 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
           base={`/${locale}/search`}
           keep={searchQueryToParams({
             type: query.type,
+            area: [],
             has: [],
             sort: query.sort,
             unknown: query.unknown,
           }).toString()}
           initial={{
-            area: query.area ?? '',
+            area: query.area,
             near: query.near ?? '',
             max: query.max ? String(query.max) : '',
             audience,
-            by: query.by ?? '',
+            by: query.by ? freeBy(query.by) : '',
             has: query.has,
           }}
           total={total}
@@ -213,7 +225,7 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
             value,
             label: value ? s.audiences[value] : s.allPeople,
           }))}
-          areas={[{ value: '', label: s.area.all }, ...places]}
+          areas={places}
           nears={[
             { value: '', label: s.near.any },
             ...commutePlaces.map((place) => ({ value: place, label: t.listing.places[place] })),
@@ -231,6 +243,9 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
             active: s.filtersActive,
             close: s.sheet.close,
             area: s.area.label,
+            anyArea: s.area.all,
+            addArea: s.area.add,
+            removeFilter: s.removeFilter,
             near: s.near.label,
             budget: s.budget.label,
             features: s.sheet.features,
@@ -246,9 +261,9 @@ export function FilterBar({ locale, query, total, t }: FilterBarProps) {
         <div className="ml-auto max-md:hidden">{sortMenu(false)}</div>
         <div className="ml-auto md:hidden">{sortMenu(true)}</div>
       </div>
-      {applied.length > 0 && (
+      {listed.length > 0 && (
         <ul aria-label={s.applied} className="flex flex-wrap items-center gap-2 max-md:hidden">
-          {applied.map((filter) => (
+          {listed.map((filter) => (
             <li key={filter.key}>
               <RemoveChip href={filter.href} label={filter.label} remove={s.removeFilter} />
             </li>

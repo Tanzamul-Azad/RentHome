@@ -225,7 +225,8 @@ export function DeskPlace({
 
       <section
         aria-label={d.decision}
-        className="sticky bottom-0 z-10 mt-8 -mx-1 rounded-t-lg border border-b-0 border-line-strong bg-surface p-4 shadow-float max-md:bottom-[4.75rem] md:p-5"
+        // Phones: it stands on the section bar. The margins let it stay there at the end of the page.
+        className="sticky bottom-0 z-10 mt-8 -mx-1 rounded-t-lg border border-b-0 border-line-strong bg-surface p-4 shadow-float max-md:bottom-[calc(3.875rem+max(0.5rem,env(safe-area-inset-bottom)))] max-md:-mb-11 md:p-5 md:max-lg:-mb-16"
       >
         {sending ? (
           <SendBack

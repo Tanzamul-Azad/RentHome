@@ -10,12 +10,11 @@ import {
   PanelLeftOpen,
   type LucideIcon,
 } from 'lucide-react';
-import { formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import { rememberPanel } from '@/lib/panels';
 import { smoothly } from '@/lib/smoothly';
+import { MoreSections, RailIcon, railItem, type RailSection } from './rail';
 import type { Unit } from './unit';
 import type { WorkspaceProps } from './workspace-page';
 
@@ -39,11 +38,12 @@ export function Shell<K extends string>({
   memory = false,
   title,
   lede,
+  head = true,
 }: {
   data: WorkspaceProps;
   /** What this workspace is called, over its sections. */
   name: string;
-  nav: { id: K; icon: LucideIcon; label: string; count?: number }[];
+  nav: RailSection<K>[];
   /** Pages of their own that belong with these sections, after them. */
   links?: { href: string; icon: LucideIcon; label: string; count?: number }[];
   active: K;
@@ -56,6 +56,8 @@ export function Shell<K extends string>({
   title?: string | undefined;
   /** One line under the title: what happens next. */
   lede?: string | undefined;
+  /** False when each section draws its own heading (WorkspaceHead). */
+  head?: boolean;
 }) {
   const [folded, setFolded] = useState(rail === 'closed' ? true : rail === 'open' ? false : null);
   const fold = () => {
@@ -64,6 +66,8 @@ export function Shell<K extends string>({
     smoothly(() => setFolded(next));
     rememberPanel('rail', next ? 'closed' : 'open');
   };
+  // Five fit across a phone. Past that the bar shows four, and "More" opens the rest.
+  const rest = nav.length > 5 ? nav.slice(4) : [];
   return (
     <div className="min-h-dvh">
       <a
@@ -92,7 +96,10 @@ export function Shell<K extends string>({
           <nav
             aria-label={name}
             style={{ '--sections': nav.length + links.length } as React.CSSProperties}
-            className="grid grid-cols-[repeat(var(--sections),minmax(0,1fr))] gap-1 px-2 pb-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:border-t max-md:border-line max-md:bg-surface max-md:pt-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-md:shadow-float md:max-lg:px-8 md:max-lg:pt-3 lg:grid-cols-1 lg:gap-1.5 lg:px-2 lg:pt-4 @min-[12rem]/rail:lg:px-4 @min-[12rem]/rail:lg:pt-0"
+            className={cn(
+              'grid grid-cols-[repeat(var(--sections),minmax(0,1fr))] gap-1 px-2 pb-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:border-t max-md:border-line max-md:bg-surface max-md:pt-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-md:shadow-float md:max-lg:px-8 md:max-lg:pt-3 lg:grid-cols-1 lg:gap-1.5 lg:px-2 lg:pt-4 @min-[12rem]/rail:lg:px-4 @min-[12rem]/rail:lg:pt-0',
+              rest.length > 0 && 'max-md:grid-cols-5',
+            )}
           >
             {nav.map(({ id, icon: Icon, label, count }) => (
               <button
@@ -102,6 +109,10 @@ export function Shell<K extends string>({
                 className={cn(
                   railItem,
                   'aria-[current=page]:bg-navy aria-[current=page]:text-canvas',
+                  // Side by side, eight icons and labels need more width than a tablet has.
+                  rest.length > 0 &&
+                    'md:max-lg:flex-col md:max-lg:gap-y-0.5 md:max-lg:text-[0.8125rem]',
+                  rest.some((one) => one.id === id) && 'max-md:hidden',
                 )}
                 onClick={() => select(id)}
               >
@@ -115,6 +126,9 @@ export function Shell<K extends string>({
                 {label}
               </Link>
             ))}
+            {rest.length > 0 && (
+              <MoreSections sections={rest} active={active} select={select} t={t} locale={locale} />
+            )}
           </nav>
           <button
             type="button"
@@ -142,21 +156,13 @@ export function Shell<K extends string>({
           id="main"
           className="mx-auto w-full min-w-0 max-w-[1330px] px-4 pt-6 pb-28 sm:px-8 md:pb-16 lg:pt-10 xl:px-12"
         >
-          <header className="mb-8 motion-safe:animate-rise-in md:mb-10">
-            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-              <div className="min-w-0">
-                <h1 className="max-w-[18ch] text-[2rem] leading-[1.08] tracking-[-0.035em] text-balance text-ink sm:text-[2.75rem] lg:text-[3.25rem] [&:lang(bn)]:leading-[1.3]">
-                  {title ?? nav.find((n) => n.id === active)?.label}
-                </h1>
-                {lede && (
-                  <p className="mt-3 max-w-[62ch] text-[0.9375rem] text-pretty text-muted sm:text-lg">
-                    {lede}
-                  </p>
-                )}
-              </div>
-              {action && <div className="max-sm:w-full max-sm:[&>*]:w-full">{action}</div>}
-            </div>
-          </header>
+          {head && (
+            <WorkspaceHead
+              title={title ?? nav.find((n) => n.id === active)?.label}
+              lede={lede}
+              action={action}
+            />
+          )}
           {memory && (
             <p role="alert" className="mb-4 rounded-sm bg-warn-bg p-3 text-warn-ink">
               {t.memory}
@@ -171,31 +177,34 @@ export function Shell<K extends string>({
   );
 }
 
-/** A section's icon with how many things in it wait for the person. */
-function RailIcon({
-  icon: Icon,
-  count,
-  locale,
+/** A section's heading: what matters now, one line under it, and the section's own action. */
+export function WorkspaceHead({
+  title,
+  lede,
+  action,
 }: {
-  icon: LucideIcon;
-  count: number | undefined;
-  locale: Locale;
+  title: ReactNode;
+  lede?: ReactNode;
+  action?: ReactNode;
 }) {
   return (
-    <span className="relative">
-      <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.6} />
-      {!!count && (
-        <span className="absolute -top-2 left-3 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-accent px-1 text-[0.6875rem] leading-none font-medium text-canvas tabular-nums">
-          {formatNumber(count, locale)}
-        </span>
-      )}
-    </span>
+    <header className="mb-8 motion-safe:animate-rise-in md:mb-10">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <div className="min-w-0">
+          <h1 className="max-w-[18ch] text-[2rem] leading-[1.08] tracking-[-0.035em] text-balance text-ink sm:text-[2.75rem] lg:text-[3.25rem] [&:lang(bn)]:leading-[1.3]">
+            {title}
+          </h1>
+          {lede && (
+            <p className="mt-3 max-w-[62ch] text-[0.9375rem] text-pretty text-muted sm:text-lg">
+              {lede}
+            </p>
+          )}
+        </div>
+        {action && <div className="max-sm:w-full max-sm:[&>*]:w-full">{action}</div>}
+      </div>
+    </header>
   );
 }
-
-/** One section in the rail, and the button that folds it. */
-const railItem =
-  'flex min-h-12 items-center justify-center gap-x-2 rounded-sm px-1 py-2 text-sm hover:bg-subtle max-md:flex-col max-md:gap-y-0.5 max-md:py-1.5 max-md:text-[0.8125rem] lg:flex-col lg:gap-y-1 lg:text-center lg:text-xs lg:leading-tight @min-[12rem]/rail:lg:flex-row @min-[12rem]/rail:lg:justify-start @min-[12rem]/rail:lg:gap-3 @min-[12rem]/rail:lg:px-3 @min-[12rem]/rail:lg:text-left @min-[12rem]/rail:lg:text-base';
 
 /** A pill of mutually exclusive views, each with its count. */
 export function Segmented<K extends string>({
@@ -205,7 +214,7 @@ export function Segmented<K extends string>({
   onChange,
 }: {
   label: string;
-  options: { id: K; label: string; count: string }[];
+  options: { id: K; label: string; count?: string }[];
   value: K;
   onChange: (id: K) => void;
 }) {
@@ -222,7 +231,9 @@ export function Segmented<K extends string>({
             className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium text-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm aria-pressed:shadow-ink/12"
           >
             {option.label}
-            <span className="text-xs text-muted tabular-nums">{option.count}</span>
+            {option.count && (
+              <span className="text-xs text-muted tabular-nums">{option.count}</span>
+            )}
           </button>
         ))}
       </div>

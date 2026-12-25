@@ -45,6 +45,14 @@
   font-weight: 500;
   cursor: pointer;
 }
+.landing .search .way-mark {
+  width: 24px;
+  height: 24px;
+}
+.landing .search .words .f-ic svg {
+  width: 24px;
+  height: 24px;
+}
 .landing .search .way:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -362,5 +370,11 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+/* Small phones: room for the longest Bangla budget beside its arrow */
+@media (max-width: 379.98px) {
+  .landing .search .fields:not(.words) {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) 54px;
   }
 }

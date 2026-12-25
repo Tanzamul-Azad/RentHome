@@ -170,7 +170,7 @@ export function ComparePlaces({ locale, text, places, back, listingHref, now }: 
             aria-labelledby="comparison-title"
             className="mt-2 w-full table-fixed border-separate border-spacing-0 text-center text-[15px]"
           >
-            <thead className="under-header sticky top-14 z-10 bg-canvas md:top-16">
+            <thead className="sticky top-14 z-10 bg-canvas md:top-16">
               <tr>
                 {places.map(({ listing, title }) => (
                   <th key={listing.id} scope="col" className="px-1 py-2 font-medium">

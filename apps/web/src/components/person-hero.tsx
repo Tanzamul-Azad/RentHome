@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import Image, { type StaticImageData } from 'next/image';
+import { getImageProps, type StaticImageData } from 'next/image';
 import { cn } from '@renthome/ui/cn';
 
 interface PersonHeroProps {
@@ -14,8 +14,21 @@ interface PersonHeroProps {
   children?: ReactNode;
 }
 
-/** The opening panel of a page of ours: someone in a Dhaka place, and one thing to do. */
+/**
+ * The opening panel of a page of ours: someone in a Dhaka place, and one thing to do. The 404 page
+ * has one, and every page loads what its 404 needs: a plain picture spares them the Image script.
+ */
 export function PersonHero({ title, lead, scene, note, alert, children }: PersonHeroProps) {
+  const { props: picture } = getImageProps({
+    src: scene,
+    alt: '',
+    fill: true,
+    loading: 'eager',
+    fetchPriority: 'high',
+    quality: 60,
+    sizes: '(min-width: 1024px) 100vw, (min-width: 640px) 110vw, 135vw',
+    className: 'object-cover object-[85%_20%] lg:object-[50%_20%]',
+  });
   return (
     <section className="relative isolate mt-4 grid overflow-hidden rounded-xl bg-midnight text-canvas md:mt-6 lg:min-h-[35rem] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <div className="px-5 pt-9 sm:px-6 md:px-12 md:pt-14 lg:self-center lg:py-14 lg:pr-0 lg:pl-16">
@@ -34,16 +47,8 @@ export function PersonHero({ title, lead, scene, note, alert, children }: Person
         <p className="mt-6 text-[13px] text-canvas/85">{note}</p>
       </div>
       <div className="relative mt-2 h-72 sm:h-96 lg:absolute lg:inset-0 lg:-z-10 lg:mt-0 lg:h-auto">
-        <Image
-          src={scene}
-          alt=""
-          fill
-          preload
-          fetchPriority="high"
-          quality={60}
-          sizes="(min-width: 1024px) 100vw, (min-width: 640px) 110vw, 135vw"
-          className="object-cover object-[85%_20%] lg:object-[50%_20%]"
-        />
+        {/* eslint-disable-next-line @next/next/no-img-element -- sized by getImageProps */}
+        <img {...picture} alt="" />
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-linear-180 from-midnight to-midnight/0 to-45% lg:bg-linear-90 lg:from-midnight/90 lg:from-30% lg:to-70%"

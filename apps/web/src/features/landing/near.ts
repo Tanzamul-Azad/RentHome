@@ -5,12 +5,6 @@
 
 export type Point = readonly [longitude: number, latitude: number];
 
-/** One neighbourhood by name, in the page's language. */
-export interface NamedPlace {
-  name: string;
-  at: Point;
-}
-
 /** A block with something vacant in it. */
 export interface VacantBlock {
   area: string;
@@ -29,8 +23,6 @@ export interface Vacancy {
   confirmedAt: string;
 }
 
-/** Further than this from every named neighbourhood, we do not guess a name. */
-const NAMED_WITHIN_KM = 3;
 /** Further than this from every place we have, the visitor is not in Dhaka. */
 const DHAKA_KM = 25;
 
@@ -53,12 +45,6 @@ function closest<T extends { at: Point }>(at: Point, options: T[]) {
   return best;
 }
 
-/** The neighbourhood a point is in or next to, or null when none is near enough to name. */
-export function neighbourhood(at: Point, places: NamedPlace[]): string | null {
-  const found = closest(at, places);
-  return found && found.km <= NAMED_WITHIN_KM ? found.option.name : null;
-}
-
 function sum(blocks: VacantBlock[]): Vacancy | null {
   const [first, ...rest] = blocks;
   if (!first) return null;
@@ -79,12 +65,16 @@ export type Around =
   /** The closest area with something vacant. Its count is what a search of that area shows. */
   | ({ kind: 'area'; area: string; areaName: string; km: number } & Vacancy);
 
+/** What is vacant in one area, or null when nothing is. */
+export const vacantIn = (area: string, blocks: VacantBlock[]) =>
+  sum(blocks.filter((block) => block.area === area));
+
 export function vacantAround(at: Point | null, blocks: VacantBlock[]): Around {
   const all = sum(blocks);
   if (!all) return { kind: 'none' };
   const nearest = at && closest(at, blocks);
   if (!nearest || nearest.km > DHAKA_KM) return { kind: 'all', ...all };
   const { area, areaName } = nearest.option;
-  const there = sum(blocks.filter((block) => block.area === area)) ?? all;
+  const there = vacantIn(area, blocks) ?? all;
   return { kind: 'area', area, areaName, km: nearest.km, ...there };
 }

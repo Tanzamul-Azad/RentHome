@@ -68,7 +68,8 @@ export function AccountWorkspace({ locale, text }: AccountProps) {
     >
       <Link
         className={buttonStyles({ variant: 'on-dark' })}
-        href={`/${locale}/signin?next=${encodeURIComponent(`/${locale}/me`)}`}
+        // With the part of the page they came for, such as #story
+        href={`/${locale}/signin?next=${encodeURIComponent(`/${locale}/me${location.hash}`)}`}
       >
         {text.links.signIn}
       </Link>

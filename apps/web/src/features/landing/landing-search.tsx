@@ -1,7 +1,6 @@
 import {
   ChevronDown,
   MapPin,
-  PenLine,
   Search,
   UsersRound,
   WalletMinimal,
@@ -14,6 +13,7 @@ import { fill, formatTaka } from '@renthome/i18n/format';
 import { areaOptions } from '@/lib/area-options';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
+import { AssistantMark } from '@/features/assistant/mark';
 import { SearchWays } from './search-ways';
 import './landing-search.css';
 
@@ -48,9 +48,9 @@ export function LandingSearch({ locale, t, params = {} }: SearchProps & { params
   return (
     <Form className="search" id={`search-${locale}`} action={`/${locale}/search`}>
       <SearchWays
-        key={`${query.type ?? 'seat'}:${query.area ?? ''}:${max}:${audience}`}
+        key={`${query.type}:${query.area}:${max}:${audience}`}
         startWithWords={words !== ''}
-        text={{ write: l.hero.write, pick: l.hero.pick }}
+        text={{ write: l.hero.write, pick: l.hero.pick, ask: l.hero.ask }}
         kinds={
           <fieldset className="tabs" id="tabs">
             <legend className="sr-only">{l.hero.kind}</legend>
@@ -61,7 +61,7 @@ export function LandingSearch({ locale, t, params = {} }: SearchProps & { params
                   type="radio"
                   name="type"
                   value={category}
-                  defaultChecked={category === (query.type ?? 'seat')}
+                  defaultChecked={category === (query.type[0] ?? 'seat')}
                 />
                 <span>{t.search.type[category]}</span>
               </label>
@@ -71,7 +71,7 @@ export function LandingSearch({ locale, t, params = {} }: SearchProps & { params
         fields={
           <div className="fields">
             <Field id="hero-area" icon={MapPin} label={t.search.area.label}>
-              <select id="hero-area" name="area" defaultValue={query.area ?? ''}>
+              <select id="hero-area" name="area" defaultValue={query.area[0] ?? ''}>
                 <option value="">{t.search.area.all}</option>
                 {areaOptions(locale).map(({ value, label }) => (
                   <option key={value} value={value}>
@@ -101,23 +101,20 @@ export function LandingSearch({ locale, t, params = {} }: SearchProps & { params
           </div>
         }
         words={
-          <>
-            <div className="f">
-              <span className="f-ic" aria-hidden="true">
-                <PenLine size={18} strokeWidth={1.75} />
-              </span>
-              <input
-                name="q"
-                defaultValue={words}
-                maxLength={200}
-                autoComplete="off"
-                enterKeyHint="search"
-                aria-label={t.search.words.label}
-                placeholder={t.search.words.example}
-              />
-            </div>
-            {go}
-          </>
+          <div className="f">
+            <span className="f-ic" aria-hidden="true">
+              <AssistantMark />
+            </span>
+            <input
+              name="q"
+              defaultValue={words}
+              maxLength={200}
+              autoComplete="off"
+              enterKeyHint="send"
+              aria-label={t.search.words.label}
+              placeholder={t.search.words.example}
+            />
+          </div>
         }
       />
     </Form>

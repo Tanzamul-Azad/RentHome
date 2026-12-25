@@ -1,10 +1,11 @@
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { formatTotal } from './format-total';
 import { MessageCircle } from 'lucide-react';
-import { blocks, costOf, type ListingDetail } from '@renthome/contracts';
+import { costOf, placeName, type ListingDetail } from '@renthome/contracts';
 import { fill, formatNumber, formatTaka, formatYear } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
+import { AskButton } from '@/features/assistant/ask-button';
 import type { Dictionary } from '@/i18n/dictionary';
 import { isSample } from '../search/data';
 import { AskOwner } from './ask-owner';
@@ -31,7 +32,7 @@ export function ContactPanel({ listing, locale, t }: ContactProps) {
   const name = listing.lister.firstName[locale];
   const place = fill(t.listing.categoryIn, {
     category: t.listing.category[listing.category],
-    block: blocks[listing.block].name[locale],
+    block: placeName(listing.block, locale),
   });
   const rows = [
     { label: d.cost.rent, value: taka(listing.rent), unknown: false },
@@ -157,8 +158,8 @@ export function MobileContactBar({ listing, locale, t }: ContactProps) {
       data-bottom-bar="contact"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
     >
-      <div className="mx-auto flex w-[min(1440px,100%-32px)] items-center justify-between gap-4 pt-3 md:w-[min(1440px,100%-48px)]">
-        <a href="#listing-cost" className="min-w-0">
+      <div className="mx-auto flex w-[min(1440px,100%-32px)] items-center gap-2.5 pt-3 md:w-[min(1440px,100%-48px)]">
+        <a href="#listing-cost" className="min-w-0 flex-1">
           <span className="block text-xl leading-tight tracking-[-0.02em] tabular-nums">
             {totalText(listing, locale, t)}
           </span>
@@ -167,8 +168,20 @@ export function MobileContactBar({ listing, locale, t }: ContactProps) {
           </span>
           <span className="sr-only">. {t.detail.contact.viewCosts}</span>
         </a>
-        <a href="#listing-ask" className={cn(primaryButton, 'shrink-0')}>
-          <MessageCircle aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <AskButton
+          locale={locale}
+          news={t.common.ask.news}
+          className="shrink-0 rounded-full"
+          markClassName="grid size-12 place-items-center rounded-full bg-tint-sky text-navy"
+        >
+          <span className="sr-only">{t.common.ask.open}</span>
+        </AskButton>
+        <a href="#listing-ask" className={cn(primaryButton, 'shrink-0 max-[359px]:px-4')}>
+          <MessageCircle
+            aria-hidden="true"
+            className="size-5 max-[359px]:hidden"
+            strokeWidth={1.75}
+          />
           {t.detail.contact.message}
         </a>
       </div>

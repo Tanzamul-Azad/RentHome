@@ -6,15 +6,19 @@ const grounds = {
   sky: 'bg-tint-sky',
   mint: 'bg-tint-mint',
   mist: 'bg-tint-mist',
+  rose: 'bg-accent-soft',
 } as const;
 
 /** One kind of information on the account page, on a ground of its own. */
 export function Section({
+  anchor,
   title,
   ground,
   action,
   children,
 }: {
+  /** Where a link elsewhere on the site lands. */
+  anchor?: string;
   title: string;
   ground: keyof typeof grounds;
   /** Sits beside the heading ("Change"). */
@@ -23,7 +27,11 @@ export function Section({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={cn('rounded-lg p-5 md:p-8', grounds[ground])}>
+    <section
+      id={anchor}
+      aria-labelledby={id}
+      className={cn('scroll-mt-28 rounded-lg p-5 md:p-8', grounds[ground])}
+    >
       <div className="flex min-h-11 items-center justify-between gap-4">
         <h2 id={id} className="text-xl tracking-[-0.02em] md:text-2xl">
           {title}

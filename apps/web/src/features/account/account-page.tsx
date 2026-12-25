@@ -20,7 +20,6 @@ export async function AccountPage() {
             sentence: {
               search: {
                 alert: search.alert,
-                byDate: search.byDate,
                 near: search.near,
               },
               listing: { features: listing.features, places: listing.places },

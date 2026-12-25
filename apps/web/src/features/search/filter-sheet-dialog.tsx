@@ -104,10 +104,34 @@ export default function FilterSheetDialog({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-6">
           <Select
             label={text.area}
-            options={areas}
-            value={choice.area}
-            onChange={(area) => setChoice((c) => ({ ...c, area }))}
+            options={[
+              { value: '', label: choice.area.length > 0 ? text.addArea : text.anyArea },
+              ...areas.filter(({ value }) => !choice.area.includes(value)),
+            ]}
+            value=""
+            onChange={(area) => area && setChoice((c) => ({ ...c, area: [...c.area, area] }))}
           />
+          {choice.area.length > 0 && (
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {areas
+                .filter(({ value }) => choice.area.includes(value))
+                .map(({ value, label }) => (
+                  <li key={value}>
+                    <button
+                      type="button"
+                      aria-label={fill(text.removeFilter, { filter: label })}
+                      onClick={() =>
+                        setChoice((c) => ({ ...c, area: c.area.filter((one) => one !== value) }))
+                      }
+                      className={cn(chipBase, chipState(true), 'h-11 pr-3')}
+                    >
+                      {label}
+                      <X aria-hidden="true" className="size-4" strokeWidth={2} />
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          )}
           <Select
             label={text.near}
             options={nears}

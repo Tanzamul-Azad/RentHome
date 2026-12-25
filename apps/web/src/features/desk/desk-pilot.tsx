@@ -4,7 +4,7 @@ import { fill, formatNumber } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
 import type { DeskProps } from './desk-props';
 
-/** How the pilot is doing: the north star large, then each measure against its gate. */
+/** How the service is doing: the north star first and larger, then each measure and its target. */
 export function DeskPilot({ measures, data }: { measures: PilotMeasure[]; data: DeskProps }) {
   const { d, locale } = data;
   const value = ({ unit }: PilotMeasure, amount: number) => {
@@ -14,7 +14,7 @@ export function DeskPilot({ measures, data }: { measures: PilotMeasure[]; data: 
   };
   const known = measures.filter((m) => m.key in d.measures);
   return (
-    <ul className="grid gap-px overflow-hidden rounded-lg border border-line-strong bg-line sm:grid-cols-2 xl:grid-cols-4">
+    <ul className="grid gap-px overflow-hidden rounded-lg border border-line-strong bg-line sm:grid-cols-2 xl:grid-cols-3">
       {known.map((measure, i) => {
         const text = d.measures[measure.key as keyof typeof d.measures];
         const met =
@@ -26,34 +26,26 @@ export function DeskPilot({ measures, data }: { measures: PilotMeasure[]; data: 
           <li
             key={measure.key}
             className={cn(
-              'flex min-h-48 flex-col p-5 md:p-6',
-              // The lead fills four cells and the last one two, so the board has no hole.
-              i === known.length - 1 && 'sm:col-span-2',
-              lead ? 'bg-midnight text-on-midnight sm:col-span-2 sm:row-span-2' : 'bg-surface',
+              'flex p-5 max-sm:flex-wrap max-sm:items-baseline max-sm:justify-between max-sm:gap-x-4 max-sm:gap-y-1.5 sm:min-h-48 sm:flex-col md:p-6',
+              lead ? 'bg-tint-sky' : 'bg-surface',
             )}
           >
-            <h2 className={cn('font-medium', lead ? 'text-xl' : 'text-[15px] text-ink')}>
-              {text.title}
-            </h2>
-            <p className={cn('mt-1 text-sm', lead ? 'text-on-midnight/75' : 'text-muted')}>
-              {text.body}
-            </p>
+            <h3 className="w-full text-[15px] font-medium text-ink">{text.title}</h3>
+            <p className="w-full text-sm text-muted sm:mt-1">{text.body}</p>
             {measure.value === null ? (
-              <p className={cn('mt-auto pt-6', lead ? 'text-on-midnight/75' : 'text-muted')}>
-                {d.nothing}
-              </p>
+              <p className="pt-3 text-muted sm:mt-auto sm:pt-6">{d.nothing}</p>
             ) : (
               <p
                 className={cn(
-                  'mt-auto pt-6 tracking-[-0.04em] tabular-nums',
-                  lead ? 'text-[6rem]/none md:text-[9rem]/none' : 'text-[2.75rem]/none text-ink',
+                  'pt-4 tracking-[-0.04em] text-ink tabular-nums sm:mt-auto sm:pt-6',
+                  lead ? 'text-[4rem]/none' : 'text-[2.25rem]/none sm:text-[2.75rem]/none',
                 )}
               >
                 {value(measure, measure.value)}
               </p>
             )}
             {(measure.target !== null || measure.basedOn !== null) && (
-              <p className="mt-3 flex flex-wrap gap-x-3 text-sm text-muted">
+              <p className="flex flex-wrap gap-x-3 text-sm text-muted sm:mt-3">
                 {measure.target !== null && (
                   <span className={cn(met && 'inline-flex items-center gap-1 text-fresh-ink')}>
                     {met && <Check aria-hidden="true" className="size-4" strokeWidth={1.8} />}

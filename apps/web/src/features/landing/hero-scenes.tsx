@@ -1,13 +1,13 @@
 'use client';
 
 import { Pause, Play } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LandingDictionary } from '@/i18n/dictionary';
-import { drawFront } from './hero-clip';
+import { useClip } from './hero-clip';
 
 /**
- * Where people in Dhaka really live, in order. Each picture is cut into a sky and the buildings in
- * front of it. The first is also a clip: once it has loaded, the city moves.
+ * The skylines of Dhaka, in order, one for each problem the site solves. Each is a first frame cut
+ * into a sky and the buildings in front of it, and a clip: once that has loaded, the city moves.
  */
 const scenes = ['city', 'monsoon', 'dusk'] as const;
 type Scene = (typeof scenes)[number];
@@ -34,6 +34,23 @@ function Layer({ scene, part, on }: { scene: Scene; part: 'sky' | 'roofs'; on: b
   );
 }
 
+/** The moving picture, or the buildings in front of it, exactly over the still one. */
+function Clip({ scene, on, children }: { scene: Scene; on: boolean; children: ReactNode }) {
+  return (
+    <div
+      className="hero-scene hero-clip"
+      data-scene={scene}
+      data-on={on || undefined}
+      aria-hidden="true"
+    >
+      {children}
+    </div>
+  );
+}
+
+const filmOf = (frame: HTMLElement | null, scene: Scene) =>
+  frame?.querySelector<HTMLVideoElement>(`[data-scene="${scene}"] video`);
+
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Plays the clip to its end. False when the browser will not play it. */
@@ -50,30 +67,32 @@ async function played(clip: HTMLVideoElement) {
 }
 
 /**
- * The motto stands behind Dhaka's buildings. Every few seconds it sets behind the skyline, the
- * city changes, and it rises from behind the next one. The clip and the other photos load after
- * the page does; with reduced motion or Save-Data the first picture simply stays.
+ * What we solve, standing behind Dhaka's buildings. Every few seconds the words set behind the
+ * skyline, the city changes, and the next answer rises. Each clip loads when its turn is near;
+ * with reduced motion or Save-Data the first scene simply stays.
  */
 export function HeroScenes({
-  line1,
-  line2,
   t,
+  live,
+  search,
 }: {
-  line1: string;
-  line2: string;
   t: LandingDictionary['landing']['hero']['scenes'];
+  /** What is vacant now, and the search: they stay while the scenes change. */
+  live: ReactNode;
+  search: ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
-  const clip = useRef<HTMLVideoElement>(null);
-  const front = useRef<HTMLCanvasElement>(null);
   const [at, setAt] = useState(0);
   const [loaded, setLoaded] = useState(1);
   const [down, setDown] = useState(false);
   const [turns, setTurns] = useState(false);
   const [paused, setPaused] = useState(false);
   const [seen, setSeen] = useState(true);
-  const [moves, setMoves] = useState(false);
   const scene = scenes[at] ?? scenes[0];
+  const [cityVideo, cityFront, cityMoves] = useClip('city', turns);
+  const [monsoonVideo, monsoonFront, monsoonMoves] = useClip('monsoon', turns && loaded > 1);
+  const [duskVideo, duskFront, duskMoves] = useClip('dusk', turns && loaded > 2);
+  const moves = { city: cityMoves, monsoon: monsoonMoves, dusk: duskMoves }[scene];
 
   useEffect(() => {
     const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
@@ -114,33 +133,13 @@ export function HeroScenes({
   }, []);
 
   useEffect(() => {
-    const video = clip.current;
-    if (!turns || !video || !front.current) return;
-    const buildings = drawFront(video, front.current);
-    if (!buildings) return;
-    const tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
-    const ready = () => {
-      buildings.draw();
-      setMoves(true);
-    };
-    video.addEventListener('canplaythrough', ready, { once: true });
-    video.src = `/landing/hero/city-${tall ? 'tall' : 'wide'}.mp4`;
-    return () => {
-      buildings.stop();
-      video.removeEventListener('canplaythrough', ready);
-      video.removeAttribute('src');
-      setMoves(false);
-    };
-  }, [turns]);
-
-  useEffect(() => {
     if (!turns || paused || !seen) return;
     const next = (at + 1) % scenes.length;
-    const video = at === 0 && moves ? clip.current : null;
+    const film = moves ? filmOf(frame.current, scene) : null;
     let alive = true;
     void (async () => {
       setLoaded((count) => Math.max(count, next + 1));
-      if (!video || !(await played(video))) await wait(HOLD);
+      if (!film || !(await played(film))) await wait(HOLD);
       if (!alive) return;
       const photos = frame.current?.querySelectorAll<HTMLImageElement>(
         `[data-scene="${scenes[next]}"] img`,
@@ -157,19 +156,20 @@ export function HeroScenes({
     })();
     return () => {
       alive = false;
-      video?.pause();
+      film?.pause();
       setDown(false);
     };
-  }, [at, turns, paused, seen, moves]);
+  }, [at, scene, turns, paused, seen, moves]);
 
   // Back to its first frame once the next picture covers it
   useEffect(() => {
-    if (at === 0) return;
-    const timer = setTimeout(() => {
-      if (clip.current?.ended) clip.current.currentTime = 0;
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, [at]);
+    const film = filmOf(frame.current, scene);
+    return () => {
+      setTimeout(() => {
+        if (film?.ended) film.currentTime = 0;
+      }, 1500);
+    };
+  }, [scene]);
 
   // Rises again once the new city is there
   const [risen, setRisen] = useState(0);
@@ -178,44 +178,68 @@ export function HeroScenes({
     return () => clearTimeout(timer);
   }, [at]);
 
-  const [first, ...rest] = line2.split(' ');
   const layers = (part: 'sky' | 'roofs') =>
     scenes
       .slice(0, loaded)
       .map((name) => <Layer key={name} scene={name} part={part} on={name === scene} />);
-  const clipOn = (moves && scene === 'city') || undefined;
+  const playing = moves ? scene : null;
+  const words = t.words[scene];
   return (
-    <div className="hero-frame" ref={frame} data-moves={clipOn}>
-      {layers('sky')}
-      <div className="hero-scene hero-clip" data-scene="city" data-on={clipOn} aria-hidden="true">
-        <video ref={clip} muted playsInline preload="auto" />
-      </div>
-      <div className="hero-dim" data-scene={scene} />
-      <h1 className="hero-h" data-scene={scene} data-down={down || risen !== at || undefined}>
-        <span className="hero-rise">
-          <span className="hero-l">{line1}</span>{' '}
-          <span className="hero-l hero-l2">
-            <span>{first}</span> <span>{rest.join(' ')}</span>
+    <>
+      <div className="hero-frame" ref={frame} data-moves={moves || undefined}>
+        {layers('sky')}
+        <Clip scene="city" on={playing === 'city'}>
+          <video ref={cityVideo} muted playsInline preload="auto" />
+        </Clip>
+        <Clip scene="monsoon" on={playing === 'monsoon'}>
+          <video ref={monsoonVideo} muted playsInline preload="auto" />
+        </Clip>
+        <Clip scene="dusk" on={playing === 'dusk'}>
+          <video ref={duskVideo} muted playsInline preload="auto" />
+        </Clip>
+        <div className="hero-dim" data-scene={scene} />
+        <h1 className="hero-h" data-scene={scene} data-down={down || risen !== at || undefined}>
+          <span className="sr-only">
+            {t.words.city.line1} {t.words.city.line2}
           </span>
-        </span>
-      </h1>
-      {layers('roofs')}
-      <div className="hero-scene hero-clip" data-scene="city" data-on={clipOn} aria-hidden="true">
-        <canvas ref={front} />
-      </div>
-      <div className="hero-dusk" />
-      <p className="hero-place">
-        <span key={scene}>{t.places[scene]}</span>
+          <span className="hero-rise" aria-hidden="true">
+            <span className="hero-l">{words.line1}</span>
+            <span className="hero-l">{words.line2}</span>
+          </span>
+        </h1>
+        {layers('roofs')}
+        <Clip scene="city" on={playing === 'city'}>
+          <canvas ref={cityFront} />
+        </Clip>
+        <Clip scene="monsoon" on={playing === 'monsoon'}>
+          <canvas ref={monsoonFront} />
+        </Clip>
+        <Clip scene="dusk" on={playing === 'dusk'}>
+          <canvas ref={duskFront} />
+        </Clip>
+        <div className="hero-dusk" />
         {turns && (
           <button
             type="button"
+            className="hero-pause"
             onClick={() => setPaused(!paused)}
             aria-label={paused ? t.play : t.pause}
           >
             {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
           </button>
         )}
-      </p>
-    </div>
+      </div>
+      <div className="hero-copy wrap">
+        {live}
+        <div className="hero-body">
+          {scenes.map((name) => (
+            <p key={name} data-on={name === scene || undefined}>
+              {t.words[name].body}
+            </p>
+          ))}
+        </div>
+        {search}
+      </div>
+    </>
   );
 }

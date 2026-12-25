@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { AccountDetails, PreferencesInput, SessionUser } from '@renthome/contracts';
+import type { AccountDetails, SessionUser } from '@renthome/contracts';
 import { destination, maskPhone, safeNext } from './flow';
 
 const user: SessionUser = {
@@ -9,17 +9,15 @@ const user: SessionUser = {
   email: 'someone@example.com',
   intent: 'find',
   profileComplete: true,
-  reviewer: false,
+  search: '',
+  staff: [],
 };
 
-const details = (
-  preferences: PreferencesInput,
-  gender: AccountDetails['gender'] = 'unsaid',
-): AccountDetails => ({
+const details = (search: string): AccountDetails => ({
   firstName: 'Rafi',
   lastName: '',
   intent: 'find',
-  gender,
+  gender: 'woman',
   occupation: null,
   institution: '',
   language: 'en',
@@ -28,7 +26,8 @@ const details = (
   google: false,
   since: '2026-12-01T04:00:00+00:00',
   version: 1,
-  preferences,
+  preferences: { categories: [], areas: [], maxBudget: null, moveIn: null },
+  search,
 });
 
 describe('safeNext', () => {
@@ -60,32 +59,24 @@ describe('destination', () => {
     expect(destination('en', null, user, null)).toBe('/en/search');
   });
 
-  test('opens a first search built from single answers', () => {
-    const url = destination(
-      'en',
-      null,
-      user,
-      details(
-        { categories: ['seat'], areas: ['rampura'], maxBudget: 7000, moveIn: 'now' },
-        'woman',
-      ),
+  const answers = 'type=seat&area=dhanmondi,mohammadpur&max=7000&women=open';
+
+  test('opens the search their answers describe, at sign-up and at every later sign-in', () => {
+    expect(destination('en', null, user, details(answers))).toBe(`/en/search?${answers}`);
+    expect(destination('en', null, { ...user, search: answers }, null)).toBe(
+      `/en/search?${answers}`,
     );
-    const params = new URL(url, 'https://x.test').searchParams;
-    expect(url.startsWith('/en/search?')).toBe(true);
-    expect(params.get('type')).toBe('seat');
-    expect(params.get('area')).toBe('rampura');
-    expect(params.get('max')).toBe('7000');
-    expect(params.get('women')).toBe('open');
   });
 
-  test('leaves a filter open when several answers were chosen', () => {
-    const url = destination(
-      'en',
-      null,
-      user,
-      details({ categories: ['seat', 'room'], areas: [], maxBudget: null, moveIn: null }),
-    );
-    expect(url).toBe('/en/search');
+  test('answers given just now win over the results page they signed up from', () => {
+    const from = '/en/search?type=seat&area=';
+    expect(destination('en', from, user, details(answers))).toBe(`/en/search?${answers}`);
+    expect(destination('en', from, user, details('women=open'))).toBe(from);
+  });
+
+  test('a place or alert they were about to save still comes first', () => {
+    for (const next of ['/en/listing/s-1', '/en/search?save=s-1', '/en/search?type=seat&alert=1'])
+      expect(destination('en', next, user, details(answers))).toBe(next);
   });
 });
 

@@ -241,7 +241,11 @@ export function AuthFlow({ locale, t, person, types, methods, mode = 'signin' }:
                 locale={locale}
                 methods={methods}
                 channels={{ sms: user.phoneMasked !== null, email: user.email !== null }}
-                onDone={(details) => finish(user, details, false)}
+                known={user.search}
+                onDone={(details) => {
+                  if (details) setSessionUser({ ...user, search: details.search });
+                  finish(user, details, false);
+                }}
               />
             )}
           </Suspense>

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /*
- * The renter's own lists: saved places and new-match alerts. Only the signed-in person can read
+ * The renter's own lists: saved places and vacancy alerts. Only the signed-in person can read
  * or change them; listing ids are public codes, never unit or address data.
  */
 
@@ -25,7 +25,12 @@ export const AlertInput = z.object({
 });
 export type AlertInput = z.infer<typeof AlertInput>;
 
-export const Alert = AlertInput.extend({ id: z.string(), createdAt: z.iso.datetime() });
+export const Alert = AlertInput.extend({
+  id: z.string(),
+  createdAt: z.iso.datetime(),
+  /** Homes it found that the person has not looked at yet, newest first. */
+  newPlaces: z.array(z.string()),
+});
 export type Alert = z.infer<typeof Alert>;
 
 export const Alerts = z.object({ alerts: z.array(Alert) });

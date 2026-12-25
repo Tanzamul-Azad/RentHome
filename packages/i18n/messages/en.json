@@ -4,7 +4,11 @@
     "home": "bharaghor home",
     "switchLanguage": "বাংলা",
     "switchLanguageLabel": "Switch to Bangla",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "ask": {
+      "open": "Ask bharaghor",
+      "news": "{n} new"
+    }
   },
   "search": {
     "metaTitle": "Vacant seats, rooms and mess across Dhaka · bharaghor",
@@ -34,7 +38,8 @@
     },
     "area": {
       "label": "Area",
-      "all": "All areas"
+      "all": "All areas",
+      "add": "Add another area"
     },
     "budget": {
       "label": "Budget",
@@ -50,7 +55,9 @@
       "title": "No place matches all of these filters.",
       "relax": "{n} would show without “{filter}”.",
       "relaxLink": "Remove it",
-      "clear": "Clear all filters"
+      "clear": "Clear all filters",
+      "closest": "Closest to what you asked for",
+      "closestIn": "Vacant in {area} now"
     },
     "map": {
       "label": "Map of the areas these places are in",
@@ -65,12 +72,12 @@
       "empty": "No matches to show on the map."
     },
     "alert": {
-      "button": "Alert me about new places like these",
+      "button": "Tell me when one like this is vacant",
       "on": "Alert on",
       "onDetail": "{frequency}, by {channels}",
       "change": "Change",
-      "title": "Get told about new places like these",
-      "body": "We’ll message you when a new place matches this search:",
+      "title": "Hear when a home like this is vacant",
+      "body": "We message you when a home that matches this search becomes vacant:",
       "channels": "How to reach you",
       "sms": "SMS to {phone}",
       "email": "Email to {email}",
@@ -78,13 +85,13 @@
       "emailShort": "email",
       "noChannel": "Choose at least one way to reach you.",
       "frequency": "How often",
-      "instant": "As they come",
-      "instantHint": "A message soon after each new match is confirmed.",
+      "instant": "As soon as one is vacant",
+      "instantHint": "A message the moment a home that matches is vacant.",
       "daily": "Once a day",
-      "dailyHint": "One message a day listing every new match.",
+      "dailyHint": "One message a day with every new match.",
       "submit": "Turn on alert",
       "submitting": "Turning on…",
-      "done": "Alert on. We’ll tell you about new places like these.",
+      "done": "Alert on. We’ll tell you when a home like this is vacant.",
       "failed": "Couldn’t turn the alert on. Your choices are kept; try again.",
       "close": "Close",
       "things": {
@@ -97,6 +104,7 @@
       "inArea": "in {area}",
       "anyArea": "across Dhaka",
       "upTo": "up to {amount} a month",
+      "by": "vacant by {date}",
       "with": "with {features}",
       "errorPrefix": "Error:",
       "sentence": "{things} {where}",
@@ -132,7 +140,8 @@
       "women": "Women only",
       "men": "Men only",
       "openWomen": "Open to women",
-      "openMen": "Open to men"
+      "openMen": "Open to men",
+      "over": "{amount} over your budget"
     },
     "more": {
       "showing": "Showing {shown} of {total}",
@@ -172,6 +181,12 @@
       "female": "Women only",
       "male-open": "Open to men",
       "male": "Men only"
+    },
+    "own": {
+      "here": "These are the answers you gave us.",
+      "change": "Change them",
+      "away": "You told us what you are looking for.",
+      "open": "Show my places"
     }
   },
   "listing": {

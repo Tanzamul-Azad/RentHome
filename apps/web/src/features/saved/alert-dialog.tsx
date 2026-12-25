@@ -21,6 +21,7 @@ interface AlertDialogProps {
   user: SessionUser;
   query: string;
   sentence: string;
+  at?: string | undefined;
   current: Alert | null;
   t: AlertText;
   onClose: () => void;
@@ -32,6 +33,7 @@ export default function AlertDialog({
   user,
   query,
   sentence,
+  at,
   current,
   t,
   onClose,
@@ -41,7 +43,7 @@ export default function AlertDialog({
   const [email, setEmail] = useState(
     current?.channels.email ?? (!user.phoneMasked && Boolean(user.email)),
   );
-  const [frequency, setFrequency] = useState<AlertFrequency>(current?.frequency ?? 'daily');
+  const [frequency, setFrequency] = useState<AlertFrequency>(current?.frequency ?? 'instant');
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -63,7 +65,7 @@ export default function AlertDialog({
       if (error instanceof ApiError && error.status === 401) {
         setSessionUser(null);
         onClose();
-        openSignInPrompt({ reason: 'alert', intent: { alert: '1' } });
+        openSignInPrompt({ reason: 'alert', intent: { alert: '1' }, at });
         return;
       }
       setFailed(true);

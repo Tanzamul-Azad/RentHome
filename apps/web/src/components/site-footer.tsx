@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Locale } from '@renthome/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
+import { FindLink } from './find-link';
 import { LanguageLink } from './language-link';
 import styles from './site-footer.module.css';
 
@@ -8,6 +9,8 @@ interface SiteFooterProps {
   locale: Locale;
   t: Dictionary;
 }
+
+const linkStyle = 'inline-flex min-h-11 items-center text-[15px] text-muted hover:text-ink';
 
 export function SiteFooter({ locale, t }: SiteFooterProps) {
   const languageProps = {
@@ -19,8 +22,8 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
   const columns = [
     {
       title: t.footer.renters,
+      find: true,
       links: [
-        { href: `/${locale}/search`, label: t.nav.find },
         { href: `/${locale}/me/saved`, label: t.saved.title },
         { href: `/${locale}/safety`, label: t.nav.safety },
         { href: `/${locale}/help`, label: t.nav.help },
@@ -62,12 +65,14 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
           <nav key={column.title} aria-label={column.title}>
             <h2 className="text-sm font-medium">{column.title}</h2>
             <ul className="mt-2">
+              {column.find && (
+                <li>
+                  <FindLink locale={locale} label={t.nav.find} className={linkStyle} />
+                </li>
+              )}
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex min-h-11 items-center text-[15px] text-muted hover:text-ink"
-                  >
+                  <Link href={link.href} className={linkStyle}>
                     {link.label}
                   </Link>
                 </li>
@@ -76,7 +81,8 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
           </nav>
         ))}
       </div>
-      <div className="mx-auto flex w-[min(1440px,100%-32px)] items-center justify-between border-t border-line py-4 text-[13px] text-muted md:w-[min(1440px,100%-48px)]">
+      {/* On wide screens the right end is left free for the assistant's button. */}
+      <div className="mx-auto flex w-[min(1440px,100%-32px)] items-center justify-between border-t border-line py-4 text-[13px] text-muted md:w-[min(1440px,100%-48px)] lg:pr-48">
         <span>© 2026 bharaghor</span>
         <LanguageLink {...languageProps} />
       </div>

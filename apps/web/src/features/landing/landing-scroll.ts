@@ -23,7 +23,7 @@ export interface ScrollContext {
  * The scroll-driven chapters: reveals, the deck, the building story and the rest. Loaded
  * after first paint together with GSAP and Lenis, so none of it counts toward the first load.
  */
-export function runLandingScroll(context: ScrollContext): typeof gsap {
+export function runLandingScroll(context: ScrollContext): void {
   const { page, small, touch, ready, S, disposers, isAlive } = context;
   const { byId, on, flag } = context;
   gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -81,13 +81,22 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
       flag('has-cursor');
       const qx = gsap.quickTo(cursor, 'x', { duration: 0.35, ease: 'power3' });
       const qy = gsap.quickTo(cursor, 'y', { duration: 0.35, ease: 'power3' });
-      on(window, 'pointermove', (event) => {
-        const e = event as PointerEvent;
-        qx(e.clientX);
-        qy(e.clientY);
-        const target = (e.target as HTMLElement).closest<HTMLElement>('[data-cursor]');
+      const at = { x: 0, y: 0 };
+      const over = (element: Element | null) => {
+        const target = element?.closest<HTMLElement>('[data-cursor]');
         cursor.classList.toggle('big', !!target);
         if (target?.dataset.cursor) label.textContent = target.dataset.cursor;
+      };
+      on(window, 'pointermove', (event) => {
+        const e = event as PointerEvent;
+        [at.x, at.y] = [e.clientX, e.clientY];
+        qx(at.x);
+        qy(at.y);
+        over(e.target as Element);
+      });
+      // Scrolling moves the page under a pointer that stays still.
+      on(window, 'scroll', () => {
+        if (cursor.classList.contains('big')) over(document.elementFromPoint(at.x, at.y));
       });
     }
   }
@@ -162,7 +171,7 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
               scrollTrigger: {
                 trigger: deck,
                 start: 'top top',
-                end: '+=130%',
+                end: '+=70%',
                 pin: true,
                 scrub: 0.5,
                 invalidateOnRefresh: true,
@@ -242,37 +251,6 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
         disposers.push(() => media.revert());
       }
 
-      // Statement: words fill in as you read
-      SplitText.create('#fill', {
-        aria: 'none', // whole words stay readable; a paragraph may not carry a label
-        type: 'words',
-        onSplit: (self) =>
-          gsap.fromTo(
-            self.words,
-            { opacity: 0.14 },
-            {
-              opacity: 1,
-              stagger: 0.1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: '#fill',
-                start: 'top 78%',
-                end: 'bottom 42%',
-                scrub: true,
-              },
-            },
-          ),
-      });
-      gsap.utils.toArray<HTMLElement>('.inl').forEach((el) =>
-        gsap.from(el, {
-          scaleX: 0,
-          transformOrigin: 'left',
-          duration: 1,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: el, start: 'top 75%', once: true },
-        }),
-      );
-
       // How, in beats: floors stack, free rooms light up, the camera enters one flat, then its full cost
       gsap.to(S, {
         build: 1,
@@ -321,9 +299,11 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
       // One caption at a time, on the same timeline as the camera. On phones
       // the view stays clear above the tabs, even when scrolling backwards.
       const captions = page.querySelectorAll<HTMLElement>('.how-txt');
+      const hazes = page.querySelectorAll<HTMLElement>('.how-haze');
       const cuts = small ? [0, 39, 84, 136] : [0, 56, 113, 199];
       captions.forEach((caption, i) => {
         const at = cuts[i] ?? 0;
+        const haze = hazes[i % 2] ?? null;
         if (i)
           how.fromTo(
             caption,
@@ -333,44 +313,9 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
           );
         const next = cuts[i + 1];
         if (next) how.to(caption, { opacity: 0, y: -9, duration: 6, ease: 'power1.in' }, next - 6);
+        how.fromTo(haze, { opacity: i ? 0 : 1 }, { opacity: 1, duration: i ? 7 : 0.01 }, at);
+        if (next) how.to(haze, { opacity: 0, duration: 6 }, next - 6);
       });
-      // Window: push into the city, one window opens into a room
-      const w = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#winPin',
-          start: 'top top',
-          end: small ? '+=150%' : '+=260%',
-          pin: true,
-          scrub: 0.7,
-          anticipatePin: 1,
-        },
-      });
-      w.fromTo('#winCityW', { scale: 1 }, { scale: 2.6, ease: 'power2.in', duration: 3 }, 0)
-        .to('#winT1', { opacity: 0, y: -40, duration: 0.8 }, 1.2)
-        .to('#winGlow', { opacity: 0, duration: 0.4 }, 1.8)
-        .to(
-          '#winMask',
-          { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power3.inOut', duration: 1.6 },
-          1.6,
-        )
-        .to('#winRoom', { scale: 1, ease: 'power2.out', duration: 2.2 }, 1.6)
-        .fromTo('#winT2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8 }, 2.9);
-      ['.pin-a', '.pin-b', '.pin-c'].forEach((pin, i) => {
-        const t = 3.4 + i * 0.45;
-        w.to(pin, { opacity: 1, duration: 0.3 }, t)
-          .from(`${pin} .pt`, { scale: 0, duration: 0.3 }, t)
-          .from(`${pin} .ln2`, { scaleX: 0, duration: 0.4 }, t + 0.1)
-          .from(`${pin} .ln2 + *`, { x: -16, opacity: 0, duration: 0.4 }, t + 0.3);
-      });
-      w.to({}, { duration: 0.8 });
-      gsap.from('#winT1', {
-        yPercent: 80,
-        opacity: 0,
-        duration: 1.2,
-        ease: 'expo.out',
-        scrollTrigger: { trigger: '#winPin', start: 'top 70%', once: true },
-      });
-
       gsap.from('#sms .msg', {
         opacity: 0,
         y: 16,
@@ -383,5 +328,4 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
       ScrollTrigger.refresh();
     }),
   );
-  return gsap;
 }

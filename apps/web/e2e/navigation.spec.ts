@@ -125,7 +125,7 @@ test('an unavailable listing photo keeps its gallery frame and an accessible nex
   await page.goto('/bn/listing/s-101');
   const gallery = page.locator('ul.snap-x');
   const first = gallery.getByRole('listitem').first();
-  await expect(first.getByText('ছবিটি দেখা যাচ্ছে না')).toBeVisible();
+  await expect(first.getByText('ছবিটা খুলছে না')).toBeVisible();
   await page.getByRole('button', { name: 'পরের ছবি' }).click();
   await expect(gallery.getByRole('listitem').nth(1)).toBeInViewport({ ratio: 0.9 });
 });

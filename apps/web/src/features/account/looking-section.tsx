@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { parseSearchQuery } from '@renthome/contracts';
 import { fill } from '@renthome/i18n/format';
 import { Button, buttonStyles } from '@renthome/ui/button';
 import { cn } from '@renthome/ui/cn';
@@ -12,7 +13,6 @@ import { searchHref } from '@/features/search/href';
 import { searchSentence } from '@/features/search/search-sentence';
 import type { SectionProps } from './about-section';
 import { EditActions } from './edit-actions';
-import { mySearch } from './my-search';
 import { Section } from './section';
 import { useSave } from './use-save';
 
@@ -25,7 +25,7 @@ export function LookingSection({ details, onSaved, locale, text }: SectionProps)
   const opener = useRef<HTMLButtonElement>(null);
   const { categories, areas, maxBudget, moveIn } = details.preferences;
   const answered = categories.length > 0 || areas.length > 0 || maxBudget || moveIn;
-  const query = mySearch(details);
+  const query = parseSearchQuery(Object.fromEntries(new URLSearchParams(details.search)));
   const close = () => {
     setEditing(false);
     requestAnimationFrame(() => opener.current?.focus());

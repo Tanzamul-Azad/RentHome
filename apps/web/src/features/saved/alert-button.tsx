@@ -1,6 +1,6 @@
 'use client';
 
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Bell, BellRing } from 'lucide-react';
 import type { Alert } from '@renthome/contracts';
 import { fill, listFormat } from '@renthome/i18n/format';
@@ -10,7 +10,7 @@ import { cn } from '@renthome/ui/cn';
 import { sessionKnown, useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { useUserResource } from './user-resource';
-import { clearAlertRequest, savedAlerts, useAlertRequest } from './alerts-store';
+import { clearAlertRequest, markAlertSeen, savedAlerts, useAlertRequest } from './alerts-store';
 import { openSignInPrompt } from './sign-in-prompt';
 
 const AlertDialog = lazy(() => import('./alert-dialog'));
@@ -29,6 +29,8 @@ interface AlertButtonProps {
   t: AlertText;
   /** The one button on the page that opens when the page asks (after sign-in). */
   answersRequests?: boolean;
+  /** The search's own address, for a button shown on another page. */
+  at?: string;
   /** Below 1024 px, a round bell; its words stay for screen readers. */
   compact?: boolean;
   className?: string;
@@ -41,6 +43,7 @@ export function AlertButton({
   locale,
   t,
   answersRequests = false,
+  at,
   compact = false,
   className,
 }: AlertButtonProps) {
@@ -56,9 +59,14 @@ export function AlertButton({
     if (answersRequests) clearAlertRequest();
   };
 
+  // On the search's own page, what the alert found is in front of the person.
+  useEffect(() => {
+    if (answersRequests && alert && alert.newPlaces.length > 0) markAlertSeen(alert);
+  }, [answersRequests, alert]);
+
   const start = async () => {
     const who = user === undefined ? await sessionKnown() : user;
-    if (!who) openSignInPrompt({ reason: 'alert', intent: { alert: '1' } });
+    if (!who) openSignInPrompt({ reason: 'alert', intent: { alert: '1' }, at });
     else setOpened(true);
   };
 
@@ -115,6 +123,7 @@ export function AlertButton({
             user={user}
             query={query}
             sentence={sentence}
+            at={at}
             current={alert}
             t={t}
             onClose={close}

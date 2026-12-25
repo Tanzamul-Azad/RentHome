@@ -8,30 +8,22 @@
       "how": "How we check",
       "areas": "Areas",
       "owners": "For owners",
-      "listFree": "List free",
       "home": "bharaghor home"
     },
     "hero": {
-      "body": "Seats, rooms, mess and flats. No group posts to dig through, no broker.",
       "kind": "What are you looking for?",
       "for": "For",
       "search": "Search",
-      "line1": "Every To-Let.",
-      "line2": "One place.",
       "widget": "Live from bharaghor",
       "live": {
-        "pick": "Choose your area",
-        "allAreas": "All areas",
         "locate": "Near me",
         "locating": "Finding you…",
-        "near": "Near {area}",
-        "outside": "Outside Dhaka",
         "vacantIn": "vacant in {area}",
         "vacantAll": "vacant across Dhaka",
         "noneNow": "Nothing vacant right this minute",
         "away": "{km} km from you",
-        "live": "Live {time}",
-        "lastConfirmed": "last confirmed {ago}",
+        "live": "Live",
+        "lastConfirmed": "Last confirmed {ago}",
         "blocked": "Location is blocked for this site. Choose your area instead.",
         "notFound": "We could not tell where you are. Choose your area instead.",
         "locatePrivacy": "Your location stays on this device and is never sent to us."
@@ -39,47 +31,27 @@
       "scenes": {
         "pause": "Pause the pictures",
         "play": "Play the pictures",
-        "places": {
-          "city": "Dhaka homes, made with AI",
-          "monsoon": "Dhaka before the rain",
-          "dusk": "Dhaka rooftops at dusk"
+        "words": {
+          "city": {
+            "line1": "Every To-Let.",
+            "line2": "One place.",
+            "body": "Seats, rooms, mess and flats across Dhaka in one search. No group posts to dig through."
+          },
+          "monsoon": {
+            "line1": "Still vacant?",
+            "line2": "Already asked.",
+            "body": "Owners confirm it themselves, and every place shows when. No calls to hear it went last week."
+          },
+          "dusk": {
+            "line1": "No broker.",
+            "line2": "No surprises.",
+            "body": "Rent, bills and advance added up before you visit, and the owner answers you directly."
+          }
         }
       },
-      "write": "Say it in your own words",
-      "pick": "Pick from lists"
-    },
-    "hunt": {
-      "walk": {
-        "word": "Walk.",
-        "line": "Every wall, every gate."
-      },
-      "call": {
-        "word": "Call.",
-        "line": "“Sorry, it went last week.”"
-      },
-      "scroll": {
-        "word": "Scroll.",
-        "line": "“Inbox me.”"
-      },
-      "again": {
-        "word": "Repeat.",
-        "line": "Another street, another number, another group."
-      },
-      "once": {
-        "word": "Or search once.",
-        "line": "Seats, rooms and mess in one place. Each one shows who checked it and when."
-      },
-      "paper": {
-        "title": "TO-LET",
-        "line": "Room for rent"
-      },
-      "stamp": "Rented",
-      "replies": ["Rent?", "Inbox me", "Is it still free?", "Which area?", "Booked"],
-      "vacant": {
-        "count": "{n} vacant now",
-        "plain": "See vacant places"
-      },
-      "note": "The people here are made with AI. Listing photos never are."
+      "write": "Ask bharaghor",
+      "pick": "Pick from lists",
+      "ask": "Ask"
     },
     "deck": {
       "title": "Vacant right now",
@@ -90,18 +62,10 @@
       "down": "We couldn't load the latest places just now.",
       "downLink": "Try the search page"
     },
-    "statement": {
-      "a": "See who",
-      "b": "checked the place,",
-      "c": "when,",
-      "d": "and when the owner",
-      "e": "last said it's still free."
-    },
     "how": {
       "canvas": "A six-storey building in Dhaka opens to show a furnished room as you scroll.",
       "fallback": "Residential buildings in Dhaka",
       "tag": "To-Let",
-      "focus": "Example · Confirmed 6 h ago",
       "cost": "To move in",
       "drag": "Drag",
       "open": "Look in",
@@ -124,16 +88,8 @@
           "title": "What will it cost?",
           "body": "Rent, service charge, bills and advance. All of it, before you go."
         }
-      ]
-    },
-    "window": {
-      "city": "An apartment block at dusk, a few windows lit",
-      "room": "A small bedroom in evening light, a lamp on the bedside table",
-      "top": "Behind one of these windows",
-      "bottom": "is a room that's really free.",
-      "pinFresh": "Confirmed today, 9:10",
-      "pinOwner": "✓ Owner permission · 7 Dec",
-      "pinPhotos": "✓ Photos taken on site"
+      ],
+      "example": "{place} · {confirmed}"
     },
     "areas": {
       "title": "How far from class?",
@@ -175,12 +131,9 @@
       "moveIn": "To move in",
       "rent": "Rent",
       "bills": "Service + bills",
-      "advance": "Advance ×2",
-      "kinds": [
-        "Typical at this budget: a seat in a shared room.",
-        "Typical at this budget: a private room in a shared flat.",
-        "Typical at this budget: a room with attached bath, or a small studio."
-      ]
+      "advance": "Advance ×{n}",
+      "from": "Bills and advance are those of",
+      "see": "See places up to {amount} a month"
     },
     "phone": {
       "title": "Made for your phone. No app to install.",
@@ -225,9 +178,6 @@
       "helpCta": "Ask us on the help page"
     },
     "footer": {
-      "title": "Your next room, without the runaround.",
-      "find": "Find a room",
-      "list": "List your place",
       "brand": "Every To-Let. One place. Each one checked by a person, with the date.",
       "language": "Language",
       "renters": "Renters",
@@ -238,7 +188,7 @@
       "company": "Company",
       "companyLinks": ["About", "Help and FAQ", "Sign in", "Terms of use", "Privacy policy"],
       "copyright": "© 2026 bharaghor · Dhaka, Bangladesh",
-      "credits": "Pilot: the places, dates and prices are sample data. Photos: Unsplash"
+      "credits": "Pilot: the places, dates and prices are sample data. Photos: Unsplash. Opening films and the man in the advert: made with AI"
     },
     "pricing": {
       "title": "Free to find. Free to list.",
@@ -290,6 +240,33 @@
         "Who checked each place, and when",
         "Your phone stays hidden until you choose to share it"
       ]
+    },
+    "voices": {
+      "title": "They found it here. This is how it went.",
+      "empty": "Nobody has written yet. Yours can be the first.",
+      "sample": "Sample stories for the pilot. Real ones take their place as soon as people write them.",
+      "renter": "Renter",
+      "owner": "Owner",
+      "renterIn": "Renter, {area}",
+      "ownerIn": "Owner, {area}",
+      "yours": "How did it go for you?",
+      "how": "Two lines are enough. We read every story before it is shown, with your first name only.",
+      "write": "Write yours"
+    },
+    "advert": {
+      "hunt": ["Walk", "Call", "Scroll", "Repeat"],
+      "toLet": "To-Let",
+      "rented": "Rented",
+      "replies": ["Is it still free?", "Check inbox", "Gone yesterday"],
+      "answer": "Or search once.",
+      "points": [
+        "Seats, rooms, mess and flats in {n} areas of Dhaka",
+        "Rent, bills and advance added up before you visit",
+        "The date the owner last said it is vacant"
+      ],
+      "count": "{n} vacant now",
+      "plain": "See vacant places",
+      "list": "List your place"
     }
   }
 }

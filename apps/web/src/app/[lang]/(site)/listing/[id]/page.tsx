@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { blocks, costOf, parseSearchQuery } from '@renthome/contracts';
+import { blocks, costOf, parseSearchQuery, placeName } from '@renthome/contracts';
 import { fill, formatTaka } from '@renthome/i18n/format';
 import { PageMain } from '@/components/page-main';
 import { findListingShell } from '@/features/listing/data';
@@ -32,7 +32,7 @@ export async function generateMetadata({
   const amount = formatTaka(cost.monthly, locale);
   const values = {
     category: t.listing.category[listing.category],
-    block: blocks[listing.block].name[locale],
+    block: placeName(listing.block, locale),
     amount: cost.monthlyIsPartial ? fill(t.listing.from, { amount }) : amount,
   };
   return {

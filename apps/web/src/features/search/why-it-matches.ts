@@ -4,8 +4,8 @@ import type { Locale } from '@renthome/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 
 /**
- * Why a place is in these results, for the filters that are not obvious from the card: the budget
- * (with the room left under it) and audience. Empty when neither filter is on.
+ * How a place answers the filters that are not obvious from the card: the budget (how far under it,
+ * or over it for the closest places of an empty result) and audience. Empty when neither filter is on.
  */
 export function whyItMatches(
   listing: ListingCard,
@@ -17,7 +17,8 @@ export function whyItMatches(
   if (query.max) {
     const cost = costOf(listing);
     const room = query.max - cost.monthly;
-    if (cost.monthlyIsPartial) reasons.push(t.mayFit);
+    if (room < 0) reasons.push(fill(t.over, { amount: formatTaka(-room, locale) }));
+    else if (cost.monthlyIsPartial) reasons.push(t.mayFit);
     else if (room > 0) reasons.push(fill(t.under, { amount: formatTaka(room, locale) }));
     else reasons.push(t.atBudget);
   }

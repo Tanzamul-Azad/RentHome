@@ -7,13 +7,8 @@ import { samplePhoto } from '../listing/sample-photo';
 export const unsplash = (id: string, width = 900) =>
   samplePhoto(`https://images.unsplash.com/${id}?w=${width}&q=80&auto=format&fit=crop`);
 
-export const scenePhotos = {
-  statementA: 'photo-1722607760671-0b3555fe53eb',
-  statementB: 'photo-1794862545413-be2796a20a86',
-  windowCity: 'photo-1519986379742-5bdb7c5ea402',
-  windowRoom: 'photo-1622751050423-603a73f1d0bf',
-  howFallback: 'photo-1794645865475-75989c17589c',
-};
+/** Stands in for the 3D street when it cannot run. */
+export const streetPhoto = 'photo-1794645865475-75989c17589c';
 
 /** Original prototype order. About and List still reference their assigned frames. */
 export const galleryPhotos = [

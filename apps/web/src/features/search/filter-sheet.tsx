@@ -22,6 +22,9 @@ export interface SheetText {
   active: string;
   close: string;
   area: string;
+  anyArea: string;
+  addArea: string;
+  removeFilter: string;
   near: string;
   budget: string;
   features: string;
@@ -75,7 +78,7 @@ export function FilterSheet(props: FilterSheetProps) {
   }, []);
 
   const active =
-    (initial.area ? 1 : 0) +
+    initial.area.length +
     (initial.near ? 1 : 0) +
     (initial.max ? 1 : 0) +
     (initial.audience ? 1 : 0) +
