@@ -2,6 +2,11 @@
 
 Last updated: 26 Dec 2026. Update this file at the end of every working session.
 
+## Draft photo isolation · 26 December 2026
+
+- PR 3 merged to main at 7643571. Its ARM job verified a sample base backup, recovered the expected write at a named WAL point and extracted synthetic media in an isolated container. A clean-host recovery with the actual encrypted archive remains a launch check.
+- A browser retry exposed an outdated expectation for IndexedDB. Reloading a local draft keeps its photos. Pending uploads now follow the account place after creation, and a parked draft cannot supply photos to a different listing. Old unscoped uploads are excluded from automatic reuse. Confirmed logout clears local drafts and pending uploads. A failed logout preserves them.
+
 ## Consent, payments and recovery · 26 December 2026
 
 - The release branch includes the [audit changes](AUDIT_IMPLEMENTATION.md), the Windows launcher, bilingual representative approval and withdrawal, an optional hosted checkout with receipts and refund reconciliation, and three further migrations. [ADR 0022](adr/0022-owner-approval-and-fees.md) records the limits. SMS and collection remain off in production.

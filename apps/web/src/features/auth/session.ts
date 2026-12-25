@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 import type { SessionUser } from '@renthome/contracts';
+import { clearLocalDrafts } from '../list/draft';
 import { clearAssistant } from '../assistant/store';
 import { fetchSession, signOutRequest } from './session-api';
 
@@ -20,7 +21,8 @@ const channel =
     ? new BroadcastChannel('bharaghor-account')
     : null;
 if (channel)
-  channel.onmessage = () => {
+  channel.onmessage = (event) => {
+    if (event.data === 'signed-out') clearLocalDrafts();
     epoch++;
     clearAssistant();
     loading = null;
@@ -41,6 +43,7 @@ function emit(next: State) {
       /* storage blocked */
     }
     if (before && before !== next?.id) clearAssistant();
+    if (before && before !== next?.id && (next || state?.id)) clearLocalDrafts();
   }
   state = next;
   listeners.forEach((listener) => listener());
@@ -69,8 +72,11 @@ export async function sessionKnown(): Promise<SessionUser | null> {
 
 export function setSessionUser(user: SessionUser | null) {
   epoch++;
-  if (!user) clearAssistant();
-  if (state?.id !== user?.id || !user) channel?.postMessage('changed');
+  if (!user) {
+    clearAssistant();
+    if (!state?.id) clearLocalDrafts();
+  }
+  if (state?.id !== user?.id || !user) channel?.postMessage(user ? 'changed' : 'signed-out');
   loading = Promise.resolve();
   emit(user);
 }

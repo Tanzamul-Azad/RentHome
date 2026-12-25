@@ -3,7 +3,13 @@
 import { useEffect, useState } from 'react';
 import type { PhotoKind } from '@renthome/contracts';
 import { newIdempotencyKey } from '@/lib/api';
-import { saveDraftPhotos, useDraftPhotos, type DraftPhoto } from './draft-photos';
+import {
+  photoGeneration,
+  draftPhotos,
+  saveDraftPhotos,
+  useDraftPhotos,
+  type DraftPhoto,
+} from './draft-photos';
 import { addPhoto, coverPhoto, fetchPhotos, removePhoto, type SavedPhoto } from './place-api';
 import { preparePhoto } from './prepare-photo';
 
@@ -28,7 +34,7 @@ const fromAccount = (photo: SavedPhoto): PlacePhoto => ({
  * at once; before that, photos wait on this device until the lister sends the place.
  */
 export function usePlacePhotos(placeId: string | null) {
-  const waiting = useDraftPhotos();
+  const waiting = useDraftPhotos(placeId);
   const [account, setAccount] = useState<{ place: string; photos: SavedPhoto[] }>();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<PhotoProblem>();
@@ -69,26 +75,34 @@ export function usePlacePhotos(placeId: string | null) {
   async function add(files: File[], kind: PhotoKind) {
     setBusy(true);
     setProblem(undefined);
-    const room = maxPhotos - photos.length;
+    const started = photoGeneration();
+    const pending = await draftPhotos(placeId);
+    const room = maxPhotos - pending.length - saved.length;
     const ready: DraftPhoto[] = [];
     // One at a time: decoding several large photos together can exhaust a cheap phone.
     for (const file of files.slice(0, room)) {
       const data = await preparePhoto(file);
       if (data) ready.push({ id: newIdempotencyKey(), kind, data });
     }
+    if (started !== photoGeneration()) {
+      setBusy(false);
+      return;
+    }
     if (ready.length < files.length) setProblem('unusable');
     if (!placeId || !onAccount) {
-      saveDraftPhotos([...waiting, ...ready]);
+      void saveDraftPhotos(placeId, [...pending, ...ready]);
       setBusy(false);
       return;
     }
     for (const [index, photo] of ready.entries()) {
+      if (started !== photoGeneration()) break;
       try {
         const place = await addPhoto(placeId, photo);
         setAccount({ place: placeId, photos: place.photos });
       } catch {
+        if (started !== photoGeneration()) break;
         // They stay on this device and go up when the place is sent.
-        saveDraftPhotos([...waiting, ...ready.slice(index)]);
+        void saveDraftPhotos(placeId, [...pending, ...ready.slice(index)]);
         setProblem('network');
         break;
       }
@@ -97,14 +111,19 @@ export function usePlacePhotos(placeId: string | null) {
   }
 
   function remove(photo: PlacePhoto) {
-    if (photo.saved === null) saveDraftPhotos(waiting.filter((item) => item.id !== photo.id));
+    if (photo.saved === null)
+      void saveDraftPhotos(
+        placeId,
+        waiting.filter((item) => item.id !== photo.id),
+      );
     else if (placeId) void change(() => removePhoto(placeId, photo.saved));
   }
 
   function cover(photo: PlacePhoto) {
     if (photo.saved === null) {
       const first = waiting.find((item) => item.id === photo.id);
-      if (first) saveDraftPhotos([first, ...waiting.filter((item) => item !== first)]);
+      if (first)
+        void saveDraftPhotos(placeId, [first, ...waiting.filter((item) => item !== first)]);
     } else if (placeId) void change(() => coverPhoto(placeId, photo.saved));
   }
 

@@ -28,7 +28,7 @@ The sky-tinted progress panel links to completed steps. The receipt shows monthl
 
 ## Photography guide
 
-The intro ends with a sky-to-mint section at `/list#photo-guide`. The same guidance opens inside the place step without leaving the draft. Photograph the room from its doorway, the bed and study space together, then the shared kitchen and bathroom separately. Use daylight and exclude faces, paperwork and house numbers. The review screen previews up to 15 local JPEG, PNG or WebP files (8 MB each), checks that they decode and supports removal and cover selection. The preparation checklist suggests at least four. Photos live only in tab memory and disappear on reload.
+The intro ends with a sky-to-mint section at `/list#photo-guide`. The same guidance opens inside the place step without leaving the draft. Photograph the room from its doorway, the bed and study space together, then the shared kitchen and bathroom separately. Use daylight and exclude faces, paperwork and house numbers. The review screen previews up to 15 local JPEG, PNG or WebP files (8 MB each), checks that they decode and supports removal and cover selection. The preparation checklist suggests at least four. Pending photos stay on this browser in IndexedDB, separately for the unsent draft and each account place. If storage is blocked they last only for this visit. Signing out clears the draft and pending pictures.
 
 The receipt treats both monthly and move-in amounts as lower bounds if any recurring charge is missing. An unknown advance keeps the move-in amount unknown.
 

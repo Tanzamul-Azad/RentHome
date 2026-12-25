@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { signedIn } from './accounts';
 import { expectNoAxeViolations } from './axe';
 
 test('the terms open as their own page from sign-in', async ({ page }) => {
@@ -143,7 +144,16 @@ test('draft resumes and review edits preserve choices, photo previews stay local
   await expect(main.getByText('1 of 15 photos')).toBeVisible();
   await expectNoAxeViolations(page);
   await page.reload();
+  await expect(main.getByText('1 of 15 photos')).toBeVisible();
+  // Park the local draft, then edit a different place. Its upload queue must be empty.
+  await signedIn(page, { places: [{ category: 'room', rent: 6100 }] });
+  await page.goto('/en/host');
+  await main.getByRole('link', { name: 'Finish listing' }).click();
+  await expect(page).toHaveURL('/en/list/place');
+  await page.goto('/en/list/review');
+  await expect(main.getByText(/6,100/).first()).toBeVisible();
   await expect(main.getByText('0 of 15 photos')).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Remove photo 1' })).toHaveCount(0);
 });
 
 test('audience and date survive sorting, map failure still offers the list', async ({

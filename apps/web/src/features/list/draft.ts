@@ -10,6 +10,7 @@ import type {
   ListerPlace,
   Suit,
 } from '@renthome/contracts';
+import { clearDraftPhotos } from './draft-photos';
 import { toLatinDigits } from '@renthome/i18n/format';
 
 /** A lister's unsent listing, kept in this browser until it is sent to their account. */
@@ -227,6 +228,20 @@ export function finishDraft() {
     next = emptyDraft;
   }
   saveDraft({ ...next });
+}
+
+/** Confirmed sign-out and account switches also forget the parked place. */
+export function clearLocalDrafts() {
+  clearDraftPhotos();
+  cache = { raw: null, draft: emptyDraft };
+  memoryOnly = false;
+  try {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(PARKED);
+  } catch {
+    memoryOnly = true;
+  }
+  listeners.forEach((listener) => listener());
 }
 
 export function isStarted(draft: Draft): boolean {
