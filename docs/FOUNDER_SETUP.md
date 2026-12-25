@@ -87,6 +87,9 @@ limit; OpenAI is asked when Gemini cannot answer; our own rules answer when neit
    hidden and goes to `apps/api/.env` on this computer. Never paste it in chat.
 3. Restart the API. The line under the question box then says that an AI may word the answers.
 
+The free key takes only a few questions a minute over all visitors (about seven in our test on
+26 December). Above that the rules answer for a minute, so nobody waits.
+
 **OpenAI (paid):** an account needs credit first (platform.openai.com → Billing). Set a small monthly
 limit there, then run `node infra/local/assistant-key.mjs openai`. Without credit it refuses, and the
 rules answer.
