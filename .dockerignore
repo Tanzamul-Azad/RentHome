@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/.turbo
+**/test-results
+**/playwright-report
+**/.venv
+**/__pycache__
+**/staticfiles
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.claude
+prototype

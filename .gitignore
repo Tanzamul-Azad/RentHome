@@ -22,6 +22,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 apps/api/staticfiles/
+apps/api/media/
 
 # env and secrets: commit only *.example files
 .env

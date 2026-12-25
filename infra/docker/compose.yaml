@@ -32,6 +32,8 @@ services:
     build:
       context: ../../apps/api
       target: dev
+    # Keys for real services (Google sign-in, an email sender), when there are any.
+    env_file: [{ path: ../../apps/api/.env, required: false }]
     environment: &api-env
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DJANGO_SECRET_KEY: local-development-only

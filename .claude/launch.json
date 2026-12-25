@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["infra/local/api.mjs", "start"],
+      "port": 8000
+    },
+    {
       "name": "prototype",
       "runtimeExecutable": "python",
       "runtimeArgs": [
@@ -18,27 +24,13 @@
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "--filter",
-        "@renthome/web",
-        "dev",
-        "--port",
-        "3000"
-      ],
+      "runtimeArgs": ["--filter", "@renthome/web", "dev", "--port", "3000"],
       "port": 3000
     },
     {
       "name": "web-prod",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "--filter",
-        "@renthome/web",
-        "exec",
-        "next",
-        "start",
-        "--port",
-        "3100"
-      ],
+      "runtimeArgs": ["--filter", "@renthome/web", "exec", "next", "start", "--port", "3100"],
       "port": 3100
     }
   ]

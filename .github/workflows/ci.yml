@@ -31,7 +31,9 @@ jobs:
       # The browser tests run a production build against the Django API with the sample listings
       # and accounts. The local stack accepts one fixed sign-in code (AUTH_TEST_CODE, DEBUG only).
       - name: Start the API with sample listings
+        # The Google values only make the button appear; the tests never reach Google.
         run: |
+          printf 'GOOGLE_CLIENT_ID=browser-tests\nGOOGLE_CLIENT_SECRET=browser-tests\n' > apps/api/.env
           docker compose -f infra/docker/compose.yaml up -d --wait
           docker compose -f infra/docker/compose.yaml exec -T api python manage.py seed_sample
       - name: Build for the browser tests

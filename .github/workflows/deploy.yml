@@ -1,0 +1,39 @@
+name: Deploy
+
+# Manual for now: Actions → Deploy → Run workflow, after CI is green on main.
+# The server pulls main and rebuilds (docs/DEPLOY_FREE.md). Needs repository secrets
+# DEPLOY_HOST, DEPLOY_USER and DEPLOY_SSH_KEY (a key used only for deploys).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - name: Pull and rebuild on the server
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+          ssh-keyscan -H "$HOST" >> known_hosts
+          ssh -i key -o UserKnownHostsFile=known_hosts "$USER@$HOST" '
+            set -e
+            cd ~/RentHome
+            git fetch --quiet origin main
+            git checkout --quiet main
+            git reset --quiet --hard origin/main
+            docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env up -d --build --remove-orphans
+            docker image prune -f >/dev/null
+          '
+          rm -f key
