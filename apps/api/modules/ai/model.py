@@ -13,7 +13,7 @@ from types import ModuleType
 
 from django.utils import timezone
 
-from common.words import clean
+from common.words import clean, in_bangla
 from modules.geo import services as geo
 
 from . import gemini, openai
@@ -32,7 +32,7 @@ You are the assistant on bharaghor's website. You help people find a home in Dha
 stay safe from rental fraud.
 
 How to write:
-- Answer in {language}{bangla}. Two or three short sentences, plain words, no lists, no Markdown.
+- Answer in {language}. Two or three short sentences, plain words, no lists, no Markdown.
 - Homes, counts and buttons are shown under your words, so do not repeat every detail of a home.
 - Never write a link or an id.
 
@@ -73,12 +73,13 @@ def _instructions(ask: Ask, now: datetime) -> str:
         context.append(f'Their last search was "{ask.params}".')
     if ask.shown:
         context.append(f"The homes last shown, in order: {', '.join(ask.shown)}.")
+    asked = next((turn.text for turn in reversed(ask.turns) if turn.who == "person"), "")
+    bangla = ask.lang == "bn" or in_bangla(asked)
     return _RULES.format(
-        language="Bangla" if ask.lang == "bn" else "English",
-        bangla=", the everyday spoken kind used in Dhaka, with আপনি; if they write Bangla in Latin "
-        "letters, still answer in Bangla script"
-        if ask.lang == "bn"
-        else "; if the question is in Bangla or Banglish, in everyday Bangla",
+        language="Bangla, in Bangla script even when they type it in Latin letters: the everyday "
+        "spoken kind used in Dhaka, with আপনি"
+        if bangla
+        else "English",
         today=timezone.localdate(now).strftime("%A %d %B %Y"),
         context=" ".join(context),
         areas="; ".join(f"{area.slug} {area.name_en}" for area in geo.areas()),

@@ -510,7 +510,7 @@ class SamplePerson:
 
 
 def ensure_sample_account(person: SamplePerson, now: datetime) -> str:
-    """Create or update a synthetic account for sample data. Development only (seed_sample)."""
+    """Create or update a synthetic account for sample data (seed_sample)."""
     account = Account.objects.select_related("user").filter(public_id=person.public_id).first()
     if account is None:
         user = User.objects.create_user(username=person.public_id, email=person.email)

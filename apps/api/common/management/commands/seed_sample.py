@@ -32,7 +32,8 @@ class Command(BaseCommand):
         parser.add_argument(
             "--allow-production",
             action="store_true",
-            help="Run even with DEBUG off (staging or demo). Staff accounts are then skipped.",
+            help="Run even with DEBUG off (a preview server). Nobody can then sign in as a "
+            "sample person, and staff accounts are skipped.",
         )
 
     def handle(self, *args: Any, **options: Any) -> None:
@@ -40,6 +41,8 @@ class Command(BaseCommand):
             raise CommandError("Sample data is for development. Pass --allow-production to insist.")
         listings = json.loads((SEED / "sample-listings.json").read_text(encoding="utf-8"))
         people = json.loads((SEED / "sample-accounts.json").read_text(encoding="utf-8"))
+        # The sample password is public (it is in the repository), so it works in development only.
+        people["password"] = people["password"] if settings.DEBUG else None
         now = timezone.now()
         shift = now - datetime.fromisoformat(listings["generatedAt"])
 
@@ -113,7 +116,7 @@ class Command(BaseCommand):
             )
         return made
 
-    def _renter(self, person: dict[str, Any], password: str, now: datetime) -> None:
+    def _renter(self, person: dict[str, Any], password: str | None, now: datetime) -> None:
         public_id = identity.ensure_sample_account(
             SamplePerson(
                 public_id=person["id"],

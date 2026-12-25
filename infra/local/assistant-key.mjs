@@ -38,11 +38,16 @@ function hidden(question) {
         }
         typed = key === '\u007f' || key === '\b' ? typed.slice(0, -1) : typed + key;
       }
+      // Something must show that the paste arrived, or people paste again.
+      stdout.write(`\r\x1b[K${typed.length} characters received. Press Enter once.`);
     });
   });
 }
 
-const key = await hidden(`Paste the ${name} key and press Enter (it stays hidden): `);
+/** The key once, when it was pasted several times in a row. */
+const once = (text) => /^(.{20,}?)\1+$/.exec(text)?.[1] ?? text;
+
+const key = once(await hidden(`Paste the ${name} key once and press Enter (it stays hidden): `));
 if (!/^[\w.-]{20,}$/.test(key)) {
   console.error('That does not look like a key. Nothing was saved.');
   process.exit(1);
