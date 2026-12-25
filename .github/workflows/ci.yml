@@ -78,6 +78,10 @@ jobs:
     # The free server is ARM (docs/DEPLOY_FREE.md), so the images are built and started on ARM here.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
+    env:
+      # Something on GitHub's machine already listens on 443.
+      HTTP_PORT: 8080
+      HTTPS_PORT: 8443
     steps:
       - uses: actions/checkout@v4
       - name: Start the whole site with the example places
@@ -85,7 +89,7 @@ jobs:
       - name: Ask for real pages through Caddy
         # Caddy signs its own certificate for localhost, hence --insecure.
         run: |
-          get() { curl --insecure --silent --show-error --fail --retry 5 --retry-all-errors "https://localhost$1"; }
+          get() { curl --insecure --silent --show-error --fail --retry 5 --retry-all-errors "https://localhost:$HTTPS_PORT$1"; }
           get /api/v1/listings/count | grep '"total":105'
           get /en > /dev/null
           get /bn/search | grep -q listing/s-101
