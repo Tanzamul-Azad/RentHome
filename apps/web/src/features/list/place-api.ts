@@ -2,7 +2,13 @@ import type { PhotoKind } from '@renthome/contracts';
 import { api, ApiError, type Schema } from '@/lib/api';
 import { callHours } from '@/lib/call-hours';
 import { saveDraft, type Draft } from './draft';
-import { draftPhotos, saveDraftPhotos, type DraftPhoto } from './draft-photos';
+import {
+  photoGeneration,
+  attachDraftPhotos,
+  draftPhotos,
+  saveDraftPhotos,
+  type DraftPhoto,
+} from './draft-photos';
 
 /**
  * Saves the list flow's draft and photos to the signed-in account (/v1/me/places) and sends the
@@ -107,6 +113,10 @@ export async function sendDraft(
   onPhoto: (sending: number, total: number) => void,
   ownerPhone?: string,
 ): Promise<SendResult> {
+  const started = photoGeneration();
+  const ensureCurrent = () => {
+    if (started !== photoGeneration()) throw new Error('Draft session changed');
+  };
   const body = placeBody(draft);
   let id = draft.placeId;
   if (!id) {
@@ -117,6 +127,9 @@ export async function sendDraft(
       idempotencyKey: key,
     });
     id = made.id;
+    ensureCurrent();
+    await attachDraftPhotos(id);
+    ensureCurrent();
     saveDraft({ placeId: id });
   }
   // A repeated create answers with the first attempt's place, so the latest answers go in here.
@@ -127,13 +140,16 @@ export async function sendDraft(
     schema: saved,
   });
 
-  const waiting = await draftPhotos();
+  const waiting = await draftPhotos(id);
   for (const [index, photo] of waiting.entries()) {
+    ensureCurrent();
     onPhoto(index + 1, waiting.length);
     current = await addPhoto(id, photo);
-    saveDraftPhotos(waiting.slice(index + 1));
+    ensureCurrent();
+    await saveDraftPhotos(id, waiting.slice(index + 1));
   }
 
+  ensureCurrent();
   if (current.missing.length) return { id, sent: false };
   await api(`${place(id)}/submit`, {
     method: 'POST',

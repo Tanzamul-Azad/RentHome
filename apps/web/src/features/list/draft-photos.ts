@@ -17,12 +17,14 @@ export interface DraftPhoto {
 
 const DATABASE = 'bharaghor';
 const STORE = 'list-photos';
-const KEY = 'draft';
+const keyFor = (place: string | null) => (place ? 'place:' + place : 'local');
 const none: DraftPhoto[] = [];
-
-let photos = none;
-let opened: Promise<void> | undefined;
+const loaded = new Map<string, DraftPhoto[]>();
+const reads = new Map<string, Promise<void>>();
 const listeners = new Set<() => void>();
+let writes = Promise.resolve();
+let generation = 0;
+export const photoGeneration = () => generation;
 
 const database = () =>
   new Promise<IDBDatabase>((resolve, reject) => {
@@ -36,52 +38,90 @@ async function onStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore)
   const db = await database();
   try {
     return await new Promise<T>((resolve, reject) => {
-      const request = run(db.transaction(STORE, mode).objectStore(STORE));
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      const transaction = db.transaction(STORE, mode);
+      const request = run(transaction.objectStore(STORE));
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onabort = () => reject(transaction.error);
     });
   } finally {
     db.close();
   }
 }
 
-function emit(next: DraftPhoto[]) {
-  photos = next;
+function emit(key: string, next: DraftPhoto[]) {
+  loaded.set(key, next.length ? next : none);
   listeners.forEach((listener) => listener());
 }
 
-/** Reads what an earlier visit left, once. Blocked storage leaves the photos in memory only. */
-function open() {
-  opened ??= onStore('readonly', (store) => store.get(KEY) as IDBRequest<unknown>)
-    .then((saved) => {
-      if (Array.isArray(saved) && photos === none) emit(saved as DraftPhoto[]);
-    })
+// Serialise updates so a slow write cannot undo removal, transfer or sign-out.
+function write(run: (store: IDBObjectStore) => IDBRequest) {
+  writes = writes
+    .then(() => onStore('readwrite', run))
+    .then(() => undefined)
     .catch(() => undefined);
-  return opened;
+  return writes;
 }
 
-export async function draftPhotos(): Promise<DraftPhoto[]> {
-  await open();
-  return photos;
+export async function draftPhotos(place: string | null): Promise<DraftPhoto[]> {
+  const key = keyFor(place);
+  if (!loaded.has(key)) {
+    const current = generation;
+    if (!reads.has(key)) {
+      reads.set(
+        key,
+        writes
+          .then(() => onStore('readonly', (store) => store.get(key) as IDBRequest<unknown>))
+          .then((saved) => {
+            if (generation === current && !loaded.has(key))
+              emit(key, Array.isArray(saved) ? (saved as DraftPhoto[]) : none);
+          })
+          .catch(() => undefined),
+      );
+    }
+    await reads.get(key);
+  }
+  return loaded.get(key) ?? none;
 }
 
-export function saveDraftPhotos(next: DraftPhoto[]) {
-  emit(next.length ? next : none);
-  void onStore('readwrite', (store): IDBRequest =>
-    next.length ? store.put(next, KEY) : store.delete(KEY),
-  ).catch(() => undefined);
+export function saveDraftPhotos(place: string | null, next: DraftPhoto[]) {
+  const key = keyFor(place);
+  emit(key, next);
+  return write((store) => (next.length ? store.put(next, key) : store.delete(key)));
 }
 
-export function useDraftPhotos(): DraftPhoto[] {
+/** The first create gives this draft an account ID. Transfer only its pending uploads. */
+export async function attachDraftPhotos(place: string) {
+  const current = generation;
+  const waiting = await draftPhotos(null);
+  if (current !== generation || !waiting.length) return;
+  const local = keyFor(null);
+  const account = keyFor(place);
+  emit(account, waiting);
+  emit(local, none);
+  await write((store) => {
+    store.put(waiting, account);
+    return store.delete(local);
+  });
+}
+
+export function clearDraftPhotos() {
+  generation++;
+  reads.clear();
+  loaded.clear();
+  listeners.forEach((listener) => listener());
+  void write((store) => store.clear());
+}
+
+export function useDraftPhotos(place: string | null): DraftPhoto[] {
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
-      void open();
+      void draftPhotos(place);
       return () => {
         listeners.delete(listener);
       };
     },
-    () => photos,
+    () => loaded.get(keyFor(place)) ?? none,
     () => none,
   );
 }
