@@ -4,6 +4,8 @@ services:
     command:
       - postgres
       - -c
+      - hba_file=/etc/postgresql/recovery-hba.conf
+      - -c
       - archive_mode=on
       - -c
       - archive_timeout=300
@@ -11,6 +13,7 @@ services:
       - archive_command=sh /archive.sh %p %f
     volumes:
       - ./archive.sh:/archive.sh:ro
+      - ./recovery-hba.conf:/etc/postgresql/recovery-hba.conf:ro
       - type: bind
         source: ${RECOVERY_ROOT:?Set RECOVERY_ROOT}/wal
         target: /archive

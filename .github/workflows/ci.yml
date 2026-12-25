@@ -97,6 +97,16 @@ jobs:
           get /robots.txt | grep -q 'Disallow: /'
           if get /sitemap.xml | grep -q listing/s-; then exit 1; fi
           get "/$(sed -n 's/^ADMIN_PATH=//p' infra/deploy/.env)login/" > /dev/null
+      - name: Rehearse a database and media restore without network access
+        working-directory: infra/deploy
+        run: |
+          compose() { docker compose -f compose.prod.yaml --env-file .env "$@"; }
+          curl --insecure --fail --silent --show-error "https://localhost:$HTTPS_PORT/api/v1/ready"
+          input=$(mktemp -d)
+          compose exec -T backup pg_dump -Fc > "$input/sample.dump"
+          image=$(docker inspect --format '{{.Image}}' "$(compose ps -q db)")
+          docker run --rm --network none --entrypoint bash \
+            -v "$input:/input:ro" -v "$PWD/rehearse.sh:/rehearse.sh:ro" "$image" /rehearse.sh --sample
       - name: Logs
         if: failure()
         run: docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env logs --tail 200

@@ -68,6 +68,10 @@ services:
       SECURE_SSL_REDIRECT: 'false'
       SITE_STAGE: ${SITE_STAGE:-preview}
       SMS_SEND_ENABLED: 'false'
+      CHECKOUT_START: ${CHECKOUT_START:-}
+      CHECKOUT_URL: ${CHECKOUT_URL:-}
+      CHECKOUT_TOKEN: ${CHECKOUT_TOKEN:-}
+      CHECKOUT_ORIGIN: ${CHECKOUT_ORIGIN:-}
       SMS_BACKEND: ${SMS_BACKEND:-disabled}
       EMAIL_URL: ${EMAIL_URL:-consolemail://}
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-bharaghor <no-reply@localhost>}
@@ -90,8 +94,10 @@ services:
   api:
     build: *api-build
     restart: unless-stopped
-    environment: *api-env
-    volumes: [media:/app/media]
+    environment:
+      <<: *api-env
+      BACKUP_MARKER: /readiness/latest
+    volumes: [media:/app/media, readiness:/readiness:ro]
     depends_on: &api-deps
       migrate:
         condition: service_completed_successfully
@@ -162,6 +168,7 @@ services:
       - ./backup.sh:/backup.sh:ro
       - media:/media:ro
       - backups:/backups
+      - readiness:/readiness
     depends_on:
       db:
         condition: service_healthy
@@ -170,6 +177,7 @@ volumes:
   db-data:
   redis-data:
   backups:
+  readiness:
   static:
   media:
   caddy-data:

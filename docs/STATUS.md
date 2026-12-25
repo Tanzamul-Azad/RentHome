@@ -2,9 +2,15 @@
 
 Last updated: 26 Dec 2026. Update this file at the end of every working session.
 
+## Consent, payments and recovery · 26 December 2026
+
+- The release branch includes the [audit changes](AUDIT_IMPLEMENTATION.md), the Windows launcher, bilingual representative approval and withdrawal, an optional hosted checkout with receipts and refund reconciliation, and three further migrations. [ADR 0022](adr/0022-owner-approval-and-fees.md) records the limits. SMS and collection remain off in production.
+- Local verification passed for 358 Django tests, 100 web and translation tests, 174 Chrome tests (20 conditional skips) and 200 responsive route snapshots in English and Bangla. A clean PostGIS database applied all seven migrations. The owner approval and withdrawal journey passed on phone and desktop.
+- The [runbook](runbooks/release.md) covers the opt-in public readiness workflow, the worker and backup probe, and the isolated recovery rehearsal in ARM CI. Live monitoring, off-host access, rollback and accepted provider tests still require a real environment. No deployment is requested.
+
 ## Release fixes · 26 December 2026
 
-- [Implementation and open work](AUDIT_IMPLEMENTATION.md) maps the 41 audit items to changes, measurements and launch gates. The local branch is `fix/release-audit` based on main `0244acd`. No push or deployment. Main now requires a PR and all three current CI checks even for admins.
+- [Implementation and open work](AUDIT_IMPLEMENTATION.md) maps the 41 audit items to changes, measurements and launch gates. The local branch is `fix/release-audit` based on main `0244acd`. At this checkpoint no push or deployment had taken place. Main now requires a PR and all three current CI checks even for admins.
 - The landing area list and map stream within Suspense. Both languages returned 200 on the running dev server without a blocking-route error. Search distinguishes today, the next seven days and later. Dates, travel provenance, private search, session handling, review, messaging, alerts and the pilot dashboard changed.
 - Four migrations and a projection rebuild ran locally after backup. One legacy approval lacks a declaration and is hidden until fresh review. Owner-only pilot, live SMS disabled, no checkout and no external live AI. [ADR 0021](adr/0021-release-guards.md) records the constraints.
 - Verification passed for 354 API tests, 100 web and translation tests, lint, types, schema, migration drift, 83 generated pages, 172 Chrome journeys with 20 conditional skips and 200 responsive snapshots. A synthetic database restore passed. Compose configuration and shell syntax passed. Production containers, provider delivery, remote recovery, external monitors and rollback remain unverified. See the [runbook](runbooks/release.md).

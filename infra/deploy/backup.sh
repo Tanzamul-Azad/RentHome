@@ -19,14 +19,6 @@ while true; do
       pg_verifybackup "$started.partial"
       mv "$started.partial" "$day.base"
     fi
-    psql -Atc 'SELECT pg_switch_wal()' >/dev/null
-    verified=0
-    for attempt in $(seq 30); do
-      verified=$(psql -Atc "SELECT count(*) FROM pg_stat_archiver WHERE last_archived_time > now() - interval '12 minutes' AND (last_failed_time IS NULL OR last_failed_time < last_archived_time)")
-      [ "$verified" = 1 ] && break
-      sleep 2
-    done
-    test "$verified" = 1
   fi
   if [ ! -s "$day.dump" ]; then
     pg_dump --format=custom --file=.database.part
@@ -41,7 +33,23 @@ while true; do
   if [ "${SITE_STAGE:-preview}" != live ]; then
     find . -maxdepth 1 \( -name '*.dump' -o -name '*.media.tgz' \) -mtime +13 -delete
   fi
+  if [ "${SITE_STAGE:-preview}" = live ]; then
+    # A specific archived WAL segment must contain the named recovery point.
+    segment=$(psql -v ON_ERROR_STOP=1 -Atc "SELECT pg_walfile_name(pg_create_restore_point('snapshot_$started'))")
+    test -n "$segment"
+    psql -v ON_ERROR_STOP=1 -Atc 'SELECT pg_switch_wal()' >/dev/null
+    for attempt in $(seq 30); do
+      test -s "wal/$segment" && break
+      sleep 2
+    done
+    test -s "wal/$segment"
+    sha256sum "$snapshot.media.tgz" > "$snapshot.sha256"
+    printf '%s\n' "$day" > "$snapshot.base-day"
+  fi
   printf '%s\n' "$started" > latest.partial
   mv latest.partial latest
+  cp latest /readiness/latest.partial
+  chmod 644 /readiness/latest.partial
+  mv /readiness/latest.partial /readiness/latest
   sleep 300
 done

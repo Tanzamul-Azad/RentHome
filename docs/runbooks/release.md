@@ -2,6 +2,26 @@
 
 The operator owns deployment, monitoring and restore. The review lead owns the weekly audit sample. Keep the site in preview until the launch checks below are recorded.
 
+## Operator checks
+
+Set the GitHub Actions repository variable MONITOR_DOMAIN to the public hostname after deployment. The Public readiness workflow then checks HTTPS, API, readiness, count and both languages approximately every ten minutes. Run it manually and verify failure notifications with the operator. Schedules can be delayed. The readiness endpoint reports only HTTP status. The API sees a read-only heartbeat volume, never the database archives. The worker, backup writer and PostgreSQL clocks must agree. Configure a separate missed-run alert before launch.
+
+On a dedicated recovery machine use an approved copy of the same database image. Mount a trusted snapshot of the encrypted recovery filesystem read-only. Run from the repo root with RECOVERY_ROOT and DB_IMAGE set. Never start an application or worker on that copy.
+
+```sh
+docker run --rm --network none --entrypoint bash \
+  -v "$RECOVERY_ROOT:/input:ro" -v "$PWD/infra/deploy/rehearse.sh:/rehearse.sh:ro" \
+  "$DB_IMAGE" /rehearse.sh
+```
+
+The script checks media integrity and the base manifest, replays WAL to the exact named point, queries PostGIS and the projection, and reports age and duration. It requires the matching container postgres UID to read archived WAL. Use a fresh snapshot for the 15-minute threshold. CI uses a sample dump, a separate PostgreSQL cluster and synthetic media. The CI check cannot prove off-host access, retention or customer recovery.
+
+## Hosted checkout contract
+
+Keep CHECKOUT_START empty until ADR 0022 acceptance. A live Dhaka date (YYYY-MM-DD) requires CHECKOUT_URL, CHECKOUT_TOKEN and a fixed CHECKOUT_ORIGIN such as https://pay.example.org. The adapter POSTs JSON with bearer authentication, action start or status, a stable UUID reference, integer amount and BDT currency. Starts send that UUID as the idempotency key. A start must return the same checkout for retries. Both responses echo the amount, reference and currency. Start returns an HTTPS url on the configured origin. Status returns pending, paid or refunded. Settled responses include the same unique settlement string and method (bank, card, bkash or nagad). A refunded status means the entire amount was returned. Browser redirects never prove payment.
+
+For a refund, match the receipt to its fee reference, confirm the amount, initiate the full refund with the licensed provider and verify the subsequent reversal in the book and removal from search. Reconcile unexpected transactions manually with the provider. Review worker errors and delayed pending payments. Do not issue a second charge or a manual ledger reversal. Test with synthetic data before any live enablement.
+
 ## Prepare and deploy
 
 1. Use a clean live database and a separate media volume. Deploying over legacy data can hide homes without owner declarations or complete review evidence. Reconcile them privately and collect new submissions. Never copy sample accounts to live.
