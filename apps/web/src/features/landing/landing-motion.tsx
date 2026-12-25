@@ -104,7 +104,7 @@ export function LandingMotion({ locale, text, rows, zones, campuses }: LandingMo
     if (calm) flag('no-motion');
     if (touch) flag('touch');
 
-    // Preloader (first landing visit in a session only; the inline gate decided before paint)
+    // The document script arms the preloader on the first landing visit in a session.
     let release: () => void = () => undefined;
     const ready = new Promise<void>((resolve) => (release = resolve));
     const roofs = page.querySelector<HTMLImageElement>('.hero-roofs');

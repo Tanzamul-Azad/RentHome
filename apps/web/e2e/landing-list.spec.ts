@@ -36,7 +36,18 @@ test('the first-visit cover releases the page even when application scripts fail
   page,
 }) => {
   await page.route('**/_next/**/*.js*', (route) => route.abort());
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const root = document.documentElement;
+      if (!root?.classList.contains('pl-on')) return;
+      root.dataset.coverArmed = 'true';
+      observer.disconnect();
+    });
+    observer.observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-cover-armed', 'true');
   await expect(page.locator('.preloader')).toBeHidden();
   await expect(page.locator('#deck h2')).toBeVisible();
   await page.getByRole('button', { name: 'Search', exact: true }).click();

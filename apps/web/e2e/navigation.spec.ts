@@ -2,6 +2,26 @@ import { expect, test } from '@playwright/test';
 import { existingAccount, testAccounts } from './accounts';
 import { expectNoAxeViolations } from './axe';
 
+test('client navigation across languages does not render a React script element', async ({
+  page,
+}) => {
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (/Encountered a script tag|hydration|didn't match/i.test(message.text())) {
+      warnings.push(message.text());
+    }
+  });
+  page.on('pageerror', (error) => warnings.push(error.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/about');
+  const documentStart = await page.evaluate(() => performance.timeOrigin);
+  await page.getByRole('banner').locator('a[hreflang="bn"]').click();
+  await expect(page).toHaveURL('/bn/about');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentStart);
+  expect(warnings).toEqual([]);
+});
+
 test('sign-in keeps the search and its pending action across a language change', async ({
   page,
 }) => {

@@ -4,7 +4,6 @@ import localFont from 'next/font/local';
 import { locales } from '@renthome/i18n/locales';
 import { Toaster } from '@renthome/ui/toast';
 import { getDictionary } from '@/i18n/dictionary';
-import { preloaderDecision } from '@/features/landing/preloader-gate';
 import '../globals.css';
 
 const bangla = Noto_Sans_Bengali({
@@ -47,7 +46,8 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: preloaderDecision }} />
+        {/* The browser runs this small local resource before the first paint. */}
+        <script src="/preloader-gate.js" async blocking="render" />
       </head>
       <body className="min-h-dvh">
         {children}
