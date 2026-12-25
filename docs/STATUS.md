@@ -6,6 +6,7 @@ Last updated: 26 Dec 2026. Update this file at the end of every working session.
 
 - The release branch includes the [audit changes](AUDIT_IMPLEMENTATION.md), the Windows launcher, bilingual representative approval and withdrawal, an optional hosted checkout with receipts and refund reconciliation, and three further migrations. [ADR 0022](adr/0022-owner-approval-and-fees.md) records the limits. SMS and collection remain off in production.
 - Local verification passed for 358 Django tests, 100 web and translation tests, 174 Chrome tests (20 conditional skips) and 200 responsive route snapshots in English and Bangla. A clean PostGIS database applied all seven migrations. The owner approval and withdrawal journey passed on phone and desktop.
+- [PR 3](https://github.com/Tanzamul-Azad/RentHome/pull/3) caught a production-only worker failure. The Redis transport needs packaging even in a no-dev install. It is now a direct runtime dependency at the already locked version.
 - The [runbook](runbooks/release.md) covers the opt-in public readiness workflow, the worker and backup probe, and the isolated recovery rehearsal in ARM CI. Live monitoring, off-host access, rollback and accepted provider tests still require a real environment. No deployment is requested.
 
 ## Release fixes · 26 December 2026

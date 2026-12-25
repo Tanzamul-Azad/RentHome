@@ -48,7 +48,7 @@ if [ "${2:-}" = --sample ]; then
 fi
 for attempt in $(seq 60); do
   if compose exec -T web node -e "fetch('http://web:3000/en').then(r=>process.exit(r.ok?0:1))" &&
-     compose exec -T worker celery -A config inspect ping --timeout 4 | grep -q pong &&
+     compose exec -T worker celery -A config inspect ping --timeout 4 | grep pong >/dev/null &&
      compose exec -T api python manage.py release_health &&
      compose exec -T backup sh -ec 'test -s /backups/latest && test "$(($(date +%s) - $(cat /backups/latest)))" -lt 900'; then
     break

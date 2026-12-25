@@ -19,6 +19,8 @@ dependencies = [
   "redis>=6,<7",
   # Background work: SMS, email, alerts and clean-up jobs, outside the request.
   "celery>=5.5,<6",
+  # Kombu imports packaging when the worker opens its Redis transport, including in --no-dev.
+  "packaging>=26,<27",
 ]
 
 [dependency-groups]

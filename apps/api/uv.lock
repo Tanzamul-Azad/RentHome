@@ -601,6 +601,7 @@ dependencies = [
     { name = "djangorestframework" },
     { name = "drf-spectacular" },
     { name = "gunicorn" },
+    { name = "packaging" },
     { name = "psycopg", extra = ["binary"] },
     { name = "redis" },
 ]
@@ -625,6 +626,7 @@ requires-dist = [
     { name = "djangorestframework", specifier = ">=3.16,<4" },
     { name = "drf-spectacular", specifier = ">=0.28,<1" },
     { name = "gunicorn", specifier = ">=23,<28" },
+    { name = "packaging", specifier = ">=26,<27" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
     { name = "redis", specifier = ">=6,<7" },
 ]
