@@ -8,6 +8,7 @@ import { PersonHero, PlaceScrim } from '@/components/person-hero';
 import { ExampleReceipt, ReceiptSkeleton } from '@/features/listing/example-receipt';
 import { areaOptions } from '@/lib/area-options';
 import { getDictionary } from '@/i18n/dictionary';
+import { developer } from '@/lib/site';
 import walk from '@/images/scenes/walk.webp';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +26,7 @@ export default async function AboutPage() {
 
   return (
     <PageMain>
-      <PersonHero title={a.title} lead={a.lead} scene={walk} note={t.art.person} />
+      <PersonHero title={a.title} lead={a.lead} scene={walk} />
 
       <section className="relative isolate mt-2 grid items-end gap-8 overflow-hidden rounded-xl bg-midnight p-4 text-canvas sm:p-8 md:p-12 lg:min-h-[36rem] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:p-16">
         <Image
@@ -63,6 +64,12 @@ export default async function AboutPage() {
           </h2>
           <div>
             <p className="max-w-[52ch] text-lg text-navy">{a.behind.body}</p>
+            <p className="mt-3 max-w-[52ch] text-lg text-navy">
+              {a.behind.builtBy}{' '}
+              <a href={developer.url} rel="author" className="underline underline-offset-4">
+                {t.footer.legal.developer}
+              </a>
+            </p>
             <div className="mt-3 flex flex-wrap gap-x-8">
               {(
                 [

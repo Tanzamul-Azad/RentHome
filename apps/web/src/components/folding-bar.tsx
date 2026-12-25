@@ -65,14 +65,7 @@ export function FoldingBar({ summary, open: openLabel, children }: FoldingBarPro
             'fixed inset-x-0 top-0 z-40 border-b border-line bg-canvas shadow-float motion-safe:animate-drop-in',
         )}
       >
-        <div
-          className={cn(
-            'pt-3 pb-4 md:py-5',
-            down && 'mx-auto w-[min(1440px,100%-32px)] md:w-[min(1440px,100%-48px)]',
-          )}
-        >
-          {children}
-        </div>
+        <div className={cn('pt-3 pb-4 md:py-5', down && 'page-width mx-auto')}>{children}</div>
       </div>
       <button
         type="button"

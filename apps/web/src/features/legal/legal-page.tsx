@@ -2,14 +2,14 @@ import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
-import { PageHero, type Ground } from '@/components/page-hero';
+import { PageHero } from '@/components/page-hero';
 import { PageMain } from '@/components/page-main';
 
 export interface LegalText {
   title: string;
   lead: string;
   updated: string;
-  pilotNote: string;
+  note: string;
   shortTitle: string;
   short: string[];
   contentsLabel: string;
@@ -20,25 +20,17 @@ export interface LegalText {
 }
 
 /** The terms and the privacy policy: a short summary, then every section with a contents list. */
-export function LegalPage({
-  text: s,
-  ground,
-  locale,
-}: {
-  text: LegalText;
-  ground: Ground;
-  locale: Locale;
-}) {
+export function LegalPage({ text: s, locale }: { text: LegalText; locale: Locale }) {
   return (
     <PageMain>
       <PageHero
-        ground={ground}
+        ground="midnight"
         title={s.title}
         lead={s.lead}
         art={
           <section
             aria-labelledby="legal-short"
-            className="mx-auto mb-[-1px] w-full max-w-md rounded-t-lg bg-surface p-5 pb-7 shadow-float sm:p-6"
+            className="mx-auto mb-[-1px] w-full max-w-md rounded-t-lg bg-surface p-5 text-ink pb-7 shadow-float sm:p-6"
           >
             <h2 id="legal-short" className="text-lg font-medium">
               {s.shortTitle}
@@ -83,9 +75,7 @@ export function LegalPage({
 
         <article className="rounded-lg border border-line bg-surface px-5 py-7 shadow-rest sm:px-8 md:px-12 md:py-10">
           <p className="text-sm text-muted">{s.updated}</p>
-          <p className="mt-3 rounded-md bg-tint-mist px-4 py-3 text-[15px] text-ink">
-            {s.pilotNote}
-          </p>
+          <p className="mt-3 rounded-md bg-tint-mist px-4 py-3 text-[15px] text-ink">{s.note}</p>
           {s.sections.map((section, i) => (
             <section
               key={section.id}

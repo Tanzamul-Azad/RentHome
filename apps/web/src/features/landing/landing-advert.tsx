@@ -1,7 +1,7 @@
 import { Suspense, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Check, Search } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import { areaIds } from '@renthome/contracts';
 import { fill, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
@@ -16,10 +16,11 @@ type AdvertText = LandingDictionary['landing']['advert'];
 const frames = ['walk', 'call', 'scroll', 'repeat'] as const;
 
 /**
- * The closing advert: a printed sheet, then a bright card. Four navy prints show how people hunt for
- * a room, each word standing behind the man who does it. The sheet holds still while the card slides
- * up over it: the same man in his new room, in full colour, and what a single search gives. The prints come alive once
- * as they scroll into view (see landing-motion); without scripts or motion everything stands finished.
+ * The closing advert: the problem on one screen, then the answer on the next. Four navy prints show
+ * how people hunt for a room, each word standing behind the man who does it. They hold still while a
+ * card slides up over them: the same man in his new room, in full colour, and the three steps that
+ * got him there. The prints come alive once as they scroll into view (see landing-motion); without
+ * scripts or motion everything stands finished.
  */
 export function LandingAdvert({ locale, t }: { locale: Locale; t: LandingDictionary }) {
   const l = t.landing.advert;
@@ -77,14 +78,6 @@ export function LandingAdvert({ locale, t }: { locale: Locale; t: LandingDiction
               <span className="sr-only">{l.hunt.join(' ')} </span>
               {l.answer}
             </h2>
-            <ul>
-              {l.points.map((point) => (
-                <li key={point}>
-                  <Check aria-hidden="true" size={20} strokeWidth={2.25} />
-                  {fill(point, { n: formatNumber(areaIds.length, locale) })}
-                </li>
-              ))}
-            </ul>
             <div className="advert-acts">
               <Suspense fallback={<Vacant locale={locale} label={l.plain} />}>
                 <VacantNow locale={locale} text={l} />
@@ -95,6 +88,15 @@ export function LandingAdvert({ locale, t }: { locale: Locale; t: LandingDiction
             </div>
           </div>
         </div>
+        <ol className="advert-steps">
+          {l.steps.map(({ title, body }, i) => (
+            <li key={title}>
+              <span aria-hidden="true">{formatNumber(i + 1, locale)}</span>
+              <h3>{title}</h3>
+              <p>{fill(body, { n: formatNumber(areaIds.length, locale) })}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

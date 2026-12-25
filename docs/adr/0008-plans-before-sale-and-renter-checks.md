@@ -1,6 +1,6 @@
 # ADR 0008: Show plans before they are on sale, and dated checks for renters
 
-Date: 13 Dec 2026 · Status: accepted · Founder decision
+Date: 13 Dec 2026 · Status: accepted; the plans and prices are replaced by ADR 0019 · Founder decision
 
 **Context:**
 - The founder wants:

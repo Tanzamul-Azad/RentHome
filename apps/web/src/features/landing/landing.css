@@ -578,7 +578,6 @@ html.pl-done .landing .preloader {
 
   --tint-white: var(--color-canvas);
   --tint-sky: var(--color-tint-sky);
-  --tint-blush: var(--color-tint-blush);
   --tint-mint: var(--color-tint-mint);
   --tint-mist: var(--color-tint-mist);
   --live-dot: #3fd69a;
@@ -1488,7 +1487,6 @@ html.no-map .landing .areas-grid {
 }
 .landing .foot {
   background: var(--surface);
-  border-top: 1px solid var(--line);
 }
 .landing .foot-grid {
   display: grid;
@@ -1873,6 +1871,16 @@ html.no-map .landing .areas-grid {
     padding: 14px 0 18px;
     gap: 4px 20px;
   }
+  .landing .foot-legal a {
+    position: relative;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .landing .foot-legal a::after {
+    content: '';
+    position: absolute;
+    inset: -14px -8px;
+  }
   .landing .foot-brand p {
     max-width: none;
     margin: 8px 0 14px;
@@ -2085,10 +2093,37 @@ html.how-story .landing .how-txt {
   html.how-story .landing .how-txt {
     max-width: min(35vw, 420px);
   }
+  /* The street stays where it is for one more screen, and the map rises over it as a card */
+  html.how-story .landing .how {
+    height: 330svh;
+  }
+  html.how-story .landing #areas {
+    z-index: 3;
+    display: grid;
+    align-items: center;
+    /* Never lower than the screen, or the street would look out under it */
+    min-height: 101svh;
+    margin-top: -100svh;
+    border-radius: 40px 40px 0 0;
+    background: var(--tint-sky);
+    box-shadow: 0 -24px 64px rgba(15, 31, 52, 0.16);
+  }
 }
 @media (max-width: 859.98px) {
   html.how-story .landing .how-step {
     padding-bottom: calc(var(--bottom-tabs) + 14px);
+  }
+  /* The same on a small screen: the heading clears the header once the card fills the screen */
+  html.how-story .landing #areas {
+    z-index: 3;
+    display: grid;
+    align-items: center;
+    min-height: 101svh;
+    margin-top: -100svh;
+    padding-block: 88px calc(var(--bottom-tabs) + 20px);
+    border-radius: 28px 28px 0 0;
+    background: var(--tint-sky);
+    box-shadow: 0 -16px 48px rgba(15, 31, 52, 0.16);
   }
   html.how-story .landing .how-txt {
     background: color-mix(in srgb, var(--color-canvas) 96%, transparent);
@@ -2166,10 +2201,6 @@ html.how-story .landing .how-txt {
 .landing .deck-more button:disabled {
   opacity: 0.45;
   cursor: default;
-}
-.landing .catalogue-sample {
-  order: 2;
-  justify-content: center;
 }
 .landing .deck {
   display: flex;
@@ -2263,15 +2294,11 @@ html.how-story .landing .how-txt {
 .landing .deck-animated .card:is(:hover, :focus-within) {
   z-index: 2;
 }
-.landing .deck-animated .deck-more,
-.landing .deck-animated .catalogue-sample {
+.landing .deck-animated .deck-more {
   position: absolute;
   inset: auto 0 5.8svh;
   margin: 0;
   z-index: 3;
-}
-.landing .deck-animated .catalogue-sample {
-  bottom: 2.5svh;
 }
 @media (max-width: 720px) {
   .landing .deck-head {
@@ -2312,478 +2339,6 @@ html.how-story .landing .how-txt {
     order: -1;
     margin-right: auto;
   }
-  .landing .catalogue-sample {
-    justify-content: flex-start;
-  }
-}
-
-/* Phone: the freshest real place drawn in a phone frame on a white band, beside plain copy that
-   says there is no app to install. The frame is pure CSS; only the listing photo is an image. */
-.landing .phone-sec {
-  background: var(--surface);
-  border-block: 1px solid var(--line);
-}
-.landing .phone-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-  gap: clamp(40px, 6vw, 96px);
-  align-items: center;
-}
-.landing .phone-copy .lede {
-  margin-top: 16px;
-  max-width: 46ch;
-}
-.landing .phone-points {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
-.landing .phone-points li {
-  display: grid;
-  gap: 2px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-}
-.landing .phone-points b {
-  font-weight: 500;
-  font-size: 17px;
-}
-.landing .phone-points span {
-  color: var(--muted);
-  font-size: 15.5px;
-  line-height: 1.5;
-}
-.landing .phone {
-  justify-self: center;
-  width: min(320px, 100%);
-  margin: 0;
-  padding: 10px;
-  border-radius: 46px;
-  background: var(--color-midnight);
-  box-shadow:
-    0 0 0 1px rgba(15, 31, 52, 0.08),
-    0 40px 80px -40px rgba(15, 31, 52, 0.45);
-}
-.landing .phone-body {
-  position: relative;
-  overflow: hidden;
-  border-radius: 37px;
-  background: var(--surface);
-  aspect-ratio: 9 / 19;
-  display: flex;
-  flex-direction: column;
-}
-.landing .phone-body::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  top: 10px;
-  left: 50%;
-  width: 84px;
-  height: 22px;
-  margin-left: -42px;
-  border-radius: 999px;
-  background: var(--color-midnight);
-}
-.landing .phone-photo {
-  position: relative;
-  aspect-ratio: 4 / 3.4;
-  background: var(--subtle);
-}
-.landing .phone-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.landing .phone-photo .fresh {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  font-size: 12px;
-}
-.landing .phone-info {
-  display: grid;
-  gap: 8px;
-  padding: 14px 16px 0;
-}
-.landing .phone-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-}
-.landing .phone-price {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.landing .phone-price small {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--muted);
-}
-.landing .phone-cost {
-  margin: 2px 0 0;
-  border-top: 1px solid var(--line);
-}
-.landing .phone-cost div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
-}
-.landing .phone-cost dt {
-  color: var(--muted);
-}
-.landing .phone-cost dd {
-  margin: 0;
-  font-weight: 500;
-}
-.landing .phone-meta {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-.landing .phone-checks {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.landing .phone-checks .ev {
-  font-size: 11.5px;
-}
-.landing .phone-cta {
-  margin: auto 14px 16px;
-  padding: 12px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--surface);
-  text-align: center;
-  font-size: 14px;
-  font-weight: 500;
-}
-@media (max-width: 860px) {
-  .landing .phone-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .landing .phone {
-    width: min(290px, 86%);
-  }
-}
-
-/* Pricing: one joined block of three plans with hairlines between them, the renter plan on a soft
-   tint, and the list every plan shares underneath. Owner Pro is shown before it is on sale. */
-.landing .pricing-head {
-  display: grid;
-  gap: 14px;
-  max-width: 760px;
-  margin-bottom: clamp(32px, 4vw, 48px);
-}
-.landing .plans {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgba(15, 31, 52, 0.05);
-}
-.landing .plan {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: clamp(22px, 2.6vw, 32px);
-}
-.landing .plan + .plan {
-  border-left: 1px solid var(--line);
-}
-.landing .plan--renter {
-  background: var(--tint-sky);
-}
-.landing .plan-who {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-}
-.landing .plan-soon {
-  font-size: 12.5px;
-  font-weight: 500;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  color: var(--muted);
-}
-.landing .plan-price {
-  margin: 10px 0 0;
-  font-size: clamp(36px, 3.4vw, 48px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
-.landing .plan-price--later {
-  font-size: clamp(22px, 2vw, 28px);
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  padding-block: 0.32em;
-}
-.landing .plan-tag {
-  margin: 0 0 14px;
-  color: var(--muted);
-  font-size: 15px;
-}
-.landing .plan .btn {
-  justify-content: center;
-}
-.landing .plan-lead {
-  margin: 22px 0 4px;
-  font-size: 14px;
-  font-weight: 500;
-}
-.landing .plan-perks,
-.landing .plans-all ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-.landing .plan-perks li,
-.landing .plans-all li {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--ink);
-}
-.landing .plan-perks svg,
-.landing .plans-all svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--accent);
-}
-.landing .plan-note {
-  margin: 18px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.landing .plans-all {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-  gap: 16px 32px;
-  margin-top: 28px;
-  padding-top: 24px;
-}
-.landing .plans-all h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-}
-.landing .plans-all ul {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 32px;
-}
-/* Small laptops keep the three plans in one row and read as a compact comparison: each plan shares
-   the block's rows (name, price, tagline, action, perks), so actions and perks line up across. */
-@media (max-width: 900px) {
-  .landing .plans {
-    grid-template-rows: repeat(7, auto);
-  }
-  .landing .plan {
-    display: grid;
-    grid-row: span 7;
-    grid-template-rows: subgrid;
-    align-content: start;
-    row-gap: 6px;
-  }
-  .landing .plan-lead {
-    align-self: end;
-  }
-  .landing .plan-perks {
-    align-content: start;
-  }
-  .landing .plan--renter {
-    background: linear-gradient(
-      90deg,
-      var(--tint-sky) 60%,
-      color-mix(in oklab, var(--tint-sky) 45%, var(--surface))
-    );
-  }
-  .landing .plan--pro .plan-price--later,
-  .landing .plan--pro .plan-perks svg {
-    color: var(--muted);
-  }
-  .landing .plans-all,
-  .landing .plans-all ul {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-/* Phones and tablets stack the plans in the same joined block, one under another. On tablets each
-   plan reads across (action left, perks right); on phones it is one column and Owner Pro is the
-   shortest. */
-@media (max-width: 859.98px) {
-  .landing .plans {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-  .landing .plan {
-    grid-row: auto;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    grid-template-rows: auto auto auto auto 1fr auto;
-    grid-template-areas:
-      'who lead'
-      'price perks'
-      'tag perks'
-      'btn perks'
-      '. perks'
-      'note note';
-    column-gap: 32px;
-    row-gap: 6px;
-    padding: 24px;
-  }
-  .landing .plan + .plan {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .landing .plan--renter {
-    background: linear-gradient(
-      135deg,
-      var(--tint-sky) 40%,
-      color-mix(in oklab, var(--tint-sky) 40%, var(--surface))
-    );
-  }
-  .landing .plan-who {
-    grid-area: who;
-  }
-  .landing .plan-price {
-    grid-area: price;
-  }
-  .landing .plan-tag {
-    grid-area: tag;
-  }
-  .landing .plan .btn {
-    grid-area: btn;
-  }
-  .landing .plan-lead {
-    grid-area: lead;
-    margin: 0;
-  }
-  .landing .plan-perks {
-    grid-area: perks;
-  }
-  .landing .plan-note {
-    grid-area: note;
-    margin-top: 12px;
-  }
-}
-@media (max-width: 600px) {
-  .landing .plans {
-    border-radius: 14px;
-    box-shadow: 0 10px 28px -20px rgba(15, 31, 52, 0.35);
-  }
-  .landing .plan {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: none;
-    grid-template-areas:
-      'who price'
-      'tag price'
-      'btn btn'
-      'lead lead'
-      'perks perks'
-      'note note';
-    column-gap: 16px;
-    row-gap: 2px;
-    padding: 18px 16px 20px;
-  }
-  .landing .plan--pro {
-    grid-template-areas:
-      'who who'
-      'price price'
-      'btn btn'
-      'lead lead'
-      'perks perks'
-      'note note';
-  }
-  .landing .plan-who {
-    font-size: 15.5px;
-  }
-  .landing .plan-price {
-    align-self: center;
-    margin: 0;
-    font-size: 34px;
-  }
-  .landing .plan-price--later {
-    align-self: start;
-    font-size: 15px;
-    letter-spacing: 0;
-    line-height: 1.4;
-    padding-block: 0;
-  }
-  .landing .plan-tag {
-    margin: 0;
-    font-size: 14.5px;
-  }
-  .landing .plan--pro .plan-tag,
-  .landing .plan-lead {
-    display: none;
-  }
-  .landing .plan .btn {
-    width: 100%;
-    height: auto;
-    min-height: 44px;
-    margin-top: 14px;
-    padding: 10px 16px;
-    font-size: 15px;
-    line-height: 1.3;
-  }
-  .landing .plan-perks {
-    gap: 6px;
-    margin-top: 16px;
-  }
-  .landing .plan--pro .plan-perks {
-    gap: 2px;
-    margin-top: 12px;
-  }
-  .landing .plan--pro .plan-perks li {
-    font-size: 14px;
-    line-height: 1.35;
-  }
-  .landing .plan-perks li {
-    gap: 8px;
-    font-size: 14.5px;
-    line-height: 1.4;
-  }
-  .landing .plan-perks svg {
-    width: 15px;
-    height: 15px;
-  }
-  .landing .plan-note {
-    margin: 10px 0 0;
-    padding-top: 0;
-    border-top: 0;
-    font-size: 13.5px;
-    line-height: 1.45;
-  }
-  .landing:lang(bn) .plan :is(.plan-tag, .plan-note, .plan-price--later, li, .btn) {
-    line-height: 1.55;
-  }
-  .landing:lang(bn) .plan--pro li {
-    line-height: 1.45;
-  }
 }
 
 /* Headings that rise out of a mask (SplitText names it): room for the tails of g, p and y. */
@@ -2806,11 +2361,8 @@ html.how-story .landing .how-txt {
   .landing .deck-more {
     margin-bottom: 0;
   }
-  .landing .catalogue-sample {
-    margin-block: 10px 0;
-  }
   html.how-story .landing .how {
-    height: 205svh;
+    height: 305svh;
   }
   .landing #areas .map-card {
     height: 50svh;
@@ -2860,27 +2412,6 @@ html.how-story .landing .how-txt {
     right: 0;
   }
 
-  /* The phone stands in the section's lower edge, cut below the costs */
-  .landing .phone-sec {
-    padding-bottom: 0;
-    overflow: clip;
-  }
-  .landing .phone-grid {
-    gap: 26px;
-  }
-  .landing .phone-copy .lede {
-    margin-top: 10px;
-  }
-  .landing .phone-points {
-    margin-top: 16px;
-  }
-  .landing .phone-points li {
-    padding: 11px 0;
-  }
-  .landing .phone {
-    margin-bottom: -152px;
-  }
-
   .landing .pricing-head {
     gap: 10px;
     margin-bottom: 22px;
@@ -2910,21 +2441,6 @@ html.how-story .landing .how-txt {
 
 /* Between a phone and a laptop there is width for two or three things side by side */
 @media (min-width: 600px) and (max-width: 859.98px) {
-  .landing .phone-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
-    align-items: end;
-  }
-  .landing .phone-copy .h2 {
-    font-size: clamp(31px, 4.6vw, 38px);
-  }
-  .landing .phone-copy {
-    align-self: center;
-    padding-bottom: 38px;
-  }
-  .landing .phone {
-    width: min(290px, 100%);
-    margin-bottom: -96px;
-  }
   .landing .own ol {
     overflow: visible;
     grid-template-columns: repeat(3, minmax(0, 1fr));

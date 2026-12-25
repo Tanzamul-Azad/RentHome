@@ -5,7 +5,7 @@ import { PageTransition } from './page-transition';
 export function PageMain({ children }: { children: ReactNode }) {
   return (
     <PageTransition>
-      <main id="main" className="mx-auto w-[min(1440px,100%-32px)] md:w-[min(1440px,100%-48px)]">
+      <main id="main" className="page-width mx-auto">
         {children}
       </main>
     </PageTransition>

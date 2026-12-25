@@ -37,17 +37,17 @@ export default async function HelpPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
       />
       <PageHero
-        ground="mist"
+        ground="navy"
         title={h.title}
         lead={h.lead}
         art={
           <nav id="help-topics" aria-label={h.browse} className="pb-8 md:pb-12 lg:pb-16">
-            <ul className="divide-y divide-ink/20 border-y border-ink/20">
+            <ul className="divide-y divide-on-midnight/20 border-y border-on-midnight/20">
               {Object.entries(h.topics).map(([id, label]) => (
                 <li key={id}>
                   <a
                     href={`#${id}`}
-                    className="group flex min-h-14 items-center justify-between gap-3 text-lg hover:text-accent"
+                    className="group flex min-h-14 items-center justify-between gap-3 text-lg hover:text-sun focus-visible:outline-canvas"
                   >
                     {label}
                     <ArrowDownRight
@@ -64,14 +64,14 @@ export default async function HelpPage() {
       >
         <a
           href="#report"
-          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 text-canvas hover:bg-ink"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-sun px-5 font-medium text-ink hover:bg-canvas focus-visible:outline-canvas"
         >
           <Flag size={17} aria-hidden="true" />
           {h.reportTitle}
         </a>
         <a
           href="#write"
-          className="inline-flex min-h-12 items-center rounded-full border border-ink/30 px-5 hover:border-ink"
+          className="inline-flex min-h-12 items-center rounded-full border border-on-midnight/40 px-5 hover:border-canvas focus-visible:outline-canvas"
         >
           {h.write.title}
         </a>

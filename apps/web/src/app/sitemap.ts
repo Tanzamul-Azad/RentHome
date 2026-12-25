@@ -3,7 +3,7 @@ import { cacheLife } from 'next/cache';
 import { SearchResult, areaIds, categories } from '@renthome/contracts';
 import { locales } from '@renthome/i18n/locales';
 import { serverGet } from '@/lib/server-api';
-import { siteUrl } from '@/lib/site-url';
+import { siteUrl } from '@/lib/site';
 
 const PAGE = 100;
 

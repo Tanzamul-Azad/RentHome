@@ -23,7 +23,7 @@ export default async function ListIntroPage() {
 
   return (
     <PageMain>
-      <PersonHero title={intro.title} lead={intro.body} scene={owner} note={t.art.person}>
+      <PersonHero title={intro.title} lead={intro.body} scene={owner}>
         <FirstQuestion
           locale={locale}
           question={t.list.place.category}

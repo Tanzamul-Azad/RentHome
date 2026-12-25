@@ -1,4 +1,5 @@
 import 'server-only';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { PenLine } from 'lucide-react';
@@ -7,7 +8,6 @@ import { fill } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { serverGet } from '@/lib/server-api';
-import { TwoTone } from './two-tone';
 import './landing-voices.css';
 
 type VoicesText = LandingDictionary['landing']['voices'];
@@ -23,41 +23,43 @@ async function stories(): Promise<Story[] | null> {
 }
 
 /**
- * How did it go for others? What people wrote, as they wrote it, one of them large, and the way to
- * write your own. Before anyone has, only the invitation shows. Streamed in, so it carries no reveal
+ * How did it go for others? One story at a time, as its writer wrote it, on the page's one maroon
+ * ground. The names under it are plain radio buttons, so it works by keyboard and without scripts.
+ * Before anyone has written, only the invitation shows. Streamed in, so it carries no reveal
  * attributes.
  */
 export async function LandingVoices({ locale, t }: { locale: Locale; t: LandingDictionary }) {
   const v = t.landing.voices;
-  const told = await stories();
+  // The visitor's own language first; within it, the newest
+  const told = (await stories())
+    ?.sort((a, b) => Number(b.language === locale) - Number(a.language === locale))
+    .slice(0, 4);
   if (!told) return null;
   return (
-    <section className="section voices" id="voices" data-tint="mint" aria-labelledby="voices-title">
+    <section className="voices" id="voices" data-tint="white" aria-labelledby="voices-title">
       <div className="wrap">
         <div className="voices-head">
-          <h2 className="h2" id="voices-title">
-            <TwoTone text={told.length ? v.title : v.empty} />
+          <h2 id="voices-title">
+            {!told.length ? v.empty : told.some((story) => story.sample) ? v.titlePreview : v.title}
           </h2>
-          {told.some((story) => story.sample) && <p className="voices-sample">{v.sample}</p>}
         </div>
-        <div className="voices-wall" data-told={told.length}>
+        <div className="voices-stage">
           {told.length > 0 && (
-            // On phones the stories are a row to swipe, which a keyboard has to be able to reach
             <div
-              className="voices-row"
-              role="group"
+              className="voices-told"
+              role="radiogroup"
               aria-labelledby="voices-title"
-              tabIndex={told.length > 1 ? 0 : undefined}
+              style={{ '--told': told.length } as CSSProperties}
             >
-              {told.map((story) => (
-                <Voice key={story.id} story={story} locale={locale} t={v} />
+              {told.map((story, i) => (
+                <Voice key={story.id} story={story} first={i === 0} locale={locale} t={v} />
               ))}
             </div>
           )}
-          <div className="voice voice--yours">
+          <div className="voices-yours">
             <h3>{v.yours}</h3>
             <p>{v.how}</p>
-            <Link className="btn btn--primary" href={`/${locale}/me#story`}>
+            <Link className="btn" href={`/${locale}/me#story`}>
               <PenLine aria-hidden="true" size={18} />
               {v.write}
             </Link>
@@ -68,22 +70,38 @@ export async function LandingVoices({ locale, t }: { locale: Locale; t: LandingD
   );
 }
 
-function Voice({ story, locale, t }: { story: Story; locale: Locale; t: VoicesText }) {
-  const name = story.firstName[locale];
+/** The button, its label and the story it opens, side by side: the styles pair them by order. */
+function Voice({
+  story,
+  first,
+  locale,
+  t,
+}: {
+  story: Story;
+  first: boolean;
+  locale: Locale;
+  t: VoicesText;
+}) {
+  const id = `voice-${story.id}`;
   return (
-    <figure className="voice">
-      <blockquote lang={story.language}>{story.text}</blockquote>
-      <figcaption>
-        <span className="voice-initial" aria-hidden="true">
-          {[...new Intl.Segmenter(locale).segment(name)][0]?.segment}
-        </span>
-        <span>
-          <b>{name}</b>
-          {story.area
-            ? fill(t[`${story.role}In`], { area: areas[story.area][locale] })
-            : t[story.role]}
-        </span>
-      </figcaption>
-    </figure>
+    <>
+      <input
+        type="radio"
+        name="voice"
+        id={id}
+        className="sr-only"
+        defaultChecked={first}
+        aria-describedby={`${id}-text`}
+      />
+      <label htmlFor={id}>
+        <b>{story.firstName[locale]}</b>
+        {story.area
+          ? fill(t[`${story.role}In`], { area: areas[story.area][locale] })
+          : t[story.role]}
+      </label>
+      <blockquote id={`${id}-text`} lang={story.language}>
+        {story.text}
+      </blockquote>
+    </>
   );
 }

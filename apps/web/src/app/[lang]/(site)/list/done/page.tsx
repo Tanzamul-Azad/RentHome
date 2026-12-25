@@ -16,7 +16,7 @@ export default async function ListDonePage() {
     <PageMain>
       {/* The result (sent or saved) is read from the address in the browser. */}
       <Suspense>
-        <DraftResult locale={locale} t={listProps(locale, t).t} person={t.art.person} />
+        <DraftResult locale={locale} t={listProps(locale, t).t} />
       </Suspense>
     </PageMain>
   );

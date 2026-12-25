@@ -1,5 +1,5 @@
 /* The closing advert. --h is the height of one print, held back on low screens so that all four are
-   seen together with the top of the card. */
+   seen together. */
 .landing .advert {
   --h: min((100svh - 250px) / 2, 22.5vw, 300px);
   padding-top: 32px;
@@ -117,12 +117,13 @@
   left: 62.9cqw;
 }
 
-/* The card slides up over the sheet, which holds still. --card is its height, --room the height of the
-   picture at that width; the picture is held where his face and the phone show */
+/* The card slides up over the sheet, which holds still. --card is its height; the picture is held where
+   his face and the phone show, and the steps stand in a band under it */
 .landing .advert-card {
   --card: max(500px, 40vw);
   position: relative;
   display: grid;
+  grid-template-rows: 1fr auto;
   align-items: center;
   min-height: var(--card);
   overflow: hidden;
@@ -198,23 +199,39 @@
   letter-spacing: -0.06em;
   line-height: 0.88;
 }
-.landing .advert-card ul {
+.landing .advert-steps {
+  position: relative;
   display: grid;
-  gap: 8px;
-  margin: 24px 0 0;
-  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin: 0;
+  padding: clamp(24px, 3.4svh, 40px) max(24px, 50% - 640px);
+  background: var(--color-midnight);
+  color: var(--color-on-midnight);
   list-style: none;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.4;
 }
-.landing .advert-card li {
+.landing .advert-steps li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
+  gap: 4px 16px;
 }
-.landing .advert-card li svg {
-  margin-top: 2px;
+.landing .advert-steps span {
+  color: var(--color-sun);
+}
+.landing .advert-steps :is(span, h3) {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.landing .advert-steps p {
+  grid-column: 2;
+  margin: 0;
+  color: var(--color-on-midnight-muted);
+  font-size: 16px;
+  line-height: 1.45;
 }
 .landing .advert-acts {
   display: flex;
@@ -229,6 +246,97 @@
 .landing .advert-acts .btn--ghost {
   border-color: var(--color-midnight);
   background: var(--color-canvas);
+}
+
+/* Where the screen is high enough, the prints fill it alone and stay a moment before the card covers
+   them, screen for screen */
+@media (min-width: 860px) and (min-height: 561px) and (prefers-reduced-motion: no-preference) {
+  .landing .advert {
+    --h: min((100svh - 126px) / 2, 25vw);
+    padding-top: 0;
+  }
+  .landing .advert-sheet {
+    top: 84px;
+    align-content: center;
+    width: min(100% - 48px, var(--h) * 3.56 + 10px);
+    height: calc(100svh - 84px);
+    padding-bottom: 16px;
+  }
+  .landing .advert-card {
+    --card: 100svh;
+    margin-top: 35svh;
+    border-radius: 40px 40px 0 0;
+    box-shadow: 0 -24px 64px rgba(15, 31, 52, 0.22);
+  }
+}
+
+/* A small laptop's width with the tab bar: the prints and the card end above it */
+@media (min-width: 860px) and (max-width: 1023.98px) and (min-height: 561px) and (prefers-reduced-motion: no-preference) {
+  .landing .advert {
+    --h: min((100svh - 126px - var(--bottom-tabs)) / 2, 25vw);
+  }
+  .landing .advert-sheet {
+    height: calc(100svh - 84px - var(--bottom-tabs));
+  }
+  .landing .advert-card {
+    --card: calc(100svh - var(--bottom-tabs));
+  }
+}
+
+/* On screens near to square the picture would put his face behind the words, so they stand under it */
+@media (min-width: 860px) and (max-aspect-ratio: 8/5) {
+  .landing .advert-card {
+    grid-template-rows: auto 1fr auto;
+  }
+  .landing .advert-room {
+    position: relative;
+    width: 100%;
+    height: min(54vw, 52svh);
+    overflow: hidden;
+    translate: none;
+  }
+  .landing .advert-room > * {
+    translate: 0 -4%;
+  }
+  .landing .advert-room::before {
+    content: none;
+  }
+  .landing .advert-say {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 12px 32px;
+    max-width: none;
+    padding-block: 24px 28px;
+  }
+  .landing .advert-brand {
+    grid-column: 1 / -1;
+  }
+  .landing .advert-card .advert-say h2 {
+    margin: 0;
+    font-size: clamp(56px, 7vw, 92px);
+  }
+  .landing .advert-acts {
+    margin: 0;
+  }
+}
+
+/* Held upright there is height to spare: larger prints, and more of his room */
+@media (min-width: 860px) and (max-width: 1023.98px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  .landing .advert {
+    --h: min((100svh - 126px - var(--bottom-tabs)) / 2, 34vw);
+  }
+  .landing .advert-room {
+    height: min(69vw, 58svh);
+    overflow: clip;
+  }
+  .landing .advert-room > :is(img, svg) {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 128%;
+    max-width: none;
+    translate: none;
+  }
 }
 
 /* Bangla letters carry signs above and below, and words the size of Latin capitals */
@@ -255,21 +363,24 @@
   line-height: 1.15;
 }
 
-/* Phones and tablets. The prints run in one strip, all four in one view under the header with the top
-   of the card below them. On the card the picture comes first, cut to his face, the phone and the
-   notices, and the words stand under it on plain ground. */
+/* Phones and tablets. The four prints run in one strip and fill the screen between the header and the
+   tab bar. On the card the picture comes first, cut to his face, the phone and the notices, and the
+   words stand under it on plain ground. */
 @media (max-width: 859.98px) {
   .landing .advert {
-    --h: clamp(34vw, (100svh - 250px) / 4, 38vw);
-    --sheet: calc(var(--h) * 4 + 40px);
+    --top: 76px;
+    --room: calc(100svh - var(--top) - var(--bottom-tabs) - 8px);
+    --h: min((var(--room) - 24px) / 4, 48vw);
     padding-top: 20px;
   }
   .landing .advert-sheet {
-    top: 76px;
+    top: var(--top);
     grid-template-columns: minmax(0, 1fr);
+    align-content: center;
     gap: 8px;
     width: calc(100% - 32px);
-    padding-bottom: 16px;
+    height: var(--room);
+    padding-bottom: 0;
   }
   /* In a flatter print the word grows with the width, so that it comes out on both sides of him */
   .landing :is(.advert-walk, .advert-call) .advert-word {
@@ -304,22 +415,37 @@
     font-size: max(12px, 3cqw);
   }
 
-  /* Never lower than the sheet, or the sheet would look out above it at the end */
+  /* As high as the screen, or the sheet would look out above it at the end */
   .landing .advert-card {
-    display: block;
-    min-height: var(--sheet);
-    padding-top: 74vw;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: calc(100svh - var(--bottom-tabs));
+    margin-top: 28svh;
     overflow: clip;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -16px 48px rgba(15, 31, 52, 0.22);
   }
   .landing .advert-room {
+    position: relative;
+    flex: 1 0 78vw;
+    width: 100%;
+    max-height: 100vw;
+    overflow: clip;
+    translate: none;
+  }
+  .landing .advert-room > :is(img, svg) {
+    position: absolute;
+    inset: 0 0 auto auto;
     width: 187%;
-    translate: 0 -7%;
+    max-width: none;
   }
   .landing .advert-room::before {
     content: none;
   }
   .landing .advert-card .wrap {
     width: auto;
+    margin-inline: 0;
     padding-inline: 16px;
     background: var(--color-canvas);
   }
@@ -335,11 +461,19 @@
     font-size: min(12.9vw, 72px);
     line-height: 1;
   }
-  .landing .advert-card ul {
-    gap: 6px;
-    margin-top: 14px;
-    font-size: 15.5px;
-    text-wrap: pretty;
+  .landing .advert-steps {
+    flex: 1 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 14px;
+    padding: 22px 16px;
+  }
+  .landing .advert-steps li {
+    grid-template-columns: 18px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+  .landing .advert-steps :is(span, h3) {
+    font-size: 24px;
   }
   .landing .advert-acts {
     margin-top: 18px;
@@ -361,23 +495,28 @@
       width: 30cqw;
     }
     .landing .advert {
-      --h: min((100svh - 250px) / 2, 23vw);
-      --sheet: calc(var(--h) * 2 + 26px);
+      --top: 92px;
+      --h: min((var(--room) - 10px) / 2, 34vw);
     }
     .landing .advert-sheet {
-      top: 92px;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       width: calc(100% - 48px);
     }
     .landing .advert-room {
-      width: 128%;
+      flex-basis: 50vw;
+      max-height: 69vw;
     }
-    .landing .advert-card {
-      padding-top: 50vw;
+    .landing .advert-room > :is(img, svg) {
+      width: 128%;
     }
     .landing .advert-card .wrap {
       padding-inline: 24px;
+    }
+    .landing .advert-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      padding: 28px 24px;
     }
     .landing .advert-acts .btn {
       flex: none;
@@ -394,9 +533,12 @@
     .landing .advert-sheet {
       position: relative;
       top: auto;
+      height: auto;
+      padding-bottom: 16px;
     }
     .landing .advert-card {
       min-height: 0;
+      margin-top: 0;
     }
   }
   @media (min-width: 600px) and (max-height: 560px) {
@@ -405,11 +547,14 @@
     }
   }
   @media (min-width: 800px) and (max-height: 560px) {
-    .landing .advert-card {
-      padding-top: 0;
-    }
     .landing .advert-room {
+      position: absolute;
       width: 92%;
+      max-height: none;
+      translate: 0 -7%;
+    }
+    .landing .advert-room > :is(img, svg) {
+      width: 100%;
     }
     .landing .advert-card .wrap {
       width: 50%;
@@ -485,5 +630,8 @@
   .landing .advert-sheet {
     position: relative;
     top: auto;
+  }
+  .landing .advert-card {
+    margin-top: 16px;
   }
 }

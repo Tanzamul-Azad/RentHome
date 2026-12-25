@@ -2,16 +2,17 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { fill, formatNumber } from '@renthome/i18n/format';
 import { locales, type Locale } from '@renthome/i18n/locales';
+import { FooterLegal } from '@/components/footer-legal';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { Hero } from './hero';
 import { ExampleCost, ExampleFresh } from './how-example';
 import { LandingAdvert } from './landing-advert';
+import { LandingApp } from './landing-app';
 import { LandingBudget } from './landing-budget';
 import { LandingDeck } from './landing-deck';
 import { campusIds, listed } from './landing-areas';
 import { areasData, campusPlaces } from './landing-areas-data';
 import { LandingMotion } from './landing-motion';
-import { LandingPhone } from './landing-phone';
 import { TwoTone } from './two-tone';
 import { LandingPricing } from './landing-pricing';
 import { LandingVoices } from './landing-voices';
@@ -211,12 +212,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           <LandingBudget locale={locale} t={t} />
         </Suspense>
 
-        {/* 6 · Can I use it on my phone? */}
-        <Suspense fallback={null}>
-          <LandingPhone locale={locale} t={t} />
-        </Suspense>
-
-        {/* 7 · Owners: how do I list? */}
+        {/* 6 · Owners: how do I list? */}
         <section className="section" id="owners" data-tint="mint">
           <div className="wrap own">
             <div>
@@ -249,13 +245,16 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </div>
         </section>
 
-        {/* 8 · What does it cost me to use? */}
+        {/* 7 · What does it cost me to use? */}
         <LandingPricing locale={locale} t={t} />
 
-        {/* 9 · How did it go for others? */}
+        {/* 8 · How did it go for others? */}
         <Suspense fallback={null}>
           <LandingVoices locale={locale} t={t} />
         </Suspense>
+
+        {/* 9 · What now? */}
+        <LandingAdvert locale={locale} t={t} />
 
         {/* 10 · What else should I know? */}
         <section className="section wrap faq-sec" id="faq" data-tint="white">
@@ -290,8 +289,8 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </div>
         </section>
 
-        {/* 11 · What now? */}
-        <LandingAdvert locale={locale} t={t} />
+        {/* 11 · Can I have it on my phone? */}
+        <LandingApp locale={locale} t={t} />
       </main>
 
       <footer className="foot">
@@ -336,6 +335,8 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
                 title={l.footer.owners}
                 links={[
                   [l.footer.ownersLinks[0], href('/list')],
+                  [t.nav.account.host, href('/host')],
+                  [t.nav.pricing, '#pricing'],
                   [l.footer.ownersLinks[1], href('/help#report')],
                 ]}
               />
@@ -361,8 +362,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
             </div>
           </div>
           <div className="foot-legal">
-            <span>{l.footer.copyright}</span>
-            <span>{l.footer.credits}</span>
+            <FooterLegal t={t} />
           </div>
         </div>
       </footer>

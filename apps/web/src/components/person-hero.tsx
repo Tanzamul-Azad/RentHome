@@ -7,8 +7,6 @@ interface PersonHeroProps {
   lead?: string;
   /** One picture that holds the person and the place, with the person in its right third. */
   scene: StaticImageData;
-  /** Says that the picture is made with AI. Never use this panel for a listing. */
-  note: string;
   /** The lead reports a failure, so screen readers hear it at once. */
   alert?: boolean;
   children?: ReactNode;
@@ -16,9 +14,10 @@ interface PersonHeroProps {
 
 /**
  * The opening panel of a page of ours: someone in a Dhaka place, and one thing to do. The 404 page
- * has one, and every page loads what its 404 needs: a plain picture spares them the Image script.
+ * has one, and every page loads what its 404 needs: a plain picture spares them the Image script. Never for a listing: those
+ * show photographs of the place itself.
  */
-export function PersonHero({ title, lead, scene, note, alert, children }: PersonHeroProps) {
+export function PersonHero({ title, lead, scene, alert, children }: PersonHeroProps) {
   const { props: picture } = getImageProps({
     src: scene,
     alt: '',
@@ -44,7 +43,6 @@ export function PersonHero({ title, lead, scene, note, alert, children }: Person
           </p>
         )}
         {children && <div className="mt-6 md:mt-8">{children}</div>}
-        <p className="mt-6 text-[13px] text-canvas/85">{note}</p>
       </div>
       <div className="relative mt-2 h-72 sm:h-96 lg:absolute lg:inset-0 lg:-z-10 lg:mt-0 lg:h-auto">
         {/* eslint-disable-next-line @next/next/no-img-element -- sized by getImageProps */}
