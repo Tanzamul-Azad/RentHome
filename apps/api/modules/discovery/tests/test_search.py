@@ -24,6 +24,7 @@ CARD_FIELDS = {
     "commute",
     "features",
     "photoUrl",
+    "photoCount",
     "confirmedAt",
     "checks",
 }
@@ -118,6 +119,17 @@ def test_filters_combine(client: Client, make_listing: MakeListing) -> None:
     assert ids(search(client, "area=banasree")) == ["t-3"]
     by = (timezone.localdate() + timedelta(7)).isoformat()
     assert "t-4" not in ids(search(client, f"by={by}"))
+
+
+def test_open_to_women_also_finds_places_for_everyone(
+    client: Client, make_listing: MakeListing
+) -> None:
+    for gender in ("female", "male", "any"):
+        make_listing(public_id=f"t-{gender}", gender=gender)
+    assert set(ids(search(client, "women=1"))) == {"t-female"}
+    assert set(ids(search(client, "women=open"))) == {"t-female", "t-any"}
+    assert set(ids(search(client, "men=open"))) == {"t-male", "t-any"}
+    assert len(ids(search(client, "women=yes"))) == 3
 
 
 def test_bad_values_mean_no_filter(client: Client, make_listing: MakeListing) -> None:

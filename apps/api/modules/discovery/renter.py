@@ -7,6 +7,7 @@ from django.conf import settings
 from django.db import transaction
 from django.http import QueryDict
 
+from common import locks
 from common.problems import ApiProblem
 from modules.geo import services as geo
 from modules.identity import services as identity
@@ -53,6 +54,11 @@ def alerts(account: str) -> list[dict[str, Any]]:
     return [alert_json(alert) for alert in Alert.objects.filter(account=account)]
 
 
+def stop_alert(account: str, alert: str) -> None:
+    """Stop one of the person's own alerts. Safe to repeat."""
+    Alert.objects.filter(account=account, public_id=alert).delete()
+
+
 @transaction.atomic
 def set_alert(
     account: str, query: str, sms: bool, email: bool, frequency: str, now: datetime
@@ -61,6 +67,7 @@ def set_alert(
     contact = identity.contact(account)
     if contact is None or (sms and not contact.phone) or (email and not contact.email):
         raise ApiProblem(400, "VALIDATION", errors=[{"field": "channels", "code": "NO_CHANNEL"}])
+    locks.until_commit(f"alerts:{account}")
     Alert.objects.filter(account=account, query=query).delete()
     alert = Alert.objects.create(
         account=account,

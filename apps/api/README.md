@@ -6,7 +6,7 @@ Each folder in `modules/` is a Django app with a strict boundary (see `docs/ARCH
 ```
 apps/api/
   pyproject.toml        dependencies and tool config (uv, ruff, mypy, pytest); uv.lock pins them
-  Dockerfile            the image (GeoDjango needs GDAL, GEOS and PROJ, so it runs in Docker everywhere)
+  Dockerfile            the image (GeoDjango needs GDAL, GEOS and PROJ)
   manage.py
   config/               settings (base, dev, test, prod), urls, asgi/wsgi
   common/               problem+json errors, health check, domain events, Idempotency-Key, CSRF
@@ -14,7 +14,7 @@ apps/api/
   seed/                 synthetic sample data (exported from packages/contracts fixtures)
 ```
 
-**Run it:**
+**Run it** with Docker, or on Windows without it (`pnpm api`, see `infra/local/README.md`):
 ```
 docker compose -f infra/docker/compose.yaml up -d                 # PostGIS + API on http://localhost:8000
 docker compose -f infra/docker/compose.yaml exec api python manage.py seed_sample
@@ -42,7 +42,7 @@ To start over, remove the database volume (`docker compose -f infra/docker/compo
 - Production (`config/settings/prod.py`) requires `REDIS_URL`, uses `__Host-` cookies, HSTS, `DENY` framing and a 5-second statement timeout; `ADMIN_PATH` moves the staff console and `NUM_PROXIES` says how many proxies to trust for client addresses.
 
 **Scaling:**
-- Public search answers (`/v1/listings`, `/summary`, `/facets`, detail) are cached in Redis for `SEARCH_CACHE_SECONDS` (30) and sent with `Cache-Control: public` for CDNs. Any change to the projection gives the cache a new version when it commits, so no answer outlives a change.
+- Public search answers (`/v1/listings`, `/summary`, `/count`, detail) are cached in Redis for `SEARCH_CACHE_SECONDS` (30) and sent with `Cache-Control: public` for CDNs. Any change to the projection gives the cache a new version when it commits, so no answer outlives a change.
 - `DATABASE_REPLICA_URL` sends search reads to a read replica (`common/db_router.py`); everything else uses the primary.
 - Sessions use Redis in front of the database (`cached_db`), and rate limits are shared by every API server through Redis.
 
@@ -52,8 +52,8 @@ docker compose -f infra/docker/compose.yaml run --rm api sh -c "ruff format --ch
 ```
 
 **Endpoints so far:**
-- Public: `GET /v1/health`, `/v1/areas`, `/v1/listings` (search), `/v1/listings/summary` (map markers, oldest confirmation, counts without each filter), `/v1/listings/facets` (anonymous rows for the filter sheet's counts), `/v1/listings/{id}` (detail), `/v1/listings/details?ids=` (several, for a saved list).
-- Sign-in (identity): `GET /v1/auth/session` (also sets the `csrftoken` cookie), `POST /v1/auth/otp/request`, `/v1/auth/otp/verify`, `/v1/auth/password`, `/v1/auth/social/{provider}` (503 `PROVIDER_FAILED` until Google and Facebook apps exist), `/v1/auth/signout`, `/v1/me/profile`, `/v1/me/preferences`.
+- Public: `GET /v1/health`, `/v1/areas`, `/v1/listings` (search), `/v1/listings/summary` (map markers, oldest confirmation, counts without each filter), `/v1/listings/count` (how many places a search finds, for the filter sheet), `/v1/listings/{id}` (detail), `/v1/listings/details?ids=` (several, for a saved list).
+- Sign-in (identity): `GET /v1/auth/session` (also sets the `csrftoken` cookie), `POST /v1/auth/otp/request`, `/v1/auth/otp/verify`, `/v1/auth/password`, `GET /v1/auth/methods` (the ways in that are set up), `POST /v1/auth/social/google` and its `/callback` (ADR 0014), `/v1/auth/signout`, `/v1/me/profile`, `/v1/me/preferences`.
 - The renter's lists (discovery): `GET /v1/me/saved`, `PUT`/`DELETE /v1/me/saved/{id}`, `GET`/`POST /v1/me/alerts`.
 - Reports (trust): `POST /v1/reports`, decided by staff in Django Admin.
 - `/schema/` (OpenAPI 3.1), `/admin/`.

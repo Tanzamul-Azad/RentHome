@@ -1,8 +1,8 @@
 """The identity module's public interface. Other modules call these, never the models.
 
-Sign-in is by a 6-digit code sent to a phone (SMS) or an email, or by email and password. A new
-account is created on the first verified code. Only `public_id` and masked contact details leave
-this module.
+Sign-in is by a 6-digit code sent to a phone (SMS) or an email, by email and password, or with
+Google. A new account is created on the first verified code or Google sign-in. Only `public_id`
+and masked contact details leave this module.
 """
 
 import hashlib
@@ -23,8 +23,9 @@ from common.problems import ApiProblem
 from modules.notifications import services as notifications
 from modules.notifications import templates
 
-from . import security
-from .models import Account, CodeChallenge, EventKind, Preferences
+from . import google, security
+from .google import GooglePerson
+from .models import Account, CodeChallenge, EventKind, Preferences, SocialLogin
 from .security import NO_CLIENT, Client
 
 Channel = Literal["sms", "email"]
@@ -32,6 +33,16 @@ Lang = Literal["bn", "en"]
 
 PHONE = re.compile(r"^01[3-9]\d{8}$")
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def sign_in_methods() -> list[str]:
+    """The ways in that work on this server right now, in the order to offer them."""
+    ways = {
+        "sms": notifications.sms_available(),
+        "google": google.available(),
+        "email": notifications.email_available(),
+    }
+    return [way for way, works in ways.items() if works]
 
 
 def normalize(channel: str, to: str) -> str:
@@ -182,6 +193,48 @@ def password_user(email: str, password: str, now: datetime, client: Client = NO_
     return user
 
 
+def google_user(
+    person: GooglePerson, lang: Lang, now: datetime, client: Client = NO_CLIENT
+) -> tuple[User, bool]:
+    """The account of someone Google vouched for, and whether it was just created.
+
+    A Google account seen before keeps its account whatever its email is now. The first time, it
+    joins the account that already has the same email, if Google runs that mailbox.
+    """
+    user, is_new = _google_account(person, lang, now)
+    _signed_in(user, "google", now, client)
+    return user, is_new
+
+
+@transaction.atomic
+def _google_account(person: GooglePerson, lang: Lang, now: datetime) -> tuple[User, bool]:
+    known = (
+        SocialLogin.objects.select_related("account__user")
+        .filter(provider="google", subject=person.subject)
+        .first()
+    )
+    if known:
+        return known.account.user, False
+    if person.email is None:
+        raise ApiProblem(400, "EMAIL_NOT_VOUCHED")
+    user = User.objects.filter(email__iexact=person.email).first()
+    is_new = user is None
+    if user is None:
+        account = _create(lang, email=person.email)
+        if person.first_name:
+            account.first_name = person.first_name
+            account.save(update_fields=["first_name"])
+    else:
+        account = account_of(user)
+        # The mailbox now belongs to another Google account: only a code sent to it decides.
+        if account.social_logins.filter(provider="google").exists():
+            raise ApiProblem(409, "EMAIL_NOT_VOUCHED")
+    SocialLogin.objects.create(
+        account=account, provider="google", subject=person.subject, created_at=now
+    )
+    return account.user, is_new
+
+
 def signed_out(user: Any, now: datetime, client: Client) -> None:
     if isinstance(user, User):
         security.record(EventKind.SIGNED_OUT, account_of(user).public_id, now, client)
@@ -205,6 +258,7 @@ def delete_account(user: User, now: datetime, client: Client) -> None:
     reports and decisions about it keep their history."""
     account = account_of(user)
     Preferences.objects.filter(account=account).delete()
+    SocialLogin.objects.filter(account=account).delete()
     account.phone = None
     account.first_name = account.first_name_bn = account.last_name = ""
     account.institution = account.avatar_path = ""
@@ -254,18 +308,27 @@ def session_user(user: User) -> dict[str, Any]:
         "email": user.email or None,
         "intent": account.intent or None,
         "profileComplete": account.profile_complete,
+        # Shows the way to the review desk; every staff call checks the permission again.
+        "reviewer": user.is_staff and user.has_perm("inventory.change_listing"),
     }
 
 
-def save_profile(user: User, data: dict[str, Any], now: datetime) -> dict[str, Any]:
-    """Sign-up step "About you" (packages/contracts ProfileInput, already validated)."""
-    account = account_of(user)
+def _set_profile(account: Account, data: dict[str, Any]) -> None:
+    if data["firstName"] != account.first_name:
+        # The Bangla spelling belonged to the old name.
+        account.first_name_bn = ""
     account.first_name = data["firstName"]
     account.last_name = data["lastName"]
     account.intent = data["intent"]
     account.gender = data["gender"]
     account.occupation = data["occupation"] or ""
     account.institution = data["institution"] or ""
+
+
+def save_profile(user: User, data: dict[str, Any], now: datetime) -> dict[str, Any]:
+    """Sign-up step "About you" (packages/contracts ProfileInput, already validated)."""
+    account = account_of(user)
+    _set_profile(account, data)
     account.profile_complete = True
     account.terms_accepted_at = account.terms_accepted_at or now
     account.version += 1
@@ -274,8 +337,48 @@ def save_profile(user: User, data: dict[str, Any], now: datetime) -> dict[str, A
     return session_user(user)
 
 
+def details(user: User) -> dict[str, Any]:
+    """What the person told us, for their own settings page (packages/contracts AccountDetails)."""
+    account = account_of(user)
+    wants = Preferences.objects.filter(account=account).first() or Preferences()
+    return {
+        "firstName": account.first_name,
+        "lastName": account.last_name,
+        "intent": account.intent or None,
+        "gender": account.gender or None,
+        "occupation": account.occupation or None,
+        "institution": account.institution,
+        "language": account.language,
+        "phoneMasked": notifications.mask(account.phone) if account.phone else None,
+        "email": user.email or None,
+        "google": account.social_logins.filter(provider="google").exists(),
+        "since": account.created_at.isoformat(),
+        "version": account.version,
+        "preferences": {
+            "categories": wants.categories,
+            "areas": wants.areas,
+            "maxBudget": wants.max_budget,
+            "moveIn": wants.move_in or None,
+        },
+    }
+
+
+@transaction.atomic
+def edit_details(user: User, data: dict[str, Any]) -> dict[str, Any]:
+    """Change what the person told us at sign-up. A form opened before a newer change is refused."""
+    account = Account.objects.select_for_update().get(pk=account_of(user).pk)
+    if account.version != data["version"]:
+        raise ApiProblem(409, "VERSION_CONFLICT", currentVersion=account.version)
+    _set_profile(account, data)
+    account.language = data["language"]
+    account.version += 1
+    account.save()
+    events.publish(events.ACCOUNT_CHANGED, account.public_id)
+    return details(user)
+
+
 def save_preferences(user: User, data: dict[str, Any]) -> None:
-    """Sign-up step "What you're looking for" (packages/contracts PreferencesInput)."""
+    """What a renter is looking for (packages/contracts PreferencesInput)."""
     Preferences.objects.update_or_create(
         account=account_of(user),
         defaults={
@@ -283,8 +386,6 @@ def save_preferences(user: User, data: dict[str, Any]) -> None:
             "areas": data["areas"],
             "max_budget": data["maxBudget"],
             "move_in": data["moveIn"] or "",
-            "sms_alerts": data["smsAlerts"],
-            "email_alerts": data["emailAlerts"],
         },
     )
 
@@ -298,6 +399,8 @@ class Lister:
     avatar_path: str | None
     since_year: int
     replies_within_hours: int | None
+    # Whether there is a number to show at all; the number itself never leaves with these facts.
+    has_phone: bool
 
 
 def lister(public_id: str) -> Lister | None:
@@ -312,7 +415,19 @@ def lister(public_id: str) -> Lister | None:
         avatar_path=account.avatar_path or None,
         since_year=account.created_at.year,
         replies_within_hours=account.replies_within_hours,
+        has_phone=bool(account.phone),
     )
+
+
+def set_reply_time(public_id: str, hours: int | None) -> None:
+    """The lister's measured reply time (messaging works it out); None when not known yet."""
+    changed = (
+        Account.objects.filter(public_id=public_id)
+        .exclude(replies_within_hours=hours)
+        .update(replies_within_hours=hours)
+    )
+    if changed:
+        events.publish(events.ACCOUNT_CHANGED, public_id)
 
 
 @dataclass(frozen=True)

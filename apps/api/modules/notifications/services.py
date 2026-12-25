@@ -10,6 +10,7 @@ that is down is retried there with back-off instead of failing the person's requ
 """
 
 import logging
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -32,6 +33,12 @@ def mask(to: str) -> str:
 
 def sms_available() -> bool:
     return str(settings.SMS_BACKEND) != "disabled"
+
+
+def email_available() -> bool:
+    """Whether emails reach people. The console backend only prints them, which is enough while
+    developing."""
+    return settings.DEBUG or not str(settings.EMAIL_BACKEND).endswith("console.EmailBackend")
 
 
 def send_sms(to: str, text: str, template: str) -> None:
@@ -61,3 +68,8 @@ def deliver_email(to: str, subject: str, text: str, template: str) -> None:
     """Hand one email to the mail server. Called by the background job."""
     send_mail(subject, text, None, [to])
     Delivery.objects.create(channel=Channel.EMAIL, to_masked=mask(to), template=template)
+
+
+def purge_log(now: datetime) -> int:
+    """The log of sent messages is kept 180 days, as the privacy policy says."""
+    return Delivery.objects.filter(sent_at__lt=now - timedelta(days=180)).delete()[0]

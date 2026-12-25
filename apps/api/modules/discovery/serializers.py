@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from modules.geo.services import LANDMARK_SLUGS
+
 
 class CheckSerializer(serializers.Serializer[dict[str, str]]):
     kind = serializers.ChoiceField(["owner_permission", "site_visit", "photos_on_site", "phone"])
@@ -8,7 +10,7 @@ class CheckSerializer(serializers.Serializer[dict[str, str]]):
 
 class CommuteSerializer(serializers.Serializer[dict[str, object]]):
     minutes = serializers.IntegerField(min_value=1)
-    to = serializers.ChoiceField(["ewu", "gulshan1", "motijheel"])
+    to = serializers.ChoiceField(LANDMARK_SLUGS)
 
 
 class ListingCardSerializer(serializers.Serializer[dict[str, object]]):
@@ -24,7 +26,8 @@ class ListingCardSerializer(serializers.Serializer[dict[str, object]]):
     advanceMonths = serializers.IntegerField(min_value=0, allow_null=True)  # noqa: N815
     commute = CommuteSerializer()
     features = serializers.ListField(child=serializers.CharField())
-    photoUrl = serializers.URLField()  # noqa: N815
+    photoUrl = serializers.CharField()  # noqa: N815
+    photoCount = serializers.IntegerField(min_value=1)  # noqa: N815
     confirmedAt = serializers.DateTimeField()  # noqa: N815
     checks = CheckSerializer(many=True)
 
@@ -49,6 +52,9 @@ class BlockSummarySerializer(serializers.Serializer[dict[str, object]]):
         min_value=0, help_text="Position of the block's first place in the results."
     )
     firstId = serializers.CharField()  # noqa: N815
+    confirmedAt = serializers.DateTimeField(  # noqa: N815
+        help_text="When an owner in the block last said a place is vacant."
+    )
 
 
 class SearchSummarySerializer(serializers.Serializer[dict[str, object]]):
@@ -61,21 +67,31 @@ class SearchSummarySerializer(serializers.Serializer[dict[str, object]]):
     )
 
 
-class FacetSerializer(serializers.Serializer[dict[str, object]]):
-    area = serializers.CharField()
-    monthly = serializers.IntegerField(min_value=0)
-    monthlyIsPartial = serializers.BooleanField()  # noqa: N815
-    gender = serializers.ChoiceField(["female", "male", "any"])
-    availableFrom = serializers.DateField()  # noqa: N815
-    features = serializers.ListField(child=serializers.CharField())
+class DescribedSearchSerializer(serializers.Serializer[dict[str, object]]):
+    params = serializers.CharField(allow_blank=True, help_text="The query string for /search.")
+    unused = serializers.ListField(child=serializers.CharField())
 
 
-class FacetListSerializer(serializers.Serializer[dict[str, object]]):
-    facets = FacetSerializer(many=True)
+class RentRangeSerializer(serializers.Serializer[dict[str, object]]):
+    low = serializers.IntegerField(help_text="A quarter of these places cost less.")
+    middle = serializers.IntegerField()
+    high = serializers.IntegerField(help_text="A quarter of these places cost more.")
+    count = serializers.IntegerField(help_text="How many places the range is based on.")
+    area = serializers.CharField(
+        allow_null=True, help_text="null when the range covers every pilot area."
+    )
+
+
+class RentGuideSerializer(serializers.Serializer[dict[str, object]]):
+    range = RentRangeSerializer(allow_null=True)
+
+
+class SearchCountSerializer(serializers.Serializer[dict[str, int]]):
+    total = serializers.IntegerField(min_value=0)
 
 
 class PhotoSerializer(serializers.Serializer[dict[str, str]]):
-    url = serializers.URLField()
+    url = serializers.CharField()
     kind = serializers.ChoiceField(["room", "building", "view", "common"])
 
 
@@ -88,7 +104,7 @@ class ListerSerializer(serializers.Serializer[dict[str, object]]):
 
 
 class TravelSerializer(serializers.Serializer[dict[str, object]]):
-    to = serializers.ChoiceField(["ewu", "gulshan1", "motijheel"])
+    to = serializers.ChoiceField(LANDMARK_SLUGS)
     minutes = serializers.IntegerField(min_value=1)
     mode = serializers.ChoiceField(["walk", "rickshaw", "bus"])
 
@@ -99,13 +115,18 @@ class ListingDetailSerializer(ListingCardSerializer):
     photos = PhotoSerializer(many=True)
     floor = serializers.IntegerField(min_value=0)
     floors = serializers.IntegerField(min_value=1)
-    bathroom = serializers.ChoiceField(["attached", "shared"])
+    bathroom = serializers.ChoiceField(["attached", "shared"], allow_null=True)
     roomShare = serializers.IntegerField(min_value=1, allow_null=True)  # noqa: N815
     sizeSqft = serializers.IntegerField(min_value=1, allow_null=True)  # noqa: N815
     availableFrom = serializers.DateField()  # noqa: N815
     minStayMonths = serializers.IntegerField(min_value=1, allow_null=True)  # noqa: N815
     gateClosesAt = serializers.CharField(allow_null=True)  # noqa: N815
     rules = serializers.ListField(child=serializers.CharField())
+    suits = serializers.ListField(child=serializers.CharField())
+    amenities = serializers.ListField(child=serializers.CharField())
+    calls = serializers.BooleanField(
+        help_text="The lister lets signed-in renters ask for their number."
+    )
     lister = ListerSerializer()
     commutes = TravelSerializer(many=True)
 

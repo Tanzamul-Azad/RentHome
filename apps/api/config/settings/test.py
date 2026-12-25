@@ -12,3 +12,8 @@ AUTH_CODES_PER_HOUR = 5
 # No shared cache in tests: every answer is computed, and no test sees another's cached answer.
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
 CELERY_TASK_ALWAYS_EAGER = True
+# Uploaded photos stay in memory.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}

@@ -63,6 +63,25 @@ class Account(models.Model):
         return self.public_id
 
 
+class SocialLogin(models.Model):
+    """A Google account that signs in to this account."""
+
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="social_logins")
+    provider = models.CharField(max_length=8)
+    # The provider's own id for the person, which stays the same when their email changes.
+    subject = models.CharField(max_length=255)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["provider", "subject"], name="one_account_per_login"),
+            models.UniqueConstraint(fields=["account", "provider"], name="one_login_per_provider"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.provider} sign-in of {self.account_id}"
+
+
 class Preferences(models.Model):
     """What a renter is looking for, from sign-up. Every part may stay empty."""
 
@@ -71,8 +90,6 @@ class Preferences(models.Model):
     areas = ArrayField(models.CharField(max_length=40), default=list, blank=True)
     max_budget = models.PositiveIntegerField(null=True, blank=True)
     move_in = models.CharField(max_length=12, blank=True)
-    sms_alerts = models.BooleanField(default=False)
-    email_alerts = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -121,7 +138,7 @@ class SecurityEvent(models.Model):
 
     account = models.SlugField(max_length=24, blank=True)
     kind = models.CharField(max_length=16, choices=EventKind.choices)
-    # sms, email or password, for sign-ins.
+    # sms, email, password or google, for sign-ins.
     method = models.CharField(max_length=8, blank=True)
     network = models.CharField(max_length=49, blank=True)
     user_agent = models.CharField(max_length=160, blank=True)

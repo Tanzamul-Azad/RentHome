@@ -1,4 +1,6 @@
+from dataclasses import asdict
 from typing import Any
+from urllib.parse import urlencode
 
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -9,15 +11,18 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.problems import ApiProblem
+from modules.analytics import services as analytics
 from modules.geo import services as geo
 
-from . import services
+from . import describe, services
 from .cache import public_answer
 from .params import parse_page, parse_query
 from .serializers import (
-    FacetListSerializer,
+    DescribedSearchSerializer,
     ListingDetailListSerializer,
     ListingDetailSerializer,
+    RentGuideSerializer,
+    SearchCountSerializer,
     SearchResultSerializer,
     SearchSummarySerializer,
 )
@@ -25,9 +30,15 @@ from .serializers import (
 _FILTERS = [
     OpenApiParameter("type", OpenApiTypes.STR, enum=["seat", "room", "mess", "flat"]),
     OpenApiParameter("area", OpenApiTypes.STR),
+    OpenApiParameter(
+        "near",
+        OpenApiTypes.STR,
+        enum=geo.LANDMARK_SLUGS,
+        description="Within 30 minutes of a landmark, by the usual way there.",
+    ),
     OpenApiParameter("max", OpenApiTypes.INT, description="Highest monthly total, in taka."),
-    OpenApiParameter("women", OpenApiTypes.STR, enum=["1"]),
-    OpenApiParameter("men", OpenApiTypes.STR, enum=["1"]),
+    OpenApiParameter("women", OpenApiTypes.STR, enum=["1", "open"]),
+    OpenApiParameter("men", OpenApiTypes.STR, enum=["1", "open"]),
     OpenApiParameter("by", OpenApiTypes.DATE, description="Available on or before this date."),
     OpenApiParameter(
         "has", OpenApiTypes.STR, description="Comma-separated features, all required."
@@ -53,7 +64,11 @@ class ListingSearchView(APIView):
         auth=[],
     )
     def get(self, request: Request) -> Response:
-        return public_answer(request, lambda: self._page(request))
+        response = public_answer(request, lambda: self._page(request))
+        query = parse_query(request.query_params, geo.area_slugs())
+        if query.is_filtered and parse_page(request.query_params)[0] == 0:
+            analytics.record_search(response.data["total"], timezone.localdate())
+        return response
 
     def _page(self, request: Request) -> dict[str, Any]:
         query = parse_query(request.query_params, geo.area_slugs())
@@ -89,6 +104,7 @@ class ListingSummaryView(APIView):
                     "monthlyIsPartial": block.monthly_is_partial,
                     "firstIndex": block.first_index,
                     "firstId": block.first_id,
+                    "confirmedAt": services.iso(block.confirmed_at),
                 }
                 for block in summary.blocks
             ],
@@ -97,32 +113,18 @@ class ListingSummaryView(APIView):
         }
 
 
-class ListingFacetsView(APIView):
-    """One anonymous row per listed place of a type, so the filter sheet can count matches for
-    any mix of its filters without asking again."""
+class ListingCountView(APIView):
+    """How many places a search finds, so the filter sheet can say it before anything opens."""
 
     permission_classes = [AllowAny]
 
-    @extend_schema(parameters=_FILTERS[:1], responses=FacetListSerializer, auth=[])
+    @extend_schema(parameters=_FILTERS, responses=SearchCountSerializer, auth=[])
     def get(self, request: Request) -> Response:
-        return public_answer(request, lambda: self._facets(request))
+        return public_answer(request, lambda: self._count(request))
 
-    def _facets(self, request: Request) -> dict[str, Any]:
-        category = parse_query(request.query_params, set()).category
-        facets = services.facets(category, timezone.now())
-        return {
-            "facets": [
-                {
-                    "area": facet.area,
-                    "monthly": facet.monthly,
-                    "monthlyIsPartial": facet.monthly_is_partial,
-                    "gender": facet.gender,
-                    "availableFrom": facet.available_from.isoformat(),
-                    "features": facet.features,
-                }
-                for facet in facets
-            ]
-        }
+    def _count(self, request: Request) -> dict[str, int]:
+        query = parse_query(request.query_params, geo.area_slugs())
+        return {"total": services.count(query, timezone.now())}
 
 
 class ListingDetailView(APIView):
@@ -137,6 +139,60 @@ class ListingDetailView(APIView):
             if found is None:
                 raise ApiProblem(404, "NOT_FOUND")
             return found
+
+        return public_answer(request, build)
+
+
+class DescribeView(APIView):
+    """Turn a sentence ("rampura te 5000 er moddhe meyeder seat, wifi soho") into the ordinary
+    search filters, in English, Bangla or Banglish. `unused` lists words that match no filter, so
+    nothing is ignored silently."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("q", OpenApiTypes.STR, required=True)],
+        responses=DescribedSearchSerializer,
+        auth=[],
+    )
+    def get(self, request: Request) -> Response:
+        text = request.query_params.get("q", "")[:200]
+
+        def build() -> dict[str, Any]:
+            found = describe.understand(text, geo.areas(), timezone.localdate())
+            return {"params": urlencode(found.params), "unused": found.unused}
+
+        return public_answer(request, build)
+
+
+class RentGuideView(APIView):
+    """What similar places cost now: the middle half of their full monthly totals. `range` is
+    null when too few are listed to say."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "type", OpenApiTypes.STR, enum=["seat", "room", "mess", "flat"], required=True
+            ),
+            OpenApiParameter("area", OpenApiTypes.STR),
+            OpenApiParameter("not", OpenApiTypes.STR, description="A listing id to leave out."),
+        ],
+        responses=RentGuideSerializer,
+        auth=[],
+    )
+    def get(self, request: Request) -> Response:
+        query = parse_query(request.query_params, geo.area_slugs())
+        category = query.category
+        if category is None:
+            raise ApiProblem(400, "VALIDATION", errors=[{"field": "type", "code": "required"}])
+
+        def build() -> dict[str, Any]:
+            found = services.rent_guide(
+                category, query.area, timezone.now(), request.query_params.get("not", "")
+            )
+            return {"range": asdict(found) if found else None}
 
         return public_answer(request, build)
 

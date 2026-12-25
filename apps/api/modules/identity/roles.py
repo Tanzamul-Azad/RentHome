@@ -1,8 +1,9 @@
 """Staff roles as Django groups, kept in step after every migrate.
 
 - Reviewer: decides reports, approves or rejects listings and records verification checks.
-- Support: looks up accounts and their sign-in history, suspends and restores them, and reads
-  reports. Neither role can change prices, delete data or grant roles; that stays with admins.
+- Support: looks up accounts and their sign-in history, suspends and restores them, reads
+  reports and answers questions from the help page.
+Neither role can change prices, delete data or grant roles; that stays with admins.
 A person gets a role in Django Admin (Users → groups) and needs "staff status" to sign in there.
 """
 
@@ -21,6 +22,7 @@ ROLES: dict[str, list[str]] = {
         "verification.view_check",
         "verification.add_check",
         "verification.change_check",
+        "analytics.view_searchday",
     ],
     "Support": [
         "identity.view_account",
@@ -29,7 +31,11 @@ ROLES: dict[str, list[str]] = {
         "identity.view_securityevent",
         "notifications.view_delivery",
         "trust.view_report",
+        "trust.view_question",
+        "trust.change_question",
         "inventory.view_listing",
+        "messaging.view_reveal",
+        "analytics.view_searchday",
     ],
 }
 

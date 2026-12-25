@@ -15,8 +15,9 @@ from common.problems import ApiProblem
 from modules.geo import services as geo
 from modules.verification import services as verification
 
-from .models import Availability, ListerKind, Listing, Review
-from .services import listing_changed
+from . import photos
+from .facts import listing_changed
+from .models import Availability, Decision, ListerKind, Listing, Review, ReviewDecision
 
 # Draft fields as the API names them, and the model field each one sets.
 FIELDS = {
@@ -31,11 +32,25 @@ FIELDS = {
     "availableFrom": "available_from",
     "floor": "floor",
     "floors": "floors",
+    "bathroom": "bathroom",
+    "roomShare": "room_share",
+    "sizeSqft": "size_sqft",
+    "minStayMonths": "min_stay_months",
     "gateClosesAt": "gate_closes_at",
     "options": "options",
 }
-# Needed before a place can go to review. Other costs may stay unknown: they show as unknown.
-REQUIRED = ("category", "block", "gender", "rent", "availableFrom")
+# Needed before a place can go to review. Other answers may stay unknown: they show as unknown.
+REQUIRED = (
+    "category",
+    "block",
+    "gender",
+    "rent",
+    "availableFrom",
+    "floor",
+    "floors",
+    "bathroom",
+)
+_BLANK_WHEN_UNKNOWN = ("category", "block", "gender", "bathroom")
 EDITABLE = (Review.DRAFT, Review.REJECTED)
 
 
@@ -74,8 +89,10 @@ def _apply(listing: Listing, data: dict[str, Any]) -> None:
             setattr(
                 listing,
                 field,
-                "" if value is None and field in ("category", "block", "gender") else value,
+                "" if value is None and field in _BLANK_WHEN_UNKNOWN else value,
             )
+    if listing.floor is not None and listing.floors is not None and listing.floor > listing.floors:
+        raise ApiProblem(400, "VALIDATION", errors=[{"field": "floor", "code": "ABOVE_TOP"}])
     if "authority" in data:
         listing.lister_kind = (
             ListerKind.MANAGER if data["authority"] == "agent" else ListerKind.OWNER
@@ -91,7 +108,6 @@ def view(listing: Listing, checks: list[tuple[str, datetime]] | None = None) -> 
     """A lister's place as their workspace shows it (contracts ListerPlace)."""
     gate: time | None = listing.gate_closes_at
     available: date | None = listing.available_from
-    photos = list(listing.photos.all())
     if checks is None:
         checks = verification.checks_for(listing.public_id)
     return {
@@ -111,6 +127,10 @@ def view(listing: Listing, checks: list[tuple[str, datetime]] | None = None) -> 
         "availableFrom": available.isoformat() if available else None,
         "floor": listing.floor,
         "floors": listing.floors,
+        "bathroom": listing.bathroom or None,
+        "roomShare": listing.room_share,
+        "sizeSqft": listing.size_sqft,
+        "minStayMonths": listing.min_stay_months,
         "gateClosesAt": gate.strftime("%H:%M") if gate else None,
         "options": list(listing.options),
         "authority": "agent" if listing.lister_kind == ListerKind.MANAGER else "owner",
@@ -119,10 +139,21 @@ def view(listing: Listing, checks: list[tuple[str, datetime]] | None = None) -> 
             "whatsapp": listing.contact_whatsapp,
             "hours": listing.contact_hours,
         },
-        "photos": [{"url": p.url, "kind": p.kind} for p in photos],
+        "photos": [photos.photo_json(photo) for photo in listing.photos.all()],
         "checks": [{"kind": kind, "at": at.isoformat()} for kind, at in checks],
+        "sentBack": _sent_back(listing),
         "missing": missing(listing),
     }
+
+
+def _sent_back(listing: Listing) -> dict[str, Any] | None:
+    """Why staff sent the place back, until the lister sends it again."""
+    if listing.review not in EDITABLE or listing.submitted_at is None:
+        return None
+    last = ReviewDecision.objects.filter(listing=listing.public_id).first()
+    if last is None or last.decision != Decision.SENT_BACK:
+        return None
+    return {"reason": last.reason, "note": last.note, "at": last.decided_at.isoformat()}
 
 
 def missing(listing: Listing) -> list[str]:
@@ -166,8 +197,46 @@ def update(account: str, public_id: str, expected: int, data: dict[str, Any]) ->
     return view(listing)
 
 
+def _editable(account: str, public_id: str) -> Listing:
+    listing = _own(account, public_id, lock=True)
+    if listing.review not in EDITABLE:
+        raise ApiProblem(409, "LISTING_LOCKED", review=listing.review)
+    return listing
+
+
+def _photos_changed(listing: Listing) -> dict[str, Any]:
+    listing.version += 1
+    listing.save(update_fields=["version", "updated_at"])
+    return view(listing)
+
+
+# Photo changes carry no version: each one names a single photo, so two of them never clash.
+
+
 @transaction.atomic
-def submit(account: str, public_id: str, expected: int) -> dict[str, Any]:
+def add_photo(account: str, public_id: str, data: bytes, kind: str) -> dict[str, Any]:
+    listing = _editable(account, public_id)
+    photos.add(listing, data, kind)
+    return _photos_changed(listing)
+
+
+@transaction.atomic
+def make_cover(account: str, public_id: str, photo: int) -> dict[str, Any]:
+    listing = _editable(account, public_id)
+    photos.make_cover(listing, photo)
+    return _photos_changed(listing)
+
+
+@transaction.atomic
+def remove_photo(account: str, public_id: str, photo: int) -> dict[str, Any]:
+    listing = _editable(account, public_id)
+    photos.remove(listing, photo)
+    return _photos_changed(listing)
+
+
+@transaction.atomic
+def submit(account: str, public_id: str, expected: int, now: datetime) -> dict[str, Any]:
+    """Send a finished draft to staff. Sending it is also the lister saying it is vacant now."""
     listing = _own(account, public_id, lock=True)
     _check_version(listing, expected)
     if listing.review not in EDITABLE:
@@ -178,6 +247,8 @@ def submit(account: str, public_id: str, expected: int) -> dict[str, Any]:
             422, "LISTING_INCOMPLETE", errors=[{"field": name, "code": "REQUIRED"} for name in gaps]
         )
     listing.review = Review.IN_REVIEW
+    listing.availability = Availability.AVAILABLE
+    listing.submitted_at = listing.confirmed_at = now
     listing.version += 1
     listing.save()
     listing_changed(listing.public_id)
@@ -208,19 +279,12 @@ def change_availability(
 
 
 @transaction.atomic
-def decide_review(public_ids: list[str], approve: bool) -> int:
-    """Staff decision on submitted places: approved goes to search, rejected back to the lister.
-
-    Only places in review change; returns how many did.
-    """
-    rows = Listing.objects.select_for_update().filter(
-        public_id__in=public_ids, review=Review.IN_REVIEW
-    )
-    decided = 0
-    for listing in rows:
-        listing.review = Review.APPROVED if approve else Review.REJECTED
-        listing.version += 1
-        listing.save(update_fields=["review", "version", "updated_at"])
-        listing_changed(listing.public_id)
-        decided += 1
-    return decided
+def forget(account: str) -> None:
+    """A deleted account's places, photos and drafts go with it. Staff decisions about them stay
+    as history, without the person."""
+    for listing in Listing.objects.select_for_update().filter(lister=account):
+        for photo in list(listing.photos.all()):
+            photos.remove(listing, photo.pk)
+        public_id = listing.public_id
+        listing.delete()
+        listing_changed(public_id)

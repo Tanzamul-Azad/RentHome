@@ -35,6 +35,9 @@ INSTALLED_APPS = [
     "modules.verification",
     "modules.discovery",
     "modules.trust",
+    "modules.messaging",
+    "modules.availability",
+    "modules.analytics",
 ]
 
 MIDDLEWARE = [
@@ -65,6 +68,10 @@ TEMPLATES = [
         },
     },
 ]
+
+# Where the map libraries are, on systems that do not keep them in a standard place (Windows).
+GDAL_LIBRARY_PATH = env("GDAL_LIBRARY_PATH", default="") or None
+GEOS_LIBRARY_PATH = env("GEOS_LIBRARY_PATH", default="") or None
 
 # postgis://user:password@host:5432/name
 DATABASES = {"default": env.db("DATABASE_URL")}
@@ -105,6 +112,9 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Listing photos, under names nobody can guess. Files here are public once their address is known.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = env.path("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
@@ -151,7 +161,11 @@ EMAIL_USE_TLS = _email.get("EMAIL_USE_TLS", False)
 EMAIL_USE_SSL = _email.get("EMAIL_USE_SSL", False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="bharaghor <no-reply@localhost>")
 
-# The public web address, for links in messages (alerts).
+# "Continue with Google" shows only when both are set (docs/FOUNDER_SETUP.md §5).
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
+GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
+
+# The public web address, for links in messages (alerts) and for Google to return to.
 SITE_URL = env("SITE_URL", default="http://localhost:3000")
 
 # The web reads the CSRF token from this cookie and sends it back in X-CSRFToken.
@@ -183,7 +197,8 @@ else:
 SEARCH_CACHE_SECONDS = env.int("SEARCH_CACHE_SECONDS", default=30)
 
 CELERY_BROKER_URL = REDIS_URL or "memory://"
-CELERY_TASK_ALWAYS_EAGER = not REDIS_URL
+# CELERY_EAGER runs jobs inside the request even with Redis: a developer machine without a worker.
+CELERY_TASK_ALWAYS_EAGER = not REDIS_URL or env.bool("CELERY_EAGER", default=False)
 CELERY_TASK_EAGER_PROPAGATES = True
 # A job is acknowledged after it finishes, so a worker that dies mid-job leaves it for another.
 CELERY_TASK_ACKS_LATE = True
@@ -203,12 +218,22 @@ SPECTACULAR_SETTINGS = {
         "CategoryEnum": ["seat", "room", "mess", "flat"],
         "ListingGenderEnum": ["female", "male", "any"],
         "PersonGenderEnum": ["woman", "man", "unsaid"],
+        "LandmarkEnum": "modules.geo.travel.LANDMARK_SLUGS",
+        "CheckKindEnum": "modules.verification.models.CheckKind.values",
+        "PhotoKindEnum": "modules.inventory.models.PhotoKind.values",
+        "SentBackReasonEnum": "modules.inventory.models.SentBackReason.values",
+        "ReportReasonEnum": "modules.trust.models.Reason.values",
     },
 }
 
 # A place leaves search when its vacancy has not been confirmed within this window. Interim value
 # until the availability module sets an adaptive cadence per category (MASTER_PLAN §4, F-ML5).
 LISTING_CONFIRM_WINDOW = timedelta(days=env.int("LISTING_CONFIRM_WINDOW_DAYS", default=14))
+# The rent guide shows a range only from this many comparable places (ADR 0016).
+RENT_GUIDE_MIN = env.int("RENT_GUIDE_MIN", default=10)
+# How many listers one renter may contact in a day, so nobody can collect everyone's number.
+NEW_CONVERSATIONS_PER_DAY = env.int("NEW_CONVERSATIONS_PER_DAY", default=20)
+REVEALS_PER_DAY = env.int("REVEALS_PER_DAY", default=10)
 
 LOGGING = {
     "version": 1,

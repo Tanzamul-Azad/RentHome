@@ -99,3 +99,15 @@ class AlertListView(APIView):
             timezone.now(),
         )
         return Response(alert, status=201)
+
+
+class AlertView(APIView):
+    """One alert of the signed-in person."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses={204: None})
+    def delete(self, request: Request, alert: str) -> Response:
+        require_key(request)
+        renter.stop_alert(_account(request), alert)
+        return Response(status=204)

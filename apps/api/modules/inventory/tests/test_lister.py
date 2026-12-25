@@ -12,6 +12,9 @@ READY = {
     "gender": "female",
     "rent": 4500,
     "availableFrom": "2027-01-01",
+    "floor": 3,
+    "floors": 6,
+    "bathroom": "shared",
 }
 
 
@@ -35,7 +38,17 @@ def test_a_draft_saves_partly_and_lists_what_is_missing(api: Api) -> None:
     assert place["review"] == "draft"
     assert place["version"] == 1
     assert place["options"] == ["student", "water"]
-    assert place["missing"] == ["block", "gender", "availableFrom"]
+    assert place["missing"] == [
+        "block",
+        "gender",
+        "availableFrom",
+        "floor",
+        "floors",
+        "bathroom",
+    ]
+    # Nothing is filled in for the lister: an answer not given is unknown, not a default.
+    assert place["floor"] is None
+    assert place["bathroom"] is None
     assert [p["id"] for p in api.get("/v1/me/places").json()["places"]] == [place["id"]]
     # A draft is not public: no detail page, not in search.
     assert api.get(f"/v1/listings/{place['id']}").status_code == 404
@@ -76,6 +89,9 @@ def test_submit_needs_the_required_answers_then_locks_the_draft(api: Api) -> Non
         "gender",
         "rent",
         "availableFrom",
+        "floor",
+        "floors",
+        "bathroom",
     }
 
     ready = api.call("PATCH", path, {"version": 1, **READY}).json()
@@ -126,21 +142,16 @@ def test_the_workspace_shows_photos_and_checks(api: Api, make_listing: Any) -> N
     assert place["missing"] == []
 
 
-def test_staff_approve_sends_a_place_to_search_and_send_back_reopens_it(api: Api) -> None:
-    from modules.inventory import lister
+def test_a_phone_number_cannot_hide_in_the_contact_hours(api: Api) -> None:
+    api.sign_in()
+    for hours in ("after 6, 01712 345 678", "বিকেলে ০১৭১২৩৪৫৬৭৮"):
+        contact = {"reveal": False, "whatsapp": False, "hours": hours}
+        refused = api.call("POST", "/v1/me/places", {"contact": contact})
+        assert refused.json()["errors"] == [{"field": "contact.hours", "code": "PHONE_IN_TEXT"}]
 
+
+def test_floor_and_top_floor_must_agree_across_changes(api: Api) -> None:
     api.sign_in()
     place = _draft(api, READY)
-    path = f"/v1/me/places/{place['id']}"
-    sent = api.call("POST", f"{path}/submit", {"version": 1}).json()
-    assert lister.decide_review([place["id"], "not-in-review"], approve=False) == 1
-    back = api.get(path).json()
-    assert back["review"] == "rejected"
-    assert back["version"] == sent["version"] + 1
-    # Changing a sent-back place makes it a draft again, ready to resubmit.
-    edited = api.call("PATCH", path, {"version": back["version"], "rent": 4800}).json()
-    assert edited["review"] == "draft"
-    resent = api.call("POST", f"{path}/submit", {"version": edited["version"]}).json()
-    assert lister.decide_review([place["id"]], approve=True) == 1
-    assert api.get(path).json()["review"] == "approved"
-    assert resent["review"] == "in_review"
+    refused = api.call("PATCH", f"/v1/me/places/{place['id']}", {"version": 1, "floors": 2})
+    assert refused.json()["errors"] == [{"field": "floor", "code": "ABOVE_TOP"}]

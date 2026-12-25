@@ -105,11 +105,6 @@ def test_password_sign_in(api: Api) -> None:
     assert right.json()["user"]["firstName"] == "Nadia"
 
 
-def test_social_sign_in_says_it_is_not_set_up(api: Api) -> None:
-    response = api.call("POST", "/v1/auth/social/google")
-    assert response.json() == {"status": 503, "code": "PROVIDER_FAILED"}
-
-
 PROFILE = {
     "firstName": "Rafi",
     "lastName": "",
@@ -139,7 +134,8 @@ def test_profile_and_preferences(api: Api) -> None:
         "areas": ["rampura"],
         "maxBudget": 7000,
         "moveIn": "now",
-        "smsAlerts": True,
-        "emailAlerts": False,
     }
-    assert api.call("POST", "/v1/me/preferences", preferences).status_code == 204
+    kept = api.call("POST", "/v1/me/preferences", preferences).json()
+    assert kept["preferences"] == preferences
+    assert kept["gender"] == PROFILE["gender"]
+    assert api.get("/v1/me").json() == kept

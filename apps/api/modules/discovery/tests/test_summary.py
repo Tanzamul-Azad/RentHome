@@ -6,6 +6,7 @@ from django.test import Client
 from django.utils import timezone
 
 from conftest import MakeListing
+from modules.discovery import services
 
 pytestmark = pytest.mark.django_db
 
@@ -42,6 +43,7 @@ def test_blocks_give_count_cheapest_price_and_first_place(
         "monthlyIsPartial": True,
         "firstIndex": 0,
         "firstId": "a",
+        "confirmedAt": services.iso(now),
     }
     assert blocks["banasree-c"]["firstIndex"] == 1
 
@@ -99,25 +101,19 @@ def test_dropping_the_budget_counts_unknown_costs_too(
     assert counts == {"max": 3}
 
 
-def test_facets_cover_every_place_of_the_type_without_ids(
-    client: Client, make_listing: MakeListing
-) -> None:
+def test_count_is_the_total_of_the_same_search(client: Client, make_listing: MakeListing) -> None:
     make_listing(category="seat", rent=4000, service_charge=None, features=["wifi"])
+    make_listing(category="seat", rent=4000, features=["wifi"])
     make_listing(category="seat", rent=8000, gender="female")
     make_listing(category="room")
     make_listing(category="seat", confirmed_at=timezone.now() - timedelta(days=30))
-
-    facets = get(client, "/v1/listings/facets?type=seat&max=5000")["facets"]
-
-    assert len(facets) == 2
-    assert {key for facet in facets for key in facet} == {
-        "area",
-        "monthly",
-        "monthlyIsPartial",
-        "gender",
-        "availableFrom",
-        "features",
-    }
-    partial = next(facet for facet in facets if facet["monthlyIsPartial"])
-    assert (partial["area"], partial["monthly"], partial["features"]) == ("rampura", 4500, ["wifi"])
-    assert len(get(client, "/v1/listings/facets")["facets"]) == 3
+    for search in (
+        "",
+        "type=seat",
+        "type=seat&max=5000",
+        "type=seat&max=5000&unknown=1",
+        "men=open",
+    ):
+        total = get(client, f"/v1/listings?{search}")["total"]
+        assert get(client, f"/v1/listings/count?{search}") == {"total": total}, search
+    assert get(client, "/v1/listings/count?type=seat&max=5000") == {"total": 1}

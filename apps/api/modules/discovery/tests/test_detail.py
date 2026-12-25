@@ -26,7 +26,9 @@ def test_detail_has_the_public_facts_and_no_private_ones(
     assert detail["floor"] == 3
     assert detail["gateClosesAt"] == "22:30"
     assert detail["rules"] == ["no_smoking"]
-    assert detail["commutes"] == [{"to": "ewu", "minutes": 10, "mode": "walk"}]
+    # The time measured for this place comes first; the rest are estimates from its block.
+    assert detail["commutes"][0] == {"to": "ewu", "minutes": 10, "mode": "walk"}
+    assert [commute["to"] for commute in detail["commutes"]].count("ewu") == 1
     assert detail["commute"] == {"to": "ewu", "minutes": 10}
     assert detail["lister"] == {
         "kind": "manager",

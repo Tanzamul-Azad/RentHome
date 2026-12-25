@@ -1,16 +1,34 @@
 """Request and response shapes for a lister's own places (packages/contracts lister.ts)."""
 
+import re
 from typing import Any
 
 from rest_framework import serializers
 
-from .models import Availability, Category, Feature, Gender, ListerOption
+from .models import (
+    Availability,
+    Bathroom,
+    Category,
+    Feature,
+    Gender,
+    ListerOption,
+    SentBackReason,
+)
+
+# Six or more digits, however they are spaced, in Latin or Bangla numerals.
+_NUMBER = re.compile(r"(?:[0-9\u09e6-\u09ef][\s().+-]*){6,}")
 
 
 class ContactSerializer(serializers.Serializer[dict[str, Any]]):
     reveal = serializers.BooleanField()
     whatsapp = serializers.BooleanField()
     hours = serializers.CharField(max_length=60, allow_blank=True)
+
+    def validate_hours(self, value: str) -> str:
+        # Only an explicit reveal shares a number, so none can be written into the free text.
+        if _NUMBER.search(value):
+            raise serializers.ValidationError("Contains a phone number.", code="PHONE_IN_TEXT")
+        return value
 
 
 class DraftSerializer(serializers.Serializer[dict[str, Any]]):
@@ -29,14 +47,24 @@ class DraftSerializer(serializers.Serializer[dict[str, Any]]):
         min_value=0, max_value=10_000_000, allow_null=True, required=False
     )
     advanceMonths = serializers.IntegerField(  # noqa: N815
-        min_value=0, max_value=24, allow_null=True, required=False
+        min_value=0, max_value=99, allow_null=True, required=False
     )
     features = serializers.ListField(
         child=serializers.ChoiceField(Feature.values), max_length=len(Feature), required=False
     )
     availableFrom = serializers.DateField(allow_null=True, required=False)  # noqa: N815
-    floor = serializers.IntegerField(min_value=0, max_value=60, required=False)
-    floors = serializers.IntegerField(min_value=1, max_value=60, required=False)
+    floor = serializers.IntegerField(min_value=0, max_value=60, allow_null=True, required=False)
+    floors = serializers.IntegerField(min_value=1, max_value=60, allow_null=True, required=False)
+    bathroom = serializers.ChoiceField(Bathroom.values, allow_null=True, required=False)
+    roomShare = serializers.IntegerField(  # noqa: N815
+        min_value=1, max_value=20, allow_null=True, required=False
+    )
+    sizeSqft = serializers.IntegerField(  # noqa: N815
+        min_value=20, max_value=20_000, allow_null=True, required=False
+    )
+    minStayMonths = serializers.IntegerField(  # noqa: N815
+        min_value=1, max_value=60, allow_null=True, required=False
+    )
     gateClosesAt = serializers.TimeField(allow_null=True, required=False)  # noqa: N815
     options = serializers.ListField(
         child=serializers.ChoiceField(ListerOption.values),
@@ -47,9 +75,6 @@ class DraftSerializer(serializers.Serializer[dict[str, Any]]):
     contact = ContactSerializer(required=False)
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        floor, floors = attrs.get("floor"), attrs.get("floors")
-        if floor is not None and floors is not None and floor >= floors:
-            raise serializers.ValidationError({"floor": "Above the top floor."}, code="ABOVE_TOP")
         for name in ("features", "options"):
             if name in attrs:
                 attrs[name] = sorted(set(attrs[name]))
@@ -68,7 +93,14 @@ class AvailabilityChangeSerializer(VersionSerializer):
     action = serializers.ChoiceField(["confirm", "pause", "rented", "reopen"])
 
 
+class SentBackSerializer(serializers.Serializer[dict[str, Any]]):
+    reason = serializers.ChoiceField(SentBackReason.values)
+    note = serializers.CharField(allow_blank=True)
+    at = serializers.DateTimeField()
+
+
 class PlacePhotoSerializer(serializers.Serializer[dict[str, Any]]):
+    id = serializers.IntegerField()
     url = serializers.CharField()
     kind = serializers.CharField()
 
@@ -76,6 +108,14 @@ class PlacePhotoSerializer(serializers.Serializer[dict[str, Any]]):
 class PlaceCheckSerializer(serializers.Serializer[dict[str, Any]]):
     kind = serializers.CharField()
     at = serializers.DateTimeField()
+
+
+class GlimpseSerializer(serializers.Serializer[dict[str, Any]]):
+    """What staff need to recognise a place by in a list."""
+
+    category = serializers.CharField(allow_null=True)
+    block = serializers.CharField(allow_null=True)
+    photo = serializers.CharField(allow_null=True)
 
 
 class PlaceSerializer(serializers.Serializer[dict[str, Any]]):
@@ -95,14 +135,19 @@ class PlaceSerializer(serializers.Serializer[dict[str, Any]]):
     advanceMonths = serializers.IntegerField(allow_null=True)  # noqa: N815
     features = serializers.ListField(child=serializers.CharField())
     availableFrom = serializers.DateField(allow_null=True)  # noqa: N815
-    floor = serializers.IntegerField()
-    floors = serializers.IntegerField()
+    floor = serializers.IntegerField(allow_null=True)
+    floors = serializers.IntegerField(allow_null=True)
+    bathroom = serializers.CharField(allow_null=True)
+    roomShare = serializers.IntegerField(allow_null=True)  # noqa: N815
+    sizeSqft = serializers.IntegerField(allow_null=True)  # noqa: N815
+    minStayMonths = serializers.IntegerField(allow_null=True)  # noqa: N815
     gateClosesAt = serializers.CharField(allow_null=True)  # noqa: N815
     options = serializers.ListField(child=serializers.CharField())
     authority = serializers.CharField()
     contact = ContactSerializer()
     photos = PlacePhotoSerializer(many=True)
     checks = PlaceCheckSerializer(many=True)
+    sentBack = SentBackSerializer(allow_null=True)  # noqa: N815
     missing = serializers.ListField(child=serializers.CharField())
 
 

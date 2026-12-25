@@ -47,7 +47,7 @@ class AccountAdmin(admin.ModelAdmin[Account]):
 
 @admin.register(Preferences)
 class PreferencesAdmin(admin.ModelAdmin[Preferences]):
-    list_display = ["account", "max_budget", "sms_alerts", "email_alerts", "updated_at"]
+    list_display = ["account", "max_budget", "move_in", "updated_at"]
 
 
 @admin.register(SecurityEvent)

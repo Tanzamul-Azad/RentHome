@@ -1,10 +1,9 @@
 """Search over the public projection, and keeping that projection current."""
 
 from dataclasses import dataclass, field, replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Literal
 
-from django.conf import settings
 from django.db.models import QuerySet
 
 from modules.geo import services as geo
@@ -13,9 +12,13 @@ from modules.inventory import services as inventory
 from modules.verification import services as verification
 
 from .cache import projection_changed
+from .fresh import fresh
 from .models import DiscoverableUnit
+from .rent_guide import rent_guide as rent_guide
 
 Sort = Literal["fresh", "price"]
+NEAR_MINUTES = 30
+_RECENT = timedelta(hours=72)
 
 
 def iso(moment: datetime) -> str:
@@ -51,6 +54,7 @@ def refresh(public_id: str) -> None:
         "commute": {"minutes": first.minutes, "to": first.to},
         "features": list(facts.features),
         "photoUrl": facts.photos[0].url,
+        "photoCount": len(facts.photos),
         "confirmedAt": iso(facts.confirmed_at),
         "checks": [
             {"kind": kind, "at": iso(at)} for kind, at in verification.checks_for(public_id)
@@ -67,6 +71,9 @@ def refresh(public_id: str) -> None:
         "minStayMonths": facts.min_stay_months,
         "gateClosesAt": facts.gate_closes_at.strftime("%H:%M") if facts.gate_closes_at else None,
         "rules": list(facts.rules),
+        "suits": list(facts.suits),
+        "amenities": list(facts.amenities),
+        "calls": facts.calls and lister.has_phone,
         "lister": {
             "kind": facts.lister_kind,
             "firstName": {"bn": lister.first_name_bn, "en": lister.first_name_en},
@@ -93,6 +100,7 @@ def refresh(public_id: str) -> None:
             "available_from": facts.available_from,
             "features": list(facts.features),
             "confirmed_at": facts.confirmed_at,
+            "travel": {commute.to: commute.minutes for commute in facts.commutes},
             "card": card,
             "detail": detail,
             "lister": facts.lister,
@@ -122,12 +130,20 @@ class Query:
 
     category: str | None = None
     area: str | None = None
+    near: str | None = None
+    """A landmark slug: only places within NEAR_MINUTES of it."""
     max_monthly: int | None = None
     gender: Literal["female", "male"] | None = None
+    gender_only: bool = True
+    """Only places kept for that gender; otherwise places open to everyone count too."""
     available_by: date | None = None
     features: tuple[str, ...] = field(default_factory=tuple)
     sort: Sort = "fresh"
     include_unknown: bool = False
+
+    @property
+    def is_filtered(self) -> bool:
+        return replace(self, sort="fresh", include_unknown=False) != Query()
 
 
 @dataclass(frozen=True)
@@ -138,18 +154,21 @@ class Page:
 
 
 def _matching(query: Query, now: datetime, include_unknown: bool) -> QuerySet[DiscoverableUnit]:
-    units = _fresh(now)
+    units = fresh(now)
     if query.category:
         units = units.filter(category=query.category)
     if query.area:
         units = units.filter(area=query.area)
+    if query.near:
+        units = units.filter(**{f"travel__{query.near}__lte": NEAR_MINUTES})
     if query.max_monthly is not None:
         units = units.filter(monthly_total__lte=query.max_monthly)
         # A lower bound under budget may still be over it: left out unless asked for.
         if not include_unknown:
             units = units.filter(monthly_is_partial=False)
     if query.gender:
-        units = units.filter(gender=query.gender)
+        suits: list[str] = [query.gender] if query.gender_only else [query.gender, "any"]
+        units = units.filter(gender__in=suits)
     if query.available_by:
         units = units.filter(available_from__lte=query.available_by)
     if query.features:
@@ -172,7 +191,14 @@ def search(query: Query, now: datetime, offset: int, limit: int) -> Page:
     hidden = 0
     if query.max_monthly is not None and not query.include_unknown:
         hidden = _matching(query, now, include_unknown=True).count() - total
-    cards = list(units.values_list("card", flat=True)[offset : offset + limit])
+    rows = units.values_list("card", "travel")[offset : offset + limit]
+    # Someone going to a landmark sees the time to it, not to the nearest one.
+    cards = [
+        {**card, "commute": {"minutes": travel[query.near], "to": query.near}}
+        if query.near
+        else card
+        for card, travel in rows
+    ]
     return Page(cards=cards, total=total, hidden_by_unknown=hidden)
 
 
@@ -189,6 +215,8 @@ class BlockSummary:
     first_index: int
     """Position of the block's first place in the results, to open the page that shows it."""
     first_id: str
+    confirmed_at: datetime
+    """When an owner in the block last said a place is vacant."""
 
 
 @dataclass(frozen=True)
@@ -205,6 +233,8 @@ def _without_each(query: Query) -> dict[str, Query]:
         loosened["type"] = replace(query, category=None)
     if query.area:
         loosened["area"] = replace(query, area=None)
+    if query.near:
+        loosened["near"] = replace(query, near=None)
     if query.max_monthly is not None:
         loosened["max"] = replace(query, max_monthly=None)
     if query.gender:
@@ -229,9 +259,10 @@ def summary(query: Query, now: datetime) -> Summary:
         oldest = confirmed_at if oldest is None else min(oldest, confirmed_at)
         entry = blocks.get(block)
         if entry is None:
-            blocks[block] = BlockSummary(block, 1, monthly, partial, index, public_id)
+            blocks[block] = BlockSummary(block, 1, monthly, partial, index, public_id, confirmed_at)
             continue
         entry.count += 1
+        entry.confirmed_at = max(entry.confirmed_at, confirmed_at)
         if monthly < entry.monthly:
             entry.monthly, entry.monthly_is_partial = monthly, partial
         elif monthly == entry.monthly:
@@ -243,43 +274,28 @@ def summary(query: Query, now: datetime) -> Summary:
     return Summary(list(blocks.values()), oldest, counts)
 
 
-@dataclass(frozen=True)
-class Facet:
-    """What the filter sheet needs per place to count matches as filters change. No identity."""
-
-    area: str
-    monthly: int
-    monthly_is_partial: bool
-    gender: str
-    available_from: date
-    features: list[str]
+def count(query: Query, now: datetime) -> int:
+    """How many places a search finds, for the filter sheet as its choices change."""
+    return _matching(query, now, query.include_unknown).count()
 
 
-def facets(category: str | None, now: datetime) -> list[Facet]:
-    units = _matching(Query(category=category), now, include_unknown=True)
-    return [
-        Facet(*row)
-        for row in units.values_list(
-            "area", "monthly_total", "monthly_is_partial", "gender", "available_from", "features"
-        )
-    ]
-
-
-def _fresh(now: datetime) -> QuerySet[DiscoverableUnit]:
-    return DiscoverableUnit.objects.filter(confirmed_at__gte=now - settings.LISTING_CONFIRM_WINDOW)
+def active_count(now: datetime) -> tuple[int, int]:
+    """(places renters can see, how many of them were confirmed in the last 72 hours)."""
+    units = fresh(now)
+    return units.count(), units.filter(confirmed_at__gte=now - _RECENT).count()
 
 
 def detail(public_id: str, now: datetime) -> dict[str, Any] | None:
     """The public detail of a place search would show, or None."""
-    unit = _fresh(now).filter(public_id=public_id).first()
+    unit = fresh(now).filter(public_id=public_id).first()
     return {**unit.card, **unit.detail} if unit else None
 
 
 def details(public_ids: list[str], now: datetime) -> list[dict[str, Any]]:
     """The public details of those places still shown, in the order asked."""
-    found = {unit.public_id: unit for unit in _fresh(now).filter(public_id__in=public_ids)}
+    found = {unit.public_id: unit for unit in fresh(now).filter(public_id__in=public_ids)}
     return [{**found[i].card, **found[i].detail} for i in public_ids if i in found]
 
 
 def is_shown(public_id: str, now: datetime) -> bool:
-    return _fresh(now).filter(public_id=public_id).exists()
+    return fresh(now).filter(public_id=public_id).exists()

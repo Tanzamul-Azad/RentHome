@@ -11,11 +11,11 @@ from datetime import datetime, timedelta
 from functools import wraps
 from typing import Any
 
-from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from . import locks
 from .models import IdempotencyRecord
 from .problems import ApiProblem
 
@@ -48,32 +48,30 @@ def idempotent[View: Callable[..., Response]](view: View) -> View:
     def wrapper(self: Any, request: Request, *args: Any, **kwargs: Any) -> Response:
         key = require_key(request)
         scope = _scope(request)
-        found = IdempotencyRecord.objects.filter(
-            scope=scope, key=key, created_at__gte=timezone.now() - KEEP_FOR
-        ).first()
-        if found is not None:
-            if found.method != request.method or found.path != request.path:
-                raise ApiProblem(422, "IDEMPOTENCY_KEY_REUSED")
-            return Response(found.body, status=found.status)
-        response = view(self, request, *args, **kwargs)
-        if 200 <= response.status_code < 300:
-            try:
-                with transaction.atomic():
-                    IdempotencyRecord.objects.update_or_create(
-                        scope=scope,
-                        key=key,
-                        defaults={
-                            "method": request.method,
-                            "path": request.path,
-                            "status": response.status_code,
-                            "body": response.data,
-                            "created_at": timezone.now(),
-                        },
-                    )
-            except IntegrityError:
-                # A concurrent retry stored it first; its answer is the same.
-                pass
-        return response
+        # The same key arriving twice at once (a double tap on a slow connection) waits for the
+        # first to finish, then gets its answer.
+        with locks.alone(f"idempotency:{scope}:{key}"):
+            found = IdempotencyRecord.objects.filter(
+                scope=scope, key=key, created_at__gte=timezone.now() - KEEP_FOR
+            ).first()
+            if found is not None:
+                if found.method != request.method or found.path != request.path:
+                    raise ApiProblem(422, "IDEMPOTENCY_KEY_REUSED")
+                return Response(found.body, status=found.status)
+            response = view(self, request, *args, **kwargs)
+            if 200 <= response.status_code < 300:
+                IdempotencyRecord.objects.update_or_create(
+                    scope=scope,
+                    key=key,
+                    defaults={
+                        "method": request.method,
+                        "path": request.path,
+                        "status": response.status_code,
+                        "body": response.data,
+                        "created_at": timezone.now(),
+                    },
+                )
+            return response
 
     return wrapper  # type: ignore[return-value]
 

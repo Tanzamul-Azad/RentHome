@@ -26,6 +26,8 @@ class DiscoverableUnit(models.Model):
     available_from = models.DateField()
     features = ArrayField(models.CharField(max_length=16), default=list)
     confirmed_at = models.DateTimeField()
+    # Minutes to each landmark ({"ewu": 15}), for "within 30 minutes of".
+    travel = models.JSONField(default=dict)
     # The card exactly as the API serves it (packages/contracts ListingCard).
     card = models.JSONField()
     # The rest of the public detail (packages/contracts ListingDetail minus the card fields).

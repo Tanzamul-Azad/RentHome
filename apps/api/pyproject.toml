@@ -45,6 +45,8 @@ ignore = [
   "S101", # assert is how pytest checks
   "RUF012", # Django's class attributes (Meta.fields, admin options) are not shared mutable state
 ]
+# Bangla digits are text here, not typing mistakes.
+allowed-confusables = ["০", "৪"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S105", "S106"]

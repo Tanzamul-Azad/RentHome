@@ -1,11 +1,10 @@
-from django.contrib import messages
 from django.contrib.gis import admin
 from django.db.models import QuerySet
 from django.forms import ModelForm
 from django.http import HttpRequest
 
-from . import lister, services
-from .models import Commute, Listing, Photo
+from . import services
+from .models import Commute, Listing, Photo, ReviewDecision
 
 
 class PhotoInline(admin.TabularInline[Photo, Listing]):
@@ -31,22 +30,9 @@ class ListingAdmin(admin.GISModelAdmin):
     ]
     list_filter = ["review", "availability", "category"]
     search_fields = ["public_id", "block", "lister"]
-    readonly_fields = ["version", "created_at", "updated_at"]
+    # Review decisions are made at the review desk (/admin on the web), which records who and why.
+    readonly_fields = ["review", "submitted_at", "version", "created_at", "updated_at"]
     inlines = [PhotoInline, CommuteInline]
-    actions = ["approve", "send_back"]
-
-    @admin.action(description="Approve the selected places in review", permissions=["change"])
-    def approve(self, request: HttpRequest, queryset: QuerySet[Listing]) -> None:
-        decided = lister.decide_review(list(queryset.values_list("public_id", flat=True)), True)
-        self.message_user(request, f"{decided} approved.", messages.SUCCESS)
-
-    @admin.action(
-        description="Send the selected places in review back to their listers",
-        permissions=["change"],
-    )
-    def send_back(self, request: HttpRequest, queryset: QuerySet[Listing]) -> None:
-        decided = lister.decide_review(list(queryset.values_list("public_id", flat=True)), False)
-        self.message_user(request, f"{decided} sent back.", messages.WARNING)
 
     def save_model(
         self, request: HttpRequest, obj: Listing, form: ModelForm[Listing], change: bool
@@ -73,3 +59,25 @@ class ListingAdmin(admin.GISModelAdmin):
         super().delete_queryset(request, queryset)
         for public_id in public_ids:
             services.listing_changed(public_id)
+
+
+@admin.register(ReviewDecision)
+class ReviewDecisionAdmin(admin.ModelAdmin[ReviewDecision]):
+    """The audit trail: read only for everyone, admins included."""
+
+    list_display = ["decided_at", "listing", "decision", "reason", "reviewer"]
+    list_filter = ["decision", "reason"]
+    search_fields = ["listing", "reviewer"]
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(
+        self, request: HttpRequest, obj: ReviewDecision | None = None
+    ) -> bool:
+        return False
+
+    def has_delete_permission(
+        self, request: HttpRequest, obj: ReviewDecision | None = None
+    ) -> bool:
+        return False

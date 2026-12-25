@@ -5,12 +5,15 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from common.idempotency import idempotent
+from common.parsers import JpegParser, photo_upload, read_photo
 from modules.identity import services as identity
 
 from . import lister
+from .models import PhotoKind
 from .serializers import (
     AvailabilityChangeSerializer,
     DraftChangeSerializer,
@@ -76,7 +79,45 @@ class PlaceSubmitView(APIView):
     @idempotent
     def post(self, request: Request, public_id: str) -> Response:
         version = _valid(VersionSerializer, request)["version"]
-        return Response(lister.submit(_account(request), public_id, version))
+        return Response(lister.submit(_account(request), public_id, version, timezone.now()))
+
+
+class PlacePhotoListView(APIView):
+    """Add a photo to a draft: the JPEG is the request body. Its metadata (position, device,
+    time) is removed before it is stored."""
+
+    permission_classes = [IsAuthenticated]
+    parser_classes = [JpegParser]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "writes"
+
+    @extend_schema(responses={201: PlaceSerializer}, **photo_upload(PhotoKind.values))
+    @idempotent
+    def post(self, request: Request, public_id: str) -> Response:
+        data, kind = read_photo(request, PhotoKind.values)
+        return Response(lister.add_photo(_account(request), public_id, data, kind), status=201)
+
+
+class PlacePhotoView(APIView):
+    """Remove one photo from a draft."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses=PlaceSerializer)
+    @idempotent
+    def delete(self, request: Request, public_id: str, photo: int) -> Response:
+        return Response(lister.remove_photo(_account(request), public_id, photo))
+
+
+class PlaceCoverView(APIView):
+    """Make one photo the first, the one search shows."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses=PlaceSerializer)
+    @idempotent
+    def post(self, request: Request, public_id: str, photo: int) -> Response:
+        return Response(lister.make_cover(_account(request), public_id, photo))
 
 
 class PlaceAvailabilityView(APIView):

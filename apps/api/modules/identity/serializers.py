@@ -22,6 +22,20 @@ class PasswordLoginSerializer(serializers.Serializer[dict[str, str]]):
     password = serializers.CharField(min_length=1, max_length=200, trim_whitespace=False)
 
 
+class SignInMethodsSerializer(serializers.Serializer[dict[str, object]]):
+    methods = serializers.ListField(child=serializers.ChoiceField(["sms", "google", "email"]))
+
+
+class SocialStartSerializer(serializers.Serializer[dict[str, str]]):
+    next = serializers.CharField(
+        max_length=500, allow_blank=True, help_text="Where the web takes them after signing in."
+    )
+
+
+class SocialStartedSerializer(serializers.Serializer[dict[str, str]]):
+    url = serializers.URLField(help_text="The provider's page to open.")
+
+
 class SessionUserSerializer(serializers.Serializer[dict[str, object]]):
     id = serializers.CharField()
     firstName = serializers.CharField(allow_null=True)  # noqa: N815
@@ -30,6 +44,7 @@ class SessionUserSerializer(serializers.Serializer[dict[str, object]]):
     email = serializers.CharField(allow_null=True)
     intent = serializers.ChoiceField(["find", "list", "both"], allow_null=True)
     profileComplete = serializers.BooleanField()  # noqa: N815
+    reviewer = serializers.BooleanField(help_text="May open the review desk.")
 
 
 class SessionSerializer(serializers.Serializer[dict[str, object]]):
@@ -75,5 +90,32 @@ class PreferencesInputSerializer(serializers.Serializer[dict[str, object]]):
     moveIn = serializers.ChoiceField(  # noqa: N815
         ["now", "next-month", "later"], allow_null=True
     )
-    smsAlerts = serializers.BooleanField()  # noqa: N815
-    emailAlerts = serializers.BooleanField()  # noqa: N815
+
+
+class AccountEditSerializer(serializers.Serializer[dict[str, object]]):
+    version = serializers.IntegerField(min_value=1, help_text="The version the person was editing.")
+    firstName = serializers.CharField(min_length=1, max_length=40)  # noqa: N815
+    lastName = serializers.CharField(max_length=40, allow_blank=True)  # noqa: N815
+    intent = serializers.ChoiceField(["find", "list", "both"])
+    gender = serializers.ChoiceField(["woman", "man", "unsaid"])
+    occupation = serializers.ChoiceField(["student", "job", "other"], allow_null=True)
+    institution = serializers.CharField(max_length=80, allow_null=True, allow_blank=True)
+    language = serializers.ChoiceField(["bn", "en"])
+
+
+class AccountDetailsSerializer(serializers.Serializer[dict[str, object]]):
+    """Everything a person told us about themselves, for their own settings page."""
+
+    firstName = serializers.CharField(allow_blank=True)  # noqa: N815
+    lastName = serializers.CharField(allow_blank=True)  # noqa: N815
+    intent = serializers.ChoiceField(["find", "list", "both"], allow_null=True)
+    gender = serializers.ChoiceField(["woman", "man", "unsaid"], allow_null=True)
+    occupation = serializers.ChoiceField(["student", "job", "other"], allow_null=True)
+    institution = serializers.CharField(allow_blank=True)
+    language = serializers.ChoiceField(["bn", "en"])
+    phoneMasked = serializers.CharField(allow_null=True)  # noqa: N815
+    email = serializers.CharField(allow_null=True)
+    google = serializers.BooleanField(help_text="Signs in with a Google account.")
+    since = serializers.DateTimeField()
+    version = serializers.IntegerField()
+    preferences = PreferencesInputSerializer()

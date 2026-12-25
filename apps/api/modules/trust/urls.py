@@ -1,8 +1,20 @@
 from django.urls import path
 
-from .views import ReportView, StaffDecisionView, StaffReportsView
+from .views import (
+    QuestionView,
+    ReportView,
+    StaffDecisionView,
+    StaffPlaceCheckView,
+    StaffPlaceDecisionView,
+    StaffPlacePhotoView,
+    StaffPlacesView,
+    StaffReportsView,
+)
+
+PLACE = "staff/places/<slug:public_id>"
 
 urlpatterns = [
+    path("questions", QuestionView.as_view(), name="questions"),
     path("reports", ReportView.as_view(), name="reports"),
     path("staff/reports", StaffReportsView.as_view(), name="staff-reports"),
     path(
@@ -10,4 +22,8 @@ urlpatterns = [
         StaffDecisionView.as_view(),
         name="staff-report-decision",
     ),
+    path("staff/places", StaffPlacesView.as_view(), name="staff-places"),
+    path(f"{PLACE}/decision", StaffPlaceDecisionView.as_view(), name="staff-place-decision"),
+    path(f"{PLACE}/checks", StaffPlaceCheckView.as_view(), name="staff-place-checks"),
+    path(f"{PLACE}/photos", StaffPlacePhotoView.as_view(), name="staff-place-photos"),
 ]

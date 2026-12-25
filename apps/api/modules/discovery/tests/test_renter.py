@@ -58,3 +58,15 @@ def test_alerts_send_new_matches_once(api: Api, make_listing: MakeListing, caplo
         assert renter.send_due(later) == 1
     assert "1 new places match" in caplog.text
     assert renter.send_due(later + timedelta(minutes=10)) == 0
+
+
+def test_an_alert_stops_only_for_its_owner(api: Api) -> None:
+    body = {"query": "type=seat", "channels": {"sms": True, "email": False}, "frequency": "daily"}
+    api.sign_in("01812345678")
+    alert = api.call("POST", "/v1/me/alerts", body).json()["id"]
+    other = Api()
+    other.sign_in("01912345678")
+    assert other.call("DELETE", f"/v1/me/alerts/{alert}").status_code == 204
+    assert len(api.get("/v1/me/alerts").json()["alerts"]) == 1
+    assert api.call("DELETE", f"/v1/me/alerts/{alert}").status_code == 204
+    assert api.get("/v1/me/alerts").json() == {"alerts": []}

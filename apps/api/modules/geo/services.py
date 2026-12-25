@@ -3,6 +3,9 @@
 from dataclasses import dataclass
 
 from .models import Area, Block
+from .travel import LANDMARK_SLUGS, LANDMARKS, Travel, estimates, travel_from
+
+__all__ = ["LANDMARKS", "LANDMARK_SLUGS", "Travel", "travel_from"]
 
 
 @dataclass(frozen=True)
@@ -21,6 +24,14 @@ class AreaInfo:
     name_bn: str
     name_en: str
     blocks: tuple[BlockInfo, ...]
+
+    def minutes(self) -> dict[str, int]:
+        """Estimated minutes from the middle of the area to every landmark, nearest first."""
+        if not self.blocks:
+            return {}
+        lng = sum(block.lng for block in self.blocks) / len(self.blocks)
+        lat = sum(block.lat for block in self.blocks) / len(self.blocks)
+        return {travel.to: travel.minutes for travel in estimates(lng, lat)}
 
 
 def _block(block: Block) -> BlockInfo:

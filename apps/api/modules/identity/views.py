@@ -1,7 +1,10 @@
+import logging
 from typing import Literal
+from urllib.parse import urlencode
 
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
+from django.http import HttpResponse, HttpResponseRedirect
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -14,11 +17,14 @@ from rest_framework.views import APIView
 
 from common.csrf import CsrfProtected
 from common.idempotency import idempotent, require_key
+from common.lang import request_lang
 from common.problems import ApiProblem
 
-from . import services
+from . import google, services
 from .security import client_of
 from .serializers import (
+    AccountDetailsSerializer,
+    AccountEditSerializer,
     OtpRequestedSerializer,
     OtpRequestSerializer,
     OtpVerifySerializer,
@@ -28,11 +34,15 @@ from .serializers import (
     ProfileSavedSerializer,
     SessionSerializer,
     SignedInSerializer,
+    SignInMethodsSerializer,
+    SocialStartedSerializer,
+    SocialStartSerializer,
 )
 
+logger = logging.getLogger(__name__)
 
-def request_lang(request: Request) -> Literal["bn", "en"]:
-    return "bn" if request.headers.get("Accept-Language", "").startswith("bn") else "en"
+# Where the visitor's session keeps a Google sign-in on its way.
+GOOGLE_FLOW = "google_sign_in"
 
 
 def _user(request: Request) -> User:
@@ -116,13 +126,74 @@ class PasswordView(AuthView):
         return Response({"user": services.session_user(user), "isNew": False})
 
 
-class SocialView(AuthView):
-    """Google and Facebook sign-in. Not available until the founder registers the apps."""
+class SignInMethodsView(APIView):
+    """The ways to sign in that work right now, so the page never offers one that cannot."""
 
-    @extend_schema(request=None, responses={503: OpenApiResponse(description="Not set up")})
-    def post(self, request: Request, provider: str) -> Response:
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=SignInMethodsSerializer, auth=[])
+    def get(self, request: Request) -> Response:
+        return Response({"methods": services.sign_in_methods()})
+
+
+class GoogleStartView(AuthView):
+    """Start signing in with Google: the answer holds the address to open."""
+
+    @extend_schema(request=SocialStartSerializer, responses=SocialStartedSerializer, auth=[])
+    def post(self, request: Request) -> Response:
         require_key(request)
-        raise ApiProblem(503, "PROVIDER_FAILED")
+        data = SocialStartSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        if not google.available():
+            raise ApiProblem(503, "PROVIDER_FAILED")
+        url, flow = google.begin(request_lang(request), data.validated_data["next"], timezone.now())
+        request._request.session[GOOGLE_FLOW] = flow
+        return Response({"url": url})
+
+
+class GoogleCallbackView(APIView):
+    """Google sends the browser here. Whatever happens, the person lands on our sign-in page:
+    signed in, or told why not. Each sign-in is used once."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses={302: OpenApiResponse(description="To the sign-in page")}, auth=[])
+    def get(self, request: Request) -> HttpResponse:
+        flow = request._request.session.pop(GOOGLE_FLOW, None)
+        problem = self._sign_in(request, flow)
+        query = {"google": problem or "done"}
+        if flow and flow["next"]:
+            query["next"] = flow["next"]
+        lang = flow["lang"] if flow else "en"
+        response = HttpResponseRedirect(f"/{lang}/signin?{urlencode(query)}")
+        response["Cache-Control"] = "no-store"
+        return response
+
+    def _sign_in(self, request: Request, flow: google.Flow | None) -> str | None:
+        """Sign the person in, or say in one word what stopped it."""
+        if request.query_params.get("error") == "access_denied":
+            return "cancelled"
+        if flow is None:
+            return "failed"
+        now = timezone.now()
+        try:
+            person = google.finish(
+                flow,
+                request.query_params.get("state", ""),
+                request.query_params.get("code", ""),
+                now,
+            )
+            lang: Literal["bn", "en"] = "bn" if flow["lang"] == "bn" else "en"
+            user, _ = services.google_user(person, lang, now, client_of(request))
+        except google.GoogleError as error:
+            logger.warning("Google sign-in: %s", error)
+            return "failed"
+        except ApiProblem as refused:
+            return {"ACCOUNT_SUSPENDED": "suspended", "EMAIL_NOT_VOUCHED": "email"}.get(
+                refused.problem_code, "failed"
+            )
+        login(request._request, user, backend="django.contrib.auth.backends.ModelBackend")
+        return None
 
 
 class SignOutView(APIView):
@@ -140,6 +211,17 @@ class AccountView(APIView):
     """The signed-in person's own account."""
 
     permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=AccountDetailsSerializer)
+    def get(self, request: Request) -> Response:
+        return Response(services.details(_user(request)))
+
+    @extend_schema(request=AccountEditSerializer, responses=AccountDetailsSerializer)
+    @idempotent
+    def patch(self, request: Request) -> Response:
+        data = AccountEditSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        return Response(services.edit_details(_user(request), dict(data.validated_data)))
 
     @extend_schema(request=None, responses={204: None})
     def delete(self, request: Request) -> Response:
@@ -166,14 +248,14 @@ class ProfileView(APIView):
 
 
 class PreferencesView(APIView):
-    """Sign-up step "What you're looking for"."""
+    """What the person is looking for: asked at sign-up, changed in settings."""
 
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(request=PreferencesInputSerializer, responses={204: None})
+    @extend_schema(request=PreferencesInputSerializer, responses=AccountDetailsSerializer)
     @idempotent
     def post(self, request: Request) -> Response:
         data = PreferencesInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         services.save_preferences(_user(request), dict(data.validated_data))
-        return Response(status=204)
+        return Response(services.details(_user(request)))

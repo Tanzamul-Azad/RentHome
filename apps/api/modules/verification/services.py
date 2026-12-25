@@ -8,7 +8,9 @@ from django.db import transaction
 
 from common import events
 
-from .models import Check
+from .models import Check, CheckKind
+
+__all__ = ["CheckKind"]
 
 
 def checks_for(listing: str) -> list[tuple[str, datetime]]:
@@ -21,6 +23,16 @@ def checks_by_listing(listings: Iterable[str]) -> dict[str, list[tuple[str, date
     for check in Check.objects.filter(listing__in=list(listings)):
         found[check.listing].append((check.kind, check.checked_at))
     return dict(found)
+
+
+@transaction.atomic
+def record_check(listing: str, kind: str, passed: bool, at: datetime) -> None:
+    """A check staff made: record it with its date, or take back one that no longer holds."""
+    if passed:
+        Check.objects.update_or_create(listing=listing, kind=kind, defaults={"checked_at": at})
+    else:
+        Check.objects.filter(listing=listing, kind=kind).delete()
+    events.publish(events.CHECKS_CHANGED, listing)
 
 
 @transaction.atomic

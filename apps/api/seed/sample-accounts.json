@@ -23,9 +23,7 @@
           "aftabnagar"
         ],
         "maxBudget": 7000,
-        "moveIn": "now",
-        "smsAlerts": true,
-        "emailAlerts": true
+        "moveIn": "now"
       },
       "saved": [
         "s-101",
@@ -61,9 +59,7 @@
           "rampura"
         ],
         "maxBudget": 5500,
-        "moveIn": "next-month",
-        "smsAlerts": false,
-        "emailAlerts": true
+        "moveIn": "next-month"
       },
       "saved": [
         "s-103",
@@ -97,9 +93,7 @@
           "banasree"
         ],
         "maxBudget": 9000,
-        "moveIn": "now",
-        "smsAlerts": false,
-        "emailAlerts": true
+        "moveIn": "now"
       },
       "saved": [
         "s-106",
@@ -129,9 +123,7 @@
           "rampura"
         ],
         "maxBudget": 15000,
-        "moveIn": "next-month",
-        "smsAlerts": false,
-        "emailAlerts": true
+        "moveIn": "next-month"
       },
       "saved": [
         "s-108",
@@ -165,9 +157,7 @@
           "aftabnagar"
         ],
         "maxBudget": 6000,
-        "moveIn": "later",
-        "smsAlerts": false,
-        "emailAlerts": false
+        "moveIn": "later"
       },
       "saved": [
         "s-120"
@@ -193,9 +183,7 @@
           "rampura"
         ],
         "maxBudget": 10000,
-        "moveIn": "now",
-        "smsAlerts": false,
-        "emailAlerts": true
+        "moveIn": "now"
       },
       "saved": [
         "s-105",
@@ -232,9 +220,7 @@
           "banasree"
         ],
         "maxBudget": 8000,
-        "moveIn": "now",
-        "smsAlerts": false,
-        "emailAlerts": true
+        "moveIn": "now"
       },
       "saved": [
         "s-122",
@@ -262,9 +248,7 @@
           "aftabnagar"
         ],
         "maxBudget": 4500,
-        "moveIn": "next-month",
-        "smsAlerts": false,
-        "emailAlerts": false
+        "moveIn": "next-month"
       },
       "saved": [
         "s-109",
@@ -292,9 +276,7 @@
           "banasree"
         ],
         "maxBudget": 6500,
-        "moveIn": "now",
-        "smsAlerts": false,
-        "emailAlerts": true
+        "moveIn": "now"
       },
       "saved": [
         "s-114",
@@ -329,9 +311,7 @@
           "banasree"
         ],
         "maxBudget": 5000,
-        "moveIn": "now",
-        "smsAlerts": false,
-        "emailAlerts": true
+        "moveIn": "now"
       },
       "saved": [
         "s-117"
@@ -357,9 +337,7 @@
           "aftabnagar"
         ],
         "maxBudget": 25000,
-        "moveIn": "later",
-        "smsAlerts": false,
-        "emailAlerts": true
+        "moveIn": "later"
       },
       "saved": [
         "s-126"
@@ -386,9 +364,7 @@
           "rampura"
         ],
         "maxBudget": 5000,
-        "moveIn": "next-month",
-        "smsAlerts": false,
-        "emailAlerts": true
+        "moveIn": "next-month"
       },
       "saved": [
         "s-102",
@@ -650,6 +626,14 @@
       "lastName": "Akter",
       "gender": "woman",
       "email": "taslima.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Mizan/owner": {
+      "id": "u-lister-mizan-owner",
+      "lastName": "Rahman",
+      "gender": "man",
+      "email": "mizan.owner@example.com",
       "intent": "list",
       "language": "bn"
     }

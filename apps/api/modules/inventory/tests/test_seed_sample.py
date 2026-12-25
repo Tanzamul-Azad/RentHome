@@ -12,8 +12,8 @@ def test_loads_the_web_fixtures_into_search(client: Client, settings: Any) -> No
     call_command("seed_sample")
     call_command("seed_sample")  # running it again changes nothing
     data = client.get("/v1/listings").json()
-    assert data["total"] == 57
-    assert client.get("/v1/listings?max=7000").json()["hiddenByUnknown"] == 9
+    assert data["total"] == 105
+    assert client.get("/v1/listings?max=7000").json()["hiddenByUnknown"] == 11
 
 
 def test_refuses_to_run_in_production_by_accident(settings: Any) -> None:

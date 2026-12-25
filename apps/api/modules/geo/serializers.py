@@ -19,6 +19,10 @@ class AreaSerializer(serializers.Serializer[AreaInfo]):
     id = serializers.CharField(source="slug")
     name = serializers.SerializerMethodField()
     blocks = BlockSerializer(many=True)
+    minutes = serializers.DictField(
+        child=serializers.IntegerField(),
+        help_text="Estimated minutes to each landmark, nearest first.",
+    )
 
     def get_name(self, area: AreaInfo) -> dict[str, str]:
         return {"bn": area.name_bn, "en": area.name_en}
