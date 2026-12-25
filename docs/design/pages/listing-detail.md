@@ -56,3 +56,13 @@ References reviewed for patterns only. [TripBooking](https://www.tripbooking.ai/
 - Preserve loading, empty, offline, unavailable and sample states. Check keyboard navigation and both languages on phones.
 
 Patterns reviewed from [Design Monks · Dwelio](https://www.designmonks.co/projects/dwelio-a-modern-real-estate-experience), [Dribbble · SolGuruz](https://dribbble.com/shots/26427422-Smart-Property-Management-Dashboard-UI), [Dribbble · Trust Center](https://dribbble.com/shots/19126815-Trust-Center), [Design Monks · Trackory](https://www.designmonks.co/projects/trackory-smart-shipment-intelligence). Reference assets stay on the original sites.
+
+## Grounds and price head (14 Dec 2026)
+
+The sections were plain text on one ground. Each kind of information now sits on its own ground, and neighbours differ:
+- what we checked: a white card;
+- the place: sky, with features and house rules as white chips;
+- getting around and where it is: a white card;
+- before you pay: warm, with maroon step numbers.
+
+The price card opens with the full monthly total on midnight, the same "key figure on midnight" as the owner's head band. The breakdown, the move-in cost and the lister sit on white below it. The jump links are pills. App surfaces stay flat: no gradients.

@@ -10,7 +10,6 @@ Route: `/[lang]/signin?next=…`, one page whose card changes step. Each step is
 |---|---|---|
 | Mobile number + SMS code | Most renters live on their phone; no password to forget | `POST /v1/auth/otp/request`, `/verify`; SMS gateway; Turnstile before sending |
 | Google | Common on Android; one tap | OAuth via django-allauth headless |
-| Facebook | Most Dhaka renters already use Facebook groups to hunt | OAuth via django-allauth headless |
 | Email + code | For people who keep their number private | Same OTP endpoints with `channel: email` |
 | Email + password | For returning users who set one in Settings | allauth login; "Forgot password" sends a code |
 
@@ -20,7 +19,7 @@ New accounts are always created through a verified phone or email (code) or a so
 
 | # | Step | User question | What is on it |
 |---|---|---|---|
-| 1 | Start | "How do I get in?" | Title, phone field (+880 fixed, typed as `01X XXXX XXXX`, Bangla digits OK), Continue; "or" divider; Continue with Google, Facebook, email; terms line with links; privacy line |
+| 1 | Start | "How do I get in?" | Title, phone field (+880 fixed, typed as `01X XXXX XXXX`, Bangla digits OK), Continue; "or" divider; Continue with Google or email; terms line with links; privacy line |
 | 2a | Phone code | "Did it work? What if the SMS doesn't come?" | Masked number with "Change"; 6-box code field with SMS autofill and paste; auto-submit on the 6th digit; resend countdown (60 s); "Didn't get the code?" opens a help dialog |
 | 2b | Email | "Code or password?" | Email field; Send me a code (primary); "Use my password instead" reveals the password field with show/hide and "Forgot password?" |
 | 2c | Email code | same as 2a | Masked email, code field, resend countdown, help dialog |

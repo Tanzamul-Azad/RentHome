@@ -1,17 +1,17 @@
 # Project status
 
-Last updated: 14 Dec 2026. Update this file at the end of every working session.
+Last updated: 25 Dec 2026. Update this file at the end of every working session.
 
 ## Where we are
 
-- **Planning:** `MASTER_PLAN.md` v1 done. Design direction v0.2 (colour Option E "Midnight & Off-white" is the working default, not yet locked).
+- **Planning:** `MASTER_PLAN.md` v1 done. Design direction v0.2 (the palette is locked in ADR 0007).
 - **Landing page:** prototype `prototype/v4-blend.html` is the agreed direction:
-  - hero with the Pexels sunset drone video (39790832), served at the sharpest size per screen
   - a category catalogue with distinct room covers, prices and links to filtered results
   - "Behind one of these windows" chapter with a living photo
   - area map
   - realistic 3D "How we check" street (Poly Haven CC0 textures)
   - FAQ and footer
+  - the built page has moved on from it: see [design/pages/landing.md](design/pages/landing.md)
 - **Product code (`apps/web`, Next.js 16 with Cache Components, Tailwind 4):** every public page is built and linked, in bn and en:
   - **Landing** `/[lang]` (`/` → `/en`): a port of the prototype with GSAP, Lenis, three.js and MapLibre, loaded after first paint and fully undone on unmount; deck cards and area counts come from the search API.
   - **Search** `/search`, **Listing detail** `/listing/[id]`, **Lister flow** `/list` → `/list/place` → `/list/cost` → `/list/review` → `/list/done` (draft kept in the browser), **Sign in and sign up** `/signin` (see below), **Trust and safety**, **About**, **Help**, a localized 404 and error pages.
@@ -21,7 +21,7 @@ Last updated: 14 Dec 2026. Update this file at the end of every working session.
   - Shared packages: `packages/ui` (tokens, chips, buttons, fields, choice cards, code input, dialog, menu, toasts, error summary), `packages/i18n` (bn/en messages and formatters, tested), `packages/contracts` (Zod shapes and sample fixtures).
   - **Every page reads the Django API (14 Dec 2026):** search, listing detail and nearby places, landing deck and area counts, help's report form, saved places and comparison, sign-in, saved hearts and alerts. The MSW mock API is gone. The owner workspace shows the signed-in lister's own places from `/v1/me/places` (sign-in prompt when signed out); confirm, rented and reopen go to the API with the version read, and a stale one shows the latest. Staff approve or send back submitted places in Django Admin (ADR 0005). The reviewer page in Next.js stays a development-only preview over sample places. The data is the synthetic sample set, and the pages say so.
 - **Sign in and sign up (page 1 of PAGES_PLAN Phase A, 11 Dec 2026):** one route, `/[lang]/signin?step=…&next=…`.
-  - Ways in: mobile number with a 6-digit SMS code, Google, Facebook, email with a code, email with a password.
+  - Ways in: mobile number with a 6-digit SMS code, Google, email with a code, email with a password.
   - Sign-up for new accounts: "About you" (name, what they are here for, gender with the reason it is asked, occupation and institution, 18+, terms) and, for people looking, "What are you looking for" (types, areas, total budget, move-in, alerts; skippable). It then opens their first search, or returns to `next`.
   - Every state: field errors, an error summary, wrong code with tries left, expired code, lock and rate-limit countdowns, provider cancelled or failed, offline, server down with a reference, "Didn't get the code?" dialog, toasts, and an account menu in the header with sign-out.
   - The API boundary (`apps/web/src/lib/api.ts`, `features/auth/auth-api.ts`) has its final shape: problem+json codes, Idempotency-Key, CSRF header. Since 14 Dec 2026 it talks to the Django identity module (below).
@@ -43,18 +43,18 @@ Last updated: 14 Dec 2026. Update this file at the end of every working session.
   - API: ruff, mypy `--strict`, missing-migration check, OpenAPI validation and pytest, in the same Docker image as local development.
 - **Backend (`apps/api`, 13 Dec 2026):** Django 5.2 LTS + DRF on PostGIS, run with `docker compose -f infra/docker/compose.yaml up` (API on http://localhost:8000). See `apps/api/README.md`.
   - Shared: settings per environment from environment variables, RFC 9457 problem+json errors with the codes the web already handles (404, 405, validation fields, 429 `retryAfter`, 500 with a reference and no internals), `/v1/health`, in-process domain events, OpenAPI at `/schema/`, Django Admin at `/admin/`.
-  - Modules built: `geo` (the pilot areas and blocks, `GET /v1/areas`), `inventory` (listings with independent review and availability states, photos, a private exact location that never leaves the module), `verification` (dated checks for evidence chips), `discovery` (the `discoverable_units` projection and `GET /v1/listings`).
+  - Modules built: `geo` (Dhaka's 21 areas and their blocks, `GET /v1/areas`), `inventory` (listings with independent review and availability states, photos, a private exact location that never leaves the module), `verification` (dated checks for evidence chips), `discovery` (the `discoverable_units` projection and `GET /v1/listings`).
   - Search reads only the projection, which holds allowlisted fields of approved, available, photographed places and is rewritten in the same transaction as each change. A place leaves search when its last confirmation is older than 14 days (`LISTING_CONFIRM_WINDOW_DAYS`, interim until the availability module).
   - Filters, budget lower bounds (`hiddenByUnknown`), sorting and paging behave exactly like the web's fixture search: with the sample data both give 57 places, and 23 plus 9 hidden for a ৳7,000 budget.
   - Sample data: `python manage.py seed_sample` loads `apps/api/seed/sample-listings.json`, which a web unit test exports from the contracts fixtures and keeps in step. It refuses to run with `DEBUG` off unless told.
-  - **Search is connected (14 Dec 2026):** the web's search page reads `GET /v1/listings` (the open pages), `/v1/listings/summary` (map markers, the oldest confirmation, the best filter to drop) and `/v1/listings/facets` (the phone sheet's live counts) from the Next server (`API_URL`, `apps/web/src/lib/server-api.ts`). Next proxies `/api` to Django for the browser. If the API is down, the page shows the localized "The list did not load" error with Try again. The fixture search in the web is gone; the API is the one implementation.
+  - **Search is connected (14 Dec 2026):** the web's search page reads `GET /v1/listings` (the open pages), `/v1/listings/summary` (map markers, the oldest confirmation, the best filter to drop) and `/v1/listings/count` (the phone sheet's live count) from the Next server (`API_URL`, `apps/web/src/lib/server-api.ts`). Next proxies `/api` to Django for the browser. If the API is down, the page shows the localized "The list did not load" error with Try again. The fixture search in the web is gone; the API is the one implementation.
   - **Accounts, lists and reports (14 Dec 2026):**
-    - `identity`: accounts beside Django's user, 6-digit codes by SMS or email (stored as a keyed hash; 5 minutes, 5 tries then a lock, one resend a minute, 5 an hour), email and password, sessions, profile and preferences. Google and Facebook answer "not available" until their apps exist.
+    - `identity`: accounts beside Django's user, 6-digit codes by SMS or email (stored as a keyed hash; 5 minutes, 5 tries then a lock, one resend a minute, 5 an hour), email and password, sessions, profile and preferences. Google sign-in (ADR 0014); Facebook is left out until there are business papers.
     - `notifications`: SMS and email in bn or en with a delivery log that keeps no message text. SMS needs a gateway; development logs codes to the console and accepts `123456` (refused with `DEBUG` off).
     - `discovery`: listing detail (`/v1/listings/{id}`, `/details`), saved places, alerts and the `send_alerts` job. `trust`: reports with a reference, decided in Django Admin.
     - Every write takes an `Idempotency-Key` (stored 24 h, replayed on repeat) and the CSRF token; signed-out calls get 401.
   - **Security, staff and scale (14 Dec 2026, ADR 0011):** Argon2 passwords with a per-account lock after 10 wrong tries; a security log (network prefix only); Reviewer and Support roles with a report queue API (`/v1/staff/reports`) and account suspension in Django Admin; `DELETE /v1/me`; Redis for the shared cache, sessions and rate limits; Celery worker and beat for SMS, email, alerts and nightly clean-up; public search answers cached in Redis and by CDNs and invalidated on every change; an optional read replica for search; a statement timeout and `__Host-` cookies in production. The web sends security headers on every page and has `robots.txt` and a sitemap read from the API.
-  - **Sample people:** 12 renters, 31 listers, 3 staff and 4 reports with every field filled, all synthetic Bangladeshi names (see `apps/api/README.md`).
+  - **Sample people:** 12 renters, 32 listers, 3 staff and 4 reports with every field filled, all synthetic Bangladeshi names (see `apps/api/README.md`).
   - Checks: 55 pytest tests, ruff, mypy `--strict`, `makemigrations --check`, `spectacular --validate --fail-on-warn` and `check --deploy` all pass.
 
 - **Visual uplift (11 Dec 2026):**
@@ -131,40 +131,48 @@ Last updated: 14 Dec 2026. Update this file at the end of every working session.
 ## White page, voices and dashboards · 13 December 2026
 
 **Founder review:**
+
 - the search filters were scattered and looked the same;
 - the app pages were beige, while the brand is maroon, navy and white;
 - different kinds of information sat as plain text on one ground.
 
 **Palette (ADR 0007)**
+
 - The page is now white everywhere, as on the landing. The tints are cooler.
 - Each kind of information sits on its own ground: tint, midnight panel or bordered card.
 
 **Search filters**, in three levels:
+
 1. Type tabs, with sort apart on the right.
 2. A search bar (Area | Budget | Who can stay) and one Filters drawer, which is a bottom sheet on phones.
 3. Applied filters as removable chips, with "Clear all".
 
 **Landing voices**
+
 - The private feedback form became a story section on a midnight panel.
 - Each story has a photo of the place, the quote, the person's initial and a dated "Moved in" chip.
 - Production renders it only once real, permitted quotes are added to `publishedVoices`; until then it shows nothing. Development shows labelled samples. A unit test guards this.
 
 **Owner dashboard**
+
 - KPI tiles: showing (mint), needs your answer (blush), open questions (sky) and monthly totals on show (midnight).
 - An overdue card, a segmented filter, and unit cards with a status chip and a 48-hour freshness bar.
 - At xl, a side panel with the latest questions and the checks per place.
 
 **Reviewer desk**
+
 - KPI tiles: queue (sky), reports (blush), decided (mint) and missing owner permission (amber).
 - Queue cards with a status chip, evidence on a white card and the decision on a sky panel.
 
 **Phone pass** (phone-expert subagent)
+
 - Compact 2×2 KPI tiles, with workspace tabs as a bottom bar.
 - A scrolling segmented filter and a small urgent card.
 - Removable filter chips on phones.
 - Shorter voices cards at 360 wide.
 
 **Checks**
+
 - lint, typecheck and unit tests (web 53, i18n 10) pass.
 - Playwright: 93 passed, 5 skipped (device-only tests).
 - The production build passes, 167 pages.
@@ -180,6 +188,7 @@ Founder review: the site read as AI-made (italic accent words, highlight boxes, 
 **Decided:** keep the cinematic landing, remove the repeated tricks; motto "দালাল ছাড়া, ঝামেলা ছাড়া" / "No broker. No runaround."; General Sans self-hosted.
 
 **Done**
+
 - Type and grounds: General Sans served from `apps/web/src/fonts` (no font CDN); the page canvas is off-white (`#f6f7f9`) with white bands and white hairline cards on it; muted text is darker; `text-xs`/`text-sm` are larger.
 - No more serif-italic or highlight-box words in headings (`emph.tsx` and `marked.tsx` removed). The serif stays in the wordmark and the hero motto's second line.
 - Landing:
@@ -219,31 +228,87 @@ Founder review: the site read as AI-made (italic accent words, highlight boxes, 
 - Sign-up is visible: `/signup` runs the same code flow with sign-up wording, the header shows "Sign in" and "Sign up" from 768 px (phones show "Sign in", whose page links to sign-up), and each page links to the other.
 - Copy: bn and en rewritten around the motto in a spoken voice. "Listing/lister" (লিস্টিং/লিস্টার) became "place/owner/ad" (জায়গা/মালিক/বিজ্ঞাপন) for renters. Staff tools keep their terms.
 
+## Redesign, list flow and free hosting · 14 December 2026
+
+- **Owner dashboard redesign:** one meaning per colour (midnight key figures, green showing or done, maroon needs you, navy and sky in progress, grey set aside) across the owner page, the reviewer preview and the listing page. A flat midnight head band holds the title, the action and the figures; "Need your answer" lifts out of the band when above zero. The rail is white. Notes in `design/pages/workspaces.md`.
+- **Listing page:** each section on its own ground (checks and getting around on white cards, the place on sky, before you pay on warm), features and rules as chips, and the monthly total on a midnight head in the price card. Notes in `design/pages/listing-detail.md`.
+- **List flow on the API:** "Send for review" saves the draft to the signed-in account (`/v1/me/places`, create or update with the version read) and submits it; signed out it asks to sign in and keeps the draft on the device. The done page says "Sent for review" or "Saved to your account".
+- **Free hosting plan:** `DEPLOY_FREE.md`, ADR 0012, production stages for both images, `infra/deploy/` and a manual deploy workflow.
+- **Header:** Bangla links no longer wrap at 1024; the header "List your place" button shows from 1280 (and below 1024).
+- **Handover:** `HANDOVER.md` for the teammate who continues.
+
+## Landing preloader fix
+
+- The root layout loads the preloader through an asynchronous local script marked render-blocking. A language switch can update the layout without React trying to mount an inline script. The cover still releases itself if the app scripts fail, and stays off with reduced motion or Save-Data.
+
+## Smart features, all of Dhaka and a new look · 24 and 25 December 2026
+
+- **All of Dhaka (ADR 0015):** 21 areas with their blocks in search, the map, the landing, the list form and the sample data (105 sample places, 32 listers). Crowded map prices shrink to dots.
+- **Smart features (ADR 0016), from rules and our own data, no paid AI:**
+  - search in your own words, in English, Bangla or Banglish ("rampura te 5000 er moddhe meyeder seat"), with the words it did not understand shown;
+  - "within 30 minutes of" a campus or office area; travel estimates on each place;
+  - a rent guide for owners once an area has 10 comparable places;
+  - reasons to look closer for the review desk: a photo used elsewhere, a rent far below similar places, unknown costs, earlier reports;
+  - a warning beside a message that asks for money before a visit;
+  - one-tap reconfirming from a link on days 7, 10 and 13; a place leaves search on day 14;
+  - a printable To-Let board with a QR code.
+- **New pages:** messages between renters and owners, account (`/me`), review desk (`/admin`, ADR 0013), confirm (`/confirm`), privacy.
+- **Lister side:** photo uploads with location data removed, a note with a sent-back place, the 14-day cut-off.
+- **Google sign-in (ADR 0014):** set up for localhost. Before launch it needs the production address and publishing in Google Cloud.
+- **Landing:** the motto stands behind the city; a short film and two pictures take turns; an advert tells the problem and the answer; the 3D chapter uses local texture copies. All pictures of people and the hero film are made with AI and say so. Listing photos never are.
+- **Without Docker:** `pnpm api` runs PostgreSQL with PostGIS, Redis and the API on Windows (`infra/local/README.md`).
+- **Deploy:** nightly database backup, uploaded photos served by the front web server (both stay on the server's disk for now), an ARM-ready PostGIS image. Not yet built on an ARM server.
+- **Speed (production build on this PC, 390 px, CPU ×4, 1.6 Mbps, 150 ms latency):**
+
+  | Page            | Largest paint | Initial JS, gzip |
+  | --------------- | ------------- | ---------------- |
+  | Landing en / bn | 2.0 s / 2.5 s | 165 KB           |
+  | Search          | 1.6 s         | 170 KB           |
+  | Listing         | 1.6 s         | 170 KB           |
+  | Sign in         | 1.7 s         | 170 KB           |
+  | List your place | 1.8 s         | 159 KB           |
+
+  Layout shift is 0 on all of them. The signed-in owner page (205 KB) and messages (237 KB) are above the public budget.
+
+- **Shared looks** (button, input, chip, skeleton) live in the components layer of `packages/ui/src/styles.css`, so a class where they are used wins without `tailwind-merge`. In development the console names any two classes that undo each other.
+- **Checks:** on 25 December, 184 API tests, 81 unit tests, and the browser tests at desktop and phone size (one of them, the language switch, fails on the development server only: it reloads the page while a route compiles, and does not in the production build). Each feature was also followed from the page to its database row and back after a reload. axe finds nothing on the public, renter, owner and review-desk pages except where it cannot see the photo behind the header, and map dots that overlap (the list beside the map has the same places). Lighthouse and a real phone are still to do.
+
 ## Next steps, in order
 
-The detailed plan for every page not built yet, and for the shared buttons, forms, pagination, back-and-forth and retry rules, is [design/PAGES_PLAN.md](design/PAGES_PLAN.md). Phase A is approved and under way: pages 1 (sign in and sign up) and 2 (search results: pagination, save, alerts) are built; page 3 (listing detail) has return navigation, jump links and save. Sharing and reporting work; reviewers decide reports through the staff API or Django Admin.
+The plan for every page is [design/PAGES_PLAN.md](design/PAGES_PLAN.md).
 
-1. Lister side, remaining: save the list flow's draft to `/v1/me/places` instead of the browser (the API is ready), photo uploads (the storage provider needs the founder's choice), and a note with a sent-back place. Then the availability module: weekly reconfirm reminders and one-tap SMS links (the workspace copy already promises weekly asks and a 14-day cut-off).
-2. Production: pick hosting, then build the production image (gunicorn is already a dependency; serving static files needs whitenoise or a CDN, the founder's choice), a managed PostGIS with backups and a read replica, managed Redis, and deploy from CI.
-3. From the founder (step by step in [FOUNDER_SETUP.md](FOUNDER_SETUP.md)): an SMS gateway account, Google and Facebook apps, an email sender (SMTP or a provider) and a Cloudflare Turnstile key. Social sign-in, SMS in production and email codes are off until then.
-4. Run Lighthouse and check first paint and scrolling on a mid-range Android phone with live fonts, map tiles and video. Lighthouse is not installed locally.
+1. Production for 0 taka (ADR 0012, [DEPLOY_FREE.md](DEPLOY_FREE.md)): the founder makes the Oracle Cloud account and server, then a teammate follows the steps. The first build on that ARM server is untested. Still to build: an uptime check.
+2. From the founder (step by step in [FOUNDER_SETUP.md](FOUNDER_SETUP.md)): an SMS gateway, an email sender and a Cloudflare Turnstile key. SMS and email codes are off in production until then. For Google, the production address and "Publish app".
+3. Decide who visits places: covering all of Dhaka means site checks across the whole city.
+4. Try the site on a mid-range Android phone: first paint, scrolling and the 3D chapter. Run Lighthouse (not installed locally).
 5. Before launch:
-   - self-host the landing's Poly Haven textures (hotlinked today);
-   - a lawyer's review of the Terms page; Privacy and Cookie pages with text from counsel; link Terms and Privacy from both footers;
+   - a lawyer's review of the Terms and Privacy pages;
+   - a native speaker's review of the Bangla text;
+   - replace the sample places with real ones;
    - decide HSTS preload for the production domain (silenced in `config/settings/prod.py` until then).
 
 ## Open questions for the founder
 
 - Should the GitHub repo be private? The plan (§16.2) assumes a private repo; it is public today.
-- Lock the colour option (E is the working default).
 - Bangla copy: English is the default language (ADR 0006); the Bangla strings on every page need a native review.
 
 ## Decisions log
 
 See `adr/`. Short form:
+
 - 0001 Record decisions as ADRs.
 - 0002 Monorepo with pnpm + Turborepo; Next.js frontend; PostgreSQL/PostGIS.
 - 0003 Static HTML prototype for the landing exploration.
 - 0004 App pages are built directly in Next.js, not as more HTML prototypes.
 - 0005 Django backend (Django REST Framework, GeoDjango, Celery) instead of NestJS.
 - 0006 English is the default language; Bangla is a full second language.
+- 0007 A white page; navy, midnight and maroon.
+- 0008 Show plans before they are on sale; dated checks for renters.
+- 0009 The API in Docker; search reads a projection (local work without Docker came later, see `infra/local/README.md`).
+- 0010 Sign-in, idempotent writes and CSRF on Django itself.
+- 0011 Redis, Celery and Argon2; staff roles as Django groups.
+- 0012 Zero-cost hosting on one server for the pilot.
+- 0013 The review desk lives in the web app.
+- 0014 Google sign-in through our own API; no Facebook for now.
+- 0015 All of Dhaka from the start.
+- 0016 Smart features run on rules and our own data.

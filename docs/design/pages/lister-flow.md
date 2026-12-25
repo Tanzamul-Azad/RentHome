@@ -2,7 +2,7 @@
 
 **Job:** let an owner describe a free place and its full cost in three short steps, without an account.
 
-**Users:** owners and caretakers in the pilot areas, often on a phone.
+**Users:** owners and caretakers anywhere in Dhaka, often on a phone.
 
 **Routes:** `/[lang]/list` (intro), `/list/place`, `/list/cost`, `/list/review`, `/list/done`. The draft is kept in this browser (localStorage) until the API exists; the review page says nothing is published yet.
 

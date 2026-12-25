@@ -49,26 +49,27 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
 - **Gather references first, per page.** Before designing or restyling a page, collect 4–6 references for that page type from Dribbble, Pinterest, Mobbin and benchmark sites, focusing on layout patterns and colour themes. Note them in the page's design note in `docs/design/pages/`. Borrow patterns, never copy a design, its art or its copy.
 - **Ground:**
   - The page is white (ADR 0007); cards are white with a hairline border, and colour comes from section grounds and panels.
-  - Each section gets a ground of its own: a tint (`tint-sky`, `tint-warm`, `tint-mint`, `tint-plaster`), a midnight studio band, or a real photo.
+  - Each section gets a ground of its own: a tint (`tint-sky`, `tint-mist`, `tint-mint`; never cream or beige), a midnight studio band, or a real photo.
   - Alternate them so neighbouring sections differ.
 - **Every section has a visual device**, not only text, chosen from:
   - a real photo (atmosphere only on non-listing pages);
-  - our own Dhaka line drawings (`components/dhaka-street.tsx`: six-storey blocks, grilled balconies, black water tanks, the To-Let tag, a rickshaw), never generic clip-art or stock vectors;
+  - a person in a Dhaka scene (`components/person-hero.tsx`), taken as **one picture**: person and place share the same light. Never paste a cut-out person on a photo or a flat colour. Say that it is made with AI, and never use one near a listing;
   - a product component shown working (evidence chips, cost receipt, SMS check, area circle);
   - a numbered bento of tinted cards;
   - an annotated photo.
 - **Heroes:**
-  - Content pages (about, safety, help, list intro, sign-in, 404) open with a hero panel: a tinted or midnight ground, the title in plain type (no accent word, no highlight box), a lead, and a photo, a working component or a drawing. Vary the art: the Dhaka street drawing is not reused on every page.
+  - Content pages (about, safety, help, list intro, sign-in, 404) open with a hero panel: a tinted or midnight ground, the title in plain type (no accent word, no highlight box), a lead, and a photo or a working component. Vary the art from page to page.
   - App pages (search, listing, list steps) keep a compact header but still sit on the tinted canvas with colour in their components.
 - **Motion:**
   - Content pages may reveal sections as they scroll into view, using CSS `animation-timeline: view()` on opacity and transform, as a progressive enhancement that is off under reduced motion.
   - Every page keeps one designed moment.
 - **Colour combination:** midnight (#0F1F34) and navy for weight, the four tints for rhythm, maroon (#6B1428 / accent-soft) for the one accent, and freshness green only for freshness. No purple, neon or gradient text.
 - **Blended washes (founder preference):**
-  - Grounds on content pages are soft blends of two neighbouring palette colours across the whole surface, for example sky→mint, warm→plaster, warm→accent-soft, or midnight→midnight-2.
+  - Grounds on content pages are soft blends of two neighbouring palette colours across the whole surface, for example sky→mint, sky→white, or midnight→midnight-2.
   - Use linear blends at about 135° (midnight about 160°), with Tailwind `bg-linear-135 from-… to-…`.
   - Never a one-sided glow, radial light blob, spotlight or neon edge, which read as generic AI.
   - This overrides the "one gradient per screen" limit in §3 for content pages and bands only. App surfaces (results, listing, forms) stay flat.
+- **Brand moments are adverts, not listing cards** (the landing's hunt chapter): one idea per poster, a big word behind the person, two inks, real things from the street (a To-Let paper, a "Rented" stamp, group replies). Graphic design leads, because a plain realistic picture alone reads as AI-made.
 - **Still true:** trust rules (§2) win over decoration; no invented metrics, testimonials or logos; listing photos are real; app surfaces carry no decorative gradients (a photo scrim is fine).
 
 ## 3. Anti-"AI-look" rules

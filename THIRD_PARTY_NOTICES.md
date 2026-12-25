@@ -60,8 +60,11 @@ Add a row in the same pull request that adds the dependency or asset.
 
 | Item | Use | Licence |
 |---|---|---|
-| Pexels video [39790832](https://www.pexels.com/video/39790832/) (aerial Dhaka at sunset) | Landing hero video and three locally sized WebP poster frames | Pexels licence (free use, attribution appreciated) |
+| City film (`landing/hero/city-*`), made with Google Flow for this site | Landing hero | Our own output under Google's terms; labelled "made with AI" on the page |
+| Unsplash photos 1630987437576-92688f9ad653 (monsoon) and 1566668094559-20bae87c4855 (dusk), split into sky and roofs | Landing hero stills | Unsplash licence |
+| Pictures of people (`landing/hunt/`, `src/images/scenes/`), made with Google Flow for this site | Landing advert, page openers, sign-in | Our own output under Google's terms; labelled on every page that shows one. Never used for a listing |
+| Unsplash photos 1767330854970-2d5b44fae382 (`places/street`) and 1794646255627-f556214ee834 (`places/morning`) | Sign-in code step, closing band | Unsplash licence |
 | Unsplash photos (rooms, buildings, window chapter) | Landing marketing imagery; placeholder photos in sample listings (`packages/contracts` fixtures) | Unsplash licence |
-| Poly Haven textures (white_stucco, plastered_wall, concrete_pavement, asphalt_04) and HDRI (qwantani_noon_puresky) | 3D chapter | CC0 |
+| Poly Haven textures (white_stucco, plastered_wall, concrete_pavement, asphalt_04) and HDRI (qwantani_noon_puresky) | 3D chapter; small copies in `landing/street/` | CC0 |
 
 The local demo files in `apps/web/public/sample/` are existing Unsplash renditions from the project image cache. Their filenames retain the source IDs from `https://images.unsplash.com/photo-{id}`. Real listings use on-site photographs.

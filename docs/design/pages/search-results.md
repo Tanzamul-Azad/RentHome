@@ -48,8 +48,7 @@ Below 768 px (checked at 390×844 and 360×780, bn and en); 768 keeps the chip r
   - Area and budget are radio chips, and "Must have" holds women only plus gas line, IPS and lift. All are 44 px chips with a visible focus ring.
   - The sticky footer has "Clear all" and **"Show N places"**. The sheet holds its choices in client state and navigates once on Show.
 - **How N is counted:**
-  - The server sends one small facet per listing of the current type: area, monthly total, women-only and features. Nothing in it identifies a place.
-  - The sheet counts matches with the same rules as the server (`facet-count.ts` mirrors `data.ts`). N is exact for the fixtures, and the list after navigation shows the same number.
+  - The sheet asks `GET /v1/listings/count` as its choices change, so the number on the button is the number the list shows.
   - Once the API exists, this becomes a count endpoint.
 - **Card:**
   - Single column with the photo on top (4:3) and the freshness chip on it. The body follows below in the same order.

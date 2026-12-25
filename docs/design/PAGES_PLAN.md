@@ -177,7 +177,7 @@ Every component ships with: default, hover, focus-visible, pressed, disabled, lo
 | `EvidenceChip`, `FreshChip` | Exist in `packages/ui`. Add a "what this check means" popover on tap. |
 | `CostCard` | Exists inside `contact-panel.tsx`; make it a shared component used by the listing, the wizard preview and the QR board. |
 | `Timeline` | Vertical list of dated events (unit history, case history). |
-| `EmptyState` | Small Dhaka drawing (from `dhaka-street.tsx` style), one sentence, one action. Each empty state says what the page will show and how to fill it. |
+| `EmptyState` | One sentence, one action, and a scene (`PersonHero`) where the whole page is empty. Each empty state says what the page will show and how to fill it. |
 | `Skeleton` | Exists. Add `CardSkeleton`, `ThreadSkeleton`, `TableSkeleton` that match the real layout so nothing jumps (CLS). |
 | `Avatar` | Initials on a tint when there is no photo; never a stock face. |
 | `CountBadge` | On tab bar icons (unread messages). Caps at "9+". |
@@ -314,7 +314,7 @@ Each block: job, users, route, use cases, flow (main and other), sections, compo
 - **Job:** clear, readable legal pages. Text comes from counsel (master plan §20); we design the reading experience.
 - **Sections:** summary box ("The short version") at the top, table of contents that stays on the left from 1024 px, numbered sections with anchor links, "Last updated" date, bn and en versions marked as which one governs.
 - **Cookies:** the consent choice here mirrors the banner; essential-only is the default.
-- **Visual:** plaster blend header, comfortable 70-character measure.
+- **Visual:** plain header on the page's cool white, comfortable 70-character measure.
 
 #### 6.1.5 One-tap owner action, `/[lang]/a/[token]`
 

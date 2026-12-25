@@ -21,7 +21,7 @@ days to approve.
    anyway; Namecheap also works.
 3. Tell Claude the domain name. It is not a secret.
 
-## 2. Cloudflare: DNS, bot check and photo storage
+## 2. Cloudflare: DNS and bot check
 
 1. Create a free account at cloudflare.com and add the domain (if you bought it elsewhere, change
    the nameservers at the registrar to the two Cloudflare gives you).
@@ -29,11 +29,8 @@ days to approve.
    "bharaghor", add the domain and `localhost`, mode "Managed". Copy the two keys:
    - `TURNSTILE_SITE_KEY` (public; can go in chat);
    - `TURNSTILE_SECRET_KEY` → `apps/api/.env`.
-3. **R2 (owners' photo uploads):** Dashboard → R2 → Create bucket `bharaghor-photos`, location
-   "Asia-Pacific". Then R2 → Manage API tokens → Create token with "Object Read & Write" on that
-   bucket only. Put in `apps/api/.env`:
-   - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET=bharaghor-photos`.
-   Until this exists, uploads are stored in a local folder in development.
+3. **R2 is not needed yet.** Owners' photos and the nightly backup stay on the server's own disk
+   for the pilot. Copy the backups somewhere else now and then ([DEPLOY_FREE.md](DEPLOY_FREE.md)).
 
 ## 3. Email sender (sign-in codes by email, alerts)
 
@@ -56,31 +53,34 @@ days to approve.
    `apps/api/.env` as `SMS_API_KEY` (and `SMS_SENDER_ID` once approved). Claude then writes the
    gateway backend and switches `SMS_BACKEND` to it.
 
-## 5. Google and Facebook sign-in
+## 5. Google sign-in
 
-Both need the domain and a public Privacy page first (step 8).
-1. **Google:** console.cloud.google.com → new project "bharaghor" → APIs & Services → OAuth consent
-   screen (External, app name, support email, the domain, the Privacy page URL) → Credentials →
-   Create OAuth client ID → Web application. Claude will give the exact "Authorized redirect URI"
-   when the sign-in is wired. Then put `GOOGLE_CLIENT_ID` (public) and `GOOGLE_CLIENT_SECRET`
-   (`apps/api/.env`).
-2. **Facebook:** developers.facebook.com → My Apps → Create app → "Authenticate and request data
-   from users with Facebook Login" → add the domain and Privacy page URL → Facebook Login settings
-   take the redirect URI Claude gives you. Put `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET`.
-   Facebook asks for business verification before going live.
+**Done (25 Dec 2026):** the Google Cloud project "bharaghor" (`bharaghor-518718`), its sign-in screen,
+the web client for `localhost:3000`, and i.m.tanjamul@gmail.com as a test user. The key is in
+`apps/api/.env` on this computer only.
+
+**Before launch**, once the domain and the Privacy page are live, at console.cloud.google.com with
+the project "bharaghor" chosen → Google Auth Platform:
+1. **Branding:** add the home page, the Privacy page, the Terms page and the domain.
+2. **Clients → bharaghor web:** add `https://<domain>` and the redirect URI
+   `https://<domain>/api/v1/auth/social/google/callback`.
+3. **Audience → Publish app.** Until then only the listed test users can sign in. We ask only for
+   name and email, so Google needs no security review.
+4. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the server's `infra/deploy/.env`.
+
+On another computer: Clients → bharaghor web → add a secret → Download JSON, then
+`node infra/local/google-key.mjs "<the downloaded file>"` and delete the download.
+
+**Facebook** is left out for now. Meta opens Facebook Login to the public only after business
+verification, which needs registered-business papers (ADR 0014).
 
 ## 6. Hosting
 
-Recommended for the pilot: one provider with a Singapore region (closest to Dhaka), managed
-database backups, and no server to patch:
-- **DigitalOcean (Singapore):** App Platform for the web and the API, Managed PostgreSQL (has
-  PostGIS), Managed Valkey/Redis, and its Spaces or Cloudflare R2 for photos.
-- Alternatives: AWS (Singapore) is more work; a single VPS with Docker Compose is cheapest but you
-  then own backups and updates.
-
-Steps once you decide: create the account and a team, add a payment method, and invite nobody yet.
-Tell Claude the choice; Claude then writes the production image and the deploy job, and tells you
-which secrets to add (a deploy token and the database address).
+You asked for no hosting cost (14 Dec 2026). The plan is in [DEPLOY_FREE.md](DEPLOY_FREE.md): one
+Oracle Cloud "Always Free" server in Singapore runs everything. Only you can make the Oracle
+account (it asks for a card to check identity; Always Free resources are not charged). After that a
+teammate follows the steps in that file. Secrets go into the server's `infra/deploy/.env` and
+GitHub's secret settings, never into chat.
 
 ## 7. Decisions only you can make
 
@@ -102,9 +102,8 @@ which secrets to add (a deploy token and the database address).
 
 ## 9. Real places for launch
 
-1. Pick 15–30 real vacant seats, rooms and messes in Rampura and Banasree with owners who agree.
+1. Pick 15–30 real vacant seats, rooms and messes across Dhaka with owners who agree.
 2. For each: visit, take real photos (no filters, no edits beyond straightening), note the full
    monthly cost (rent, utilities, service charge, meals for mess, advance), and record the owner's
    permission and the visit date.
-3. These are entered through the owner flow once it runs on the API (being built now) or through
-   Django Admin.
+3. These are entered through the owner flow, and checked at the review desk.

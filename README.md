@@ -5,8 +5,7 @@ Every listing shows who checked it and when, how fresh its availability is, and 
 
 > ঢাকায় শিক্ষার্থী ও তরুণ চাকরিজীবীদের জন্য যাচাই করা, এখন খালি সিট, রুম ও মেস। প্রতিটি লিস্টিংয়ে থাকে কে কবে দেখেছে, কত আগে কনফার্ম হয়েছে, আর মাসের মোট খরচ।
 
-**Status:** planning and design are done for the pilot (Rampura and Banasree), and the landing page prototype is ready.
-The product apps are being scaffolded next. See [docs/STATUS.md](docs/STATUS.md).
+**Status:** the web app and the API are built and work together on sample data for all of Dhaka. Real places, hosting and the outside accounts come next. See [docs/STATUS.md](docs/STATUS.md).
 
 ## Repository
 
