@@ -10,10 +10,10 @@ import {
 import { serverGet } from '@/lib/server-api';
 
 /**
- * True while every listing is synthetic (the API's `seed_sample` data and the fixtures other pages
- * still read). Drives the "sample listings" notice; set to false when launch listings replace them.
+ * Whether a place comes from the API's `seed_sample` data, whose ids are `s-` and a number. Drives
+ * the "sample places" notices, which go away by themselves as real places replace them.
  */
-export const usingSampleData = true;
+export const isSample = (id: string) => /^s-\d+$/.test(id);
 
 /** The API returns at most this many places per request. */
 const API_PAGE_SIZE = 100;
@@ -78,6 +78,7 @@ export function bestFilterToDrop(
   const candidates: { key: string; patch: Partial<SearchQuery> }[] = [
     ...(query.type ? [{ key: 'type', patch: { type: undefined } }] : []),
     ...(query.area ? [{ key: 'area', patch: { area: undefined } }] : []),
+    ...(query.near ? [{ key: 'near', patch: { near: undefined } }] : []),
     ...(query.max ? [{ key: 'max', patch: { max: undefined } }] : []),
     ...(query.women ? [{ key: 'women', patch: { women: undefined } }] : []),
     ...(query.men ? [{ key: 'men', patch: { men: undefined } }] : []),

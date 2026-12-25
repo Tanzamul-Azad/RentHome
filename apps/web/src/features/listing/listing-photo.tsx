@@ -13,6 +13,8 @@ interface ListingPhotoProps {
   priority?: boolean;
   quality?: number;
   className?: string;
+  /** Show the whole photo instead of filling the frame. */
+  contain?: boolean;
 }
 
 /** Fill a positioned photo frame and keep its dimensions if the image cannot load. */
@@ -21,13 +23,14 @@ export function ListingPhoto({
   alt,
   unavailable,
   className,
+  contain = false,
   ...imageProps
 }: ListingPhotoProps) {
   const [failure, setFailure] = useState<{ src: string; fallback: string | null }>();
   const retry = failure?.src === src ? failure : undefined;
   if (retry?.fallback === null) {
     return (
-      <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-tint-plaster px-4 text-center text-sm text-muted">
+      <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-tint-mist px-4 text-center text-sm text-muted">
         <ImageOff aria-hidden="true" className="size-5" strokeWidth={1.5} />
         {alt && unavailable}
       </span>
@@ -41,7 +44,7 @@ export function ListingPhoto({
       unoptimized={!!retry}
       alt={alt}
       fill
-      className={cn('object-cover', className)}
+      className={cn(contain ? 'object-contain' : 'object-cover', className)}
       onError={(event) => {
         // Reuse the small card rendition when a larger image isn't cached or fails to load.
         const small = getImageProps({ src, alt, width: 192, height: 144, quality: 60 }).props.src;

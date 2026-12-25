@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { DraftResult } from '@/features/list/list-steps';
+import { Suspense } from 'react';
+import { DraftResult } from '@/features/list/draft-result';
 import { listProps } from '@/features/list/list-props';
 import { PageMain } from '@/components/page-main';
 import { getDictionary } from '@/i18n/dictionary';
@@ -13,7 +14,10 @@ export default async function ListDonePage() {
   const { locale, t } = await getDictionary();
   return (
     <PageMain>
-      <DraftResult locale={locale} t={listProps(locale, t).t} />
+      {/* The result (sent or saved) is read from the address in the browser. */}
+      <Suspense>
+        <DraftResult locale={locale} t={listProps(locale, t).t} person={t.art.person} />
+      </Suspense>
     </PageMain>
   );
 }

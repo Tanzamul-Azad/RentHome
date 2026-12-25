@@ -12,10 +12,13 @@ export function StartButton({
   locale,
   start,
   resume,
+  className = primaryButton,
 }: {
   locale: Locale;
   start: string;
   resume: string;
+  /** Another look, for example a light button on a midnight band. */
+  className?: string;
 }) {
   const draft = useDraft();
   const started = isStarted(draft);
@@ -23,7 +26,7 @@ export function StartButton({
     <Link
       href={`/${locale}/list/${started ? draft.resume : 'place'}`}
       transitionTypes={['nav-forward']}
-      className={primaryButton}
+      className={className}
     >
       {started ? resume : start}
     </Link>

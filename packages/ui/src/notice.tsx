@@ -23,7 +23,14 @@ interface NoticeProps {
 }
 
 /** A message inside the page: errors that need action, warnings, confirmations. Icon + text, never colour alone. */
-export function Notice({ tone = 'info', title, children, action, live = false, className }: NoticeProps) {
+export function Notice({
+  tone = 'info',
+  title,
+  children,
+  action,
+  live = false,
+  className,
+}: NoticeProps) {
   const { box, Icon } = tones[tone];
   return (
     <div

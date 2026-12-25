@@ -61,7 +61,7 @@ describe('sample listings', () => {
       expect(Date.parse(listing.confirmedAt), listing.id).toBeLessThanOrEqual(now.getTime());
     }
     const generated = listings.filter((listing) => Number(listing.id.slice(2)) >= 110);
-    expect(generated.length).toBe(48);
+    expect(generated.length).toBe(96);
     for (const listing of generated) {
       expect(
         listing.checks.map((check) => check.kind),

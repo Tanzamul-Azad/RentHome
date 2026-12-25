@@ -57,7 +57,7 @@ test('signed out, the heart asks to sign in, and the place is saved on return', 
     .getByRole('link', { name: 'Sign in or create an account' })
     .getAttribute('href');
   const next = new URL(href ?? '', 'http://localhost').searchParams.get('next') ?? '';
-  expect(next).toMatch(/^\/en\/search\?save=s-\d+$/);
+  expect(next).toMatch(/^\/en\/search\?save=[sp]-\w+$/);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(firstHeart(page)).toBeFocused();
@@ -96,7 +96,7 @@ test('an alert is turned on for the search, with at least one way to reach the p
   await page.goto('/en/search?type=seat');
   await page.getByRole('button', { name: 'Alert me about new places like these' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Get told about new places like these' });
-  await expect(dialog).toContainText('Seats in Rampura, Banasree and Aftabnagar');
+  await expect(dialog).toContainText('Seats across Dhaka');
   await expectNoAxeViolations(page);
 
   const sms = dialog.getByRole('checkbox', { name: /SMS to/ });
@@ -111,10 +111,9 @@ test('an alert is turned on for the search, with at least one way to reach the p
   await dialog.getByRole('button', { name: 'Turn on alert' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/^Alert on\. /)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Change' }).first()).toBeFocused();
-  await expect(page.locator('header').filter({ hasText: 'vacant now' })).toContainText(
-    'As they come, by SMS',
-  );
+  const results = page.locator('header').filter({ hasText: 'vacant now' });
+  await expect(results.getByRole('button', { name: 'Change' })).toBeFocused();
+  await expect(results).toContainText('As they come, by SMS');
 });
 
 test('on a phone, the filter sheet loads on demand, counts matches and applies them', async ({
@@ -157,8 +156,24 @@ test('on desktop, filters set in the sheet show as chips that remove one at a ti
   await applied.getByRole('link', { name: 'Remove Lift' }).click();
   await expect(page).not.toHaveURL(/lift/);
   expect(new URL(page.url()).searchParams.get('has')).toBe('wifi');
-  await applied.getByRole('link', { name: 'Clear all' }).click();
+  await page.getByRole('link', { name: 'Clear all' }).first().click();
   await expect(page).not.toHaveURL(/area=|by=|has=/);
   await expect(applied).toHaveCount(0);
+  await expectNoAxeViolations(page);
+});
+
+test('a search in the person’s own words becomes filters and says what it left out', async ({
+  page,
+}) => {
+  await page.goto('/en/search');
+  const box = page.getByRole('searchbox', { name: 'Say what you need in your own words' });
+  await box.fill('quiet women seat near EWU under 8000');
+  await box.press('Enter');
+  await expect(page.getByRole('status').filter({ hasText: 'Searched without' })).toContainText(
+    '“quiet”',
+  );
+  await page.getByRole('link', { name: 'Remove Within 30 min of EWU' }).click();
+  await expect(page).toHaveURL(/\/en\/search\?type=seat&max=8000&women=1$/);
+  await expect(box).toHaveValue('');
   await expectNoAxeViolations(page);
 });

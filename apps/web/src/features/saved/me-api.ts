@@ -21,5 +21,12 @@ export const deleteSaved = (id: string, idempotencyKey: string) =>
 
 export const fetchAlerts = () => api('/v1/me/alerts', { schema: Alerts });
 
+export const deleteAlert = (id: string, idempotencyKey: string) =>
+  api(`/v1/me/alerts/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    schema: NoContent,
+    idempotencyKey,
+  });
+
 export const createAlert = (input: AlertInput, idempotencyKey: string) =>
   api('/v1/me/alerts', { method: 'POST', body: input, schema: Alert, idempotencyKey });

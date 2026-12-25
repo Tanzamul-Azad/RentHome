@@ -1,25 +1,27 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import type { AvailabilityAction, ListerPlace } from '@renthome/contracts';
-import { ArrowUpRight, Building2, Clock3, Eye, EyeOff, ShieldCheck, Wallet } from 'lucide-react';
+import type { AvailabilityAction, Conversation, ListerPlace } from '@renthome/contracts';
+import { Building2, MessageCircle, ShieldCheck } from 'lucide-react';
 import { fill, formatNumber, formatShortDate } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
+import { EditPlaceLink } from '@/features/list/edit-place-link';
 import { StartButton } from '@/features/list/start-button';
-import { formatTotal } from '@/features/listing/format-total';
-import { KpiRow } from './kpi';
+import { ListingPhoto } from '@/features/listing/listing-photo';
+import { ChecksTable } from './checks-table';
+import { PlaceCard } from './place-card';
+import { leavesSearch, needsOwner, placeState, type PlaceState } from './place-state';
 import { ProCard } from './pro-card';
 import { SetupGuide, type Step } from './setup-guide';
-import { toUnit } from './unit';
-import { Checks, Cover, Segmented, Shell, primary, secondary, type Unit } from './shared';
-import type { WorkspaceProps } from './workspace-page';
+import { Segmented, Shell, primary, secondary } from './shared';
+import { toUnit, type Unit } from './unit';
 import { usePreview } from './use-preview';
+import type { WorkspaceProps } from './workspace-page';
 
-const filters = ['all', 'live', 'hidden', 'review', 'rented'] as const;
+const filters = ['all', 'live', 'needs', 'review', 'rented'] as const;
 type Filter = (typeof filters)[number];
-type State = Exclude<Filter, 'all'>;
 type Tab = 'listings' | 'verification';
+type Item = { place: ListerPlace; row: Unit; state: PlaceState };
 // 'guide' hides the setup guide and 'notify' asks to hear about Owner Pro; both stay on this device.
 type Preference = { id: string; action: 'guide' | 'notify'; at: number };
 function valid(c: unknown): c is Preference {
@@ -34,16 +36,16 @@ function valid(c: unknown): c is Preference {
     typeof c.at === 'number'
   );
 }
-// A place leaves search when its vacancy is not confirmed within this window (API
-// LISTING_CONFIRM_WINDOW_DAYS).
-const windowMs = 14 * 24 * 3600000;
-const stateChip: Record<State, string> = {
-  live: 'bg-tint-mint text-fresh-ink',
-  hidden: 'bg-accent-soft text-accent',
-  review: 'bg-tint-sky text-navy',
-  rented: 'bg-subtle text-muted',
+
+/** The most pressing first: what the owner must answer, what renters see, then the rest. */
+const order: Record<PlaceState, number> = {
+  hidden: 0,
+  sentBack: 0,
+  draft: 1,
+  live: 2,
+  review: 3,
+  rented: 4,
 };
-const checksDone = (row: Unit) => row.checks.filter((c) => c.date).length;
 
 /** What happened to an availability change: saved, overtaken by a newer version, or not saved. */
 export type ChangeResult = 'saved' | 'conflict' | 'failed';
@@ -52,55 +54,54 @@ export function Owner(
   props: WorkspaceProps & {
     resume: string;
     places: ListerPlace[];
+    /** Every conversation of this person; the ones as a renter are left out here. */
+    conversations: Conversation[];
     onChange: (place: ListerPlace, action: AvailabilityAction) => Promise<ChangeResult>;
   },
 ) {
-  const { t, locale, now, places } = props;
-  const rows = places.map((place) => toUnit(place, locale, props.unitText));
-  const byId = new Map(places.map((place) => [place.id, place]));
+  const { t, locale, now } = props;
   const [tab, setTab] = useState<Tab>('listings');
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState<string>();
   const [notice, setNotice] = useState<ChangeResult>();
-  const { items, save, memory } = usePreview('host', valid);
+  const { items: preferences, save, memory } = usePreview('host', valid);
   const number = (n: number) => formatNumber(n, locale);
-  function availability(row: Unit): State {
-    const place = byId.get(row.id);
-    if (!place || place.review !== 'approved') return 'review';
-    if (place.availability === 'rented') return 'rented';
-    if (place.availability === 'paused' || !place.confirmedAt) return 'hidden';
-    return now - Date.parse(place.confirmedAt) >= windowMs ? 'hidden' : 'live';
-  }
-  const lastConfirmed = (row: Unit) => (row.confirmedAt ? Date.parse(row.confirmedAt) : null);
-  async function update(row: Unit, action: AvailabilityAction) {
-    const place = byId.get(row.id);
-    if (!place || busy) return;
-    setBusy(row.id);
+
+  const items: Item[] = props.places
+    .map((place) => ({
+      place,
+      row: toUnit(place, locale, props.unitText),
+      state: placeState(place, now),
+    }))
+    .sort((a, b) => order[a.state] - order[b.state]);
+  const inFilter = (key: Filter) =>
+    items.filter(
+      ({ state }) => key === 'all' || (key === 'needs' ? needsOwner(state) : state === key),
+    );
+
+  async function update(place: ListerPlace, action: AvailabilityAction) {
+    if (busy) return;
+    setBusy(place.id);
     setNotice(await props.onChange(place, action));
     setBusy(undefined);
   }
-  function actions(row: Unit) {
-    const state = availability(row);
-    if (byId.get(row.id)?.review === 'draft')
+
+  function actions({ place, state }: Item): ReactNode {
+    if (state === 'draft' || state === 'sentBack')
       return (
-        <Link className={primary} href={`/${locale}/list/place`}>
-          {t.finish}
-        </Link>
+        <EditPlaceLink place={place} locale={locale} className={primary}>
+          {state === 'draft' ? t.finish : t.change}
+        </EditPlaceLink>
       );
-    if (state === 'review')
-      return (
-        <button type="button" className={secondary} onClick={() => setTab('verification')}>
-          {t.details}
-        </button>
-      );
-    const working = busy === row.id;
+    if (state === 'review') return null;
+    const working = busy === place.id;
     return (
-      <div className="flex flex-wrap gap-2">
+      <>
         <button
           type="button"
           className={primary}
           disabled={working}
-          onClick={() => void update(row, state === 'rented' ? 'reopen' : 'confirm')}
+          onClick={() => void update(place, state === 'rented' ? 'reopen' : 'confirm')}
         >
           {state === 'rented' ? t.reopen : t.confirm}
         </button>
@@ -109,80 +110,49 @@ export function Owner(
             type="button"
             className={secondary}
             disabled={working}
-            onClick={() => void update(row, 'rented')}
+            onClick={() => void update(place, 'rented')}
           >
             {t.rent}
           </button>
         )}
-      </div>
+      </>
     );
   }
-  function preview(row: Unit) {
-    // Only an approved place has a public page.
-    if (byId.get(row.id)?.review !== 'approved') return null;
-    return (
-      <Link
-        className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-navy underline underline-offset-4"
-        href={`/${locale}/listing/${row.id}`}
-      >
-        {t.preview}
-        <ArrowUpRight size={16} aria-hidden="true" />
-      </Link>
-    );
-  }
-  const filtered = (key: Filter) => rows.filter((r) => key === 'all' || availability(r) === key);
-  const live = filtered('live');
-  const urgent = filter === 'all' ? filtered('hidden')[0] : undefined;
-  const list = filtered(filter).filter((r) => urgent !== r);
-  const has = (kind: Unit['checks'][number]['kind']) =>
-    rows.some((r) => r.checks.some((c) => c.kind === kind && c.date));
-  const goButton = (label: string, onClick: () => void) => (
-    <button type="button" className={primary} onClick={onClick}>
+
+  const passed = (kind: Unit['checks'][number]['kind']) =>
+    items.some(({ row }) => row.checks.some((check) => check.kind === kind && check.date));
+  const openChecks = (label: string) => (
+    <button type="button" className={primary} onClick={() => setTab('verification')}>
       {label}
     </button>
   );
   const steps: Step[] = [
     {
       id: 'add',
-      done: rows.length > 0,
+      done: items.length > 0,
       go: <StartButton locale={locale} start={t.steps.add.go} resume={props.resume} />,
     },
-    {
-      id: 'permission',
-      done: has('owner_permission'),
-      go: goButton(t.steps.permission.go, () => setTab('verification')),
-    },
-    {
-      id: 'visit',
-      done: has('site_visit'),
-      go: goButton(t.steps.visit.go, () => setTab('verification')),
-    },
-    {
-      id: 'confirm',
-      done: live.length > 0,
-      go: goButton(t.steps.confirm.go, () => setFilter('hidden')),
-    },
+    { id: 'permission', done: passed('owner_permission'), go: openChecks(t.steps.permission.go) },
+    { id: 'visit', done: passed('site_visit'), go: openChecks(t.steps.visit.go) },
   ];
-  const guideHidden = items.some((c) => c.action === 'guide');
-  const notified = items.some((c) => c.action === 'notify');
-  const stepsDone = steps.filter((s) => s.done).length;
+  const guideHidden = preferences.some((c) => c.action === 'guide');
+  const notified = preferences.some((c) => c.action === 'notify');
   const remember = (action: 'guide' | 'notify', on: boolean) =>
     save(
       on
-        ? [{ id: action, action, at: Date.now() }, ...items]
-        : items.filter((c) => c.action !== action),
+        ? [{ id: action, action, at: Date.now() }, ...preferences]
+        : preferences.filter((c) => c.action !== action),
     );
-  const showing = formatTotal(
-    live.reduce((sum, row) => sum + row.monthly, 0),
-    live.some((row) => row.partial),
-    locale,
-    t.from,
-  );
+
+  const questions = props.conversations.filter(({ role }) => role === 'lister');
+  const status = statusLine(items, props);
+  const wide = items.length <= 2;
+  const shown = inFilter(filter);
 
   return (
     <Shell<Tab>
       data={props}
-      role="host"
+      name={t.owner}
       memory={memory}
       active={tab}
       select={(id) => {
@@ -190,11 +160,29 @@ export function Owner(
         setFilter('all');
       }}
       nav={[
-        { id: 'listings', icon: Building2, label: t.listings },
+        {
+          id: 'listings',
+          icon: Building2,
+          label: t.listings,
+          count: items.filter(({ state }) => state === 'hidden' || state === 'sentBack').length,
+        },
         { id: 'verification', icon: ShieldCheck, label: t.verification },
       ]}
-      action={<StartButton locale={locale} start={t.add} resume={props.resume} />}
-      lede={tab === 'listings' ? t.pageLede : undefined}
+      links={[
+        {
+          href: `/${locale}/messages`,
+          icon: MessageCircle,
+          label: t.messages,
+          count: questions.filter(({ unread }) => unread > 0).length,
+        },
+      ]}
+      action={
+        items.length > 0 && (
+          <StartButton locale={locale} start={t.add} resume={props.resume} className={secondary} />
+        )
+      }
+      title={tab === 'listings' ? status.title : undefined}
+      lede={tab === 'listings' ? status.next : t.checksLede}
     >
       {notice && (
         <p
@@ -212,307 +200,117 @@ export function Owner(
       )}
       {tab === 'listings' && (
         <>
-          {stepsDone < steps.length &&
-            (guideHidden ? (
-              <button
-                type="button"
-                onClick={() => remember('guide', false)}
-                className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-tint-sky px-4 text-sm font-medium text-navy hover:bg-tint-mint"
-              >
-                {fill(t.guideShow, { n: number(stepsDone), total: number(steps.length) })}
-              </button>
-            ) : (
+          {items.length === 0 ? (
+            <FirstPlace t={t}>
+              <StartButton locale={locale} start={t.steps.add.go} resume={props.resume} />
+            </FirstPlace>
+          ) : (
+            !guideHidden && (
               <SetupGuide
                 steps={steps}
                 t={t}
                 locale={locale}
                 onHide={() => remember('guide', true)}
               />
-            ))}
-          <KpiRow
-            label={t.summary}
-            items={[
-              {
-                id: 'live',
-                icon: Eye,
-                label: t.kpiLive,
-                value: number(live.length),
-                hint: t.kpiLiveHint,
-                tone: 'mint',
-                selected: filter === 'live',
-                onSelect: () => setFilter(filter === 'live' ? 'all' : 'live'),
-              },
-              {
-                id: 'hidden',
-                icon: EyeOff,
-                label: t.kpiHidden,
-                value: number(filtered('hidden').length),
-                hint: t.kpiHiddenHint,
-                tone: 'blush',
-                selected: filter === 'hidden',
-                onSelect: () => setFilter(filter === 'hidden' ? 'all' : 'hidden'),
-              },
-              {
-                id: 'rent',
-                icon: Wallet,
-                label: t.kpiRent,
-                value: showing,
-                hint: t.kpiRentHint,
-                tone: 'midnight',
-              },
-            ]}
-          />
-          <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_21rem]">
-            <div className="min-w-0">
-              {urgent && (
-                <h2 className="mb-3 flex items-center gap-2 text-lg font-medium text-ink">
-                  <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
-                  {t.needsYou}
-                </h2>
-              )}
-              {urgent && (
-                <section className="group mb-8 grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3.5 overflow-hidden rounded-lg border border-accent/15 bg-linear-135 from-accent-soft to-tint-warm p-3.5 sm:grid-cols-[34%_1fr] sm:gap-0 sm:p-0">
-                  <Cover
-                    row={urgent}
-                    large
-                    className="aspect-[4/5] self-start sm:row-span-2 sm:aspect-auto sm:h-full sm:!rounded-none"
-                  />
-                  <div className="min-w-0 sm:px-5 sm:pt-5 md:px-7 md:pt-7">
-                    <p className="inline-flex items-center gap-1.5 rounded-sm bg-surface px-2.5 py-1 text-xs font-medium text-accent sm:gap-2 sm:rounded-full sm:px-3 sm:text-sm">
-                      <Clock3 size={16} aria-hidden="true" className="shrink-0" />
-                      {t.expired}
-                    </p>
-                    <h2 className="mt-2.5 text-xl tracking-tight text-ink sm:mt-4 sm:text-2xl md:text-3xl">
-                      {t.reminder}
-                    </h2>
-                    <p className="mt-1 text-sm font-medium text-navy sm:text-base">
-                      {urgent.name} · <span className="tabular-nums">{urgent.amount}</span>
-                    </p>
-                    <p className="mt-2 text-sm text-ink">{t.explain}</p>
-                  </div>
-                  <div className="col-span-full mt-3.5 sm:col-span-1 sm:col-start-2 sm:mt-0 sm:px-5 sm:pt-5 sm:pb-5 md:px-7 md:pb-7">
-                    {actions(urgent)}
-                  </div>
-                </section>
-              )}
-              <h2 className="mb-3 text-lg font-medium text-ink">{t.allPlaces}</h2>
+            )
+          )}
+          {items.length > 3 && (
+            <div className="mb-5">
               <Segmented
                 label={t.listings}
-                options={filters.map((id) => ({
-                  id,
-                  label: t[id],
-                  count: number(filtered(id).length),
-                }))}
-                value={filter}
+                options={filters
+                  .map((id) => ({ id, label: t[id], count: inFilter(id).length }))
+                  .filter((option) => option.count > 0)
+                  .map((option) => ({ ...option, count: number(option.count) }))}
+                value={shown.length > 0 ? filter : 'all'}
                 onChange={setFilter}
               />
-              {!list.length && (
-                <p className="mt-4 rounded-md bg-subtle px-5 py-10 text-center text-muted">
-                  {rows.length ? t.empty : t.noPlaces}
-                </p>
-              )}
-              <div className="mt-4 grid gap-3">
-                {list.map((row, i) => (
-                  <UnitCard
-                    index={i}
-                    key={row.id}
-                    row={row}
-                    state={availability(row)}
-                    draft={byId.get(row.id)?.review === 'draft'}
-                    last={lastConfirmed(row)}
-                    data={props}
-                    actions={actions(row)}
-                    preview={preview(row)}
-                  />
-                ))}
-              </div>
             </div>
-            <aside className="grid content-start gap-4">
-              <ProCard t={t} notified={notified} onNotify={() => remember('notify', !notified)} />
-              <section className="rounded-md border border-line p-5 max-xl:hidden">
-                <h2 className="mb-3 font-medium text-navy">{t.checksPanel}</h2>
-                <ul className="grid gap-4">
-                  {rows.map((row) => {
-                    const done = checksDone(row);
-                    return (
-                      <li key={row.id}>
-                        <div className="flex items-baseline justify-between gap-2 text-sm">
-                          <span className="truncate">{row.name}</span>
-                          <span
-                            className={cn(
-                              'shrink-0 tabular-nums',
-                              done === row.checks.length ? 'text-fresh-ink' : 'text-warn-ink',
-                            )}
-                          >
-                            {fill(t.checksDone, {
-                              n: number(done),
-                              total: number(row.checks.length),
-                            })}
-                          </span>
-                        </div>
-                        <Meter
-                          value={done / row.checks.length}
-                          tone={done === row.checks.length ? 'bg-fresh-dot' : 'bg-warn-ink'}
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            </aside>
+          )}
+          <div className={cn('grid gap-5', !wide && 'md:grid-cols-2 2xl:grid-cols-3')}>
+            {(shown.length > 0 ? shown : items).map((item, i) => (
+              <PlaceCard
+                key={item.place.id}
+                {...item}
+                index={i}
+                wide={wide}
+                question={questions.find((q) => q.place.id === item.place.id && q.unread > 0)}
+                data={props}
+                actions={actions(item)}
+              />
+            ))}
           </div>
+          <ProCard t={t} notified={notified} onNotify={() => remember('notify', !notified)} />
         </>
       )}
-      {tab === 'verification' && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {[...rows]
-            .sort(
-              (a, b) => Number(availability(b) === 'review') - Number(availability(a) === 'review'),
-            )
-            .map((row) => {
-              const done = checksDone(row);
-              const state = availability(row);
-              const count = (className: string) => (
-                <span
-                  className={cn(
-                    'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap tabular-nums',
-                    done === row.checks.length
-                      ? 'bg-tint-mint text-fresh-ink'
-                      : 'bg-warn-bg text-warn-ink',
-                    className,
-                  )}
-                >
-                  {fill(t.checksDone, {
-                    n: number(done),
-                    total: number(row.checks.length),
-                  })}
-                </span>
-              );
-              return (
-                <article
-                  key={row.id}
-                  className="rounded-md border border-line bg-surface p-4 shadow-rest sm:p-5"
-                >
-                  <div className="mb-3 flex items-start gap-3">
-                    <Cover row={row} className="h-16 w-20" />
-                    <div className="min-w-0 flex-1">
-                      <h2 className="font-medium">{row.name}</h2>
-                      {/* Phones: the count joins the state chip under the name, so neither wraps. */}
-                      <p className="mt-1 flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={cn(
-                            'inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
-                            stateChip[state],
-                          )}
-                        >
-                          {t[state]}
-                        </span>
-                        {count('py-0.5 sm:hidden')}
-                      </p>
-                    </div>
-                    {count('max-sm:hidden')}
-                  </div>
-                  <Checks row={row} pending={t.pending} />
-                  <div className="mt-2">{preview(row)}</div>
-                </article>
-              );
-            })}
-        </div>
-      )}
+      {tab === 'verification' &&
+        (items.length > 0 ? (
+          <ChecksTable rows={items.map(({ row }) => row)} t={t} />
+        ) : (
+          <p className="text-muted">{t.noPlaces}</p>
+        ))}
     </Shell>
   );
 }
 
-function UnitCard({
-  index,
-  row,
-  state,
-  draft,
-  last,
-  data: { t, locale, now },
-  actions,
-  preview,
-}: {
-  index: number;
-  row: Unit;
-  state: State;
-  draft: boolean;
-  last: number | null;
-  data: WorkspaceProps;
-  actions: ReactNode;
-  preview: ReactNode;
-}) {
-  const timed = last !== null && (state === 'live' || state === 'hidden');
-  const hoursLeft = last === null ? 0 : Math.max(0, Math.ceil((last + windowMs - now) / 3600000));
-  const left =
-    hoursLeft > 48
-      ? fill(t.daysLeft, { n: formatNumber(Math.floor(hoursLeft / 24), locale) })
-      : fill(t.hoursLeft, { n: formatNumber(hoursLeft, locale) });
-  return (
-    <article
-      style={{ animationDelay: `${index * 50}ms` }}
-      className="group grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-3 rounded-md border border-line bg-surface p-3 shadow-rest hover:border-line-strong motion-safe:animate-rise-in motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 sm:grid-cols-[10rem_1fr] sm:p-4"
-    >
-      <Cover row={row} className="aspect-[5/4] sm:row-span-2 sm:aspect-auto sm:h-full" />
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-          <div className="min-w-0">
-            <p
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
-                stateChip[state],
-              )}
-            >
-              <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-              {draft ? t.draft : t[state]}
-            </p>
-            <h2 className="mt-2 text-lg font-medium tracking-tight sm:text-xl">{row.name}</h2>
-          </div>
-          <p className="text-right max-sm:hidden">
-            <span className="block text-xs text-muted">{t.month}</span>
-            <span className="text-xl font-medium text-navy tabular-nums">{row.amount}</span>
-          </p>
-        </div>
-        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 sm:hidden">
-          <p className="text-lg font-medium text-navy tabular-nums">{row.amount}</p>
-          {preview}
-        </div>
-        {timed && (
-          <div className="mt-3 max-w-md">
-            <div className="flex flex-wrap justify-between gap-x-3 text-xs">
-              <span className="text-muted">
-                {t.last} · {formatShortDate(new Date(last), locale)}
-              </span>
-              <span className={state === 'live' ? 'text-fresh-ink' : 'font-medium text-accent'}>
-                {state === 'live' ? left : t.overdue}
-              </span>
-            </div>
-            <Meter
-              value={state === 'live' ? hoursLeft / (windowMs / 3600000) : 1}
-              tone={state === 'live' && hoursLeft > 48 ? 'bg-fresh-dot' : 'bg-accent'}
-            />
-          </div>
-        )}
-      </div>
-      <div className="col-span-full flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:col-span-1 sm:col-start-2">
-        {actions}
-        <span className="max-sm:hidden">{preview}</span>
-      </div>
-    </article>
-  );
+/** The page's heading: where the owner's places stand, in a sentence, and what comes next. */
+function statusLine(items: Item[], { t, locale }: WorkspaceProps) {
+  const count = (states: PlaceState[]) =>
+    items.filter(({ state }) => states.includes(state)).length;
+  const say = (n: number, one: string, many: string) =>
+    n === 1 ? one : fill(many, { n: formatNumber(n, locale) });
+  const s = t.status;
+  const asked = count(['hidden', 'sentBack']);
+  if (asked) return { title: say(asked, s.askOne, s.askMany), next: s.askNext };
+  const live = items.filter(({ state }) => state === 'live');
+  // The place whose confirmation runs out first.
+  const first = live
+    .map(({ place, row }) => ({ name: row.name, until: leavesSearch(place.confirmedAt ?? '') }))
+    .sort((a, b) => a.until - b.until)[0];
+  if (first)
+    return {
+      title: say(live.length, s.liveOne, s.liveMany),
+      next: fill(s.liveNext, {
+        place: first.name,
+        date: formatShortDate(new Date(first.until), locale),
+      }),
+    };
+  if (count(['review']))
+    return { title: say(count(['review']), s.teamOne, s.teamMany), next: s.teamNext };
+  if (count(['draft']))
+    return { title: say(count(['draft']), s.draftOne, s.draftMany), next: s.draftNext };
+  if (items.length) return { title: s.none, next: s.noneNext };
+  return { title: t.steps.add.title, next: t.steps.add.body };
 }
 
-/** A thin progress bar; the fill scales, so only transform animates. */
-function Meter({ value, tone }: { value: number; tone: string }) {
+/** Nothing listed yet: what to have at hand, so the form takes minutes. */
+function FirstPlace({ t, children }: { t: WorkspaceProps['t']; children: ReactNode }) {
   return (
-    <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-subtle">
-      <span
-        className={cn(
-          'block h-full origin-left rounded-full motion-safe:animate-grow motion-safe:transition-transform',
-          tone,
-        )}
-        style={{ transform: `scaleX(${Math.min(1, Math.max(0.04, value))})` }}
-      />
-    </span>
+    <section
+      aria-labelledby="first-place"
+      className="grid overflow-hidden rounded-lg border border-line-strong bg-surface md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+    >
+      <div className="relative aspect-[16/9] md:aspect-auto">
+        <ListingPhoto
+          src="/sample/photo-1722607760671-0b3555fe53eb.webp"
+          alt=""
+          unavailable=""
+          sizes="(min-width: 768px) 45vw, 100vw"
+        />
+      </div>
+      <div className="p-5 md:p-8">
+        <h2 id="first-place" className="text-2xl tracking-tight text-ink">
+          {t.first.title}
+        </h2>
+        <ul className="mt-4 divide-y divide-line text-[15px] text-ink">
+          {t.first.items.map((item) => (
+            <li key={item} className="py-3">
+              {item}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6">{children}</div>
+      </div>
+    </section>
   );
 }

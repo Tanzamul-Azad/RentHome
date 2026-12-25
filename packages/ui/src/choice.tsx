@@ -72,7 +72,10 @@ export function ChoiceCards<T extends string>({
               {option.label}
             </span>
             {option.description && (
-              <span id={`${base}-${option.value}-d`} className="mt-0.5 block text-[13px] text-muted">
+              <span
+                id={`${base}-${option.value}-d`}
+                className="mt-0.5 block text-[13px] text-muted"
+              >
                 {option.description}
               </span>
             )}
@@ -153,7 +156,13 @@ interface CheckRowProps {
 }
 
 /** A checkbox with a sentence beside it (consents, alert choices). The whole row is the target. */
-export function CheckRow({ checked, onChange, children, invalid = false, describedBy }: CheckRowProps) {
+export function CheckRow({
+  checked,
+  onChange,
+  children,
+  invalid = false,
+  describedBy,
+}: CheckRowProps) {
   return (
     <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1.5 text-[15px]">
       <input

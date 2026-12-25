@@ -50,14 +50,14 @@ export function AccountButton({
         <Link
           href={href(signIn)}
           aria-current={pathname === signIn ? 'page' : undefined}
-          className={`${pill} bg-navy text-canvas hover:bg-ink md:bg-transparent md:px-3 md:text-ink md:hover:bg-subtle lg:px-3`}
+          className={`${pill} bg-navy text-canvas hover:bg-ink group-data-over/header:max-md:bg-canvas group-data-over/header:max-md:text-ink md:bg-transparent md:px-3 md:text-ink md:hover:bg-subtle md:group-data-over/header:text-canvas md:group-data-over/header:hover:bg-canvas/15 lg:px-3`}
         >
           {signInLabel}
         </Link>
         <Link
           href={href(signUp)}
           aria-current={pathname === signUp ? 'page' : undefined}
-          className={`${pill} bg-navy text-canvas hover:bg-ink max-md:hidden`}
+          className={`${pill} bg-navy text-canvas group-data-over/header:bg-canvas group-data-over/header:text-ink hover:bg-ink group-data-over/header:hover:bg-tint-sky max-md:hidden`}
         >
           {signUpLabel}
         </Link>

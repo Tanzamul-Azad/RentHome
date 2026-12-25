@@ -42,7 +42,7 @@ src/
 | Saved places and comparison | `/[lang]/me/saved`, `/[lang]/me/saved/compare` | built; the account's saves and the places' details from the API. Pick two places to compare. |
 | Listing detail | `/[lang]/listing/[id]` | built; detail and nearby places from the API |
 | Lister flow | `/[lang]/list`, `/list/place`, `/list/cost`, `/list/review`, `/list/done` | built; the draft lives in this browser only (no API yet) |
-| Sign in and sign up | `/[lang]/signin?step=…&next=…` | built; on the API (phone or email code, email and password). Google and Facebook answer "not available" until their apps are registered |
+| Sign in and sign up | `/[lang]/signin?step=…&next=…` | built; on the API (phone or email code, email and password, Google). Only the ways in that the API has set up are shown |
 | Trust and safety, About, Help | `/[lang]/safety`, `/about`, `/help` | built; Help's report form files real reports |
 
 **The API.** The Next server reads public data from `API_URL` (`src/lib/server-api.ts`); the browser calls `/api/…`, which Next forwards to the same API so the session and CSRF cookies stay first-party (`src/lib/api.ts`). The production build reads the API too (the landing's area counts and the help page are cached for minutes), so `API_URL` must be reachable when building.

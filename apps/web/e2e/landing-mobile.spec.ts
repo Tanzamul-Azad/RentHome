@@ -9,6 +9,8 @@ test('the first-screen language switch keeps the current choices in both directi
   await page.goto('/en');
   const landing = page.locator('.landing:visible');
   const form = landing.locator('form.search:visible');
+  // The form that reads the address has taken the place of the prerendered one.
+  await expect(page.locator('form.search')).toHaveCount(1);
   await form
     .locator('label')
     .filter({ has: page.locator('[value="room"]') })

@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAxeViolations } from './axe';
+import { expectReadableOverPhoto } from './contrast';
 
 test('the landing opens results for the choices shown in the search form', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/bn');
   await expect(page.locator('html')).toHaveClass(/no-motion/);
-  await expectNoAxeViolations(page);
+  await expectReadableOverPhoto(page, 'body header:not(main header)');
+  await expectNoAxeViolations(page, 'body header:not(main header)');
   await page
     .locator('#tabs label')
     .filter({ has: page.locator('[value="room"]') })
@@ -37,7 +39,7 @@ test('the first-visit cover releases the page even when application scripts fail
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.preloader')).toBeHidden();
   await expect(page.locator('#deck h2')).toBeVisible();
-  await page.locator('#heroGo').click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page).toHaveURL(/\/en\/search\?type=seat/);
 });
 
@@ -50,7 +52,8 @@ test('Save-Data keeps the listing deck usable without video, a map or pinned scr
   await page.goto('/en');
   await expect(page.locator('html')).toHaveClass(/no-motion/);
   await expect(page.locator('html')).toHaveClass(/no-map/);
-  await expect(page.locator('#heroVid')).not.toHaveAttribute('src');
+  // No clip is fetched: the hero stays on its photo.
+  await expect(page.locator('.hero video')).toHaveJSProperty('currentSrc', '');
   const cards = page.locator('#deckEl .card');
   await expect(cards).toHaveCount(5);
   const positions = await cards.evaluateAll((items) =>
@@ -75,15 +78,19 @@ test('an owner can finish a draft with storage writes blocked and without Map.gr
   const submit = page.getByRole('main').locator('form button[type=submit]');
   await submit.click();
   await expect(page.locator('input[name=category]').first()).toBeFocused();
+  await page.locator('select[name=area]').selectOption('rampura');
   for (const [name, value] of [
     ['category', 'room'],
     ['block', 'east-rampura'],
     ['gender', 'any'],
+    ['bathroom', 'shared'],
   ]) {
     const radio = page.locator(`input[name="${name}"][value="${value}"]`);
     await radio.locator('..').click();
     await expect(radio).toBeChecked();
   }
+  await page.locator('input[name=floor]').fill('৩');
+  await page.locator('input[name=floors]').fill('৬');
   await submit.click();
   await expect(page).toHaveURL(/\/list\/cost$/);
   await submit.click();
@@ -93,10 +100,11 @@ test('an owner can finish a draft with storage writes blocked and without Map.gr
   await submit.click();
   await expect(page).toHaveURL(/\/list\/review$/);
   await expect(page.getByRole('main')).toContainText('৫,৫০০');
-  await submit.click();
-  await expect(page).toHaveURL(/\/list\/done$/);
+  // Nothing could be stored, so the page says so and the answers stay while it is open.
   await expect(page.getByRole('main')).toContainText('ব্রাউজার খসড়াটি সেভ করতে পারেনি');
-  await expect(page.getByRole('main')).toContainText('৫,৫০০');
+  await submit.click();
+  await expect(page.locator('input[name=available]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('কয়েকটা উত্তর বাকি');
 });
 
 test('the building keeps one caption readable on forward and reverse scroll without remote surfaces', async ({
@@ -133,4 +141,15 @@ test('the building keeps one caption readable on forward and reverse scroll with
       )
       .toBe(1);
   }
+});
+
+test('the hero takes words too, and Enter searches in the same language', async ({ page }) => {
+  await page.goto('/en');
+  await page.locator('.preloader').waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Say it in your own words' }).click();
+  const line = page.getByRole('textbox', { name: 'Say what you need in your own words' });
+  await expect(line).toBeFocused();
+  await line.fill('room in Banasree');
+  await line.press('Enter');
+  await expect(page).toHaveURL(/\/en\/search\?q=room\+in\+Banasree$/);
 });

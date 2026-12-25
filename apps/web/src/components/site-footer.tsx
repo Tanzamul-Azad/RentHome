@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { Suspense } from 'react';
 import type { Locale } from '@renthome/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
-import { LanguageLink, LanguageLinkFallback } from './language-link';
+import { LanguageLink } from './language-link';
 import styles from './site-footer.module.css';
 
 interface SiteFooterProps {
@@ -41,6 +40,7 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
         { href: `/${locale}/about`, label: t.nav.about },
         { href: `/${locale}/signin`, label: t.nav.signin },
         { href: `/${locale}/terms`, label: t.terms.title },
+        { href: `/${locale}/privacy`, label: t.privacy.title },
       ],
     },
   ];
@@ -78,9 +78,7 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
       </div>
       <div className="mx-auto flex w-[min(1440px,100%-32px)] items-center justify-between border-t border-line py-4 text-[13px] text-muted md:w-[min(1440px,100%-48px)]">
         <span>© 2026 bharaghor</span>
-        <Suspense fallback={<LanguageLinkFallback {...languageProps} />}>
-          <LanguageLink {...languageProps} />
-        </Suspense>
+        <LanguageLink {...languageProps} />
       </div>
     </footer>
   );

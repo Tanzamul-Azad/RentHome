@@ -1,21 +1,41 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import type { BlockId, Category, Feature } from '@renthome/contracts';
+import type {
+  Amenity,
+  Bathroom,
+  BlockId,
+  Category,
+  Feature,
+  ListerPlace,
+  Suit,
+} from '@renthome/contracts';
 import { toLatinDigits } from '@renthome/i18n/format';
 
-/** A lister's unsent listing, kept only in this browser until listing opens at launch. */
-export const extraOptions = [
+/** A lister's unsent listing, kept in this browser until it is sent to their account. */
+
+/** Answers beyond the searchable features: who it suits, house rules, and what it comes with. */
+export const suitOptions = [
   'student',
   'worker',
+  'bachelor',
   'family',
-  'smoke',
-  'guests',
+] as const satisfies readonly Suit[];
+export const ruleOptions = ['smoke', 'guests'] as const;
+export const comfortOptions = [
   'water',
-  'guard',
-  'parking',
+  'prepaid',
+  'generator',
+  'cylinder',
+  'balcony',
   'roof',
-] as const;
+  'guard',
+  'cctv',
+  'parking',
+  'cook',
+  'fridge',
+] as const satisfies readonly Amenity[];
+const extraOptions = [...suitOptions, ...ruleOptions, ...comfortOptions] as const;
 export type ExtraOption = (typeof extraOptions)[number];
 export interface Draft {
   resume: 'place' | 'cost' | 'review';
@@ -25,20 +45,31 @@ export interface Draft {
   available: string;
   reveal: boolean;
   whatsapp: boolean;
-  call: string;
+  /** When they like to be called, "HH:MM" each; empty means any time. */
+  callFrom: string;
+  callTo: string;
   category: Category | null;
   block: BlockId | null;
   gender: 'female' | 'male' | 'any' | null;
   floor: number | null;
   floors: number | null;
+  bathroom: Bathroom | null;
+  /** How many people share the room, the new renter included. */
+  roomShare: number | null;
+  sizeSqft: number | null;
+  minStayMonths: number | null;
   features: Feature[];
   rent: number | null;
   serviceCharge: number | null;
   utilitiesEstimate: number | null;
   advanceMonths: number | null;
+  /** The account's place this draft was saved to, so sending again updates it. */
+  placeId: string | null;
 }
 
 const KEY = 'bharaghor.list-draft.v1';
+/** An unsent draft set aside while a place already on the account is edited. */
+const PARKED = 'bharaghor.list-draft.parked';
 
 export const emptyDraft: Draft = {
   resume: 'place',
@@ -48,17 +79,23 @@ export const emptyDraft: Draft = {
   available: '',
   reveal: false,
   whatsapp: false,
-  call: '',
+  callFrom: '',
+  callTo: '',
   category: null,
   block: null,
   gender: null,
   floor: null,
   floors: null,
+  bathroom: null,
+  roomShare: null,
+  sizeSqft: null,
+  minStayMonths: null,
   features: [],
   rent: null,
   serviceCharge: null,
   utilitiesEstimate: null,
   advanceMonths: null,
+  placeId: null,
 };
 
 const listeners = new Set<() => void>();
@@ -129,6 +166,67 @@ export function saveDraft(patch: Partial<Draft>) {
     memoryOnly = true;
   }
   listeners.forEach((listener) => listener());
+}
+
+/** A place on the account as a draft, to finish or correct it. */
+function draftFrom(place: ListerPlace): Draft {
+  const [callFrom = '', callTo = ''] = place.contact.hours.split('-');
+  const known = place.options.filter((option): option is ExtraOption =>
+    (extraOptions as readonly string[]).includes(option),
+  );
+  return {
+    ...emptyDraft,
+    placeId: place.id,
+    category: place.category,
+    block: place.block,
+    gender: place.gender,
+    floor: place.floor,
+    floors: place.floors,
+    bathroom: place.bathroom,
+    roomShare: place.roomShare,
+    sizeSqft: place.sizeSqft,
+    minStayMonths: place.minStayMonths,
+    features: place.features,
+    options: known,
+    rent: place.rent,
+    serviceCharge: place.serviceCharge,
+    utilitiesEstimate: place.utilitiesEstimate,
+    advanceMonths: place.advanceMonths,
+    available: place.availableFrom ?? '',
+    gate: place.gateClosesAt?.slice(0, 5) ?? '',
+    authority: place.authority,
+    reveal: place.contact.reveal,
+    whatsapp: place.contact.whatsapp,
+    callFrom: callTo ? callFrom : '',
+    callTo,
+  };
+}
+
+/** Opens a place from the account in the list flow. A different unsent draft waits its turn. */
+export function editPlace(place: ListerPlace) {
+  const current = read();
+  if (current.placeId === place.id) return;
+  if (isStarted(current) && !current.placeId) {
+    try {
+      localStorage.setItem(PARKED, JSON.stringify(current));
+    } catch {
+      // Storage is blocked, so there was no saved draft to keep either.
+    }
+  }
+  saveDraft(draftFrom(place));
+}
+
+/** The account has this draft now: start afresh, or bring back the one that was set aside. */
+export function finishDraft() {
+  let next = emptyDraft;
+  try {
+    const parked = localStorage.getItem(PARKED);
+    if (parked && read().placeId) next = { ...emptyDraft, ...(JSON.parse(parked) as Draft) };
+    localStorage.removeItem(PARKED);
+  } catch {
+    next = emptyDraft;
+  }
+  saveDraft({ ...next });
 }
 
 export function isStarted(draft: Draft): boolean {

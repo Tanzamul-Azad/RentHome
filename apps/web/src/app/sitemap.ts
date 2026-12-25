@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   'use cache';
   cacheLife('hours');
   const base = siteUrl();
-  const fixed = ['', '/search', '/safety', '/about', '/help', '/terms', '/list'];
+  const fixed = ['', '/search', '/safety', '/about', '/help', '/terms', '/privacy', '/list'];
   const searches = [
     ...areaIds.map((area) => `/search?area=${area}`),
     ...categories.map((type) => `/search?type=${type}`),

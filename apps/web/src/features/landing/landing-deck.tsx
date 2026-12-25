@@ -1,35 +1,16 @@
-import { samplePhoto } from '@/features/listing/sample-photo';
 import Link from 'next/link';
-import { connection } from 'next/server';
-import { blocks, categories, costOf, SearchResult, type ListingCard } from '@renthome/contracts';
-import { fill, formatAgo, formatNumber, formatShortDate } from '@renthome/i18n/format';
+import { fill, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
-import { formatTotal } from '../listing/format-total';
-import { usingSampleData } from '../search/data';
-import { serverGet } from '@/lib/server-api';
+import { isSample } from '../search/data';
 import { DeckRail } from './deck-rail';
+import { freshPlaces, toPlace } from './landing-places';
 
 const types = ['all', 'flat', 'room', 'seat', 'mess'] as const;
 
-/** The freshest places of each type and how many there are, as search shows them. */
-async function freshestByType() {
-  const found = await Promise.all(
-    categories.map((type) => serverGet(`/v1/listings?type=${type}&limit=20`, SearchResult)),
-  );
-  const totals = Object.fromEntries(
-    categories.map((type, index) => [type, found[index]!.total]),
-  ) as Record<(typeof categories)[number], number>;
-  const all: ListingCard[] = found
-    .flatMap((result) => result.results)
-    .sort((a, b) => Date.parse(b.confirmedAt) - Date.parse(a.confirmedAt));
-  return { all, totals, total: found.reduce((sum, result) => sum + result.total, 0) };
-}
-
 export async function LandingDeck({ locale, t }: { locale: Locale; t: LandingDictionary }) {
-  await connection();
+  const found = await freshPlaces();
   const now = new Date();
-  const found = await freshestByType().catch(() => null);
   if (!found) {
     return (
       <p className="wrap deck-down" role="status">
@@ -41,7 +22,6 @@ export async function LandingDeck({ locale, t }: { locale: Locale; t: LandingDic
     );
   }
   const { all, totals, total } = found;
-  const l = t.listing;
   const deck = t.landing.deck;
   const groups = types
     .map((type) => {
@@ -70,40 +50,7 @@ export async function LandingDeck({ locale, t }: { locale: Locale; t: LandingDic
         more: fill(deck.more, {
           n: formatNumber(type === 'all' ? total : totals[type], locale),
         }),
-        places: selected.map((item) => {
-          const cost = costOf(item);
-          const amount = (value: number) =>
-            formatTotal(value, cost.monthlyIsPartial, locale, l.from);
-          const values = {
-            category: l.category[item.category],
-            block: blocks[item.block].name[locale],
-          };
-          return {
-            id: item.id,
-            photo: samplePhoto(item.photoUrl),
-            alt: fill(l.photoAlt, values),
-            title: fill(l.categoryIn, values),
-            fresh: now.getTime() - Date.parse(item.confirmedAt) < 86_400_000,
-            confirmed: fill(l.confirmed, {
-              ago: formatAgo(new Date(item.confirmedAt), now, locale),
-            }),
-            travel: fill(l.commute, {
-              min: formatNumber(item.commute.minutes, locale),
-              place: l.places[item.commute.to],
-            }),
-            check: item.checks[0]
-              ? fill(l.checks[item.checks[0].kind], {
-                  date: formatShortDate(new Date(item.checks[0].at), locale),
-                })
-              : '',
-            monthly: amount(cost.monthly),
-            period: cost.monthlyIsPartial ? l.perMonthOnly : l.perMonth,
-            moveIn:
-              cost.moveIn === null
-                ? l.moveInUnknown
-                : fill(l.moveIn, { amount: amount(cost.moveIn) }),
-          };
-        }),
+        places: selected.map((item) => toPlace(item, locale, t, now)),
       };
     })
     .filter((group) => group.places.length);
@@ -113,8 +60,8 @@ export async function LandingDeck({ locale, t }: { locale: Locale; t: LandingDic
       groups={groups}
       locale={locale}
       text={deck}
-      unavailable={l.photoUnavailable}
-      sample={usingSampleData ? t.search.sample : ''}
+      unavailable={t.listing.photoUnavailable}
+      sample={all.some((item) => isSample(item.id)) ? t.search.sample : ''}
     />
   );
 }

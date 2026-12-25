@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { signedIn, signedInAsLister } from './accounts';
+import { signedIn, signedInAsLister, signedInAsReviewer, waitingPlace } from './accounts';
 import { expectNoAxeViolations } from './axe';
 
 test('owners are asked to sign in before they see their places', async ({ page }) => {
@@ -37,49 +37,54 @@ test('a lister confirms a place is still vacant on the server', async ({ page })
   await expect(page.getByText(/days left to confirm/).first()).toBeVisible();
 });
 
-test('local reviewer can inspect evidence and record decisions with reasons', async ({
-  page,
-  isMobile,
-}) => {
-  const response = await page.goto('/en/admin');
-  if (process.env.CI) {
-    expect(response?.status()).toBe(404);
-    return;
-  }
-  await expect(page.getByRole('heading', { name: 'Review queue' })).toBeVisible();
-  const search = page.getByLabel('Search by place or area');
-  await search.fill('xxyy');
-  await expect(page.getByText('No results for this search.')).toBeVisible();
-  await page.getByLabel('Clear search').click();
-  await page.getByRole('button', { name: /Room in/ }).click();
-  await expect(page.getByText('Approve', { exact: true })).toBeDisabled();
-  await expectNoAxeViolations(page);
-  if (isMobile) {
-    await page.getByRole('button', { name: 'Back to list' }).click();
-    await page.getByRole('button', { name: /Room in/ }).click();
-  }
-  await page.getByRole('button', { name: 'Request changes' }).click();
-  await expect(page.locator('main').getByRole('alert')).toContainText('Enter a reason first');
-  await page.locator('#reason').fill('Check permission');
-  await page.getByRole('button', { name: 'Request changes' }).click();
-  await page.getByRole('button', { name: /Seat in/ }).click();
-  await page.getByRole('button', { name: /Photo 2 of/ }).click();
-  await expect(page.locator('figcaption')).toContainText('2 /');
-  await page.getByRole('button', { name: 'View full screen' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('dialog')).toContainText('Photo 3 of');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
-  await page.getByText('Approve', { exact: true }).click();
-  await page.getByRole('button', { name: /Reports/ }).click();
-  await page.getByRole('button', { name: /Already rented/ }).click();
-  await page.locator('#reason').fill('Availability changed');
-  await page.getByRole('button', { name: 'Suspend listing' }).click();
+test('the review desk is closed to everyone but reviewers', async ({ page }) => {
+  await page.goto('/en/admin');
+  await expect(
+    page.getByRole('heading', { name: 'Sign in to open the review desk' }),
+  ).toBeVisible();
+  await signedIn(page);
   await page.reload();
-  await page.getByRole('button', { name: 'Decisions 3' }).click();
-  await page.getByRole('button', { name: /Room in/ }).click();
-  await expect(page.getByText('Check permission')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Go to My places' })).toHaveAttribute(
+    'href',
+    '/en/host',
+  );
+  await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
+});
+
+test('a reviewer records a check and sends a place back with a reason', async ({
+  page,
+  baseURL,
+}) => {
+  const owner = await waitingPlace(baseURL ?? '');
+  const more = await Promise.all(Array.from({ length: 5 }, () => waitingPlace(baseURL ?? '')));
+  expect(more).toHaveLength(5);
+  await signedInAsReviewer(page);
+  await page.goto('/en/admin');
+  const search = page.getByLabel('Search by place, owner or area');
+  await search.fill('xxyyzz');
+  await expect(page.getByText('No results for this search.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await search.fill(owner);
+  await page.getByRole('button', { name: new RegExp(owner) }).click();
+
+  // Renters choose by photos, so a place without one cannot go live.
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Record for today: Owner permission' }).click();
+  await expect(page.getByText('Check saved.')).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page.getByRole('button', { name: 'Send back' }).click();
+  await page.getByText('Photos', { exact: true }).click();
+  await page.getByLabel('Note for the owner').fill(`Add a photo of the room, ${owner}.`);
+  await page.getByRole('button', { name: 'Send back to the owner' }).click();
+  await expect(page.getByText('went back to its owner')).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Decisions' }).click();
+  await expect(page.getByText(`Add a photo of the room, ${owner}.`)).toBeVisible();
+  await page.getByRole('button', { name: 'Pilot' }).click();
+  await expect(page.getByRole('heading', { name: 'Renters and owners in touch' })).toBeVisible();
+  await expectNoAxeViolations(page);
 });
 
 test('questions can be searched, cleared via topic and expanded', async ({ page }) => {
@@ -91,4 +96,37 @@ test('questions can be searched, cleared via topic and expanded', async ({ page 
   await expect(input).toHaveValue('');
   await page.locator('#money summary').first().press('Enter');
   await expect(page.locator('#money details[open] p')).toBeVisible();
+});
+
+test('a signed-in lister sends a finished draft and finds it in review', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/list/place');
+  const main = page.getByRole('main');
+  await main.getByLabel('Area', { exact: true }).selectOption('rampura');
+  for (const name of ['category', 'block', 'bathroom', 'gender'])
+    await main
+      .locator('input[name=' + name + ']')
+      .first()
+      .locator('..')
+      .click();
+  await page.locator('[name=floor]').fill('3');
+  await page.locator('[name=floors]').fill('6');
+  const next = main.locator('form button[type=submit]');
+  await next.click();
+  await page.locator('[name=rent]').fill('5200');
+  await next.click();
+  await expect(page).toHaveURL('/en/list/review');
+  await page.locator('[name=available]').fill('2027-02-01');
+  await main.getByLabel('I own this place').check();
+  // Signed out, sending asks for an account and keeps the draft here.
+  await next.click();
+  await expect(main.getByRole('alert')).toContainText('Sign in to send it');
+
+  await signedIn(page);
+  await page.reload();
+  await page.locator('form button[type=submit]').click();
+  await expect(page.getByRole('heading', { name: 'Sent for review' })).toBeVisible();
+  await page.getByRole('link', { name: 'Go to My places' }).click();
+  const card = page.locator('article').filter({ hasText: '৳5,200' });
+  await expect(card).toContainText('In review');
 });

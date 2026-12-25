@@ -63,10 +63,13 @@ export interface Schema<T> {
 
 interface Options<T> {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  /** Sent as JSON, except a Blob (a photo), which is sent as it is with its own type. */
   body?: unknown;
   schema: Schema<T>;
   idempotencyKey?: string;
   signal?: AbortSignal;
+  /** Ask the API itself instead of the browser's cached copy, for numbers shown as live. */
+  fresh?: boolean;
 }
 
 /*
@@ -90,27 +93,51 @@ function toProblem(value: unknown): Problem | null {
   return problem;
 }
 
+async function refusedToken(response: Response) {
+  if (response.status !== 403) return false;
+  const problem = toProblem(
+    await response
+      .clone()
+      .json()
+      .catch(() => null),
+  );
+  return problem?.code === 'CSRF_FAILED';
+}
+
 export async function api<T>(
   path: string,
-  { method = 'GET', body, schema, idempotencyKey, signal }: Options<T>,
+  { method = 'GET', body, schema, idempotencyKey, signal, fresh }: Options<T>,
 ): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (method !== 'GET') {
-    const token = csrfToken();
-    if (token) headers['X-CSRFToken'] = token;
-    headers['Idempotency-Key'] = idempotencyKey ?? newIdempotencyKey();
-  }
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    // Codes and other messages go out in the language of the page, not of the browser.
+    'Accept-Language': document.documentElement.lang,
+  };
+  const file = body instanceof Blob;
+  if (body !== undefined) headers['Content-Type'] = file ? body.type : 'application/json';
+  if (method !== 'GET') headers['Idempotency-Key'] = idempotencyKey ?? newIdempotencyKey();
+
+  const send = () => {
+    const token = method === 'GET' ? undefined : csrfToken();
+    return fetch(`${base}${path}`, {
+      method,
+      headers: token ? { ...headers, 'X-CSRFToken': token } : headers,
+      credentials: 'include',
+      body: body === undefined ? null : file ? body : JSON.stringify(body),
+      ...(signal ? { signal } : {}),
+      ...(fresh ? { cache: 'no-store' } : {}),
+    });
+  };
 
   let response: Response;
   try {
-    response = await fetch(`${base}${path}`, {
-      method,
-      headers,
-      credentials: 'include',
-      body: body === undefined ? null : JSON.stringify(body),
-      ...(signal ? { signal } : {}),
-    });
+    response = await send();
+    if (method !== 'GET' && (await refusedToken(response))) {
+      // A first visit has no token yet, and signing in elsewhere changes it. Reading the session
+      // sets a good one; the key above keeps the second try from being done twice.
+      await fetch(`${base}/v1/auth/session`, { credentials: 'include', cache: 'no-store' });
+      response = await send();
+    }
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new ApiError(

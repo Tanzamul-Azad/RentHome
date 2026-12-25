@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { BlockId } from './areas';
-import { PhotoKind } from './detail';
-import { Category, CheckKind, Feature } from './listing';
+import { Bathroom, PhotoKind } from './detail';
+import { Category, CheckKind, Feature, PhotoUrl } from './listing';
 
 /** A lister's own place as their workspace shows it (GET /v1/me/places). Never public. */
 
@@ -15,6 +15,17 @@ export type AvailabilityState = z.infer<typeof AvailabilityState>;
 
 export const availabilityActions = ['confirm', 'pause', 'rented', 'reopen'] as const;
 export type AvailabilityAction = (typeof availabilityActions)[number];
+
+export const sentBackReasons = [
+  'photos',
+  'cost',
+  'facts',
+  'permission',
+  'duplicate',
+  'other',
+] as const;
+export const SentBackReason = z.enum(sentBackReasons);
+export type SentBackReason = z.infer<typeof SentBackReason>;
 
 export const ListerPlace = z.object({
   id: z.string(),
@@ -32,14 +43,22 @@ export const ListerPlace = z.object({
   advanceMonths: z.number().int().nonnegative().nullable(),
   features: z.array(Feature),
   availableFrom: z.iso.date().nullable(),
-  floor: z.number().int().nonnegative(),
-  floors: z.number().int().positive(),
+  floor: z.number().int().nonnegative().nullable(),
+  floors: z.number().int().positive().nullable(),
+  bathroom: Bathroom.nullable(),
+  roomShare: z.number().int().positive().nullable(),
+  sizeSqft: z.number().int().positive().nullable(),
+  minStayMonths: z.number().int().positive().nullable(),
   gateClosesAt: z.string().nullable(),
   options: z.array(z.string()),
   authority: z.enum(['owner', 'agent']),
   contact: z.object({ reveal: z.boolean(), whatsapp: z.boolean(), hours: z.string() }),
-  photos: z.array(z.object({ url: z.string(), kind: PhotoKind })),
+  photos: z.array(z.object({ id: z.number().int().positive(), url: PhotoUrl, kind: PhotoKind })),
   checks: z.array(z.object({ kind: CheckKind, at: z.iso.datetime({ offset: true }) })),
+  /** Why staff sent the place back, until the lister sends it again. */
+  sentBack: z
+    .object({ reason: SentBackReason, note: z.string(), at: z.iso.datetime({ offset: true }) })
+    .nullable(),
   /** Required answers still missing before the place can go to review. */
   missing: z.array(z.string()),
 });

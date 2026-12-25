@@ -1,24 +1,26 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import { ListingDetails } from '@renthome/contracts';
-import { DhakaStreet } from '@/components/dhaka-street';
 import { SiteHeader } from '@/components/site-header';
 import { getDictionary } from '@/i18n/dictionary';
-import { serverGet } from '@/lib/server-api';
+import { readPanel } from '@/lib/panels-server';
 import { OwnerData } from './owner-data';
-import { Reviewer } from './reviewer';
-import { toUnit, type UnitText } from './unit';
+import type { UnitText } from './unit';
 
-type Props = { role: 'host' | 'admin' };
-export function WorkspacePage(props: Props) {
+export function OwnerPage() {
   return (
     <Suspense fallback={<div className="min-h-dvh bg-canvas" />}>
-      <Preview {...props} />
+      <Prepared />
     </Suspense>
   );
 }
 
-async function workspaceData({ role }: Props) {
+async function Prepared() {
+  const [data, { t }] = await Promise.all([workspaceData(), getDictionary()]);
+  return <OwnerData {...data} resume={t.list.intro.resume} />;
+}
+
+/** What both workspaces, the owner's and the review desk, get from the server. */
+export async function workspaceData() {
   await connection();
   const { locale, t } = await getDictionary();
   const unitText: UnitText = {
@@ -31,53 +33,15 @@ async function workspaceData({ role }: Props) {
     untitled: t.workspace.untitled,
     unknown: t.detail.cost.unknown,
   };
-  // The reviewer queue is still a preview over sample places; owners see their own (owner-data).
-  const rows =
-    role === 'admin'
-      ? (
-          await serverGet('/v1/listings/details?ids=s-101,s-105,s-108,s-103,s-104', ListingDetails)
-        ).listings.map((item) => toUnit(item, locale, unitText))
-      : [];
   return {
     locale,
-    rows,
     unitText,
     now: Date.now(),
-    t: {
-      ...t.workspace,
-      ...t.common,
-      unavailable: t.listing.photoUnavailable,
-      skip: t.nav.skip,
-      from: t.listing.from,
-    },
-    header: <SiteHeader locale={locale} t={t} />,
-    skyline: (
-      <DhakaStreet label={t.art.street} toLet={t.art.toLet} tone="midnight" className="w-full" />
-    ),
+    t: { ...t.workspace, ...t.common, ...t.panels, skip: t.nav.skip },
+    header: <SiteHeader locale={locale} t={t} tucks={false} />,
+    /** Whether this person folded the sidebar: "open", "closed", or not chosen yet. */
+    rail: await readPanel('rail'),
   };
-}
-
-async function Preview({ role }: Props) {
-  const props = await workspaceData({ role });
-  const { t } = await getDictionary();
-  return role === 'host' ? (
-    <OwnerData {...props} resume={t.list.intro.resume} />
-  ) : (
-    <Reviewer
-      {...props}
-      rentLabel={t.detail.cost.rent}
-      viewer={{
-        expand: t.detail.expand,
-        close: t.detail.close,
-        prev: t.detail.prevPhoto,
-        next: t.detail.nextPhoto,
-      }}
-      reports={{
-        's-103': t.help.reportForm.reasons.incorrect,
-        's-104': t.help.reportForm.reasons.taken,
-      }}
-    />
-  );
 }
 
 export type WorkspaceProps = Awaited<ReturnType<typeof workspaceData>>;

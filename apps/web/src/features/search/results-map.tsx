@@ -31,6 +31,8 @@ const BASEMAP_PAINT: readonly [layer: string, property: string, token: string][]
   ['highway_motorway_inner', 'line-color', 'road-major'],
   ['building', 'fill-color', 'building'],
 ];
+/** Prices closer than this, in pixels, would cover each other. */
+const PRICE_ROOM = { x: 6, y: 36 };
 const LIST_SELECTOR = '[data-results] [data-block]';
 
 function setLinked(blockId: string | null) {
@@ -47,7 +49,8 @@ interface ResultsMapProps {
    * here, and the list then jumps to the card instead of scrolling the whole way.
    */
   onSelect?: () => void;
-  className?: string;
+  /** Fills the screen edge to edge, without its own border. */
+  full?: boolean;
   areaOnly?: boolean;
 }
 
@@ -60,7 +63,7 @@ function MapCanvas({
   blocks,
   text,
   onSelect,
-  className,
+  full = false,
   areaOnly,
   retry,
 }: ResultsMapProps & { retry: () => void }) {
@@ -189,6 +192,28 @@ function MapCanvas({
         .addTo(map);
     }
 
+    // Zoomed out over the whole city, prices that would cover an earlier one shrink to a dot.
+    const widths = new Map([...markers].map(([id, el]) => [id, el.offsetWidth]));
+    const makeRoom = () => {
+      const kept: { x: number; y: number; half: number }[] = [];
+      for (const block of blocks) {
+        const el = markers.get(block.id);
+        if (!el) continue;
+        const { x, y } = map.project([block.center[0], block.center[1]]);
+        const half = (widths.get(block.id) ?? 0) / 2;
+        const covered = kept.some(
+          (other) =>
+            Math.abs(other.x - x) < other.half + half + PRICE_ROOM.x &&
+            Math.abs(other.y - y) < PRICE_ROOM.y,
+        );
+        el.dataset.small = String(covered);
+        if (!covered) kept.push({ x, y, half });
+      }
+    };
+    makeRoom();
+    map.on('zoom', makeRoom);
+    map.on('resize', makeRoom);
+
     const onPointer = (event: Event) => {
       const card = (event.target as Element | null)?.closest<HTMLElement>(LIST_SELECTOR);
       highlight(event.type === 'pointerover' && card ? (card.dataset.block ?? null) : null);
@@ -211,9 +236,8 @@ function MapCanvas({
     return (
       <div
         className={cn(
-          'flex h-full flex-col items-start gap-3 overflow-auto rounded-lg bg-tint-sky p-5 text-navy md:p-7',
-          onSelect && 'pb-40',
-          className,
+          'flex h-full flex-col items-start gap-3 overflow-auto bg-tint-sky px-5 pt-5 text-navy md:px-7 md:pt-7',
+          full ? 'pb-40' : 'rounded-lg pb-5 md:pb-7',
         )}
       >
         <h3 className="text-xl">{text.label}</h3>
@@ -255,13 +279,13 @@ function MapCanvas({
   return (
     <figure
       className={cn(
-        'relative h-full overflow-hidden rounded-lg border border-line bg-tint-sky',
+        'relative h-full overflow-hidden bg-tint-sky',
+        !full && 'rounded-lg border border-line',
         styles.map,
-        className,
       )}
     >
       <div ref={container} role="region" aria-label={text.label} className="h-full w-full" />
-      <figcaption className="pointer-events-none absolute top-3 left-3 rounded-full bg-surface/90 px-3 py-1.5 text-xs text-muted">
+      <figcaption className="pointer-events-none absolute top-3 left-3 z-10 rounded-full bg-surface/90 px-3 py-1.5 text-xs text-muted">
         {offline ? text.offline : text.approx}
       </figcaption>
     </figure>

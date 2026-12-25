@@ -2,10 +2,13 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import {
-  areaIds,
   areas,
+  audienceOf,
+  audienceQuery,
+  audiences,
   budgetSteps,
   categories,
+  commutePlaces,
   searchQueryToParams,
   sorts,
   features,
@@ -15,34 +18,33 @@ import { fill, formatDay, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
+import { areaOptions } from '@/lib/area-options';
 import { chipBase, chipState } from './chip';
-import { sheetFacets } from './facets';
 import { FilterSheet } from './filter-sheet';
 import { Menu } from './menu';
 import { searchHref } from './href';
+import { nearLabel } from './search-sentence';
 
 interface FilterBarProps {
   locale: Locale;
   query: SearchQuery;
+  /** How many places the search finds. */
+  total: number;
   t: Dictionary;
 }
 
 /**
- * One clear hierarchy: the kind of place, then a search bar for area, budget and who can stay
- * (links, so they work before hydration and every search can be shared), then everything else in
- * the Filters sheet, listed as chips to remove. Sort sits apart on the right. Below 768 px the bar
- * folds into the sheet and sort becomes a compact menu.
+ * One bar: the kind of place, then area, budget and who can stay (links, so they work before
+ * hydration and every search can be shared), then everything else in the Filters sheet, listed under
+ * the bar as chips to remove. Sort sits apart on the right. Below 768 px the bar folds into the
+ * sheet and sort becomes a compact menu.
  */
-export async function FilterBar({ locale, query, t }: FilterBarProps) {
+export function FilterBar({ locale, query, total, t }: FilterBarProps) {
   const href = (patch: Partial<SearchQuery>) => searchHref(locale, query, patch);
   const s = t.search;
   const upTo = (max: number) => fill(s.budget.upTo, { amount: formatTaka(max, locale) });
-  const audiences = [
-    { value: '', label: s.allPeople },
-    { value: 'female', label: s.womenOnly },
-    { value: 'male', label: s.menOnly },
-  ];
-  const audience = query.women ? 'female' : query.men ? 'male' : '';
+  const places = areaOptions(locale);
+  const audience = audienceOf(query);
   const budgetLabel = query.max ? upTo(query.max) : s.budget.any;
   const sortMenu = (compact: boolean) => (
     <Menu
@@ -62,6 +64,9 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
   );
   // The bar shows area, budget and audience; the rest are set in the sheet and listed here to remove.
   const applied = [
+    ...(query.near
+      ? [{ key: 'near', label: nearLabel(query.near, t), href: href({ near: undefined }) }]
+      : []),
     ...(query.by
       ? [
           {
@@ -88,7 +93,7 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
       ? [
           {
             key: 'audience',
-            label: query.women ? s.womenOnly : s.menOnly,
+            label: s.audiences[audience],
             href: href({ women: undefined, men: undefined }),
           },
         ]
@@ -99,6 +104,7 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
     <Link
       href={href({
         area: undefined,
+        near: undefined,
         max: undefined,
         women: undefined,
         men: undefined,
@@ -114,7 +120,7 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
 
   return (
     <nav aria-label={s.filtersLabel} className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <div className="flex rounded-full bg-subtle p-1 max-md:w-full max-md:overflow-x-auto max-md:[scrollbar-width:none]">
           {[undefined, ...categories].map((type) => {
             const active = query.type === type;
@@ -124,8 +130,10 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
                 href={href({ type })}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'relative inline-flex h-9 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted after:absolute after:inset-x-0 after:-inset-y-1 max-md:flex-1 max-md:shrink-0 max-md:justify-center max-md:px-3',
-                  active ? 'bg-surface text-ink shadow-sm shadow-ink/12' : 'hover:text-ink',
+                  'relative inline-flex h-9 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1 max-md:flex-1 max-md:shrink-0 max-md:justify-center max-md:px-3',
+                  active
+                    ? 'bg-surface text-ink shadow-sm shadow-ink/12'
+                    : 'text-muted hover:text-ink',
                 )}
               >
                 {type ? s.type[type] : s.type.all}
@@ -133,20 +141,21 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
             );
           })}
         </div>
-        <div className="ml-auto max-md:hidden">{sortMenu(false)}</div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <div className="flex items-center gap-1 rounded-full border border-line-strong bg-surface p-1 shadow-rest max-md:hidden">
           <Menu
             variant="field"
             label={query.area ? areas[query.area][locale] : s.area.all}
             active={Boolean(query.area)}
             prefix={s.area.label}
+            wide
           >
-            {[undefined, ...areaIds].map((area) => (
-              <MenuLink key={area ?? 'all'} href={href({ area })} active={query.area === area}>
-                {area ? areas[area][locale] : s.area.all}
+            {[{ value: undefined, label: s.area.all }, ...places].map(({ value, label }) => (
+              <MenuLink
+                key={value ?? 'all'}
+                href={href({ area: value })}
+                active={query.area === value}
+              >
+                {label}
               </MenuLink>
             ))}
           </Menu>
@@ -166,20 +175,17 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
           {divider}
           <Menu
             variant="field"
-            label={query.women ? s.womenOnly : query.men ? s.menOnly : s.allPeople}
+            label={audience ? s.audiences[audience] : s.allPeople}
             active={!!audience}
             prefix={s.audience}
           >
             {audiences.map((option) => (
               <MenuLink
-                key={option.value}
-                active={audience === option.value}
-                href={href({
-                  women: option.value === 'female' ? '1' : undefined,
-                  men: option.value === 'male' ? '1' : undefined,
-                })}
+                key={option}
+                active={audience === option}
+                href={href(audienceQuery(option))}
               >
-                {option.label}
+                {option ? s.audiences[option] : s.allPeople}
               </MenuLink>
             ))}
           </Menu>
@@ -196,16 +202,21 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
           }).toString()}
           initial={{
             area: query.area ?? '',
+            near: query.near ?? '',
             max: query.max ? String(query.max) : '',
             audience,
             by: query.by ?? '',
             has: query.has,
           }}
-          facets={await sheetFacets(query)}
-          audiences={audiences}
-          areas={[
-            { value: '', label: s.area.all },
-            ...areaIds.map((area) => ({ value: area, label: areas[area][locale] })),
+          total={total}
+          audiences={audiences.map((value) => ({
+            value,
+            label: value ? s.audiences[value] : s.allPeople,
+          }))}
+          areas={[{ value: '', label: s.area.all }, ...places]}
+          nears={[
+            { value: '', label: s.near.any },
+            ...commutePlaces.map((place) => ({ value: place, label: t.listing.places[place] })),
           ]}
           budgets={[
             { value: '', label: s.budget.any },
@@ -220,38 +231,41 @@ export async function FilterBar({ locale, query, t }: FilterBarProps) {
             active: s.filtersActive,
             close: s.sheet.close,
             area: s.area.label,
+            near: s.near.label,
             budget: s.budget.label,
             features: s.sheet.features,
             audience: s.audience,
             by: s.availableBy,
             clear: s.sheet.clear,
+            show: s.sheet.show,
             showOne: s.sheet.showOne,
             showMany: s.sheet.showMany,
           }}
         />
-        {anyFilter && (
-          <ul aria-label={s.applied} className="flex flex-wrap items-center gap-2 max-md:hidden">
-            {applied.map((filter) => (
-              <li key={filter.key}>
-                <RemoveChip href={filter.href} label={filter.label} remove={s.removeFilter} />
-              </li>
-            ))}
-            <li>{clearAll}</li>
-          </ul>
-        )}
+        {anyFilter && <div className="max-md:hidden">{clearAll}</div>}
+        <div className="ml-auto max-md:hidden">{sortMenu(false)}</div>
         <div className="ml-auto md:hidden">{sortMenu(true)}</div>
       </div>
+      {applied.length > 0 && (
+        <ul aria-label={s.applied} className="flex flex-wrap items-center gap-2 max-md:hidden">
+          {applied.map((filter) => (
+            <li key={filter.key}>
+              <RemoveChip href={filter.href} label={filter.label} remove={s.removeFilter} />
+            </li>
+          ))}
+        </ul>
+      )}
       {anyFilter && (
         <ul
           aria-label={s.applied}
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] md:hidden"
+          className="-mx-4 -my-0.5 flex items-center gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:hidden"
         >
           {phoneApplied.map((filter) => (
             <li key={filter.key} className="shrink-0">
               <RemoveChip href={filter.href} label={filter.label} remove={s.removeFilter} />
             </li>
           ))}
-          <li className="shrink-0">{clearAll}</li>
+          <li className="sticky -right-4 shrink-0 bg-canvas pr-2 pl-1">{clearAll}</li>
         </ul>
       )}
     </nav>

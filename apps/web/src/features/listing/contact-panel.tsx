@@ -1,11 +1,13 @@
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { formatTotal } from './format-total';
-import { Info, ReceiptText } from 'lucide-react';
-import { costOf, type ListingDetail } from '@renthome/contracts';
+import { MessageCircle } from 'lucide-react';
+import { blocks, costOf, type ListingDetail } from '@renthome/contracts';
 import { fill, formatNumber, formatTaka, formatYear } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
+import { isSample } from '../search/data';
+import { AskOwner } from './ask-owner';
 
 interface ContactProps {
   listing: ListingDetail;
@@ -27,6 +29,10 @@ export function ContactPanel({ listing, locale, t }: ContactProps) {
   const cost = costOf(listing);
   const taka = (value: number) => formatTaka(value, locale);
   const name = listing.lister.firstName[locale];
+  const place = fill(t.listing.categoryIn, {
+    category: t.listing.category[listing.category],
+    block: blocks[listing.block].name[locale],
+  });
   const rows = [
     { label: d.cost.rent, value: taka(listing.rent), unknown: false },
     {
@@ -51,78 +57,95 @@ export function ContactPanel({ listing, locale, t }: ContactProps) {
     <div
       id="listing-cost"
       tabIndex={-1}
-      className="scroll-mt-20 rounded-lg border border-line bg-surface p-5 md:p-6 lg:shadow-rest"
+      className="scroll-mt-20 overflow-hidden rounded-lg border border-line bg-surface md:max-lg:grid md:max-lg:grid-cols-2"
     >
-      <h2 className="text-sm text-muted">{d.cost.title}</h2>
-      <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-        <span className="text-[2.75rem] leading-none font-normal tracking-[-0.03em] tabular-nums">
-          {totalText(listing, locale, t)}
-        </span>
-        <span className="text-sm text-muted">
-          {costOf(listing).monthlyIsPartial ? t.listing.perMonthOnly : t.listing.perMonth}
-        </span>
-      </p>
+      {/* The one bold moment: the full monthly total on midnight, as on the owner's head band. */}
+      <div className="bg-midnight px-5 pt-5 pb-6 text-on-midnight md:px-6 md:pt-6 md:max-lg:col-span-2">
+        <h2 className="text-sm text-on-midnight-muted">{d.cost.title}</h2>
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <span className="text-[2.75rem] leading-none font-normal tracking-[-0.03em] tabular-nums">
+            {totalText(listing, locale, t)}
+          </span>
+          <span className="text-sm text-on-midnight-muted">
+            {costOf(listing).monthlyIsPartial ? t.listing.perMonthOnly : t.listing.perMonth}
+          </span>
+        </p>
+      </div>
 
-      <dl className="mt-5 flex flex-col gap-2 text-[15px] tabular-nums">
-        {rows.map((row) => (
-          <div key={row.label} className="flex justify-between gap-4">
-            <dt className="text-muted">{row.label}</dt>
-            <dd
-              className={cn(
-                row.unknown &&
-                  'underline decoration-line-strong decoration-dotted underline-offset-4',
+      <div className="p-5 md:p-6">
+        <dl className="flex flex-col gap-2 text-[15px] tabular-nums">
+          {rows.map((row) => (
+            <div key={row.label} className="flex justify-between gap-4">
+              <dt className="text-muted">{row.label}</dt>
+              <dd
+                className={cn(
+                  row.unknown &&
+                    'underline decoration-line-strong decoration-dotted underline-offset-4',
+                )}
+              >
+                {row.value}
+              </dd>
+            </div>
+          ))}
+          <div className="mt-2 flex justify-between gap-4 border-t border-line pt-3">
+            {/* The label keeps its line; the basis under the amount wraps instead. */}
+            <dt className="shrink-0">{d.cost.moveIn}</dt>
+            <dd className="text-right">
+              {cost.moveIn === null || listing.advanceMonths === null ? (
+                <span className="text-muted">{d.cost.advanceUnknown}</span>
+              ) : (
+                <>
+                  <span className="font-medium">
+                    {formatTotal(cost.moveIn, cost.monthlyIsPartial, locale, t.listing.from)}
+                  </span>
+                  <span className="block text-[13px] text-muted">
+                    {fill(d.cost.moveInBasis, { n: formatNumber(listing.advanceMonths, locale) })}
+                  </span>
+                </>
               )}
-            >
-              {row.value}
             </dd>
           </div>
-        ))}
-        <div className="mt-2 flex justify-between gap-4 border-t border-line pt-3">
-          <dt>{d.cost.moveIn}</dt>
-          <dd className="text-right">
-            {cost.moveIn === null || listing.advanceMonths === null ? (
-              <span className="text-muted">{d.cost.advanceUnknown}</span>
-            ) : (
-              <>
-                <span className="font-medium">
-                  {formatTotal(cost.moveIn, cost.monthlyIsPartial, locale, t.listing.from)}
-                </span>
-                <span className="block text-[13px] text-muted">
-                  {fill(d.cost.moveInBasis, { n: formatNumber(listing.advanceMonths, locale) })}
-                </span>
-              </>
-            )}
-          </dd>
-        </div>
-      </dl>
-      {cost.monthlyIsPartial && <p className="mt-3 text-[13px] text-muted">{d.cost.partial}</p>}
-
-      <p className="mt-6 flex items-start gap-2 rounded-sm bg-tint-sky p-3 text-sm">
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        {d.contact.sample}
-      </p>
-
-      <div className="mt-6 flex items-start gap-3 border-t border-line pt-5">
-        <span className="size-11 shrink-0">
-          <ProfileAvatar name={name} path={listing.lister.avatarPath} />
-        </span>
-        <div>
-          <h3 className="text-sm text-muted">{d.lister.title}</h3>
-          <p className="mt-1 text-[15px] font-medium">
-            {name} · {d.lister[listing.lister.kind]}
-          </p>
-          <p className="mt-1 text-[13px] text-muted">
-            {fill(d.lister.since, { year: formatYear(listing.lister.sinceYear, locale) })}
-            {' · '}
-            {replies === null
-              ? d.lister.repliesUnknown
-              : replies === 1
-                ? d.lister.repliesOne
-                : fill(d.lister.replies, { n: formatNumber(replies, locale) })}
-          </p>
-        </div>
+        </dl>
+        {cost.monthlyIsPartial && <p className="mt-3 text-[13px] text-muted">{d.cost.partial}</p>}
       </div>
-      <p className="mt-5 text-[13px] text-muted">{d.contact.free}</p>
+
+      <div className="border-line max-md:border-t md:max-lg:border-l lg:border-t">
+        <div className="px-5 pt-5 md:px-6">
+          <div className="flex items-start gap-3">
+            <span className="size-11 shrink-0">
+              <ProfileAvatar name={name} path={listing.lister.avatarPath} />
+            </span>
+            <div>
+              <h3 className="text-sm text-muted">{d.lister.title}</h3>
+              <p className="mt-1 text-[15px] font-medium">
+                {name} · {d.lister[listing.lister.kind]}
+              </p>
+              <p className="mt-1 text-[13px] text-muted">
+                {fill(d.lister.since, { year: formatYear(listing.lister.sinceYear, locale) })}
+                {' · '}
+                {replies === null
+                  ? d.lister.repliesUnknown
+                  : replies === 1
+                    ? d.lister.repliesOne
+                    : fill(d.lister.replies, { n: formatNumber(replies, locale) })}
+              </p>
+            </div>
+          </div>
+        </div>
+        <AskOwner
+          id={listing.id}
+          place={place}
+          name={name}
+          calls={listing.calls}
+          locale={locale}
+          t={d.ask}
+          problems={t.messages.problems}
+          finish={t.messages.finish}
+        />
+        <p className="px-5 pb-5 text-[13px] text-muted md:px-6">
+          {isSample(listing.id) ? d.contact.sample : d.contact.free}
+        </p>
+      </div>
     </div>
   );
 }
@@ -135,17 +158,18 @@ export function MobileContactBar({ listing, locale, t }: ContactProps) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
     >
       <div className="mx-auto flex w-[min(1440px,100%-32px)] items-center justify-between gap-4 pt-3 md:w-[min(1440px,100%-48px)]">
-        <p className="min-w-0">
+        <a href="#listing-cost" className="min-w-0">
           <span className="block text-xl leading-tight tracking-[-0.02em] tabular-nums">
             {totalText(listing, locale, t)}
           </span>
           <span className="text-[13px] text-muted">
             {costOf(listing).monthlyIsPartial ? t.listing.perMonthOnly : t.listing.perMonth}
           </span>
-        </p>
-        <a href="#listing-cost" className={cn(primaryButton, 'shrink-0')}>
-          <ReceiptText aria-hidden="true" className="size-5" strokeWidth={1.75} />
-          {t.detail.contact.viewCosts}
+          <span className="sr-only">. {t.detail.contact.viewCosts}</span>
+        </a>
+        <a href="#listing-ask" className={cn(primaryButton, 'shrink-0')}>
+          <MessageCircle aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          {t.detail.contact.message}
         </a>
       </div>
     </div>

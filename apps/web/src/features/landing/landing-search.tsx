@@ -1,16 +1,21 @@
-import { ChevronDown, MapPin, UsersRound, WalletMinimal, type LucideIcon } from 'lucide-react';
-import Form from 'next/form';
-import { Fragment, type ReactNode } from 'react';
 import {
-  areaIds,
-  areas as areaNames,
-  budgetSteps,
-  categories,
-  parseSearchQuery,
-} from '@renthome/contracts';
+  ChevronDown,
+  MapPin,
+  PenLine,
+  Search,
+  UsersRound,
+  WalletMinimal,
+  type LucideIcon,
+} from 'lucide-react';
+import Form from 'next/form';
+import type { ReactNode } from 'react';
+import { budgetSteps, categories, parseSearchQuery } from '@renthome/contracts';
 import { fill, formatTaka } from '@renthome/i18n/format';
+import { areaOptions } from '@/lib/area-options';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
+import { SearchWays } from './search-ways';
+import './landing-search.css';
 
 type Params = Awaited<PageProps<'/[lang]'>['searchParams']>;
 interface SearchProps {
@@ -32,58 +37,89 @@ export function LandingSearch({ locale, t, params = {} }: SearchProps & { params
   const l = t.landing;
   const query = parseSearchQuery(params);
   const max = budgetSteps.find((step) => step === query.max) ?? '';
+  const words = [params.q].flat()[0] ?? '';
   const audience = query.men ? 'male' : query.women ? 'female' : '';
+  const go = (
+    <button type="submit" className="btn go" id="heroGo">
+      <Search size={18} strokeWidth={2} aria-hidden="true" />
+      <span className="go-t">{l.hero.search}</span>
+    </button>
+  );
   return (
     <Form className="search" id={`search-${locale}`} action={`/${locale}/search`}>
-      <Fragment key={`${query.type ?? 'seat'}:${query.area ?? ''}:${max}:${audience}`}>
-        <fieldset className="tabs" id="tabs">
-          <legend className="sr-only">{l.hero.kind}</legend>
-          {categories.map((category) => (
-            <label key={category}>
+      <SearchWays
+        key={`${query.type ?? 'seat'}:${query.area ?? ''}:${max}:${audience}`}
+        startWithWords={words !== ''}
+        text={{ write: l.hero.write, pick: l.hero.pick }}
+        kinds={
+          <fieldset className="tabs" id="tabs">
+            <legend className="sr-only">{l.hero.kind}</legend>
+            {categories.map((category) => (
+              <label key={category}>
+                <input
+                  className="sr-only"
+                  type="radio"
+                  name="type"
+                  value={category}
+                  defaultChecked={category === (query.type ?? 'seat')}
+                />
+                <span>{t.search.type[category]}</span>
+              </label>
+            ))}
+          </fieldset>
+        }
+        fields={
+          <div className="fields">
+            <Field id="hero-area" icon={MapPin} label={t.search.area.label}>
+              <select id="hero-area" name="area" defaultValue={query.area ?? ''}>
+                <option value="">{t.search.area.all}</option>
+                {areaOptions(locale).map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field id="hero-budget" icon={WalletMinimal} label={t.search.budget.label}>
+              <select id="hero-budget" name="max" defaultValue={max}>
+                <option value="">{t.search.budget.any}</option>
+                {budgetSteps.map((max) => (
+                  <option key={max} value={max}>
+                    {fill(t.search.budget.upTo, { amount: formatTaka(max, locale) })}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field id="hero-for" icon={UsersRound} label={l.hero.for}>
+              <select id="hero-for" name="audience" defaultValue={audience}>
+                <option value="">{t.list.place.genderAny}</option>
+                <option value="female">{t.search.audiences.female}</option>
+                <option value="male">{t.search.audiences.male}</option>
+              </select>
+            </Field>
+            {go}
+          </div>
+        }
+        words={
+          <>
+            <div className="f">
+              <span className="f-ic" aria-hidden="true">
+                <PenLine size={18} strokeWidth={1.75} />
+              </span>
               <input
-                className="sr-only"
-                type="radio"
-                name="type"
-                value={category}
-                defaultChecked={category === (query.type ?? 'seat')}
+                name="q"
+                defaultValue={words}
+                maxLength={200}
+                autoComplete="off"
+                enterKeyHint="search"
+                aria-label={t.search.words.label}
+                placeholder={t.search.words.example}
               />
-              <span>{t.search.type[category]}</span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="fields">
-          <Field id="hero-area" icon={MapPin} label={t.search.area.label}>
-            <select id="hero-area" name="area" defaultValue={query.area ?? ''}>
-              <option value="">{t.search.area.all}</option>
-              {areaIds.map((area) => (
-                <option key={area} value={area}>
-                  {areaNames[area][locale]}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field id="hero-budget" icon={WalletMinimal} label={t.search.budget.label}>
-            <select id="hero-budget" name="max" defaultValue={max}>
-              <option value="">{t.search.budget.any}</option>
-              {budgetSteps.map((max) => (
-                <option key={max} value={max}>
-                  {fill(t.search.budget.upTo, { amount: formatTaka(max, locale) })}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field id="hero-for" icon={UsersRound} label={l.hero.for}>
-            <select id="hero-for" name="audience" defaultValue={audience}>
-              <option value="">{t.list.place.genderAny}</option>
-              <option value="female">{t.search.womenOnly}</option>
-              <option value="male">{t.search.menOnly}</option>
-            </select>
-          </Field>
-          <button type="submit" className="btn btn--primary go" id="heroGo">
-            <span className="go-t">{l.hero.search}</span>
-          </button>
-        </div>
-      </Fragment>
+            </div>
+            {go}
+          </>
+        }
+      />
     </Form>
   );
 }

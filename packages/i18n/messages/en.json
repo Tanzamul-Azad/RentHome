@@ -7,7 +7,7 @@
     "notifications": "Notifications"
   },
   "search": {
-    "metaTitle": "Vacant seats, rooms and mess in Rampura and Banasree · bharaghor",
+    "metaTitle": "Vacant seats, rooms and mess across Dhaka · bharaghor",
     "metaDescription": "Seats, rooms and mess that are vacant now, each with who checked it, when it was last confirmed, and the full monthly cost.",
     "headingMany": "{n} places vacant now",
     "headingOne": "1 place vacant now",
@@ -21,6 +21,7 @@
       "close": "Close filters",
       "features": "Must have",
       "clear": "Clear all",
+      "show": "Show places",
       "showOne": "Show 1 place",
       "showMany": "Show {n} places"
     },
@@ -40,7 +41,6 @@
       "any": "Any budget",
       "upTo": "Up to {amount}"
     },
-    "womenOnly": "Women only",
     "sort": {
       "label": "Sort",
       "fresh": "Freshest first",
@@ -62,7 +62,6 @@
       "close": "Close map",
       "failed": "Map unavailable. You can still browse by block.",
       "retry": "Retry map",
-      "area": "Show approximate area",
       "empty": "No matches to show on the map."
     },
     "alert": {
@@ -96,12 +95,17 @@
         "flat": "Flats"
       },
       "inArea": "in {area}",
-      "anyArea": "in Rampura, Banasree and Aftabnagar",
+      "anyArea": "across Dhaka",
       "upTo": "up to {amount} a month",
-      "women": "women only",
       "with": "with {features}",
       "errorPrefix": "Error:",
-      "sentence": "{things} {where}"
+      "sentence": "{things} {where}",
+      "audiences": {
+        "female-open": "open to women",
+        "female": "women only",
+        "male-open": "open to men",
+        "male": "men only"
+      }
     },
     "save": {
       "label": "Save {place}",
@@ -126,7 +130,9 @@
       "atBudget": "Within your budget",
       "mayFit": "May fit your budget: a cost is unknown",
       "women": "Women only",
-      "men": "Men only"
+      "men": "Men only",
+      "openWomen": "Open to women",
+      "openMen": "Open to men"
     },
     "more": {
       "showing": "Showing {shown} of {total}",
@@ -144,11 +150,29 @@
     },
     "audience": "Who can stay",
     "allPeople": "No preference",
-    "menOnly": "Men only",
     "availableBy": "Move in by",
     "byDate": "Available by {date}",
     "applied": "Filters on",
-    "removeFilter": "Remove {filter}"
+    "removeFilter": "Remove {filter}",
+    "near": {
+      "label": "Within 30 minutes of",
+      "any": "Anywhere",
+      "within": "Within 30 min of {place}",
+      "sentence": "within 30 min of {place}"
+    },
+    "words": {
+      "label": "Say what you need in your own words",
+      "example": "Try: women’s seat near EWU, under 6,000, with Wi-Fi",
+      "submit": "Search",
+      "unused": "Searched without “{words}”. There is no filter for that yet, so ask the owner.",
+      "nothing": "We could not tell what to look for in “{words}”. Here is everything vacant."
+    },
+    "audiences": {
+      "female-open": "Open to women",
+      "female": "Women only",
+      "male-open": "Open to men",
+      "male": "Men only"
+    }
   },
   "listing": {
     "category": {
@@ -192,10 +216,20 @@
       "wifi": "Wi-Fi"
     },
     "places": {
+      "du": "Dhaka University",
+      "buet": "BUET",
+      "jnu": "Jagannath University",
+      "nsu": "NSU",
       "ewu": "EWU",
+      "bracu": "BRAC University",
+      "farmgate": "Farmgate",
+      "motijheel": "Motijheel",
       "gulshan1": "Gulshan 1",
-      "motijheel": "Motijheel"
+      "banani": "Banani",
+      "mirpur10": "Mirpur 10",
+      "uttara": "Uttara House Building"
     },
-    "moveInAdvanceOne": "1 month’s advance"
+    "moveInAdvanceOne": "1 month’s advance",
+    "photoCount": "{n} photos"
   }
 }

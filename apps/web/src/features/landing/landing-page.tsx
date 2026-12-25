@@ -1,28 +1,17 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { cacheLife } from 'next/cache';
-import {
-  areaIds,
-  areas as areaNames,
-  blocks,
-  SearchSummary,
-  type AreaId,
-} from '@renthome/contracts';
-import { fill, formatMonth, formatNumber, formatTaka } from '@renthome/i18n/format';
+import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
 import { locales, type Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
-import { serverGet } from '@/lib/server-api';
-import { LandingSearch, TranslatedSearch } from './landing-search';
+import { Hero } from './hero';
 import { LandingDeck } from './landing-deck';
-import { commuteMinutes } from './landing-media';
+import { LandingHunt } from './landing-hunt';
+import { campusIds, listed } from './landing-areas';
+import { areasData, campusPlaces } from './landing-areas-data';
 import { LandingMotion } from './landing-motion';
 import { LandingPhone } from './landing-phone';
-import { HeroLiveData } from './hero-live-data';
-import { HeroWhere } from './hero-where';
 import { TwoTone } from './two-tone';
 import { LandingPricing } from './landing-pricing';
-import { LandingVoices, type VoiceCard } from './landing-voices';
-import { landingVoices } from './voices';
 import { PreloaderGate } from './preloader-gate';
 import './landing.css';
 
@@ -32,41 +21,10 @@ interface LandingProps {
   searchParams: PageProps<'/[lang]'>['searchParams'];
 }
 
-/** Vacant places per area, from the same search the results page runs; kept for a few minutes. */
-async function vacantByArea(): Promise<Record<AreaId, number>> {
-  'use cache';
-  cacheLife('minutes');
-  const summary = await serverGet('/v1/listings/summary', SearchSummary);
-  const counts: Record<AreaId, number> = { rampura: 0, banasree: 0, aftabnagar: 0 };
-  for (const marker of summary.blocks) counts[blocks[marker.block].area] += marker.count;
-  return counts;
-}
-
-/** Quotes as display strings for one language; empty in production until real ones exist. */
-function voiceCards(locale: Locale, t: LandingDictionary): { cards: VoiceCard[]; sample: boolean } {
-  const { voices, sample } = landingVoices();
-  const cards = voices.map((voice) => ({
-    id: voice.id,
-    name: voice.name[locale],
-    initial: [...voice.name[locale]][0] ?? '',
-    role: voice.role[locale],
-    quote: voice.quote[locale],
-    place: fill(t.listing.categoryIn, {
-      category: t.listing.category[voice.category],
-      block: blocks[voice.block].name[locale],
-    }),
-    moved: fill(t.landing.voices.moved, { month: formatMonth(voice.movedIn, locale) }),
-    photo: voice.photo,
-  }));
-  return { cards, sample };
-}
-
 export async function LandingPage({ locale, t, searchParams }: LandingProps) {
   const l = t.landing;
-  // If the API is down the page still renders: the counts are left out rather than shown as zero.
-  const counts = await vacantByArea().catch(() => null);
-  const vacant = counts ?? { rampura: 0, banasree: 0, aftabnagar: 0 };
-  const voices = voiceCards(locale, t);
+  const { rows, zones, counted } = await areasData(locale);
+  const campuses = campusIds.map((id) => ({ id, at: campusPlaces[id], ...l.areas.campuses[id] }));
   const other = locales.find((code) => code !== locale) ?? locale;
   const number = (value: number) => formatNumber(value, locale);
   const href = (path: string) => `/${locale}${path}`;
@@ -75,7 +33,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
     <div className="landing" data-motion="steady" lang={locale}>
       <PreloaderGate />
       <div className="tints" aria-hidden="true">
-        {(['white', 'sky', 'warm', 'mint', 'plaster'] as const).map((tint) => (
+        {(['white', 'sky', 'mint', 'mist'] as const).map((tint) => (
           <i
             key={tint}
             data-tint={tint}
@@ -90,64 +48,12 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
 
       <main id="main">
         {/* 1 · Hero: can I find something for me? */}
-        <section className="hero" id="top" data-tint="white">
-          <div className="stage-in cine" id="stageIn">
-            <picture>
-              <source
-                media="(max-aspect-ratio: 1/1)"
-                srcSet="/landing/dhaka-sunset-portrait.webp"
-              />
-              <img
-                className="hero-poster"
-                src="/landing/dhaka-sunset-1280.webp"
-                srcSet="/landing/dhaka-sunset-1280.webp 1280w, /landing/dhaka-sunset-1920.webp 1920w"
-                sizes="100vw"
-                width="1920"
-                height="1080"
-                fetchPriority="high"
-                alt=""
-              />
-            </picture>
-            <video id="heroVid" muted autoPlay loop playsInline preload="auto" />
-            <div className="shade" />
-          </div>
-          <div className="hero-copy">
-            <div className="wrap">
-              <h1 className="display hero-h" aria-label={l.hero.label}>
-                <span className="ln" aria-hidden="true">
-                  <span className="t">{l.hero.line1}</span>
-                </span>
-                <span className="ln" aria-hidden="true">
-                  <span className="rot" data-rotate={l.hero.rotate.join('|')}>
-                    <span className="word">{l.hero.line2}</span>
-                  </span>
-                </span>
-              </h1>
-              <div className="hero-side">
-                <div className="dateline hero-in" role="group" aria-label={l.hero.widget}>
-                  <HeroWhere
-                    locale={locale}
-                    t={l.hero}
-                    time={<time id="dhakaNow">{l.hero.now}</time>}
-                    live={
-                      <Suspense fallback={<span className="dl-live dl-wait" aria-hidden="true" />}>
-                        <HeroLiveData locale={locale} t={l.hero} />
-                      </Suspense>
-                    }
-                  />
-                </div>
-                <p className="hero-in">{l.hero.body}</p>
-              </div>
-            </div>
-            <div className="wrap">
-              <Suspense fallback={<LandingSearch locale={locale} t={t} />}>
-                <TranslatedSearch locale={locale} t={t} searchParams={searchParams} />
-              </Suspense>
-            </div>
-          </div>
-        </section>
+        <Hero locale={locale} t={t} searchParams={searchParams} />
 
-        {/* 2 · What is free right now? */}
+        {/* 2 · Why not just keep asking around? */}
+        <LandingHunt locale={locale} t={t} />
+
+        {/* 3 · What is free right now? */}
         <section className="deck-sec" id="deck" data-tint="white">
           <div className="deck-head wrap">
             <h2 className="h2" data-reveal="words">
@@ -159,7 +65,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </Suspense>
         </section>
 
-        {/* 3 · Can I trust it? */}
+        {/* 4 · Can I trust it? */}
         <section className="statement wrap" data-tint="white">
           <p className="fill" id="fill">
             {l.statement.a}{' '}
@@ -176,10 +82,22 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </p>
         </section>
 
-        {/* 4 · How do you check? */}
+        {/* 5 · How do you check? */}
         <section className="how" id="how">
           <div className="how-stage" id="howStage">
-            <canvas id="bld" aria-label={l.how.canvas} />
+            <div className="how-sky" aria-hidden="true" />
+            <div className="how-sky how-dusk" aria-hidden="true" />
+            <canvas
+              id="bld"
+              role="img"
+              aria-label={l.how.canvas}
+              data-drag={l.how.drag}
+              data-open={l.how.open}
+              data-lamp={l.how.lamp}
+            />
+            <p className="how-hint" aria-hidden="true">
+              {l.how.hint}
+            </p>
             <div className="how-fallback">
               {/* eslint-disable-next-line @next/next/no-img-element -- shown only when 3D is off */}
               <img id="howImg" alt={l.how.fallback} />
@@ -213,7 +131,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
             <div
               key={step.title}
               className="how-step"
-              data-tint={['sky', 'warm', 'mint', 'plaster'][i]}
+              data-tint={['sky', 'white', 'mint', 'mist'][i]}
             >
               <div className="wrap">
                 <div className="how-txt">
@@ -225,7 +143,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           ))}
         </section>
 
-        {/* 5 · What is it like inside? */}
+        {/* 6 · What is it like inside? */}
         <div className="win-pin" id="winPin">
           <section className="win cine" id="win">
             <div className="win-cw" id="winCityW">
@@ -269,7 +187,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </section>
         </div>
 
-        {/* 6 · Where are rooms free, and how far is that from my campus? */}
+        {/* 7 · Where are rooms free, and how far is that from my campus? */}
         <section className="section" id="areas" data-tint="sky">
           <div className="wrap areas-grid">
             <div className="areas-copy">
@@ -277,9 +195,9 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
                 <TwoTone text={l.areas.title} />
               </h2>
               <div className="campus" id="campus" role="group" aria-label={l.areas.campusLabel}>
-                {l.areas.campuses.map((campus, i) => (
+                {campuses.map((campus, i) => (
                   <button
-                    key={campus.short}
+                    key={campus.id}
                     type="button"
                     data-c={i}
                     className={i === 0 ? 'on' : undefined}
@@ -299,47 +217,38 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
                 ))}
               </div>
               <div className="hl area-list" id="areaList">
-                {areaIds.map((area, i) => {
-                  const count = vacant[area];
+                {rows.map((row, i) => {
+                  const minutes = row.minutes[campusIds[0]];
                   return (
                     <button
-                      key={area}
+                      key={row.id}
                       type="button"
                       className={i === 0 ? 'hl-row on' : 'hl-row'}
-                      data-i={i}
+                      data-area={row.id}
                       aria-pressed={i === 0}
+                      hidden={i >= listed.wide}
                     >
                       <span className="n">
-                        {counts === null ? null : count > 0 ? (
+                        {!counted ? null : row.vacant > 0 ? (
                           <span className="live">
                             <i />
-                            {fill(l.areas.free, { n: number(count) })}
+                            {fill(l.areas.free, { n: number(row.vacant) })}
                           </span>
                         ) : (
                           l.areas.soon
                         )}
                       </span>
-                      <span className="t">
-                        {area === 'aftabnagar' ? (
-                          <em>{areaNames[area][locale]}</em>
-                        ) : (
-                          areaNames[area][locale]
-                        )}
-                      </span>
-                      <span className="s">
-                        <b data-min={commuteMinutes[0]?.[i] ?? 0}>
-                          {fill(l.areas.minutes, { n: number(commuteMinutes[0]?.[i] ?? 0) })}
-                        </b>
-                        <span className="at">{l.areas.at}</span>
-                      </span>
+                      <span className="t">{row.name}</span>
+                      <b className="s" data-min>
+                        {minutes ? fill(l.areas.minutes, { n: number(minutes) }) : null}
+                      </b>
                     </button>
                   );
                 })}
               </div>
               <p className="note">
-                {l.areas.note}
-                <span className="ph-only">{l.areas.notePhone}</span>
-                {l.areas.noteRest}
+                {l.areas.note}{' '}
+                <Link href={href('/search')}>{fill(l.areas.all, { n: number(rows.length) })}</Link>
               </p>
             </div>
             <div className="map-card" id="mapCard">
@@ -358,8 +267,8 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </div>
         </section>
 
-        {/* 7 · What will it cost in total? */}
-        <section className="section budget" id="budget" data-tint="warm">
+        {/* 8 · What will it cost in total? */}
+        <section className="section budget" id="budget" data-tint="mist">
           <div className="wrap bgrid">
             <div>
               <h2 className="h2" data-reveal="lines">
@@ -417,22 +326,12 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
           </div>
         </section>
 
-        {/* 7b · Can I use it on my phone? */}
+        {/* 9 · Can I use it on my phone? */}
         <Suspense fallback={null}>
           <LandingPhone locale={locale} t={t} />
         </Suspense>
 
-        {/* 8 · Did it work for people like me? Only real, permitted quotes in production. */}
-        {voices.cards.length > 0 && (
-          <LandingVoices
-            t={l.voices}
-            locale={locale}
-            voices={voices.cards}
-            sample={voices.sample}
-          />
-        )}
-
-        {/* 9 · Owners: how do I list? */}
+        {/* 10 · Owners: how do I list? */}
         <section className="section" id="owners" data-tint="mint">
           <div className="wrap own">
             <div>
@@ -563,11 +462,12 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
               />
               <FootCol
                 title={l.footer.areasTitle}
-                links={areaIds.map((area) => [
-                  areaNames[area][locale],
-                  href(`/search?area=${area}`),
-                  counts === null || vacant[area] > 0 ? undefined : l.areas.soon,
-                ])}
+                links={[
+                  ...rows
+                    .slice(0, 6)
+                    .map((row): [string, string] => [row.name, href(`/search?area=${row.id}`)]),
+                  [fill(l.areas.all, { n: number(rows.length) }), href('/search')],
+                ]}
               />
               <FootCol
                 title={l.footer.company}
@@ -576,6 +476,7 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
                   [l.footer.companyLinks[1], href('/help')],
                   [l.footer.companyLinks[2], href('/signin')],
                   [l.footer.companyLinks[3], href('/terms')],
+                  [l.footer.companyLinks[4], href('/privacy')],
                 ]}
               />
             </div>
@@ -589,12 +490,11 @@ export async function LandingPage({ locale, t, searchParams }: LandingProps) {
 
       <LandingMotion
         locale={locale}
-        vacant={areaIds.map((area) => vacant[area])}
+        rows={rows}
+        zones={zones}
+        campuses={campuses}
         text={{
-          areaNames: areaIds.map((area) => areaNames[area][locale]),
-          campusNames: l.areas.campuses.map((campus) => campus.short),
           free: l.areas.free,
-          soon: l.areas.soon,
           minutes: l.areas.minutes,
           kinds: l.budget.kinds,
         }}

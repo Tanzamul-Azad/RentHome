@@ -4,26 +4,14 @@ import Link from 'next/link';
 import { useRef, useState, ViewTransition } from 'react';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import type { Locale } from '@renthome/i18n/locales';
-import { ListingPhoto } from '../listing/listing-photo';
+import { PlaceFacts, PlacePhoto, type Place } from './place-card';
 
 interface Group {
   type: string;
   label: string;
   href: string;
   more: string;
-  places: {
-    id: string;
-    photo: string;
-    alt: string;
-    title: string;
-    fresh: boolean;
-    confirmed: string;
-    travel: string;
-    check: string;
-    monthly: string;
-    period: string;
-    moveIn: string;
-  }[];
+  places: Place[];
 }
 
 interface Props {
@@ -113,41 +101,9 @@ export function DeckRail({ groups, locale, text, unavailable, sample }: Props) {
           // The landing motion places the cards (inline transform) before this streamed row hydrates.
           <article className="card" key={slot} data-cursor={text.cursor} suppressHydrationWarning>
             <ViewTransition name={`photo-${place.id}`} share="morph" default="none">
-              <div className="ph">
-                <ListingPhoto
-                  src={place.photo}
-                  alt={place.alt}
-                  sizes="(max-width: 600px) 72vw, 300px"
-                  quality={60}
-                  unavailable={unavailable}
-                />
-              </div>
+              <PlacePhoto place={place} unavailable={unavailable} />
             </ViewTransition>
-            <span className="fresh" data-recent={place.fresh}>
-              <span className="dot" />
-              {place.confirmed}
-            </span>
-            <div className="body">
-              <p className="price num">
-                {place.monthly} <small>{place.period}</small>
-              </p>
-              <h3>
-                <Link
-                  className="stretch"
-                  href={`/${locale}/listing/${place.id}`}
-                  transitionTypes={['nav-forward']}
-                >
-                  {place.title}
-                </Link>
-              </h3>
-              <p className="meta">{place.travel}</p>
-              <p className="meta num">{place.moveIn}</p>
-              {place.check && (
-                <p className="proof">
-                  <span className="ev">{place.check}</span>
-                </p>
-              )}
-            </div>
+            <PlaceFacts place={place} locale={locale} />
           </article>
         ))}
       </div>

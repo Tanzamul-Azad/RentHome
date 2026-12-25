@@ -62,6 +62,24 @@
   animation: none;
 }
 
+/* What sticks right under the header follows it when it tucks away (components/header-frame.tsx). */
+.under-header {
+  transition: transform 300ms var(--ease-soft);
+}
+body:has([data-site-header][data-tucked]) .under-header {
+  transform: translateY(-3.5rem);
+}
+@media (min-width: 768px) {
+  body:has([data-site-header][data-tucked]) .under-header {
+    transform: translateY(-4rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .under-header {
+    transition: none;
+  }
+}
+
 @keyframes vt-fade {
   from {
     opacity: 0;
@@ -94,15 +112,6 @@
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
-}
-
-/* Content pages: a quiet dot texture for hero and band grounds. */
-@utility dots {
-  background-image: radial-gradient(
-    color-mix(in oklab, currentColor 14%, transparent) 1px,
-    transparent 1.2px
-  );
-  background-size: 18px 18px;
 }
 
 /* Sections rise in as they scroll into view. CSS only, opacity and transform, off for reduced motion. */
@@ -235,11 +244,10 @@ html:has(dialog[open].motion-dialog, dialog[open].photo-viewer) {
   letter-spacing: normal;
   line-height: 1.45;
 }
-.rental-row[data-linked='true'] {
+.rental-row:is(:hover, [data-linked='true'], :focus-within) {
   border-color: var(--color-navy);
 }
 .rental-row:is(:hover, [data-linked='true'], :focus-within) h2 a {
-  color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
@@ -250,14 +258,6 @@ html:has(dialog[open].motion-dialog, dialog[open].photo-viewer) {
   }
   .lead-reveal {
     animation: feedback-in 300ms var(--ease-soft) 70ms both;
-  }
-  .rental-row img {
-    transition: transform 420ms var(--ease-soft);
-  }
-  @media (hover: hover) {
-    .rental-row:hover img {
-      transform: scale(1.025);
-    }
   }
 }
 @keyframes heading-in {

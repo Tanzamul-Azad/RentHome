@@ -1,23 +1,21 @@
-import { connection } from 'next/server';
-import { blocks, costOf, SearchResult } from '@renthome/contracts';
+import { blocks, costOf, type ListingCard } from '@renthome/contracts';
 import { fill, formatAgo, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
-import { serverGet } from '@/lib/server-api';
 import { formatTotal } from '../listing/format-total';
 import { samplePhoto } from '../listing/sample-photo';
+import { exampleRoom } from './landing-places';
 import { TwoTone } from './two-tone';
 
 /**
  * Streamed in after the motion script starts, so it carries no reveal attributes: the script must
- * not touch it before React hydrates it. The freshest real place, drawn as it reads on a phone. There is no app to install: the site
- * works in the phone's browser and can be added to the home screen, so the copy says exactly that.
+ * not touch it before React hydrates it. A real place, drawn as it reads on a phone. There is no
+ * app to install: the site works in the phone's browser and can be added to the home screen, so the
+ * copy says exactly that.
  */
 export async function LandingPhone({ locale, t }: { locale: Locale; t: LandingDictionary }) {
-  await connection();
+  const place = await exampleRoom();
   const now = new Date();
-  const found = await serverGet('/v1/listings?limit=1', SearchResult).catch(() => null);
-  const place = found?.results[0];
   const p = t.landing.phone;
   return (
     <section
@@ -62,7 +60,7 @@ function PhoneScreen({
 }: {
   locale: Locale;
   t: LandingDictionary;
-  place: SearchResult['results'][number];
+  place: ListingCard;
   ago: string;
 }) {
   const l = t.listing;

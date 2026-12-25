@@ -1,12 +1,12 @@
 import {
-  NoContent,
+  AccountDetails,
   OtpRequested,
   ProfileSaved,
   SignedIn,
+  SocialStarted,
   type OtpChannel,
   type PreferencesInput,
   type ProfileInput,
-  type SocialProvider,
 } from '@renthome/contracts';
 import { api } from '@/lib/api';
 
@@ -43,13 +43,15 @@ export const savePreferences = (preferences: PreferencesInput, idempotencyKey: s
   api('/v1/me/preferences', {
     method: 'POST',
     body: preferences,
-    schema: NoContent,
+    schema: AccountDetails,
     idempotencyKey,
   });
 
-/**
- * Google and Facebook. The API answers PROVIDER_FAILED until the provider apps are registered;
- * the screen then explains that this way in is not available.
- */
-export const startSocial = (provider: SocialProvider, idempotencyKey: string) =>
-  api(`/v1/auth/social/${provider}`, { method: 'POST', schema: SignedIn, idempotencyKey });
+/** Opens a Google sign-in; the browser then goes to the address in the answer. */
+export const startGoogle = (next: string, idempotencyKey: string) =>
+  api('/v1/auth/social/google', {
+    method: 'POST',
+    body: { next },
+    schema: SocialStarted,
+    idempotencyKey,
+  });

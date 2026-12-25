@@ -67,7 +67,7 @@ export function HeaderNavView({
               <Link
                 href={link.href}
                 aria-current={isCurrent(pathname, link.href) ? 'page' : undefined}
-                className="inline-flex h-11 items-center rounded-full px-3 text-sm text-muted hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-navy aria-[current=page]:underline-offset-8"
+                className="inline-flex h-11 items-center rounded-full px-2.5 text-sm whitespace-nowrap text-muted group-data-over/header:text-canvas/90 hover:bg-subtle hover:text-ink group-data-over/header:hover:bg-canvas/15 group-data-over/header:hover:text-canvas xl:px-3.5 aria-[current=page]:bg-tint-sky aria-[current=page]:font-medium aria-[current=page]:text-navy"
               >
                 {link.label}
               </Link>
@@ -76,12 +76,12 @@ export function HeaderNavView({
         </ul>
       </nav>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-1 md:gap-2">
         {languageSwitch}
         <Link
           href={`/${locale}/list`}
           aria-current={isCurrent(pathname, `/${locale}/list`) ? 'page' : undefined}
-          className="hidden h-11 items-center rounded-full border border-navy px-4 text-sm font-medium text-navy hover:bg-tint-sky aria-[current=page]:bg-tint-sky md:inline-flex"
+          className="hidden h-11 items-center rounded-full border border-navy px-4 text-sm font-medium whitespace-nowrap text-navy group-data-over/header:border-canvas/50 group-data-over/header:text-canvas hover:bg-tint-sky group-data-over/header:hover:bg-canvas/15 aria-[current=page]:bg-tint-sky md:inline-flex lg:hidden xl:inline-flex"
         >
           {t.list}
         </Link>

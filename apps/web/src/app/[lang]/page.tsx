@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { LandingPage } from '@/features/landing/landing-page';
 import { locales } from '@renthome/i18n/locales';
 import { SiteHeader, switchClass } from '@/components/site-header';
-import { TabBarView } from '@/components/tab-bar';
+import { SkipLink } from '@/components/skip-link';
+import { TabBar } from '@/components/tab-bar';
 import { getLandingDictionary } from '@/i18n/dictionary';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,6 +20,7 @@ export default async function Landing({ searchParams }: PageProps<'/[lang]'>) {
   const other = locales.find((code) => code !== locale) ?? locale;
   return (
     <>
+      <SkipLink label={t.nav.skip} />
       <SiteHeader
         locale={locale}
         t={t}
@@ -38,7 +40,7 @@ export default async function Landing({ searchParams }: PageProps<'/[lang]'>) {
         }
       />
       <LandingPage locale={locale} t={t} searchParams={searchParams} />
-      <TabBarView locale={locale} t={t.nav.tabs} pathname={`/${locale}`} />
+      <TabBar locale={locale} t={t.nav.tabs} />
     </>
   );
 }

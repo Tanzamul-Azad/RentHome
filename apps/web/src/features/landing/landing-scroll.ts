@@ -2,12 +2,10 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
-import type { Locale } from '@renthome/i18n/locales';
 
 /** What the landing motion shares with its scroll chapters. */
 export interface ScrollContext {
   page: HTMLElement;
-  locale: Locale;
   small: boolean;
   touch: boolean;
   /** Settles when the preloader has gone. */
@@ -22,12 +20,11 @@ export interface ScrollContext {
 }
 
 /**
- * The scroll-driven chapters: reveals, the hero intro and turning motto line, the deck, the
- * building story and the rest. Loaded after first paint together with GSAP and Lenis, so none of
- * it counts toward the page's first load.
+ * The scroll-driven chapters: reveals, the deck, the building story and the rest. Loaded
+ * after first paint together with GSAP and Lenis, so none of it counts toward the first load.
  */
 export function runLandingScroll(context: ScrollContext): typeof gsap {
-  const { page, locale, small, touch, ready, S, disposers, isAlive } = context;
+  const { page, small, touch, ready, S, disposers, isAlive } = context;
   const { byId, on, flag } = context;
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const ctx = gsap.context(() => undefined, page);
@@ -77,12 +74,6 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
     lenis.destroy();
   });
 
-  // Keep pointer work independent of layout reads.
-  const grain = document.createElement('div');
-  grain.className = 'grain';
-  grain.setAttribute('aria-hidden', 'true');
-  page.append(grain);
-  disposers.push(() => grain.remove());
   if (!touch) {
     const cursor = page.querySelector<HTMLElement>('.cursor');
     const label = cursor?.querySelector('span');
@@ -111,6 +102,8 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
         SplitText.create(el, {
           type: type === 'words' ? 'words,lines' : 'lines',
           mask: type,
+          linesClass: 'rise',
+          wordsClass: 'rise',
           autoSplit: true,
           onSplit: (self) =>
             gsap.from(self[type], {
@@ -134,90 +127,6 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
             { y: 0, opacity: 1, duration: 0.8, ease: 'power4.out', stagger: 0.06 },
           ),
       });
-
-      // Hero intro: the frame opens, the words rise (Bangla by word, never by letter), the tag arrives
-      const lead = SplitText.create('.hero-h .t', {
-        type: locale === 'bn' ? 'words' : 'chars,words',
-        mask: 'words',
-      });
-      const rise = {
-        yPercent: 110,
-        duration: 1,
-        stagger: locale === 'bn' ? 0.08 : 0.02,
-        ease: 'power4.out',
-      };
-      if (small) {
-        // Phones skip the opening frame; the motto still rises line by line.
-        gsap
-          .timeline({ defaults: { ease: 'expo.out' } })
-          .from(locale === 'bn' ? lead.words : lead.chars, rise, 0.2)
-          .from('.rot', { opacity: 0, y: 24, duration: 1 }, 0.55);
-      } else {
-        gsap
-          .timeline({ defaults: { ease: 'expo.out' } })
-          .from(
-            '#stageIn',
-            {
-              clipPath: 'inset(46% 26% 46% 26% round 28px)',
-              duration: 1.7,
-              ease: 'expo.inOut',
-            },
-            0,
-          )
-          .from('#heroVid', { scale: 1.15, duration: 2.4, ease: 'power3.out' }, 0)
-          .from(locale === 'bn' ? lead.words : lead.chars, rise, 0.8)
-          .from('.rot', { opacity: 0, y: 30, duration: 1.1 }, 1.15)
-          .from(
-            '.hero-in',
-            { y: 12, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power4.out' },
-            1.2,
-          )
-          .from('.hero .search', { y: 20, opacity: 0, duration: 0.9, ease: 'power4.out' }, 1.3);
-      }
-      // The motto's second line turns over every few seconds, only while the hero is on screen
-      const rot = page.querySelector<HTMLElement>('.hero-h [data-rotate]');
-      const word = rot?.querySelector<HTMLElement>('.word');
-      const words = (rot?.dataset.rotate ?? '').split('|').filter(Boolean);
-      if (rot && word && words.length > 1) {
-        let index = 0;
-        let onScreen = true;
-        const seen = new IntersectionObserver(([entry]) => {
-          onScreen = !!entry?.isIntersecting;
-        });
-        seen.observe(rot);
-        const turn = setInterval(() => {
-          if (!onScreen || document.hidden) return;
-          index = (index + 1) % words.length;
-          gsap
-            .timeline()
-            .to(word, { yPercent: -100, opacity: 0, duration: 0.4, ease: 'power3.in' })
-            .call(() => {
-              word.textContent = words[index] ?? '';
-            })
-            .fromTo(
-              word,
-              { yPercent: 100, opacity: 0 },
-              { yPercent: 0, opacity: 1, duration: 0.75, ease: 'expo.out' },
-            );
-        }, 3200);
-        disposers.push(() => {
-          clearInterval(turn);
-          seen.disconnect();
-        });
-      }
-
-      gsap
-        .timeline({
-          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.5 },
-        })
-        .fromTo(
-          '#stageIn',
-          { clipPath: 'inset(0% 0% 0% 0% round 28px)' },
-          { clipPath: 'inset(3% 2% 7% 2% round 34px)', ease: 'none' },
-          0,
-        )
-        .to('#heroVid', { scale: 1.12, ease: 'none' }, 0)
-        .to('.hero-copy', { yPercent: -18, opacity: 0, ease: 'none' }, 0);
 
       // Keep the deck slots stable across filters. Revert transforms and pinning
       // on a breakpoint change so the phone row remains natively scrollable.
@@ -335,6 +244,7 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
 
       // Statement: words fill in as you read
       SplitText.create('#fill', {
+        aria: 'none', // whole words stay readable; a paragraph may not carry a label
         type: 'words',
         onSplit: (self) =>
           gsap.fromTo(
@@ -375,6 +285,16 @@ export function runLandingScroll(context: ScrollContext): typeof gsap {
         scrollTrigger: { trigger: '#how', start: 'top top', end: 'bottom bottom', scrub: 0.45 },
       });
       const bars = page.querySelectorAll('.how-progress b');
+      // Pressing a lit window carries on to the chapter that opens that flat.
+      const street = byId('bld');
+      if (street)
+        on(street, 'open-flat', () => {
+          const trigger = how.scrollTrigger;
+          if (trigger)
+            lenis.scrollTo(gsap.utils.interpolate(trigger.start, trigger.end, 0.68), {
+              duration: 1.8,
+            });
+        });
       if (small) {
         how
           .to(S, { rot: -0.2, zoom: 1.04, duration: 24 }, 0)

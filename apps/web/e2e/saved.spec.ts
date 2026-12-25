@@ -77,10 +77,12 @@ test('a stale comparison cannot show an unsaved place, removal offers undo', asy
   ).toBeVisible();
 });
 
-test('listers can check what to photograph without leaving their draft', async ({ page }) => {
-  await page.goto('/en/list#photo-guide');
-  await expect(page.locator('#photo-guide')).toContainText('house numbers');
-  await page.goto('/en/list/place');
-  await page.locator('summary').filter({ hasText: 'Photos that help' }).click();
-  await expect(page.getByText('The bed and study space')).toBeVisible();
+test('listers see what to photograph, and the photo step names what is still missing', async ({
+  page,
+}) => {
+  await page.goto('/en/list');
+  await expect(page.getByText('Leave the house number out')).toBeVisible();
+  await page.goto('/en/list/review');
+  for (const kind of ['The room', 'Kitchen and bathroom', 'The building', 'Window or balcony'])
+    await expect(page.getByLabel(`Add photos: ${kind}`)).toBeAttached();
 });

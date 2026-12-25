@@ -4,7 +4,7 @@ import { cn } from '@renthome/ui/cn';
 const grounds = {
   midnight: 'bg-midnight text-on-midnight',
   sky: 'bg-tint-sky text-ink',
-  warm: 'bg-tint-plaster text-ink',
+  mist: 'bg-tint-mist text-ink',
   mint: 'bg-tint-mint text-ink',
 } as const;
 

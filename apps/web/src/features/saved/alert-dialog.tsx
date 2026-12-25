@@ -24,6 +24,7 @@ interface AlertDialogProps {
   current: Alert | null;
   t: AlertText;
   onClose: () => void;
+  returnFocusTo: () => HTMLElement | null | undefined;
 }
 
 /** Turns on (or changes) an alert for this search: how to reach the person, and how often. */
@@ -34,6 +35,7 @@ export default function AlertDialog({
   current,
   t,
   onClose,
+  returnFocusTo,
 }: AlertDialogProps) {
   const [sms, setSms] = useState(current?.channels.sms ?? Boolean(user.phoneMasked));
   const [email, setEmail] = useState(
@@ -76,6 +78,7 @@ export default function AlertDialog({
         title={t.title}
         description={t.body}
         closeLabel={t.close}
+        returnFocusTo={returnFocusTo}
         actions={
           <>
             <DialogClose className={buttonStyles({ variant: 'secondary', size: 'md' })}>
@@ -92,9 +95,7 @@ export default function AlertDialog({
           </>
         }
       >
-        <p className="rounded-md bg-linear-135 from-tint-sky to-tint-mint px-4 py-3 text-[15px] font-medium">
-          {sentence}
-        </p>
+        <p className="rounded-md bg-tint-sky px-4 py-3 text-[15px] font-medium">{sentence}</p>
 
         <FieldSet
           legend={t.channels}

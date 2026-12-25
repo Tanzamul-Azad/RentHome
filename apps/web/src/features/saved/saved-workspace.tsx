@@ -2,19 +2,21 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense } from 'react';
 import type { Locale } from '@renthome/i18n/locales';
 import { Button, buttonStyles } from '@renthome/ui/button';
 import { Skeleton } from '@renthome/ui/skeleton';
+import { PersonHero } from '@/components/person-hero';
 import { useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
+import room from '@/images/scenes/room.webp';
 import { savedPlaces } from './saved-store';
 import { useUserResource } from './user-resource';
 
 const SavedContent = lazy(() => import('./saved-content'));
 
 export type SavedText = Pick<Dictionary, 'saved' | 'listing'> &
-  Pick<Dictionary['search'], 'save' | 'sort' | 'more' | 'sample'> &
+  Pick<Dictionary['search'], 'save' | 'why' | 'sort' | 'more' | 'sample'> &
   Pick<Dictionary['detail'], 'cost' | 'commute' | 'availability' | 'included' | 'facts'> & {
     advance: string;
     audience: string;
@@ -22,6 +24,8 @@ export type SavedText = Pick<Dictionary, 'saved' | 'listing'> &
     checks: string;
     signIn: string;
     find: string;
+    /** Says that the person in the picture is made with AI. */
+    person: string;
   };
 
 export interface SavedProps {
@@ -44,7 +48,7 @@ export function SavedSkeleton({ label }: { label: string }) {
   );
 }
 
-export function SavedWorkspace({ children, ...props }: SavedProps & { children: ReactNode }) {
+export function SavedWorkspace(props: SavedProps) {
   const { text, locale, compare } = props;
   const s = text.saved;
   const user = useSession();
@@ -66,31 +70,34 @@ export function SavedWorkspace({ children, ...props }: SavedProps & { children: 
   }
   const failed = user && resource.status === 'failed';
   return (
-    <section className="grid items-end gap-6 overflow-hidden rounded-xl bg-tint-sky pt-10 md:grid-cols-2 md:pt-16">
-      <div className="px-6 md:pb-16 md:pl-12">
-        <h1 className="text-4xl tracking-tight md:text-5xl">{s.title}</h1>
-        <p className="mt-4 max-w-md text-lg text-navy" role={failed ? 'alert' : undefined}>
-          {failed ? s.error : user ? s.empty : s.signIn}
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          {failed && <Button onClick={() => savedPlaces.follow(user.id)}>{s.retry}</Button>}
-          {!user && (
-            <Link
-              className={buttonStyles()}
-              href={`/${locale}/signin?next=${encodeURIComponent(here)}`}
-            >
-              {text.signIn}
-            </Link>
-          )}
+    <PersonHero
+      title={s.title}
+      lead={failed ? s.error : user ? s.empty : s.signIn}
+      alert={!!failed}
+      scene={room}
+      note={text.person}
+    >
+      <div className="flex flex-wrap gap-3">
+        {failed && (
+          <Button variant="on-dark" onClick={() => savedPlaces.follow(user.id)}>
+            {s.retry}
+          </Button>
+        )}
+        {!user && (
           <Link
-            className={buttonStyles({ variant: user && !failed ? 'primary' : 'secondary' })}
-            href={`/${locale}/search`}
+            className={buttonStyles({ variant: 'on-dark' })}
+            href={`/${locale}/signin?next=${encodeURIComponent(here)}`}
           >
-            {text.find}
+            {text.signIn}
           </Link>
-        </div>
+        )}
+        <Link
+          className={buttonStyles({ variant: user && !failed ? 'on-dark' : 'on-photo' })}
+          href={`/${locale}/search`}
+        >
+          {text.find}
+        </Link>
       </div>
-      {children}
-    </section>
+    </PersonHero>
   );
 }

@@ -1,6 +1,7 @@
-import { blockIds, type BlockId } from '../areas';
-import type { CheckKind, CommutePlace, Feature, ListingCard } from '../listing';
+import { blockIds, blocks, type AreaId, type BlockId } from '../areas';
+import type { CheckKind, Feature, ListingCard } from '../listing';
 import type { Extra, Seed } from './index';
+import { sampleCommutes } from './travel';
 
 /*
  * More synthetic listings, so search has enough results to page through (20 per page). They come
@@ -11,7 +12,7 @@ import type { Extra, Seed } from './index';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-const COUNT = 48;
+const COUNT = 96;
 
 /** Mulberry32: a tiny seeded generator. */
 function sequence(seed: number) {
@@ -42,6 +43,17 @@ const rentRange: Record<ListingCard['category'], [number, number]> = {
   flat: [18000, 32000],
 };
 
+/** How rents differ between areas, roughly; the rest are 1. */
+const rentLevel: Partial<Record<AreaId, number>> = {
+  gulshan: 1.6,
+  banani: 1.5,
+  dhanmondi: 1.25,
+  bashundhara: 1.15,
+  uttara: 1.1,
+  'old-dhaka': 0.9,
+  jatrabari: 0.85,
+};
+
 export function generateListings(covers: string[]) {
   const next = sequence(2026);
   const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)]!;
@@ -69,12 +81,8 @@ export function generateListings(covers: string[]) {
     const gender = shared ? pick(['female', 'male'] as const) : chance(0.8) ? 'any' : 'female';
     const [low, high] = rentRange[category];
     const flat = category === 'flat';
-    const to: CommutePlace = flat
-      ? pick(['gulshan1', 'motijheel'] as const)
-      : chance(0.8)
-        ? 'ewu'
-        : 'gulshan1';
-    const minutes = to === 'ewu' ? between(5, 30, 1) : between(20, 45, 5);
+    const level = rentLevel[blocks[block].area] ?? 1;
+    const commutes = sampleCommutes(block);
     const features = (['gas_line', 'ips', 'lift', 'meals', 'wifi'] as Feature[]).filter(
       (feature) =>
         feature === 'meals'
@@ -91,11 +99,11 @@ export function generateListings(covers: string[]) {
       category,
       block,
       gender,
-      rent: between(low, high, 100),
+      rent: between(low * level, high * level, 100),
       serviceCharge: chance(0.1) ? null : pick(flat ? [1500, 2000, 2500] : [0, 300, 500, 800]),
       utilitiesEstimate: chance(0.18) ? null : between(flat ? 1500 : 300, flat ? 3000 : 1500, 100),
       advanceMonths: chance(0.06) ? null : flat ? pick([2, 3]) : pick([1, 2]),
-      commute: { minutes, to },
+      commute: { minutes: commutes[0]!.minutes, to: commutes[0]!.to },
       features,
       photoUrl: covers[i % covers.length]!,
       confirmedAgo,
@@ -117,13 +125,16 @@ export function generateListings(covers: string[]) {
         ...(chance(0.6) ? (['cooking_allowed'] as const) : []),
         ...(shared ? (['guests_daytime'] as const) : []),
       ],
+      suits: [],
+      amenities: [],
+      calls: false,
       lister: {
         kind: pick(['owner', 'manager', 'tenant'] as const),
         firstName: { bn, en },
         sinceYear: 2026,
         repliesWithinHours: chance(0.2) ? null : between(1, 12, 1),
       },
-      commutes: [{ to, minutes, mode: minutes <= 10 ? 'walk' : to === 'ewu' ? 'rickshaw' : 'bus' }],
+      commutes,
       more: [pick(['building', 'windows'] as const), pick(['laundry', 'roof', 'view'] as const)],
       availableInDays: pick([0, 0, 3, 7, 14]),
     };

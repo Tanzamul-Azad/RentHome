@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { SessionUser } from '@renthome/contracts';
+import type { AccountDetails, PreferencesInput, SessionUser } from '@renthome/contracts';
 import { destination, maskPhone, safeNext } from './flow';
 
 const user: SessionUser = {
@@ -9,7 +9,27 @@ const user: SessionUser = {
   email: 'someone@example.com',
   intent: 'find',
   profileComplete: true,
+  reviewer: false,
 };
+
+const details = (
+  preferences: PreferencesInput,
+  gender: AccountDetails['gender'] = 'unsaid',
+): AccountDetails => ({
+  firstName: 'Rafi',
+  lastName: '',
+  intent: 'find',
+  gender,
+  occupation: null,
+  institution: '',
+  language: 'en',
+  phoneMasked: null,
+  email: 'someone@example.com',
+  google: false,
+  since: '2026-12-01T04:00:00+00:00',
+  version: 1,
+  preferences,
+});
 
 describe('safeNext', () => {
   test('keeps pages on this site in the same language', () => {
@@ -41,31 +61,31 @@ describe('destination', () => {
   });
 
   test('opens a first search built from single answers', () => {
-    const url = destination('en', null, user, {
-      categories: ['seat'],
-      areas: ['rampura'],
-      maxBudget: 7000,
-      moveIn: 'now',
-      smsAlerts: false,
-      emailAlerts: true,
-    });
+    const url = destination(
+      'en',
+      null,
+      user,
+      details(
+        { categories: ['seat'], areas: ['rampura'], maxBudget: 7000, moveIn: 'now' },
+        'woman',
+      ),
+    );
     const params = new URL(url, 'https://x.test').searchParams;
     expect(url.startsWith('/en/search?')).toBe(true);
     expect(params.get('type')).toBe('seat');
     expect(params.get('area')).toBe('rampura');
     expect(params.get('max')).toBe('7000');
+    expect(params.get('women')).toBe('open');
   });
 
   test('leaves a filter open when several answers were chosen', () => {
-    const url = destination('en', null, user, {
-      categories: ['seat', 'room'],
-      areas: [],
-      maxBudget: null,
-      moveIn: null,
-      smsAlerts: false,
-      emailAlerts: false,
-    });
-    expect(new URL(url, 'https://x.test').searchParams.has('type')).toBe(false);
+    const url = destination(
+      'en',
+      null,
+      user,
+      details({ categories: ['seat', 'room'], areas: [], maxBudget: null, moveIn: null }),
+    );
+    expect(url).toBe('/en/search');
   });
 });
 

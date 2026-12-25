@@ -6,6 +6,7 @@ import type { Alert } from '@renthome/contracts';
 import { fill, listFormat } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { Button } from '@renthome/ui/button';
+import { cn } from '@renthome/ui/cn';
 import { sessionKnown, useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { useUserResource } from './user-resource';
@@ -13,6 +14,9 @@ import { clearAlertRequest, savedAlerts, useAlertRequest } from './alerts-store'
 import { openSignInPrompt } from './sign-in-prompt';
 
 const AlertDialog = lazy(() => import('./alert-dialog'));
+
+const round =
+  'max-lg:size-11 max-lg:justify-center max-lg:rounded-full max-lg:border max-lg:border-line-strong max-lg:bg-surface max-lg:px-0';
 
 export type AlertText = Dictionary['search']['alert'];
 
@@ -25,6 +29,8 @@ interface AlertButtonProps {
   t: AlertText;
   /** The one button on the page that opens when the page asks (after sign-in). */
   answersRequests?: boolean;
+  /** Below 1024 px, a round bell; its words stay for screen readers. */
+  compact?: boolean;
   className?: string;
 }
 
@@ -35,6 +41,7 @@ export function AlertButton({
   locale,
   t,
   answersRequests = false,
+  compact = false,
   className,
 }: AlertButtonProps) {
   const user = useSession();
@@ -47,8 +54,6 @@ export function AlertButton({
   const close = () => {
     setOpened(false);
     if (answersRequests) clearAlertRequest();
-    // The dialog opens from code, so put focus back on this alert's button (now "Change" once on).
-    requestAnimationFrame(() => wrapper.current?.querySelector('button')?.focus());
   };
 
   const start = async () => {
@@ -61,17 +66,30 @@ export function AlertButton({
     <div ref={wrapper} className={className}>
       {alert ? (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="inline-flex items-center gap-2 font-medium text-navy">
+          <span
+            className={cn(
+              'inline-flex items-center gap-2 font-medium text-navy',
+              compact && 'max-lg:sr-only',
+            )}
+          >
             <BellRing aria-hidden="true" className="size-5" strokeWidth={1.75} />
             {t.on}
           </span>
-          <span className="text-sm text-muted">{describe(alert, locale, t)}</span>
+          <span className={cn('text-sm text-muted', compact && 'max-lg:sr-only')}>
+            {describe(alert, locale, t)}
+          </span>
           <button
             type="button"
             onClick={() => void start()}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-navy underline underline-offset-4"
+            className={cn(
+              'inline-flex min-h-11 items-center text-sm font-medium text-navy underline underline-offset-4',
+              compact && round,
+            )}
           >
-            {t.change}
+            {compact && (
+              <BellRing aria-hidden="true" className="size-5 lg:hidden" strokeWidth={1.75} />
+            )}
+            <span className={compact ? 'max-lg:sr-only' : undefined}>{t.change}</span>
           </button>
         </p>
       ) : (
@@ -79,11 +97,16 @@ export function AlertButton({
           variant="secondary"
           size="md"
           onClick={() => void start()}
-          // Full width in thumb reach on phones; long Bangla labels wrap instead of overflowing.
-          className="bg-surface max-md:h-auto max-md:min-h-11 max-md:w-full max-md:py-2.5 max-md:whitespace-normal"
+          className={cn(
+            'bg-surface',
+            compact
+              ? round
+              : // Full width in thumb reach; long Bangla labels wrap instead of overflowing.
+                'max-md:h-auto max-md:min-h-11 max-md:w-full max-md:py-2.5 max-md:whitespace-normal',
+          )}
         >
           <Bell aria-hidden="true" strokeWidth={1.75} />
-          {t.button}
+          <span className={compact ? 'max-lg:sr-only' : undefined}>{t.button}</span>
         </Button>
       )}
       {open && user && (
@@ -95,6 +118,8 @@ export function AlertButton({
             current={alert}
             t={t}
             onClose={close}
+            // This alert's button, which reads "Change" once the alert is on.
+            returnFocusTo={() => wrapper.current?.querySelector('button')}
           />
         </Suspense>
       )}

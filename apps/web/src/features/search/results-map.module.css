@@ -1,6 +1,7 @@
 /* Price marker at a block's centre. Colour states switch instantly; only transform animates. */
 /* MapLibre positions markers absolutely; that also anchors the hit area below. */
 .price {
+  z-index: 1;
   height: 32px;
   white-space: nowrap;
   padding: 0 12px;
@@ -17,6 +18,29 @@
   content: '';
   position: absolute;
   inset: -6px -2px;
+}
+.price[data-small='true']:not([data-active='true'], :hover, :focus-visible) {
+  z-index: 0;
+  /* A 14 px dot inside a 24 px box, so a finger or a pointer can still hit it */
+  width: 24px;
+  height: 24px;
+  /* Down onto its block's circle; the price labels stand above theirs */
+  margin-top: 18px;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(
+    circle,
+    var(--color-navy) 4.5px,
+    var(--color-surface) 5.5px 6.5px,
+    transparent 7px
+  );
+  box-shadow: none;
+  font-size: 0;
+}
+.price:hover,
+.price:focus-visible,
+.price[data-active='true'] {
+  z-index: 2;
 }
 .price[data-active='true'],
 .price:hover {

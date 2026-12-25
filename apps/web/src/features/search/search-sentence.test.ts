@@ -8,7 +8,7 @@ import type { Dictionary } from '@/i18n/dictionary';
 import { alertQuery, searchSentence } from './search-sentence';
 import { sampleListings, sampleAvailableFrom } from '@renthome/contracts/fixtures';
 import { mapBlocks } from './map-blocks';
-import { countMatches, noChoice, sheetHref } from './facet-count';
+import { noChoice, sheetHref, type SheetChoice } from './sheet-choice';
 import { whyItMatches } from './why-it-matches';
 
 const query = (patch: Partial<SearchQuery> = {}): SearchQuery => ({
@@ -34,8 +34,8 @@ describe('the search as a sentence', () => {
     expect(searchSentence(q, 'bn', tBn)).toMatch(/^রামপুরা এলাকায় সিট, মাসে ৳৭,০০০ পর্যন্ত/);
   });
 
-  it('names the whole pilot area when no area is chosen', () => {
-    expect(searchSentence(query(), 'en', tEn)).toBe('Places in Rampura, Banasree and Aftabnagar');
+  it('names the whole city when no area is chosen', () => {
+    expect(searchSentence(query(), 'en', tEn)).toBe('Places across Dhaka');
   });
 
   it('watches the filters only, not paging, order or the unknown-cost choice', () => {
@@ -74,7 +74,7 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
   const now = new Date('2026-12-11T18:01:00Z');
   const listings = sampleListings(now);
   it('preserves a single audience and a valid date through the sheet and alert', () => {
-    const choice = { ...noChoice, audience: 'male', by: '2026-12-13' };
+    const choice: SheetChoice = { ...noChoice, audience: 'male', by: '2026-12-13' };
     const href = sheetHref('/en/search', 'sort=price', choice);
     const q = parseSearchQuery(
       Object.fromEntries(new URL(href, 'https://example.test').searchParams),
@@ -82,18 +82,26 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
     expect(parseSearchQuery({ audience: 'male' }).men).toBe('1');
     expect(parseSearchQuery({ audience: 'female' }).women).toBe('1');
     expect(alertQuery(q)).toBe('men=1&by=2026-12-13');
-    expect(whyItMatches(listings[0]!, q, 'en', tEn.search.why)).toEqual(['Men only']);
+    const forMen = listings.find((l) => l.gender === 'male')!;
+    expect(whyItMatches(forMen, q, 'en', tEn.search.why)).toEqual(['Men only']);
     expect(parseSearchQuery({ women: '1', men: '1' }).men).toBeUndefined();
     expect(parseSearchQuery({ by: '2026-02-30' }).by).toBeUndefined();
-    const facets = listings.flatMap((l) => {
-      const date = sampleAvailableFrom(l.id, now);
-      return date
-        ? [{ area: '', monthly: 0, partial: false, gender: l.gender, features: l.features, date }]
-        : [];
-    });
-    const expected = facets.filter((f) => f.gender === 'male' && f.date <= '2026-12-13').length;
-    expect(expected).toBeGreaterThan(0);
-    expect(countMatches(facets, choice, false)).toBe(expected);
+  });
+  it('says when a place for everyone is open to women', () => {
+    const open: SheetChoice = { ...noChoice, audience: 'female-open' };
+    const q = parseSearchQuery({ women: 'open' });
+    expect(sheetHref('/en/search', '', open)).toBe(`/en/search?${alertQuery(q)}`);
+    const anyone = listings.find((l) => l.gender === 'any')!;
+    expect(whyItMatches(anyone, q, 'en', tEn.search.why)).toEqual(['Open to women']);
+    expect(searchSentence(q, 'en', tEn)).toMatch(/, open to women$/);
+  });
+  it('keeps the near filter in the address', () => {
+    expect(parseSearchQuery({ near: 'du' }).near).toBe('du');
+    expect(parseSearchQuery({ near: 'mars' }).near).toBeUndefined();
+    expect(alertQuery(query({ near: 'bracu' }))).toBe('near=bracu');
+    expect(sheetHref('/en/search', 'sort=price', { ...noChoice, near: 'du' })).toBe(
+      '/en/search?sort=price&near=du',
+    );
   });
   it('uses Dhaka midnight for sample move-in dates', () => {
     expect(sampleAvailableFrom('s-101', new Date('2026-12-11T17:59:00Z'))).toBe('2026-12-11');
@@ -102,7 +110,15 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
   it('shows a lower bound even for one result with an unknown cost', () => {
     const summary = (monthly: number, monthlyIsPartial: boolean, count = 1): SearchSummary => ({
       blocks: [
-        { block: 'east-rampura', count, monthly, monthlyIsPartial, firstIndex: 23, firstId: 's-9' },
+        {
+          block: 'east-rampura',
+          count,
+          monthly,
+          monthlyIsPartial,
+          firstIndex: 23,
+          firstId: 's-9',
+          confirmedAt: '2026-12-11T06:00:00Z',
+        },
       ],
       oldestConfirmedAt: null,
       countsWithout: {},
@@ -111,6 +127,9 @@ describe('search consistency across cards, alerts, the phone sheet and the map',
     expect(block.price).toBe('from ৳6,000');
     expect(block.label).toContain(block.price);
     expect(block.href).toBe('/en/search?shown=40#result-s-9');
+    const deep = summary(6000, true);
+    deep.blocks[0]!.firstIndex = 100;
+    expect(mapBlocks(deep, 'en', tEn, query())[0]!.href).toBe('/en/listing/s-9');
     const bangla = mapBlocks(summary(6000, true), 'bn', tBn, query())[0]!;
     expect(bangla.price).toBe('৳৬,০০০ থেকে');
     expect(bangla.label).toContain(bangla.price);

@@ -20,9 +20,10 @@ interface DialogContentProps {
   className?: string;
   /**
    * Where focus goes on close when the dialog was opened from code rather than a DialogTrigger
-   * (a heart that first asks to sign in). Without it focus would fall to the page.
+   * (a heart that first asks to sign in). Without it focus would fall to the page. A function is
+   * asked at that moment, for an opener that has been replaced meanwhile.
    */
-  returnFocusTo?: HTMLElement | null;
+  returnFocusTo?: HTMLElement | null | (() => HTMLElement | null | undefined);
 }
 
 /**
@@ -45,9 +46,10 @@ export function DialogContent({
         // Without a description, tell Radix so on purpose (it warns otherwise).
         {...(description ? {} : { 'aria-describedby': undefined })}
         onCloseAutoFocus={(event) => {
-          if (!returnFocusTo?.isConnected) return;
+          const target = typeof returnFocusTo === 'function' ? returnFocusTo() : returnFocusTo;
+          if (!target?.isConnected) return;
           event.preventDefault();
-          returnFocusTo.focus();
+          target.focus();
         }}
         className={cn(
           'fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-lg bg-surface px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-float',

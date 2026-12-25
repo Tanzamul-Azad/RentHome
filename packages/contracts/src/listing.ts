@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BlockId } from './areas';
+import { CommutePlace } from './landmarks';
 
 export const categories = ['seat', 'room', 'mess', 'flat'] as const;
 export const Category = z.enum(categories);
@@ -13,11 +14,14 @@ export const features = ['gas_line', 'ips', 'lift', 'meals', 'wifi'] as const;
 export const Feature = z.enum(features);
 export type Feature = z.infer<typeof Feature>;
 
-export const commutePlaces = ['ewu', 'gulshan1', 'motijheel'] as const;
-export const CommutePlace = z.enum(commutePlaces);
-export type CommutePlace = z.infer<typeof CommutePlace>;
-
 const taka = z.number().int().nonnegative();
+
+/** A full https address, or a photo uploaded to this site. */
+export const PhotoUrl = z.union([
+  z.url({ protocol: /^https$/ }),
+  z.string().regex(/^\/media\/listings\/[A-Za-z0-9_-]+\.jpg$/),
+]);
+export type PhotoUrl = z.infer<typeof PhotoUrl>;
 
 /** One result in search: the public projection of a vacant unit. No address, no phone. */
 export const ListingCard = z.object({
@@ -32,7 +36,9 @@ export const ListingCard = z.object({
   advanceMonths: z.number().int().nonnegative().nullable(),
   commute: z.object({ minutes: z.number().int().positive(), to: CommutePlace }),
   features: z.array(Feature),
-  photoUrl: z.url(),
+  /** The cover; the other photos are on the listing page. */
+  photoUrl: PhotoUrl,
+  photoCount: z.number().int().positive(),
   confirmedAt: z.iso.datetime(),
   checks: z.array(z.object({ kind: CheckKind, at: z.iso.datetime() })),
 });

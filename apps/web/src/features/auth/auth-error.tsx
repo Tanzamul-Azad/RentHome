@@ -20,13 +20,7 @@ export function lockedUntil(shown: ShownError | null): number | null {
   return shown.at + shown.error.retryAfter * 1000;
 }
 
-function message(
-  error: unknown,
-  t: AuthText,
-  locale: Locale,
-  wait: number,
-  provider: string,
-): string {
+function message(error: unknown, t: AuthText, locale: Locale, wait: number): string {
   const e = t.errors;
   if (!(error instanceof ApiError)) return e.generic;
   const time = formatDuration(wait, locale);
@@ -42,13 +36,13 @@ function message(
     case 'CODE_EXPIRED':
     case 'INVALID_CREDENTIALS':
     case 'ACCOUNT_SUSPENDED':
+    case 'EMAIL_NOT_VOUCHED':
+    case 'PROVIDER_CANCELLED':
+    case 'PROVIDER_FAILED':
     case 'OFFLINE':
     case 'NETWORK':
     case 'UNAVAILABLE':
       return e[error.code];
-    case 'PROVIDER_CANCELLED':
-    case 'PROVIDER_FAILED':
-      return fill(e[error.code], { provider });
     default:
       return e.generic;
   }
@@ -58,13 +52,12 @@ interface AuthErrorProps {
   shown: ShownError | null;
   t: AuthText;
   locale: Locale;
-  provider?: string;
   /** Called when a lock or rate limit runs out, so the screen can clear the message. */
   onExpire?: () => void;
 }
 
 /** The step's error, read out once; locks and rate limits count down live and clear themselves. */
-export function AuthError({ shown, t, locale, provider = '', onExpire }: AuthErrorProps) {
+export function AuthError({ shown, t, locale, onExpire }: AuthErrorProps) {
   const until = lockedUntil(shown);
   const wait = useCountdown(until);
   const expired = until !== null && wait === 0;
@@ -76,14 +69,14 @@ export function AuthError({ shown, t, locale, provider = '', onExpire }: AuthErr
   return (
     <Notice tone="danger" live className="mt-5">
       {until === null ? (
-        message(shown.error, t, locale, 0, provider)
+        message(shown.error, t, locale, 0)
       ) : (
         <>
           {/* Read out once with the starting wait; the ticking copy is for eyes only. */}
           <span className="sr-only">
-            {message(shown.error, t, locale, Math.ceil((until - shown.at) / 1000), provider)}
+            {message(shown.error, t, locale, Math.ceil((until - shown.at) / 1000))}
           </span>
-          <span aria-hidden="true">{message(shown.error, t, locale, wait ?? 0, provider)}</span>
+          <span aria-hidden="true">{message(shown.error, t, locale, wait ?? 0)}</span>
         </>
       )}
       {ref && (

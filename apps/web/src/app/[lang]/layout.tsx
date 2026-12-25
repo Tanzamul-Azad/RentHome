@@ -15,7 +15,7 @@ const bangla = Noto_Sans_Bengali({
 const accent = Instrument_Serif({
   subsets: ['latin'],
   weight: '400',
-  style: ['normal', 'italic'],
+  style: 'italic',
   variable: '--font-accent',
 });
 

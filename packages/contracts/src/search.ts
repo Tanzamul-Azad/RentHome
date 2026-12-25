@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AreaId, BlockId } from './areas';
+import { CommutePlace } from './landmarks';
 import { Category, Feature, ListingCard } from './listing';
 
 export const budgetSteps = [5000, 7000, 10000, 15000] as const;
@@ -10,10 +11,12 @@ export type Sort = (typeof sorts)[number];
 export const SearchQuery = z.object({
   type: Category.optional().catch(undefined),
   area: AreaId.optional().catch(undefined),
+  near: CommutePlace.optional().catch(undefined),
   max: z.coerce.number().int().positive().optional().catch(undefined),
   by: z.iso.date().optional().catch(undefined),
-  men: z.literal('1').optional().catch(undefined),
-  women: z.literal('1').optional().catch(undefined),
+  /** Who can stay: "1" is places only for them, "open" is every place they can take. */
+  men: z.enum(['1', 'open']).optional().catch(undefined),
+  women: z.enum(['1', 'open']).optional().catch(undefined),
   has: z
     .string()
     .optional()
@@ -72,27 +75,30 @@ export const SearchSummary = z.object({
       /** Position of the block's first place in the results. */
       firstIndex: count,
       firstId: z.string(),
+      /** When an owner in the block last said a place is vacant. */
+      confirmedAt: z.iso.datetime(),
     }),
   ),
   oldestConfirmedAt: z.iso.datetime().nullable(),
-  /** For each filter in use (type, area, max, women, men, by or a feature): matches without it. */
+  /** For each filter in use (type, area, near, max, women, men, by or a feature): matches without it. */
   countsWithout: z.record(z.string(), count),
 });
 export type SearchSummary = z.infer<typeof SearchSummary>;
 
-/** `GET /v1/listings/facets`: one anonymous row per place of a type, for the filter sheet. */
-export const SearchFacets = z.object({
-  facets: z.array(
-    z.object({
-      area: AreaId,
-      monthly: count,
-      monthlyIsPartial: z.boolean(),
-      gender: ListingCard.shape.gender,
-      availableFrom: z.iso.date(),
-      features: z.array(Feature),
-    }),
-  ),
+/** `GET /v1/describe-search`: a search in the person's own words, as filters. */
+export const DescribedSearch = z.object({
+  /** An encoded search query; empty when nothing was understood. */
+  params: z.string(),
+  /** Words that match no filter. */
+  unused: z.array(z.string()),
 });
-export type SearchFacets = z.infer<typeof SearchFacets>;
+export type DescribedSearch = z.infer<typeof DescribedSearch>;
 
-export { PAGE_SIZE, searchQueryToParams } from './search-params';
+export {
+  audienceOf,
+  audienceQuery,
+  audiences,
+  PAGE_SIZE,
+  searchQueryToParams,
+} from './search-params';
+export type { Audience } from './search-params';

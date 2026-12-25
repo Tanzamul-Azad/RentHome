@@ -1,12 +1,13 @@
 import { connection } from 'next/server';
+import { checkKinds, type ListingCard as Card } from '@renthome/contracts';
 import { fill, formatAgo, formatDay, formatNumber, formatShortDate } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
-import { EvidenceChip } from '@renthome/ui/evidence-chip';
+import { cn } from '@renthome/ui/cn';
 import { FreshChip } from '@renthome/ui/fresh-chip';
 import { Skeleton } from '@renthome/ui/skeleton';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ListingCard } from '../search/listing-card';
-import { findListing, nearbyListings } from './data';
+import { findListing, freshestListings, nearbyListings } from './data';
 
 /*
  * Everything here depends on the current time, so it renders per request inside <Suspense>,
@@ -25,16 +26,7 @@ async function live(id: string) {
   return { now: new Date(), listing };
 }
 
-function checkLabel(
-  t: Dictionary,
-  kind: keyof Dictionary['listing']['checks'],
-  at: string,
-  locale: Locale,
-): string {
-  return fill(t.listing.checks[kind], { date: formatShortDate(new Date(at), locale) });
-}
-
-/** Freshness, availability and the dated check chips under the title. */
+/** Freshness and when someone can move in: the first thing under the photos. */
 export async function ListingStatus({ id, locale, t }: LiveProps) {
   const { now, listing } = await live(id);
   if (!listing) return null;
@@ -45,67 +37,56 @@ export async function ListingStatus({ id, locale, t }: LiveProps) {
   const availableNow = Date.parse(`${listing.availableFrom}T00:00:00+06:00`) <= now.getTime();
 
   return (
-    <div className="mt-3">
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-muted">
-        <FreshChip pulse={fresh} label={fill(t.listing.confirmed, { ago })} />
-        <span>
-          {availableNow
-            ? d.availability.now
-            : fill(d.availability.from, { date: formatDay(listing.availableFrom, locale) })}
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <p className="text-xl tracking-[-0.02em] text-ink max-lg:text-balance md:text-2xl">
+        {availableNow
+          ? d.availability.now
+          : fill(d.availability.from, { date: formatDay(listing.availableFrom, locale) })}
+        <span className="text-muted">
           {' · '}
           {listing.minStayMonths
             ? fill(d.availability.minStay, { n: formatNumber(listing.minStayMonths, locale) })
             : d.availability.noMinStay}
         </span>
       </p>
-      <ul className="mt-4 flex flex-wrap gap-1.5">
-        {listing.checks.map((check) => (
-          <li key={check.kind}>
-            <EvidenceChip label={checkLabel(t, check.kind, check.at, locale)} />
-          </li>
-        ))}
-      </ul>
+      <FreshChip pulse={fresh} label={fill(t.listing.confirmed, { ago })} />
     </div>
   );
 }
 
 export function ListingStatusSkeleton() {
-  return (
-    <div className="mt-3">
-      <Skeleton className="h-7 w-72 max-w-full rounded-full" />
-      <Skeleton className="mt-4 h-7 w-80 max-w-full rounded-full" />
-    </div>
-  );
+  return <Skeleton className="h-8 w-96 max-w-full" />;
 }
 
-/** Each check with its date and what it means. */
+/** All four checks: the date of each one we did, and plainly the ones we have not done. */
 export async function ListingChecks({ id, locale, t }: LiveProps) {
   const { listing } = await live(id);
   if (!listing) return null;
   return (
-    <ul className="flex flex-col gap-4">
-      {listing.checks.map((check) => (
-        <li
-          key={check.kind}
-          className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:gap-4"
-        >
-          <span className="shrink-0 sm:w-56">
-            <EvidenceChip label={checkLabel(t, check.kind, check.at, locale)} />
-          </span>
-          <span className="text-[15px]">{t.detail.checks[check.kind]}</span>
-        </li>
-      ))}
+    <ul className="grid gap-px overflow-hidden rounded-md bg-line sm:grid-cols-2 xl:grid-cols-4">
+      {checkKinds.map((kind) => {
+        const done = listing.checks.find((check) => check.kind === kind);
+        return (
+          <li key={kind} className="bg-surface p-4 md:p-5">
+            <p
+              className={cn(
+                'tracking-[-0.03em]',
+                done ? 'text-2xl leading-tight text-fresh-ink' : 'text-base text-muted',
+              )}
+            >
+              {done ? formatShortDate(new Date(done.at), locale) : t.detail.checks.notYet}
+            </p>
+            <h3 className="mt-1.5 text-[15px] font-medium text-ink">{t.safetyPage.names[kind]}</h3>
+            {done && <p className="mt-1 text-sm text-muted">{t.detail.checks[kind]}</p>}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 export function ListingChecksSkeleton() {
-  return (
-    <div className="flex flex-col gap-4">
-      <Skeleton className="h-7 w-full max-w-xl" />
-      <Skeleton className="h-7 w-full max-w-lg" />
-    </div>
-  );
+  return <Skeleton className="h-28 w-full" />;
 }
 
 /** Other vacant places in the same area. */
@@ -113,15 +94,34 @@ export async function NearbyListings({ id, locale, t }: LiveProps) {
   const { now, listing } = await live(id);
   if (!listing) return null;
   const nearby = await nearbyListings(listing);
-  if (nearby.length === 0) return null;
+  return <Row title={t.detail.more} places={nearby} now={now} locale={locale} t={t} />;
+}
+
+/** The three places confirmed most recently, for a link to a place that is gone. */
+export async function FreshListings({ locale, t }: Omit<LiveProps, 'id'>) {
+  await connection();
+  const places = await freshestListings();
+  return (
+    <Row title={t.detail.notFound.fresh} places={places} now={new Date()} locale={locale} t={t} />
+  );
+}
+
+function Row({
+  title,
+  places,
+  now,
+  locale,
+  t,
+}: Omit<LiveProps, 'id'> & { title: string; places: Card[]; now: Date }) {
+  if (places.length === 0) return null;
   return (
     <section aria-labelledby="nearby-heading" className="mt-16 border-t border-line pt-10">
       <h2 id="nearby-heading" className="text-2xl font-normal tracking-[-0.02em]">
-        {t.detail.more}
+        {title}
       </h2>
-      <ul className="mt-6 grid gap-4 xl:grid-cols-2">
-        {nearby.map((other) => (
-          <li key={other.id}>
+      <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {places.map((other) => (
+          <li key={other.id} className="md:max-lg:last:odd:hidden">
             <ListingCard
               listing={other}
               locale={locale}

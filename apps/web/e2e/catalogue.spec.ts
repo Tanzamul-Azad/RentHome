@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { expectNoAxeViolations } from './axe';
 
 test('the mixed row includes a flat, keeps covers distinct and carries the chosen category into search', async ({
   page,
@@ -52,38 +51,16 @@ test('the selected image opens directly and stays selected after closing', async
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Photo 1 of 4');
   await page.keyboard.press('Escape');
-  if (test.info().project.name === 'desktop') {
-    const previews = page.locator('button.group[aria-haspopup="dialog"]');
-    await expect(previews).toHaveCount(3);
-    await expect
-      .poll(() =>
-        previews
-          .locator('img')
-          .evaluateAll((imgs) => imgs.every((el) => (el as HTMLImageElement).naturalWidth > 0)),
-      )
-      .toBe(true);
-    await previews.nth(1).click();
-    await expect(dialog).toContainText('Photo 3 of 4');
-    await page.keyboard.press('Escape');
-    await expect(track.getByRole('listitem').nth(2)).toBeInViewport({ ratio: 0.9 });
-  }
-});
-
-test('development shows labelled sample quotes that can be stepped through', async ({ page }) => {
-  // Production renders the section only once real, permitted quotes exist (see voices.ts).
-  test.skip(!!process.env.CI, 'The CI server is a production build, which has no sample quotes');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/en');
-  const section = page.locator('#voices');
-  await section.scrollIntoViewIfNeeded();
-  await expect(section).toContainText('these quotes are samples, not real people');
-  const next = section.getByRole('button', { name: 'Next story' });
-  const previous = section.getByRole('button', { name: 'Previous story' });
-  await expect(previous).toBeDisabled();
-  await next.click();
-  await expect(section.locator('.voice[data-active="true"]')).toContainText('Rafi H.');
-  await expect(previous).toBeEnabled();
-  await expectNoAxeViolations(page);
+  // The number on the gallery opens it at the photo now shown.
+  await page.getByRole('button', { name: 'Next photo' }).click();
+  await page.getByRole('button', { name: 'Next photo' }).click();
+  await expect(track.getByRole('listitem').nth(2)).toBeInViewport({ ratio: 0.9 });
+  await page.getByRole('button', { name: /All 4 photos$/ }).click();
+  await expect(dialog).toContainText('Photo 3 of 4');
+  await dialog.getByRole('button', { name: 'Next photo' }).click();
+  await expect(dialog).toContainText('Photo 4 of 4');
+  await page.keyboard.press('Escape');
+  await expect(track.getByRole('listitem').nth(3)).toBeInViewport({ ratio: 0.9 });
 });
 
 test('desktop deck stacks and fans out before filtering', async ({ page, isMobile }) => {
@@ -97,9 +74,12 @@ test('desktop deck stacks and fans out before filtering', async ({ page, isMobil
     cards.evaluateAll((list) =>
       Math.abs(list[0]!.getBoundingClientRect().left - list[4]!.getBoundingClientRect().left),
     );
-  await page.evaluate(() => window.scrollTo(0, innerHeight * 1.35));
+  const top = await deck.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  const scrollPast = (screens: number) =>
+    page.evaluate(([y, n]) => window.scrollTo(0, y! + innerHeight * n!), [top, screens]);
+  await scrollPast(0.35);
   await expect.poll(spread).toBeLessThan(120);
-  await page.evaluate(() => window.scrollTo(0, innerHeight * 2.26));
+  await scrollPast(1.26);
   await expect.poll(spread).toBeGreaterThan(850);
   await deck.getByRole('link', { name: 'Flat', exact: true }).click();
   await expect(cards.first()).toContainText('Flat in');

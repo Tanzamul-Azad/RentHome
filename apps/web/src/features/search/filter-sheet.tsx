@@ -2,17 +2,18 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
+import type { Audience } from '@renthome/contracts/search-params';
 import { fill, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import { chipBase, chipState } from './chip';
-import type { Facet, SheetChoice } from './facet-count';
+import type { SheetChoice } from './sheet-choice';
 
 const loadDialog = () => import('./filter-sheet-dialog');
 const FilterSheetDialog = lazy(loadDialog);
 
-export interface SheetOption {
-  value: string;
+export interface SheetOption<Value extends string = string> {
+  value: Value;
   label: string;
 }
 
@@ -21,11 +22,13 @@ export interface SheetText {
   active: string;
   close: string;
   area: string;
+  near: string;
   budget: string;
   features: string;
   audience: string;
   by: string;
   clear: string;
+  show: string;
   showOne: string;
   showMany: string;
 }
@@ -37,9 +40,11 @@ export interface FilterSheetProps {
   /** Params the sheet keeps as they are (type, sort, unknown), already encoded. */
   keep: string;
   initial: SheetChoice;
-  facets: Facet[];
-  audiences: SheetOption[];
+  /** How many places `initial` finds. */
+  total: number;
+  audiences: SheetOption<Audience>[];
   areas: SheetOption[];
+  nears: SheetOption[];
   budgets: SheetOption[];
   features: SheetOption[];
   text: SheetText;
@@ -71,6 +76,7 @@ export function FilterSheet(props: FilterSheetProps) {
 
   const active =
     (initial.area ? 1 : 0) +
+    (initial.near ? 1 : 0) +
     (initial.max ? 1 : 0) +
     (initial.audience ? 1 : 0) +
     (initial.by ? 1 : 0) +

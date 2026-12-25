@@ -1,10 +1,7 @@
-import { Building2, ChartNoAxesColumn, QrCode, TrendingUp } from 'lucide-react';
 import type { WorkspaceProps } from './workspace-page';
 
-const perkIcons = [TrendingUp, QrCode, ChartNoAxesColumn, Building2];
-
 /**
- * Paid owner tools, shown before they are on sale (founder decision, 13 Dec 2026): what each gives,
+ * Paid owner tools, shown before they are on sale (founder decision, 13 Dec 2026): what they are,
  * "Coming soon", and a way to be told. Boosts stay labelled as sponsored.
  */
 export function ProCard({
@@ -20,37 +17,22 @@ export function ProCard({
     <section
       id="pro"
       aria-labelledby="pro-title"
-      className="scroll-mt-24 rounded-lg bg-linear-160 from-midnight to-midnight-2 p-5 text-on-midnight sm:p-6"
+      className="mt-12 flex scroll-mt-24 flex-wrap items-end justify-between gap-x-10 gap-y-5 rounded-lg bg-tint-mist px-5 py-6 md:px-8 md:py-7"
     >
-      <p className="flex items-center justify-between gap-3 text-sm">
-        <span className="font-medium">{t.proLabel}</span>
-        <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-canvas">
-          {t.soon}
-        </span>
-      </p>
-      <h2 id="pro-title" className="mt-4 text-2xl tracking-tight">
-        {t.proTitle}
-      </h2>
-      {/* Full width below xl: the perks pair up so the card stays short. */}
-      <ul className="mt-5 grid gap-3 text-sm md:grid-cols-2 xl:grid-cols-1">
-        {t.proPerks.map((perk, i) => {
-          const Icon = perkIcons[i] ?? TrendingUp;
-          return (
-            <li key={perk} className="flex items-center gap-3">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-on-midnight/10">
-                <Icon size={16} aria-hidden="true" />
-              </span>
-              {perk}
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-5 text-xs leading-relaxed text-on-midnight-muted">{t.proNote}</p>
+      <div className="max-w-[62ch]">
+        <p className="text-sm text-muted">
+          {t.proLabel} · {t.soon}
+        </p>
+        <h2 id="pro-title" className="mt-1 text-2xl tracking-tight text-ink">
+          {t.proTitle}
+        </h2>
+        <p className="mt-2 text-[15px] text-ink/80">{t.proBody}</p>
+      </div>
       <button
         type="button"
         aria-pressed={notified}
         onClick={onNotify}
-        className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-canvas px-4 text-sm font-medium text-navy hover:bg-tint-sky aria-pressed:bg-on-midnight/10 aria-pressed:text-on-midnight"
+        className="inline-flex min-h-11 items-center rounded-sm border border-line-strong bg-surface px-4 text-sm font-medium text-navy hover:border-navy aria-pressed:border-transparent aria-pressed:bg-transparent aria-pressed:px-0 aria-pressed:text-fresh-ink"
       >
         {notified ? t.proNotified : t.proNotify}
       </button>

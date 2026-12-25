@@ -73,7 +73,7 @@ test('a returning account signs in with email and password and goes back to the 
   page,
 }) => {
   await page.goto('/en/signin?next=%2Fen%2Fhelp');
-  await main(page).getByRole('button', { name: 'Continue with email' }).click();
+  await main(page).getByRole('link', { name: 'Continue with email' }).click();
   await expect(page).toHaveURL(/step=email/);
   await page.getByLabel('Email address').fill(testAccounts.email);
   await page.getByRole('button', { name: 'Use my password instead' }).click();
@@ -95,6 +95,25 @@ test('a returning account signs in with email and password and goes back to the 
     'href',
     '/en/signin?next=%2Fen%2Fhelp',
   );
+});
+
+test('Google is asked with the page to come back to, and its answer is explained', async ({
+  page,
+}) => {
+  // Google itself is not visited: the API's tests cover the exchange behind its callback.
+  await page.route('**/api/v1/auth/social/google', async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ next: '/en/saved' });
+    await route.fulfill({
+      json: { url: new URL('/en/signin?google=cancelled&next=%2Fen%2Fsaved', page.url()).href },
+    });
+  });
+  await page.goto('/en/signin?next=%2Fen%2Fsaved');
+  await main(page).getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(main(page).getByRole('alert')).toContainText('came back before signing in');
+
+  await page.goto('/en/signin?google=email');
+  await expect(main(page).getByRole('alert')).toContainText("can't confirm that this email");
+  await expect(main(page).getByRole('link', { name: 'Continue with email' })).toBeVisible();
 });
 
 test('a reload keeps the sign-up step and where to return', async ({ page }) => {
@@ -167,7 +186,7 @@ test('a number typed and sent before the page is ready is kept and sent once it 
 
 test('Back and Forward move between steps', async ({ page }) => {
   await page.goto('/en/signin');
-  await main(page).getByRole('button', { name: 'Continue with email' }).click();
+  await main(page).getByRole('link', { name: 'Continue with email' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Use your email instead');
   await page.goBack();
   await expect(page).toHaveURL(/\/en\/signin$/);

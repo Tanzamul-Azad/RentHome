@@ -2,33 +2,31 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { CircleHelp, Info } from 'lucide-react';
 import {
+  audienceOf,
   PAGE_SIZE,
-  parseSearchQuery,
   searchQueryToParams,
   type SearchQuery,
   type SearchSummary,
 } from '@renthome/contracts';
 import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
+import { cn } from '@renthome/ui/cn';
+import { readPanel } from '@/lib/panels-server';
 import { AlertButton } from '@/features/saved/alert-button';
 import { SavedIntents } from '@/features/saved/intents';
 import type { Dictionary } from '@/i18n/dictionary';
-import {
-  bestFilterToDrop,
-  openCount,
-  searchListings,
-  searchSummary,
-  usingSampleData,
-} from './data';
+import { askedSearch } from './asked-search';
+import { bestFilterToDrop, openCount, searchListings, searchSummary, isSample } from './data';
 import { FilterBar } from './filter-bar';
 import { searchHref } from './href';
 import { ListingCard } from './listing-card';
 import { MapPanel, MobileMap } from './map-panel';
 import { ResultsFooter } from './results-footer';
-import { alertQuery, searchSentence } from './search-sentence';
+import { alertQuery, nearLabel, searchSentence } from './search-sentence';
 import { mapBlocks } from './map-blocks';
 import { SearchLayout } from './search-layout';
 import { whyItMatches } from './why-it-matches';
+import { WordsSearch } from './words-search';
 
 interface SearchResultsProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -37,8 +35,9 @@ interface SearchResultsProps {
 }
 
 export async function SearchResults({ searchParams, locale, t }: SearchResultsProps) {
-  const query = parseSearchQuery(await searchParams);
   await connection();
+  const asked = await askedSearch(await searchParams);
+  const { query } = asked;
   const now = new Date();
   const [{ listings, total, hidden }, summary] = await Promise.all([
     searchListings(query),
@@ -51,11 +50,20 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
   const source = searchQueryToParams(query);
   source.set('from', 'results');
   const listingQuery = `?${source}`;
+  const split = await readPanel('map');
 
   return (
     <SearchLayout
-      filters={<FilterBar locale={locale} query={query} t={t} />}
+      filters={
+        <>
+          <WordsSearch locale={locale} asked={asked} t={t.search.words} />
+          <FilterBar locale={locale} query={query} total={total} t={t} />
+        </>
+      }
       map={<MapPanel blocks={blocks} text={t.search.map} />}
+      sentence={alert.sentence}
+      split={split}
+      t={t.panels}
     >
       <SavedIntents t={t.search.save} />
       {total === 0 ? (
@@ -69,56 +77,53 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
         />
       ) : (
         <>
-          <header className="border-b border-line-strong pt-2 pb-5 md:pt-3 md:pb-6">
-            <h1
-              id="results-heading"
-              className="title-reveal text-[1.875rem] leading-tight font-medium tracking-[-0.035em] md:text-[2.5rem]"
-            >
-              {total === 1
-                ? t.search.headingOne
-                : fill(t.search.headingMany, { n: formatNumber(total, locale) })}
-            </h1>
-            <p className="mt-1 text-ink/75 max-md:text-[14px]">
-              {freshnessLine(summary, now, locale, t)}
-            </p>
-            {usingSampleData && (
-              <p className="mt-3 inline-flex items-center gap-2 text-[13px] text-ink/75 max-md:mt-2 max-md:items-start max-md:gap-1.5 max-md:text-[12px]">
-                <Info
-                  aria-hidden="true"
-                  className="size-4 shrink-0 max-md:mt-0.5 max-md:size-3.5"
-                  strokeWidth={1.5}
-                />
-                {t.search.sample}
+          <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 pt-1 md:pt-2 lg:flex lg:items-end lg:justify-between lg:gap-6">
+            <div className="contents lg:block">
+              <h1
+                id="results-heading"
+                className="title-reveal text-[1.5rem] leading-tight text-balance font-medium tracking-[-0.035em] md:text-[2.5rem]"
+              >
+                {total === 1
+                  ? t.search.headingOne
+                  : fill(t.search.headingMany, { n: formatNumber(total, locale) })}
+              </h1>
+              <p className="row-start-2 mt-1 text-ink/75 max-lg:col-span-2 max-md:text-[14px]">
+                {freshnessLine(summary, now, locale, t)}
               </p>
-            )}
-            <div className="mt-3 flex items-start gap-2 md:mt-5">
+              {listings.some((listing) => isSample(listing.id)) && (
+                <p className="row-start-3 mt-3 inline-flex items-center gap-2 text-[13px] text-ink/75 max-lg:col-span-2 max-lg:mt-1 max-md:items-start max-md:gap-1.5 max-md:text-[12px]">
+                  <Info
+                    aria-hidden="true"
+                    className="size-4 shrink-0 max-md:mt-0.5 max-md:size-3.5"
+                    strokeWidth={1.5}
+                  />
+                  {t.search.sample}
+                </p>
+              )}
+            </div>
+            <div className="flex items-start gap-2 lg:shrink-0">
               <MobileMap blocks={blocks} text={t.search.map} />
-              <AlertButton
-                {...alert}
-                locale={locale}
-                t={t.search.alert}
-                answersRequests
-                className="min-w-0 max-md:flex-1"
-              />
+              <AlertButton {...alert} locale={locale} t={t.search.alert} answersRequests compact />
             </div>
           </header>
           <UnknownCosts locale={locale} query={query} hidden={hidden} t={t.search.unknown} />
           <ol
             aria-labelledby="results-heading"
-            className="mt-6 flex flex-col gap-6 max-md:mt-4 max-md:gap-5"
+            className="mt-4 grid gap-5 md:mt-6 md:grid-cols-2 @min-[66rem]:grid-flow-dense @min-[66rem]:grid-cols-3"
           >
             {listings.slice(0, open).map((listing, i) => {
               const fresh = open > PAGE_SIZE && i >= open - lastPage;
+              const wide = isWide(i, open);
               return (
                 <li
                   key={listing.id}
                   id={'result-' + listing.id}
                   data-result-index={i}
-                  className={
-                    fresh
-                      ? 'scroll-mt-24 animate-rise-in [animation-fill-mode:both]'
-                      : 'scroll-mt-24'
-                  }
+                  className={cn(
+                    'scroll-mt-24',
+                    wide && 'md:col-span-2',
+                    fresh && 'animate-rise-in [animation-fill-mode:both]',
+                  )}
                   style={
                     fresh
                       ? { animationDelay: `${Math.min(i - (open - lastPage), 5) * 50}ms` }
@@ -133,6 +138,7 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
                     results={t.search}
                     now={now}
                     priority={i === 0}
+                    wide={wide}
                     why={whyItMatches(listing, query, locale, t.search.why)}
                   />
                 </li>
@@ -165,6 +171,15 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
   );
 }
 
+/**
+ * One wide card, then three pairs, and again. Size follows the position in the chosen order, never
+ * the listing. A last card without a neighbour is wide too, so no row ends half empty.
+ */
+function isWide(index: number, shown: number): boolean {
+  const place = index % 7;
+  return place === 0 || (place % 2 === 1 && index === shown - 1);
+}
+
 interface AlertProps {
   query: string;
   sentence: string;
@@ -184,7 +199,7 @@ function UnknownCosts({
 }) {
   if (query.unknown && query.max) {
     return (
-      <p className="flex items-start gap-2.5 rounded-md bg-warn-bg px-4 py-3 text-sm text-warn-ink max-md:gap-2 max-md:px-3 max-md:py-2.5 max-md:text-[13px]">
+      <p className="mt-4 flex items-start gap-2.5 rounded-md bg-warn-bg px-4 py-3 text-sm text-warn-ink max-md:gap-2 max-md:px-3 max-md:py-2.5 max-md:text-[13px]">
         <CircleHelp aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
         <span>
           {t.shown}{' '}
@@ -200,7 +215,7 @@ function UnknownCosts({
   }
   if (hidden === 0) return null;
   return (
-    <p className="flex items-start gap-2.5 rounded-md bg-warn-bg px-4 py-3 text-sm text-warn-ink max-md:gap-2 max-md:px-3 max-md:py-2.5 max-md:text-[13px]">
+    <p className="mt-4 flex items-start gap-2.5 rounded-md bg-warn-bg px-4 py-3 text-sm text-warn-ink max-md:gap-2 max-md:px-3 max-md:py-2.5 max-md:text-[13px]">
       <CircleHelp aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
       <span>
         {hidden === 1 ? t.hiddenOne : fill(t.hiddenMany, { n: formatNumber(hidden, locale) })}{' '}
@@ -231,7 +246,7 @@ function EndOfList({
 }) {
   const drop = bestFilterToDrop(query, summary);
   return (
-    <div className="rounded-lg bg-linear-135 from-tint-warm to-tint-plaster px-6 py-8 text-center max-md:px-4 max-md:py-6">
+    <div className="rounded-lg bg-tint-sky px-6 py-8 text-center max-md:px-4 max-md:py-6">
       <p className="text-lg max-md:text-[17px]">{t.search.more.end}</p>
       {drop && (
         <p className="mt-2 text-sm text-muted">
@@ -241,7 +256,7 @@ function EndOfList({
           })}{' '}
           <Link
             href={searchHref(locale, query, drop.patch)}
-            className="font-medium text-navy underline underline-offset-4"
+            className="py-3 font-medium text-navy underline underline-offset-4"
           >
             {t.search.empty.relaxLink}
           </Link>
@@ -268,11 +283,12 @@ function freshnessLine(summary: SearchSummary, now: Date, locale: Locale, t: Dic
 function filterName(key: string, query: SearchQuery, locale: Locale, t: Dictionary): string {
   if (key === 'type' && query.type) return t.search.type[query.type];
   if (key === 'area') return t.search.area.label;
+  if (key === 'near' && query.near) return nearLabel(query.near, t);
   if (key === 'max' && query.max)
     return fill(t.search.budget.upTo, { amount: formatTaka(query.max, locale) });
-  if (key === 'men') return t.search.menOnly;
   if (key === 'by') return t.search.availableBy;
-  if (key === 'women') return t.search.womenOnly;
+  const audience = audienceOf(query);
+  if (audience && (key === 'women' || key === 'men')) return t.search.audiences[audience];
   return t.listing.features[key as keyof Dictionary['listing']['features']];
 }
 
@@ -308,7 +324,7 @@ function EmptyState({
           })}{' '}
           <Link
             href={searchHref(locale, query, drop.patch)}
-            className="font-medium text-navy underline underline-offset-4"
+            className="py-3 font-medium text-navy underline underline-offset-4"
           >
             {t.search.empty.relaxLink}
           </Link>

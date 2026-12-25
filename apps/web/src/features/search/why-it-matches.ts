@@ -21,7 +21,8 @@ export function whyItMatches(
     else if (room > 0) reasons.push(fill(t.under, { amount: formatTaka(room, locale) }));
     else reasons.push(t.atBudget);
   }
-  if (query.women) reasons.push(t.women);
-  else if (query.men) reasons.push(t.men);
+  const everyone = listing.gender === 'any';
+  if (query.women) reasons.push(everyone ? t.openWomen : t.women);
+  else if (query.men) reasons.push(everyone ? t.openMen : t.men);
   return reasons;
 }

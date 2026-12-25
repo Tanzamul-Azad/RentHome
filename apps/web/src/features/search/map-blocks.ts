@@ -5,6 +5,9 @@ import type { Dictionary } from '@/i18n/dictionary';
 import { searchHref } from './href';
 import type { MapBlock } from './map-types';
 
+/** A list opened further than this is slow on a phone: the marker opens the place itself instead. */
+const DEEPEST = 5 * PAGE_SIZE;
+
 /** One marker per block with matches, from the API's summary of the whole result. */
 export function mapBlocks(
   summary: SearchSummary,
@@ -21,11 +24,13 @@ export function mapBlocks(
     return {
       id: entry.block,
       href:
-        searchHref(locale, query, {
-          shown: Math.ceil((entry.firstIndex + 1) / PAGE_SIZE) * PAGE_SIZE,
-        }) +
-        '#result-' +
-        entry.firstId,
+        entry.firstIndex < DEEPEST
+          ? searchHref(locale, query, {
+              shown: Math.ceil((entry.firstIndex + 1) / PAGE_SIZE) * PAGE_SIZE,
+            }) +
+            '#result-' +
+            entry.firstId
+          : `/${locale}/listing/${entry.firstId}`,
       center: block.center,
       price,
       label:

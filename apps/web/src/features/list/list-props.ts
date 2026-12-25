@@ -2,7 +2,7 @@ import 'server-only';
 import { areas, blockIds, blocks } from '@renthome/contracts';
 import type { Locale } from '@renthome/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
-import type { BlockOption, ListText } from './list-steps';
+import type { BlockOption, ListText } from './step-types';
 
 /** Plain data for the client steps, so the browser never loads the schema library. */
 export function listProps(locale: Locale, t: Dictionary): { t: ListText; blocks: BlockOption[] } {
@@ -10,7 +10,16 @@ export function listProps(locale: Locale, t: Dictionary): { t: ListText; blocks:
     t: {
       list: t.list,
       categories: t.listing.category,
+      categoryIn: t.listing.categoryIn,
       features: t.listing.features,
+      options: {
+        ...t.detail.suits,
+        ...t.detail.amenities,
+        smoke: t.detail.rules.no_smoking,
+        guests: t.detail.rules.guests_daytime,
+      },
+      suitsTitle: t.detail.suits.title,
+      facts: t.detail.facts,
       gender: t.listing.gender,
       perMonth: t.list.cost.perMonth,
       perMonthOnly: t.listing.perMonthOnly,
@@ -21,6 +30,7 @@ export function listProps(locale: Locale, t: Dictionary): { t: ListText; blocks:
       id,
       name: blocks[id].name[locale],
       area: areas[blocks[id].area][locale],
+      areaId: blocks[id].area,
     })),
   };
 }

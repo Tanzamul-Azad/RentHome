@@ -1,8 +1,14 @@
-import { areas, type SearchQuery } from '@renthome/contracts';
-import { searchQueryToParams } from '@renthome/contracts/search-params';
+import { areas, type CommutePlace, type SearchQuery } from '@renthome/contracts';
+import { audienceOf, searchQueryToParams } from '@renthome/contracts/search-params';
 import { fill, formatTaka, listFormat } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
+
+/** The strings the sentence needs, so a page in the browser can carry only these. */
+export interface SentenceText {
+  search: Pick<Dictionary['search'], 'alert' | 'byDate' | 'near'>;
+  listing: Pick<Dictionary['listing'], 'features' | 'places'>;
+}
 
 /** What an alert watches: the filters only, without paging, order or the unknown-cost choice. */
 export function alertQuery(query: SearchQuery): string {
@@ -14,16 +20,22 @@ export function alertQuery(query: SearchQuery): string {
   }).toString();
 }
 
+/** "Within 30 min of EWU". */
+export const nearLabel = (place: CommutePlace, t: Dictionary): string =>
+  fill(t.search.near.within, { place: t.listing.places[place] });
+
 /** The search as a sentence: "Seats in Rampura, up to ৳7,000 a month, women only, with Wi-Fi". */
-export function searchSentence(query: SearchQuery, locale: Locale, t: Dictionary): string {
+export function searchSentence(query: SearchQuery, locale: Locale, t: SentenceText): string {
   const a = t.search.alert;
+  const audience = audienceOf(query);
   const head = fill(a.sentence, {
     things: a.things[query.type ?? 'all'],
     where: query.area ? fill(a.inArea, { area: areas[query.area][locale] }) : a.anyArea,
   });
   const rest = [
+    query.near ? fill(t.search.near.sentence, { place: t.listing.places[query.near] }) : null,
     query.max ? fill(a.upTo, { amount: formatTaka(query.max, locale) }) : null,
-    query.women ? a.women : query.men ? t.search.menOnly : null,
+    audience ? a.audiences[audience] : null,
     query.by
       ? fill(t.search.byDate, {
           date: new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {

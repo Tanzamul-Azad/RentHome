@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { CommutePlace, ListingCard } from './listing';
+import { CommutePlace } from './landmarks';
+import { ListingCard, PhotoUrl } from './listing';
 
 export const photoKinds = ['room', 'building', 'view', 'common'] as const;
 export const PhotoKind = z.enum(photoKinds);
@@ -23,6 +24,30 @@ export const travelModes = ['walk', 'rickshaw', 'bus'] as const;
 export const TravelMode = z.enum(travelModes);
 export type TravelMode = z.infer<typeof TravelMode>;
 
+export const suits = ['student', 'worker', 'bachelor', 'family'] as const;
+export const Suit = z.enum(suits);
+export type Suit = z.infer<typeof Suit>;
+
+export const amenities = [
+  'water',
+  'cylinder',
+  'generator',
+  'prepaid',
+  'guard',
+  'cctv',
+  'parking',
+  'roof',
+  'balcony',
+  'cook',
+  'fridge',
+] as const;
+export const Amenity = z.enum(amenities);
+export type Amenity = z.infer<typeof Amenity>;
+
+export const bathrooms = ['attached', 'shared'] as const;
+export const Bathroom = z.enum(bathrooms);
+export type Bathroom = z.infer<typeof Bathroom>;
+
 const count = z.number().int().nonnegative();
 
 /**
@@ -30,10 +55,11 @@ const count = z.number().int().nonnegative();
  * those are revealed only to a signed-in renter after an explicit request.
  */
 export const ListingDetail = ListingCard.extend({
-  photos: z.array(z.object({ url: z.url(), kind: PhotoKind })).min(1),
+  photos: z.array(z.object({ url: PhotoUrl, kind: PhotoKind })).min(1),
   floor: count,
   floors: z.number().int().positive(),
-  bathroom: z.enum(['attached', 'shared']),
+  /** null means the lister has not stated it. */
+  bathroom: Bathroom.nullable(),
   /** For seats: how many people share the room, including the new renter. */
   roomShare: z.number().int().positive().nullable(),
   sizeSqft: z.number().int().positive().nullable(),
@@ -45,6 +71,10 @@ export const ListingDetail = ListingCard.extend({
     .regex(/^\d{2}:\d{2}$/)
     .nullable(),
   rules: z.array(HouseRule),
+  suits: z.array(Suit),
+  amenities: z.array(Amenity),
+  /** The lister lets signed-in renters ask for their number. */
+  calls: z.boolean(),
   lister: z.object({
     kind: ListerKind,
     firstName: z.object({ bn: z.string(), en: z.string() }),

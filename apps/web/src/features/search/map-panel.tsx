@@ -1,6 +1,6 @@
 'use client';
 
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { Map as MapIcon, X } from 'lucide-react';
 import { cn } from '@renthome/ui/cn';
 import type { MapBlock, MapText } from './map-types';
@@ -42,7 +42,7 @@ export function MapPanel({ blocks, text }: MapPanelProps) {
 }
 
 const pill =
-  'inline-flex h-12 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium whitespace-nowrap text-canvas shadow-float';
+  'inline-flex items-center gap-2 rounded-full bg-ink text-sm font-medium whitespace-nowrap text-canvas shadow-float';
 const thumbZone = 'left-1/2 -translate-x-1/2';
 
 /** Keep the phone trigger next to alerts, out of the way of the results. */
@@ -67,7 +67,7 @@ function FullScreenMap({ blocks, text }: MapPanelProps) {
         type="button"
         onClick={open}
         aria-haspopup="dialog"
-        className={cn(pill, 'shrink-0 px-4 lg:hidden')}
+        className={cn(pill, 'h-11 shrink-0 px-4 lg:hidden')}
       >
         <MapIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
         {text.open}
@@ -82,14 +82,7 @@ function FullScreenMap({ blocks, text }: MapPanelProps) {
           'transition-opacity duration-200 ease-soft starting:open:opacity-0',
         )}
       >
-        {opened && (
-          <ResultsMap
-            blocks={blocks}
-            text={text}
-            onSelect={close}
-            className="rounded-none border-0"
-          />
-        )}
+        {opened && <ResultsMap blocks={blocks} text={text} onSelect={close} full />}
         {/* Sits above MapLibre's attribution line, which runs along the bottom edge. */}
         <button
           type="button"
@@ -97,7 +90,7 @@ function FullScreenMap({ blocks, text }: MapPanelProps) {
           className={cn(
             pill,
             thumbZone,
-            'absolute bottom-[calc(4.25rem+env(safe-area-inset-bottom))]',
+            'absolute h-12 px-5 bottom-[calc(4.25rem+env(safe-area-inset-bottom))]',
           )}
         >
           <X aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -108,26 +101,29 @@ function FullScreenMap({ blocks, text }: MapPanelProps) {
   );
 }
 
-/** Load the same neutral block circle only when the visitor requests it. */
-export function ListingArea({
-  block,
-  text,
-}: {
-  block: MapBlock;
-  text: MapText & { area: string };
-}) {
-  const [open, setOpen] = useState(false);
+/** The neighbourhood as a circle, never a pin. The map code loads only as it comes near the screen. */
+export function ListingArea({ block, text }: { block: MapBlock; text: MapText }) {
+  const [near, setNear] = useState(false);
+  const watch = useCallback((box: HTMLDivElement | null) => {
+    if (!box) return;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setNear(true);
+        seen.disconnect();
+      },
+      { rootMargin: '300px' },
+    );
+    seen.observe(box);
+    return () => seen.disconnect();
+  }, []);
   return (
-    <details
-      className="motion-reveal mt-4 rounded-md bg-tint-sky px-4 open:pb-4"
-      onToggle={(e) => setOpen(e.currentTarget.open)}
-    >
-      <summary className="min-h-12 cursor-pointer py-3 font-medium text-navy">{text.area}</summary>
-      {open && (
-        <div className="h-72">
-          <ResultsMap blocks={[block]} text={text} areaOnly />
-        </div>
+    <div ref={watch} className="h-72 md:h-96">
+      {near ? (
+        <ResultsMap blocks={[block]} text={text} areaOnly />
+      ) : (
+        <div className={placeholder} />
       )}
-    </details>
+    </div>
   );
 }

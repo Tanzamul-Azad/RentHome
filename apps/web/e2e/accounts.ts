@@ -73,18 +73,54 @@ export async function signedIn(
   for (const draft of places) await call(api, 'POST', '/v1/me/places', draft);
 }
 
-/** Signs this browser in as the first sample lister (seed_sample), who has approved places. */
-export async function signedInAsLister(page: Page) {
+type SampleGroup = 'listers' | 'staff';
+
+/** Signs this browser in as the first sample person of a group (seed_sample). */
+async function signedInAsSample(page: Page, group: SampleGroup) {
   const seed = join(__dirname, '../../api/seed/sample-accounts.json');
-  const people = JSON.parse(readFileSync(seed, 'utf8')) as {
-    listers: Record<string, { email: string }>;
-  };
-  const to = Object.values(people.listers)[0]?.email;
-  if (!to) throw new Error('No sample lister in the seed file');
+  const people = JSON.parse(readFileSync(seed, 'utf8')) as Record<
+    SampleGroup,
+    Record<string, { email: string }>
+  >;
+  const to = Object.values(people[group])[0]?.email;
+  if (!to) throw new Error(`No sample ${group} in the seed file`);
   const api = page.context().request;
   await api.get('/api/v1/auth/session');
   await call(api, 'POST', '/v1/auth/otp/request', { channel: 'email', to });
   await call(api, 'POST', '/v1/auth/otp/verify', { channel: 'email', to, code: testAccounts.code });
+}
+
+/** A lister who has approved places. */
+export const signedInAsLister = (page: Page) => signedInAsSample(page, 'listers');
+
+/** A reviewer, who may use the review desk. */
+export const signedInAsReviewer = (page: Page) => signedInAsSample(page, 'staff');
+
+/** A complete place that a new owner sent for review, without photos. Returns the owner's name. */
+export async function waitingPlace(baseURL: string): Promise<string> {
+  const api = await playwright.newContext({ baseURL });
+  const letters = Array.from({ length: 7 }, () => String.fromCharCode(97 + randomInt(0, 26)));
+  const owner = `Test${letters.join('')}`;
+  try {
+    await signUp(api, owner);
+    const place = (await call(api, 'POST', '/v1/me/places', {
+      category: 'room',
+      block: 'banasree-c',
+      gender: 'any',
+      rent: 6500,
+      serviceCharge: 500,
+      utilitiesEstimate: 600,
+      advanceMonths: 1,
+      availableFrom: '2027-02-01',
+      floor: 3,
+      floors: 6,
+      bathroom: 'shared',
+    })) as { id: string; version: number };
+    await call(api, 'POST', `/v1/me/places/${place.id}/submit`, { version: place.version });
+    return owner;
+  } finally {
+    await api.dispose();
+  }
 }
 
 /** An account with a finished profile for a new number, made outside this browser. */

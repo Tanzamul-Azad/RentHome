@@ -1,22 +1,12 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { cacheLife } from 'next/cache';
-import { blocks, SearchResult } from '@renthome/contracts';
-import { fill } from '@renthome/i18n/format';
-import { ReportForm } from '@/features/listing/report-form';
+import { ReportForm } from '@/features/help/report-form';
 import { Flag, ArrowDownRight } from 'lucide-react';
 import { HelpQuestions } from '@/features/help/questions';
+import { WriteToUs } from '@/features/help/write-to-us';
 import { PageHero } from '@/components/page-hero';
 import { PageMain } from '@/components/page-main';
 import { getDictionary } from '@/i18n/dictionary';
-import { serverGet } from '@/lib/server-api';
-
-/** The places someone may report: those search shows now, freshest first; kept a few minutes. */
-async function reportable() {
-  'use cache';
-  cacheLife('minutes');
-  return (await serverGet('/v1/listings?limit=100', SearchResult)).results;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary();
@@ -30,13 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HelpPage() {
   const { locale, t } = await getDictionary();
   const h = t.help;
-  const options = (await reportable()).map((item) => ({
-    id: item.id,
-    label: fill(t.listing.categoryIn, {
-      category: t.listing.category[item.category],
-      block: blocks[item.block].name[locale],
-    }),
-  }));
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -54,7 +37,7 @@ export default async function HelpPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
       />
       <PageHero
-        ground="warm"
+        ground="mist"
         title={h.title}
         lead={h.lead}
         art={
@@ -86,6 +69,12 @@ export default async function HelpPage() {
           <Flag size={17} aria-hidden="true" />
           {h.reportTitle}
         </a>
+        <a
+          href="#write"
+          className="inline-flex min-h-12 items-center rounded-full border border-ink/30 px-5 hover:border-ink"
+        >
+          {h.write.title}
+        </a>
       </PageHero>
 
       <HelpQuestions
@@ -106,14 +95,25 @@ export default async function HelpPage() {
             <p className="mt-2 max-w-[60ch] text-[17px] text-muted">{h.reportBody}</p>
           </div>
         </div>
-        <Suspense fallback={<div className="min-h-80 animate-pulse rounded-md bg-subtle" />}>
-          <ReportForm
-            locale={locale}
-            options={options}
-            text={h.reportForm}
-            submitLabel={h.reportCta}
-          />
+        <Suspense fallback={<div className="min-h-80 animate-pulse rounded-lg bg-surface" />}>
+          <ReportForm locale={locale} text={h.reportForm} submitLabel={h.reportCta} />
         </Suspense>
+      </section>
+
+      <section
+        id="write"
+        aria-labelledby="write-heading"
+        className="mb-4 scroll-mt-24 rounded-xl bg-tint-sky px-5 py-8 md:px-12 md:py-14 lg:px-16"
+      >
+        <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
+          <div>
+            <h2 id="write-heading" className="text-2xl tracking-[-0.02em] md:text-3xl">
+              {h.write.title}
+            </h2>
+            <p className="mt-2 max-w-[46ch] text-[17px] text-muted">{h.write.body}</p>
+          </div>
+          <WriteToUs t={h.write} />
+        </div>
       </section>
     </PageMain>
   );

@@ -1,140 +1,107 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import {
-  areaIds,
-  areas,
-  budgetSteps,
-  categories,
-  moveIns,
-  type AreaId,
-  type Category,
-  type MoveIn,
-  type PreferencesInput,
-} from '@renthome/contracts';
-import { fill, formatTaka } from '@renthome/i18n/format';
+import { use, useState, type FormEvent } from 'react';
+import type { AccountDetails, PreferencesInput, SignInMethod } from '@renthome/contracts';
 import type { Locale } from '@renthome/i18n/locales';
 import { Button } from '@renthome/ui/button';
-import { CheckRow, ChoiceChips } from '@renthome/ui/choice';
+import { CheckRow } from '@renthome/ui/choice';
 import { FieldSet } from '@renthome/ui/field';
+import { fetchAccount } from '@/features/account/account-api';
+import { mySearch } from '@/features/account/my-search';
+import { keepAlert } from '@/features/saved/alerts-store';
+import { createAlert } from '@/features/saved/me-api';
+import { alertQuery } from '@/features/search/search-sentence';
 import type { Dictionary } from '@/i18n/dictionary';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { savePreferences } from './auth-api';
 import { AuthError, type ShownError } from './auth-error';
 import type { AuthText } from './auth-text';
+import { LookingFields } from './looking-fields';
 
 interface LookingStepProps {
   t: AuthText;
-  /** Place-type names, shared with search ("Seat", "Room" …). */
   types: Dictionary['search']['type'];
   locale: Locale;
-  /** Alert channels this account can receive (no SMS choice without a phone number). */
+  methods: Promise<SignInMethod[]>;
+  /** How this account can be reached. A channel the server cannot send on is not offered. */
   channels: { sms: boolean; email: boolean };
-  onDone: (preferences: PreferencesInput | null) => void;
+  /** What we now know about them, or null when it could not be read. */
+  onDone: (details: AccountDetails | null) => void;
 }
 
+const nothing: PreferencesInput = { categories: [], areas: [], maxBudget: null, moveIn: null };
+
 /** Sign-up, part 2 (only for people looking): enough to open a useful first search. All optional. */
-export function LookingStep({ t, types, locale, channels, onDone }: LookingStepProps) {
+export function LookingStep({ t, types, locale, methods, channels, onDone }: LookingStepProps) {
   const l = t.looking;
-  const [kinds, setKinds] = useState<Category[]>([]);
-  const [where, setWhere] = useState<AreaId[]>([]);
-  const [budget, setBudget] = useState<string>('any');
-  const [moveIn, setMoveIn] = useState<MoveIn | null>(null);
-  const [smsAlerts, setSmsAlerts] = useState(false);
-  const [emailAlerts, setEmailAlerts] = useState(false);
+  const ways = use(methods);
+  const bySms = channels.sms && ways.includes('sms');
+  const byEmail = channels.email && ways.includes('email');
+  const [preferences, setPreferences] = useState(nothing);
+  const [sms, setSms] = useState(false);
+  const [email, setEmail] = useState(false);
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState<ShownError | null>(null);
   const key = useIdempotencyKey();
+  const alertKey = useIdempotencyKey();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const preferences: PreferencesInput = {
-      categories: kinds,
-      areas: where,
-      maxBudget: budget === 'any' ? null : Number(budget),
-      moveIn,
-      smsAlerts,
-      emailAlerts,
-    };
     setBusy(true);
     setShown(null);
     try {
-      await savePreferences(preferences, key.get());
-      onDone(preferences);
+      const details = await savePreferences(preferences, key.get());
+      if (sms || email) {
+        const query = alertQuery(mySearch(details));
+        keepAlert(
+          await createAlert(
+            { query, channels: { sms, email }, frequency: 'daily' },
+            alertKey.get(),
+          ),
+        );
+      }
+      onDone(details);
     } catch (error) {
       setShown({ error, at: Date.now() });
       setBusy(false);
     }
   };
 
-  const budgetOptions = [
-    { value: 'any', label: l.budgetAny },
-    ...budgetSteps.map((step) => ({
-      value: String(step),
-      label: fill(l.budgetUpTo, { amount: formatTaka(step, locale) }),
-    })),
-  ];
+  // The first search still leaves out places this person cannot take.
+  const skip = async () => {
+    setBusy(true);
+    onDone(await fetchAccount().catch(() => null));
+  };
 
   return (
     <form noValidate onSubmit={submit} className="mt-8 flex flex-col gap-7">
-      <FieldSet legend={l.types} optional={t.common.optional} errorPrefix={t.common.errorPrefix}>
-        <ChoiceChips
-          name="categories"
-          multiple
-          value={kinds}
-          onChange={setKinds}
-          options={categories.map((value) => ({ value, label: types[value] }))}
-        />
-      </FieldSet>
-
-      <FieldSet
-        legend={l.areas}
-        hint={l.areasHint}
-        optional={t.common.optional}
+      <LookingFields
+        value={preferences}
+        onChange={setPreferences}
+        l={l}
+        types={types}
+        locale={locale}
         errorPrefix={t.common.errorPrefix}
-      >
-        <ChoiceChips
-          name="areas"
-          multiple
-          value={where}
-          onChange={setWhere}
-          options={areaIds.map((value) => ({ value, label: areas[value][locale] }))}
-        />
-      </FieldSet>
+        optional={t.common.optional}
+      />
 
-      <FieldSet legend={l.budget} hint={l.budgetHint} errorPrefix={t.common.errorPrefix}>
-        <ChoiceChips
-          name="budget"
-          value={[budget]}
-          onChange={([value]) => setBudget(value ?? 'any')}
-          options={budgetOptions}
-        />
-      </FieldSet>
-
-      <FieldSet legend={l.moveIn} optional={t.common.optional} errorPrefix={t.common.errorPrefix}>
-        <ChoiceChips
-          name="moveIn"
-          value={moveIn ? [moveIn] : []}
-          onChange={([value]) => setMoveIn(value ?? null)}
-          options={moveIns.map((value) => ({ value, label: l.moveIns[value] }))}
-        />
-      </FieldSet>
-
-      {/* The rule sits on a wrapper: on a fieldset, the legend would cut through it. */}
-      <div className="border-t border-line pt-5">
-        <FieldSet legend={l.alerts} hint={l.alertsHint} errorPrefix={t.common.errorPrefix}>
-          {channels.sms && (
-            <CheckRow checked={smsAlerts} onChange={setSmsAlerts}>
-              {l.smsAlerts}
-            </CheckRow>
-          )}
-          {channels.email && (
-            <CheckRow checked={emailAlerts} onChange={setEmailAlerts}>
-              {l.emailAlerts}
-            </CheckRow>
-          )}
-        </FieldSet>
-      </div>
+      {(bySms || byEmail) && (
+        // The rule sits on a wrapper: on a fieldset, the legend would cut through it.
+        <div className="border-t border-line pt-5">
+          <FieldSet legend={l.alerts} hint={l.alertsHint} errorPrefix={t.common.errorPrefix}>
+            {bySms && (
+              <CheckRow checked={sms} onChange={setSms}>
+                {l.smsAlerts}
+              </CheckRow>
+            )}
+            {byEmail && (
+              <CheckRow checked={email} onChange={setEmail}>
+                {l.emailAlerts}
+              </CheckRow>
+            )}
+          </FieldSet>
+        </div>
+      )}
 
       <AuthError shown={shown} t={t} locale={locale} onExpire={() => setShown(null)} />
 
@@ -146,7 +113,7 @@ export function LookingStep({ t, types, locale, channels, onDone }: LookingStepP
           variant="secondary"
           className="sm:w-auto"
           block
-          onClick={() => onDone(null)}
+          onClick={() => void skip()}
           disabled={busy}
         >
           {l.skip}

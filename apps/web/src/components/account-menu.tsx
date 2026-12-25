@@ -1,12 +1,21 @@
 'use client';
 
 import Link from 'next/link';
-import { Building2, LogOut, UserRoundPen } from 'lucide-react';
+import {
+  Building2,
+  ListChecks,
+  LogOut,
+  MessageCircle,
+  UserRound,
+  UserRoundPen,
+} from 'lucide-react';
 import type { SessionUser } from '@renthome/contracts';
 import type { Locale } from '@renthome/i18n/locales';
 import { MenuAction, MenuLink, MenuPopover, MenuSeparator } from '@renthome/ui/menu-popover';
 import { toast } from '@renthome/ui/toast';
+import { fill, formatNumber } from '@renthome/i18n/format';
 import { signOut } from '@/features/auth/session';
+import { useUnread } from '@/features/messages/unread';
 import type { Dictionary } from '@/i18n/dictionary';
 import { AccountChip } from './account-chip';
 
@@ -18,8 +27,13 @@ interface AccountMenuProps {
 
 /** Loaded only for signed-in people, so public pages do not carry the menu code. */
 export default function AccountMenu({ locale, user, t }: AccountMenuProps) {
+  const unread = useUnread();
+  const waiting = unread > 0 ? fill(t.newMessages, { n: formatNumber(unread, locale) }) : null;
   return (
-    <MenuPopover label={user.phoneMasked ?? user.email} trigger={<AccountChip user={user} t={t} />}>
+    <MenuPopover
+      label={user.phoneMasked ?? user.email}
+      trigger={<AccountChip user={user} t={t} waiting={waiting} />}
+    >
       {!user.profileComplete && (
         <>
           <MenuLink>
@@ -32,11 +46,32 @@ export default function AccountMenu({ locale, user, t }: AccountMenuProps) {
         </>
       )}
       <MenuLink>
+        <Link href={`/${locale}/me`}>
+          <UserRound aria-hidden="true" className="text-navy" strokeWidth={1.75} />
+          {t.settings}
+        </Link>
+      </MenuLink>
+      <MenuLink>
+        <Link href={`/${locale}/messages`}>
+          <MessageCircle aria-hidden="true" className="text-navy" strokeWidth={1.75} />
+          {t.messages}
+          {waiting && <span className="ml-auto text-sm text-accent">{waiting}</span>}
+        </Link>
+      </MenuLink>
+      <MenuLink>
         <Link href={`/${locale}/host`}>
           <Building2 aria-hidden="true" className="text-navy" strokeWidth={1.75} />
           {t.host}
         </Link>
       </MenuLink>
+      {user.reviewer && (
+        <MenuLink>
+          <Link href={`/${locale}/admin`}>
+            <ListChecks aria-hidden="true" className="text-navy" strokeWidth={1.75} />
+            {t.desk}
+          </Link>
+        </MenuLink>
+      )}
       <MenuAction
         onSelect={async () => {
           await signOut();

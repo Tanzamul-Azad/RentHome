@@ -10,8 +10,8 @@ export function ListingSkeleton() {
           <Skeleton className="aspect-[4/3] w-full rounded-lg md:aspect-[2/1]" />
         </div>
         <div className="lg:col-start-1 lg:row-start-2">
-          <Skeleton className="h-12 w-[28rem] max-w-full" />
-          <Skeleton className="mt-4 h-7 w-72 max-w-full rounded-full" />
+          <Skeleton className="mt-3 h-7 w-72 max-w-full rounded-full" />
+          <Skeleton className="mt-4 h-7 w-80 max-w-full rounded-full" />
           <Skeleton className="mt-4 h-11 w-64 max-w-full rounded-sm" />
         </div>
         <Skeleton className="h-[28rem] w-full rounded-lg lg:col-start-2 lg:row-span-2 lg:row-start-1" />

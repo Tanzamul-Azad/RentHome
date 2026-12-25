@@ -1,55 +1,69 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { DemoNotes } from './demo-notes';
+import { use, useEffect, useRef, useState } from 'react';
 import { Mail } from 'lucide-react';
-import type { SignedIn, SocialProvider } from '@renthome/contracts';
+import type { SignInMethod } from '@renthome/contracts';
 import type { Locale } from '@renthome/i18n/locales';
-import { Button } from '@renthome/ui/button';
+import { Button, buttonStyles } from '@renthome/ui/button';
 import { Field, normalisePhone, PhoneInput, phoneDigits } from '@renthome/ui/field';
+import { Notice } from '@renthome/ui/notice';
 import { TextDivider } from '@renthome/ui/text-divider';
 import { toast } from '@renthome/ui/toast';
 import { ApiError, newIdempotencyKey } from '@/lib/api';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { AuthError, lockedUntil, type ShownError } from './auth-error';
 import type { AuthText } from './auth-text';
-import { FacebookMark, GoogleMark } from './brand-marks';
+import { TermsLine } from './terms-line';
+import { GoogleMark } from './google-mark';
 import type { Pending } from './pending';
 import { loadAuthApi } from './steps';
 
 interface StartStepProps {
   t: AuthText;
   locale: Locale;
-  /** An error carried back from a provider (?error=cancelled&provider=google). */
+  methods: Promise<SignInMethod[]>;
+  /** Where to go afterwards, for the trip through Google; empty for the usual place. */
+  next: string;
+  /** What Google sent the person back with, if it did not work out. */
   initialError: ShownError | null;
-  initialProvider: string;
   onCodeSent: (pending: Pending) => void;
+  /** The email step's own address, so the link works before this page's script has loaded. */
+  emailHref: string;
   onEmail: () => void;
-  onSignedIn: (result: SignedIn) => void;
 }
 
-const providerNames: Record<SocialProvider, string> = { google: 'Google', facebook: 'Facebook' };
-
-/** Step 1: a mobile number first (most people), then Google, Facebook or email. */
+/**
+ * Step 1: a mobile number first (most people), then Google or email. A way in that this server has
+ * not set up is not shown, so a site without an SMS gateway starts with Google and email.
+ */
 export function StartStep({
   t,
   locale,
+  methods,
+  next,
   initialError,
-  initialProvider,
   onCodeSent,
+  emailHref,
   onEmail,
-  onSignedIn,
 }: StartStepProps) {
   const s = t.start;
+  const ways = use(methods);
+  const byPhone = ways.includes('sms');
   const [phone, setPhone] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-  const [busy, setBusy] = useState<'phone' | SocialProvider | null>(null);
+  const [busy, setBusy] = useState<'phone' | 'google' | null>(null);
   const [shown, setShown] = useState<ShownError | null>(initialError);
-  const [provider, setProvider] = useState(initialProvider);
   // One key per number, so a retry after a network error never sends two SMS.
   const key = useIdempotencyKey();
   const input = useRef<HTMLInputElement>(null);
+
+  // Back from Google's page, the browser may show this one exactly as it was left.
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => event.persisted && setBusy(null);
+    window.addEventListener('pageshow', restored);
+    return () => window.removeEventListener('pageshow', restored);
+  }, []);
 
   const check = (digits: string) =>
     digits === '' ? s.phoneEmpty : normalisePhone(digits) ? null : s.phoneInvalid;
@@ -81,106 +95,108 @@ export function StartStep({
     }
   };
 
-  const social = async (which: SocialProvider) => {
-    setBusy(which);
+  const google = async () => {
+    setBusy('google');
     setShown(null);
-    setProvider(providerNames[which]);
     try {
-      const { startSocial } = await loadAuthApi();
-      onSignedIn(await startSocial(which, newIdempotencyKey()));
+      const { startGoogle } = await loadAuthApi();
+      const { url } = await startGoogle(next, newIdempotencyKey());
+      // Still busy: this page stays on screen until Google's has loaded.
+      window.location.assign(url);
     } catch (error) {
       setShown({ error, at: Date.now() });
+      setBusy(null);
     }
-    setBusy(null);
   };
 
   return (
     <>
-      {/* A function action: React holds a submit made before the page is ready and replays it. */}
-      <form noValidate action={() => void submit()} className="mt-8">
-        <Field
-          label={s.phone}
-          hint={s.phoneHint}
-          error={fieldError}
-          errorPrefix={t.common.errorPrefix}
-        >
-          {(ids) => (
-            <PhoneInput
-              {...ids}
-              ref={input}
-              value={phone}
-              onValueChange={(digits) => {
-                setPhone(digits);
-                if (submitted) setFieldError(check(digits));
-                if (digits !== phone) {
-                  key.reset();
-                  // The limit is per number: a different number may be tried at once.
-                  if (shown?.error instanceof ApiError && shown.error.code === 'RATE_LIMITED')
-                    setShown(null);
-                }
-              }}
-              enterKeyHint="send"
-              placeholder="01X XXXX XXXX"
-            />
-          )}
-        </Field>
-        <Button
-          type="submit"
-          block
-          className="mt-5"
-          loading={busy === 'phone'}
-          loadingText={s.sending}
-          disabled={locked || (busy !== null && busy !== 'phone')}
-        >
-          {s.continue}
-        </Button>
-      </form>
+      {byPhone && (
+        // A function action: React holds a submit made before the page is ready and replays it.
+        <form noValidate action={() => void submit()} className="mt-8">
+          <Field
+            label={s.phone}
+            hint={s.phoneHint}
+            error={fieldError}
+            errorPrefix={t.common.errorPrefix}
+          >
+            {(ids) => (
+              <PhoneInput
+                {...ids}
+                ref={input}
+                value={phone}
+                onValueChange={(digits) => {
+                  setPhone(digits);
+                  if (submitted) setFieldError(check(digits));
+                  if (digits !== phone) {
+                    key.reset();
+                    // The limit is per number: a different number may be tried at once.
+                    if (shown?.error instanceof ApiError && shown.error.code === 'RATE_LIMITED')
+                      setShown(null);
+                  }
+                }}
+                enterKeyHint="send"
+                placeholder="01X XXXX XXXX"
+              />
+            )}
+          </Field>
+          <Button
+            type="submit"
+            block
+            className="mt-5"
+            loading={busy === 'phone'}
+            loadingText={s.sending}
+            disabled={locked || (busy !== null && busy !== 'phone')}
+          >
+            {s.continue}
+          </Button>
+        </form>
+      )}
 
-      <AuthError
-        shown={shown}
-        t={t}
-        locale={locale}
-        provider={provider}
-        onExpire={() => setShown(null)}
-      />
+      <AuthError shown={shown} t={t} locale={locale} onExpire={() => setShown(null)} />
 
-      <div className="mt-6">
-        <TextDivider>{s.or}</TextDivider>
+      {ways.length === 0 && (
+        <Notice tone="warning" className="mt-8">
+          {t.errors.UNAVAILABLE}
+        </Notice>
+      )}
+      {byPhone && ways.length > 1 && (
+        <div className="mt-6">
+          <TextDivider>{s.or}</TextDivider>
+        </div>
+      )}
+
+      <div className={byPhone ? 'mt-5 flex flex-col gap-2.5' : 'mt-8 flex flex-col gap-3'}>
+        {ways.includes('google') && (
+          <Button
+            variant="secondary"
+            block
+            onClick={google}
+            loading={busy === 'google'}
+            loadingText={s.redirecting}
+            disabled={busy === 'phone'}
+          >
+            <GoogleMark />
+            {s.google}
+          </Button>
+        )}
+        {ways.includes('email') && (
+          <a
+            href={emailHref}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+              event.preventDefault();
+              onEmail();
+            }}
+            className={buttonStyles({ variant: 'secondary', block: true })}
+          >
+            <Mail aria-hidden="true" strokeWidth={1.75} />
+            {s.email}
+          </a>
+        )}
       </div>
 
-      <div className="mt-5 flex flex-col gap-2.5">
-        <Button
-          variant="secondary"
-          block
-          onClick={() => social('google')}
-          loading={busy === 'google'}
-          loadingText={fillProvider(s.redirecting, 'Google')}
-          disabled={busy !== null && busy !== 'google'}
-        >
-          <GoogleMark />
-          {s.google}
-        </Button>
-        <Button
-          variant="secondary"
-          block
-          onClick={() => social('facebook')}
-          loading={busy === 'facebook'}
-          loadingText={fillProvider(s.redirecting, 'Facebook')}
-          disabled={busy !== null && busy !== 'facebook'}
-        >
-          <FacebookMark />
-          {s.facebook}
-        </Button>
-        <Button variant="secondary" block onClick={onEmail} disabled={busy !== null}>
-          <Mail aria-hidden="true" strokeWidth={1.75} />
-          {s.email}
-        </Button>
-      </div>
-
-      <DemoNotes t={t} locale={locale} />
+      <TermsLine t={t} locale={locale} />
     </>
   );
 }
-
-const fillProvider = (template: string, provider: string) =>
-  template.replace('{provider}', provider);

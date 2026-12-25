@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, ViewTransition, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
 import { fill, formatNumber } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
@@ -13,7 +13,10 @@ export interface GalleryPhoto {
 }
 
 interface GalleryProps {
+  /** Buttons over the photos: share and save. */
   children: ReactNode;
+  /** The place's headline, on the cover and moving with it. */
+  headline: ReactNode;
   /** Shared with the search card's photo, so the cover grows from the card into this page. */
   morphName: string;
   photos: GalleryPhoto[];
@@ -34,6 +37,7 @@ const roundButton =
 /** Swipe on touch, arrows and thumbnails with a mouse or keyboard. Scroll snap does the work. */
 export function Gallery({
   children,
+  headline,
   morphName,
   photos,
   photoOf,
@@ -110,7 +114,7 @@ export function Gallery({
                 key={`${i}-${photo.url}`}
                 aria-label={label(i)}
                 className={cn(
-                  'relative aspect-[4/3] w-full shrink-0 snap-center',
+                  'relative aspect-[4/3] w-full shrink-0 snap-center lg:max-xl:aspect-square',
                   count === 0 && 'md:aspect-[16/9]',
                 )}
               >
@@ -130,6 +134,11 @@ export function Gallery({
                     image
                   )}
                 </button>
+                {i === 0 && (
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-midnight/88 via-midnight/75 to-transparent px-4 pt-20 pb-4 text-on-midnight md:px-6 md:pb-6">
+                    {headline}
+                  </div>
+                )}
               </li>
             );
           })}
@@ -138,12 +147,12 @@ export function Gallery({
         <button
           type="button"
           aria-haspopup="dialog"
-          className="motion-press absolute right-3 bottom-3 flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-ink/85 px-3 text-sm text-canvas"
-          aria-label={`${allLabel} · ${expandLabel}`}
+          className="motion-press absolute top-3 left-3 flex h-11 items-center gap-2 rounded-full bg-midnight/85 px-4 text-sm text-on-midnight tabular-nums md:top-auto md:right-3 md:bottom-3 md:left-auto"
+          aria-label={`${formatNumber(current + 1, locale)}/${formatNumber(photos.length, locale)} · ${allLabel}`}
           onClick={() => open(current)}
         >
-          <Maximize2 className="size-4" aria-hidden="true" />
-          <span className="hidden xl:inline">{allLabel}</span>
+          <Images className="size-4" aria-hidden="true" strokeWidth={1.75} />
+          {formatNumber(current + 1, locale)}/{formatNumber(photos.length, locale)}
         </button>
         <dialog
           ref={viewer}
@@ -193,7 +202,7 @@ export function Gallery({
                     alt={full.kind}
                     sizes="100vw"
                     unavailable={unavailable}
-                    className="object-contain"
+                    contain
                   />
                 </div>
                 <div className="mx-auto mt-3 flex w-full max-w-lg items-center justify-between gap-2">
@@ -245,12 +254,18 @@ export function Gallery({
             </button>
           </>
         )}
+        {/* The cover has the headline; the other photos say what they show. */}
         <p
           aria-live="polite"
           aria-atomic="true"
-          className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-5rem)] xl:max-w-[calc(100%-10rem)] rounded-full bg-ink/85 px-3 py-1 text-[13px] text-canvas tabular-nums"
+          className={cn(
+            current === 0
+              ? 'sr-only'
+              : 'pointer-events-none absolute bottom-4 left-4 rounded-full bg-midnight/85 px-3 py-1.5 text-[13px] text-on-midnight',
+          )}
         >
-          {photos[current]?.kind} · {label(current)}
+          {photos[current]?.kind}
+          <span className="sr-only"> · {label(current)}</span>
         </p>
       </div>
       {count > 0 && (
@@ -269,7 +284,7 @@ export function Gallery({
               aria-label={`${photo.kind} · ${label(photo.index)}`}
               aria-haspopup="dialog"
               className={cn(
-                'group relative min-h-0 cursor-zoom-in overflow-hidden bg-subtle focus-visible:-outline-offset-4',
+                'relative min-h-0 cursor-zoom-in overflow-hidden bg-subtle focus-visible:-outline-offset-4',
                 count === 3 && i === 0 && 'col-span-2',
               )}
             >
@@ -278,9 +293,8 @@ export function Gallery({
                 alt={photo.kind}
                 unavailable={unavailable}
                 sizes="(min-width: 1024px) 24vw, 40vw"
-                className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
               />
-              <span className="absolute bottom-2 left-2 rounded-sm bg-ink/85 px-2 py-1 text-xs text-canvas">
+              <span className="absolute bottom-2 left-2 rounded-xs bg-midnight/85 px-2 py-1 text-xs text-on-midnight">
                 {photo.kind}
               </span>
             </button>

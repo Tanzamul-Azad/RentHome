@@ -1,10 +1,9 @@
-'use client';
-
+import { Suspense } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { CircleHelp, Heart, House, HousePlus, Search, type LucideIcon } from 'lucide-react';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
+import { TabLink } from './tab-link';
 import styles from './tab-bar.module.css';
 
 export interface TabBarText {
@@ -32,28 +31,15 @@ function tabs(locale: Locale, t: TabBarText): Tab[] {
   ];
 }
 
-const isCurrent = (pathname: string | null, href: string, home: string) =>
-  pathname !== null &&
-  (href === home ? pathname === home : pathname === href || pathname.startsWith(`${href}/`));
-
-interface TabBarProps {
-  locale: Locale;
-  t: TabBarText;
-}
+const tabStyles =
+  'group flex h-full flex-col items-center justify-center gap-0.5 px-1 text-muted max-sm:px-0 aria-[current=page]:text-ink';
 
 /**
  * Phones and tablets: the main sections as icon tabs in the thumb zone, above the home indicator.
- * Named for the view transition so the page animating under it never paints over it.
+ * Named for the view transition so the page animating under it never paints over it. Only the links
+ * run in the browser; until the address is known (pages prerendered without it) no tab is marked.
  */
-export function TabBar(props: TabBarProps) {
-  return <TabBarView {...props} pathname={usePathname()} />;
-}
-
-/**
- * The same tabs without knowing the current page (no tab marked current), for prerendering
- * pages whose address is only known at request time.
- */
-export function TabBarView({ locale, t, pathname }: TabBarProps & { pathname: string | null }) {
+export function TabBar({ locale, t }: { locale: Locale; t: TabBarText }) {
   const home = `/${locale}`;
 
   return (
@@ -67,13 +53,9 @@ export function TabBarView({ locale, t, pathname }: TabBarProps & { pathname: st
       )}
     >
       <ul className="mx-auto grid h-14 max-w-lg grid-cols-5">
-        {tabs(locale, t).map(({ href, label, icon: Icon }) => (
-          <li key={href} className="min-w-0">
-            <Link
-              href={href}
-              aria-current={isCurrent(pathname, href, home) ? 'page' : undefined}
-              className="group flex h-full flex-col items-center justify-center gap-0.5 px-1 text-muted aria-[current=page]:text-ink"
-            >
+        {tabs(locale, t).map(({ href, label, icon: Icon }) => {
+          const face = (
+            <>
               <span className="inline-grid h-7 w-14 place-items-center rounded-full group-aria-[current=page]:bg-navy">
                 <Icon
                   aria-hidden="true"
@@ -84,9 +66,24 @@ export function TabBarView({ locale, t, pathname }: TabBarProps & { pathname: st
               <span className="max-w-full truncate text-xs leading-5 group-aria-[current=page]:font-medium">
                 {label}
               </span>
-            </Link>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={href} className="min-w-0">
+              <Suspense
+                fallback={
+                  <Link href={href} className={tabStyles}>
+                    {face}
+                  </Link>
+                }
+              >
+                <TabLink href={href} home={home} className={tabStyles}>
+                  {face}
+                </TabLink>
+              </Suspense>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

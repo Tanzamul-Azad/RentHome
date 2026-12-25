@@ -17,6 +17,8 @@ interface MenuProps {
    * quiet: text with an icon, for sort, so it never reads as a filter.
    */
   variant?: 'chip' | 'field' | 'quiet';
+  /** Three columns, for a long list. */
+  wide?: boolean;
   children: ReactNode;
 }
 
@@ -31,6 +33,7 @@ export function Menu({
   align = 'start',
   compact = false,
   variant = 'chip',
+  wide = false,
   children,
 }: MenuProps) {
   const details = useRef<HTMLDetailsElement>(null);
@@ -94,7 +97,8 @@ export function Menu({
       <ul
         onClick={close}
         className={cn(
-          'absolute top-[calc(100%+8px)] z-30 min-w-48 rounded-md border border-line bg-surface p-1.5 shadow-float',
+          'absolute top-[calc(100%+8px)] z-30 rounded-md border border-line bg-surface p-1.5 shadow-float',
+          wide ? 'grid w-[34rem] grid-cols-3' : 'min-w-48',
           align === 'end' ? 'right-0' : 'left-0',
         )}
       >

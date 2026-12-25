@@ -13,6 +13,12 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write .",
+    "api": "node infra/local/api.mjs start",
+    "api:setup": "node infra/local/api.mjs setup",
+    "api:jobs": "node infra/local/api.mjs jobs",
+    "api:stop": "node infra/local/api.mjs stop",
+    "api:check": "node infra/local/api.mjs check",
+    "api:manage": "node infra/local/api.mjs manage",
     "prototype": "python -m http.server 4321 --bind 127.0.0.1 --directory prototype"
   },
   "devDependencies": {

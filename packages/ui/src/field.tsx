@@ -1,13 +1,17 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { toLatinDigits } from '@renthome/i18n/format';
 import { cn } from './cn';
-
-/** Text boxes: 48 px tall, 16 px text so iPhones do not zoom, a maroon border when invalid. */
-export const inputStyles =
-  'h-12 w-full rounded-xs border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-muted/70 focus:border-navy focus:outline-none aria-invalid:border-accent';
 
 export interface FieldIds {
   id: string;
@@ -58,7 +62,16 @@ interface FieldProps {
 }
 
 /** A labelled control with its hint or error. The child receives the ids to wire up. */
-export function Field({ id: given, label, hint, error, errorPrefix, optional, className, children }: FieldProps) {
+export function Field({
+  id: given,
+  label,
+  hint,
+  error,
+  errorPrefix,
+  optional,
+  className,
+  children,
+}: FieldProps) {
   const made = useId();
   const id = given ?? made;
   const described = error || hint ? `${id}-msg` : undefined;
@@ -92,7 +105,16 @@ interface FieldSetProps {
 }
 
 /** A group of choices (cards, chips, check rows) under one question. */
-export function FieldSet({ id: given, legend, hint, error, errorPrefix, optional, className, children }: FieldSetProps) {
+export function FieldSet({
+  id: given,
+  legend,
+  hint,
+  error,
+  errorPrefix,
+  optional,
+  className,
+  children,
+}: FieldSetProps) {
   const made = useId();
   const id = given ?? made;
   return (
@@ -115,7 +137,7 @@ export function FieldSet({ id: given, legend, hint, error, errorPrefix, optional
 type InputProps = InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> };
 
 export function TextInput({ className, ...props }: InputProps) {
-  return <input className={cn(inputStyles, className)} {...props} />;
+  return <input className={cn('ui-input', className)} {...props} />;
 }
 
 interface PasswordInputProps extends Omit<InputProps, 'type'> {
@@ -131,7 +153,7 @@ export function PasswordInput({ showLabel, hideLabel, className, ...props }: Pas
     <div className="relative">
       <input
         type={shown ? 'text' : 'password'}
-        className={cn(inputStyles, 'pr-12', className)}
+        className={cn('ui-input', 'pr-12', className)}
         {...props}
       />
       <button
@@ -160,7 +182,10 @@ export function groupPhone(digits: string): string {
   return [digits.slice(0, 3), digits.slice(3, 7), digits.slice(7, 11)].filter(Boolean).join(' ');
 }
 
-interface PhoneInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> {
+interface PhoneInputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'value' | 'onChange' | 'type'
+> {
   value: string;
   /** Receives Latin digits only (at most 11), whatever the person typed or pasted. */
   onValueChange: (digits: string) => void;
@@ -207,7 +232,7 @@ export function PhoneInput({ value, onValueChange, className, ref, ...props }: P
         autoComplete="tel-national"
         value={groupPhone(value)}
         onChange={(event) => onValueChange(phoneDigits(event.target.value))}
-        className={cn(inputStyles, 'pl-16 tracking-wide tabular-nums', className)}
+        className={cn('ui-input', 'pl-16 tracking-wide tabular-nums', className)}
         {...props}
       />
     </div>

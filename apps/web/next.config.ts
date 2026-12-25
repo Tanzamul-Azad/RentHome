@@ -27,14 +27,22 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
     // 60 for listing-card photos (small on screen, the search page's LCP); 75 elsewhere.
     qualities: [60, 75],
-    // Sample listing photos. The API's media CDN is added here with photo uploads.
+    // Sample listing photos.
     remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
+    // Our own pictures, and photos listers uploaded (served by the rewrite below).
+    localPatterns: [{ pathname: '/**', search: '' }],
   },
   async rewrites() {
     // The browser reaches the Django API through this origin, so its session and CSRF cookies stay
     // first-party. API_URL is the API's address as this server sees it (see .env.example).
     const api = process.env.API_URL;
-    return api ? [{ source: '/api/:path*', destination: `${api}/:path*` }] : [];
+    if (!api) return [];
+    // Uploaded photos: Django serves them in development, the front web server in production.
+    const media = process.env.MEDIA_ORIGIN ?? api;
+    return [
+      { source: '/api/:path*', destination: `${api}/:path*` },
+      { source: '/media/:path*', destination: `${media}/media/:path*` },
+    ];
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

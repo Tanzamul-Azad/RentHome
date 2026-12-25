@@ -10,13 +10,14 @@ import {
   type RefObject,
 } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, X } from 'lucide-react';
+import { Check, ChevronDown, X } from 'lucide-react';
 import { fill, formatNumber } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
 import { chipBase, chipState } from './chip';
-import { countMatches, noChoice, sheetHref } from './facet-count';
-import type { FilterSheetProps } from './filter-sheet';
+import type { FilterSheetProps, SheetOption } from './filter-sheet';
 import styles from './modal.module.css';
+import { noChoice, sheetHref } from './sheet-choice';
+import { useMatchCount } from './use-match-count';
 
 interface FilterSheetDialogProps extends FilterSheetProps {
   /** The button that opened the sheet; focus returns to it on close. */
@@ -32,8 +33,9 @@ export default function FilterSheetDialog({
   base,
   keep,
   initial,
-  facets,
+  total: known,
   areas,
+  nears,
   audiences,
   budgets,
   features,
@@ -49,15 +51,20 @@ export default function FilterSheetDialog({
     dialog.current?.showModal();
   }, []);
 
-  const count = countMatches(facets, choice, new URLSearchParams(keep).get('unknown') === '1');
+  const href = sheetHref(base, keep, choice);
+  const { total, waiting } = useMatchCount(href, known);
   const showLabel =
-    count === 1 ? text.showOne : fill(text.showMany, { n: formatNumber(count, locale) });
+    total === null
+      ? text.show
+      : total === 1
+        ? text.showOne
+        : fill(text.showMany, { n: formatNumber(total, locale) });
 
   const close = () => dialog.current?.close();
   const show = (event: FormEvent) => {
     event.preventDefault();
     close();
-    router.push(sheetHref(base, keep, choice));
+    router.push(href);
   };
   const toggleFeature = (feature: string) =>
     setChoice((c) => ({
@@ -95,19 +102,18 @@ export default function FilterSheetDialog({
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-6">
-          <Group legend={text.area}>
-            {areas.map((option) => (
-              <Choice
-                key={option.value || 'all'}
-                type="radio"
-                name="area"
-                checked={choice.area === option.value}
-                onChange={() => setChoice((c) => ({ ...c, area: option.value }))}
-              >
-                {option.label}
-              </Choice>
-            ))}
-          </Group>
+          <Select
+            label={text.area}
+            options={areas}
+            value={choice.area}
+            onChange={(area) => setChoice((c) => ({ ...c, area }))}
+          />
+          <Select
+            label={text.near}
+            options={nears}
+            value={choice.near}
+            onChange={(near) => setChoice((c) => ({ ...c, near }))}
+          />
           <Group legend={text.budget}>
             {budgets.map((option) => (
               <Choice
@@ -171,7 +177,11 @@ export default function FilterSheetDialog({
             className="h-12 min-w-0 flex-1 rounded-full bg-ink px-5 text-sm font-medium text-canvas"
           >
             <span aria-live="polite">
-              <span className="motion-count inline-block" key={count}>
+              <span
+                key={showLabel}
+                aria-busy={waiting}
+                className={cn('motion-count inline-block', waiting && 'opacity-60')}
+              >
                 {showLabel}
               </span>
             </span>
@@ -188,6 +198,44 @@ function Group({ legend, children }: { legend: string; children: ReactNode }) {
       <legend className="text-sm font-medium">{legend}</legend>
       <div className="mt-2.5 flex flex-wrap gap-2">{children}</div>
     </fieldset>
+  );
+}
+
+interface SelectProps {
+  label: string;
+  /** The first option, with an empty value, means "no filter". */
+  options: SheetOption[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+/** One answer from a long list: the phone's own picker, with the chosen one always in view. */
+function Select({ label, options, value, onChange }: SelectProps) {
+  return (
+    <label className="mt-5 block text-sm font-medium">
+      {label}
+      <span className="relative mt-2 block">
+        <select
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className={cn(
+            'h-12 w-full appearance-none rounded-sm border bg-surface pr-10 pl-3 text-base font-normal text-ellipsis',
+            value ? 'border-navy text-navy' : 'border-line-strong text-ink',
+          )}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          aria-hidden="true"
+          className="pointer-events-none absolute top-4 right-3 size-4 text-muted"
+          strokeWidth={1.75}
+        />
+      </span>
+    </label>
   );
 }
 

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { commutePlaces } from '@renthome/contracts';
 import { fill, formatDay, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
 import { cn } from '@renthome/ui/cn';
+import { differences } from './compare-facts';
 import type { SavedPlace } from './saved-content';
 import type { SavedProps } from './saved-workspace';
 
@@ -83,18 +84,38 @@ export function ComparePlaces({ locale, text, places, back, listingHref, now }: 
       value: ({ listing }) =>
         listing.checks.length
           ? listing.checks.map((check) => (
-              <span className="block py-1 text-[13px]" key={check.kind}>
+              <span className="block py-0.5 text-[15px]" key={check.kind}>
                 {fill(l.checks[check.kind], { date: formatShortDate(new Date(check.at), locale) })}
               </span>
             ))
           : cost.unknown,
     },
   ];
+  // Two seats in one block share a name, so they are told apart by their order.
+  const [one, two] = places;
+  const names =
+    one && two && one.title === two.title ? [s.first, s.second] : places.map(({ title }) => title);
+  const apart =
+    one && two
+      ? differences(one, two).map((found) => {
+          const place = names[found.better] ?? '';
+          if (found.kind === 'closer')
+            return fill(s.closer, {
+              place,
+              min: formatNumber(found.minutes, locale),
+              to: l.places[found.to],
+            });
+          return fill(found.kind === 'monthly' ? s.monthlyLess : s.moveInLess, {
+            place,
+            amount: formatTaka(found.amount, locale),
+          });
+        })
+      : [];
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl py-6 md:py-10">
       <Link
         href={back}
-        className="inline-flex min-h-11 items-center gap-2 text-sm text-navy hover:underline"
+        className="inline-flex min-h-11 items-center gap-2 text-[15px] text-navy hover:underline"
         transitionTypes={['nav-back']}
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
@@ -102,41 +123,54 @@ export function ComparePlaces({ locale, text, places, back, listingHref, now }: 
       </Link>
       <h1
         id="comparison-title"
-        className="mt-3 text-[2rem] leading-tight tracking-tight md:text-5xl"
+        className="title-reveal mt-1 text-[2rem] leading-tight tracking-[-0.03em] md:text-[2.75rem]"
       >
         {s.compareTitle}
       </h1>
       {places.length !== 2 ? (
-        <p className="mt-5 rounded-lg bg-tint-warm p-5">{s.missing}</p>
+        <p className="mt-5 rounded-lg bg-tint-blush p-5">{s.missing}</p>
       ) : (
         <>
-          <p className="mt-3 text-sm text-muted">{text.sample}</p>
-          {places.some((place) => place.cost.monthlyIsPartial) && (
-            <p className="mt-3 rounded-sm bg-warn-bg px-4 py-3 text-sm text-warn-ink">
-              {s.partial}
-            </p>
-          )}
           <div className="mt-6 grid grid-cols-2 gap-2 md:gap-4">
             {places.map(({ listing }) => (
               <div
                 key={listing.id}
-                className="relative aspect-[4/3] overflow-hidden rounded-md bg-subtle md:aspect-[2/1]"
+                className="relative aspect-square overflow-hidden rounded-lg bg-subtle md:aspect-[16/10]"
               >
                 <ListingPhoto
                   unavailable={l.photoUnavailable}
                   src={listing.photoUrl}
                   alt=""
-                  sizes="(min-width: 816px) 376px, 48vw"
-                  quality={60}
+                  sizes="(min-width: 1072px) 504px, 48vw"
                 />
               </div>
             ))}
           </div>
+          {apart.length > 0 && (
+            <section
+              aria-labelledby="set-apart"
+              className="mt-2 rounded-lg bg-midnight px-5 py-5 text-on-midnight md:mt-4 md:px-8 md:py-6"
+            >
+              <h2 id="set-apart" className="text-[15px] text-on-midnight-muted">
+                {s.glance}
+              </h2>
+              <ul className="mt-2 space-y-1.5 text-lg leading-snug md:text-xl">
+                {apart.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {places.some((place) => place.cost.monthlyIsPartial) && (
+            <p className="mt-2 rounded-lg bg-tint-mist px-5 py-4 text-[15px] md:mt-4 md:px-8">
+              {s.partial}
+            </p>
+          )}
           <table
             aria-labelledby="comparison-title"
-            className="w-full table-fixed border-separate border-spacing-0 text-center text-[15px]"
+            className="mt-2 w-full table-fixed border-separate border-spacing-0 text-center text-[15px]"
           >
-            <thead className="sticky top-14 z-10 bg-canvas md:top-16">
+            <thead className="under-header sticky top-14 z-10 bg-canvas md:top-16">
               <tr>
                 {places.map(({ listing, title }) => (
                   <th key={listing.id} scope="col" className="px-1 py-2 font-medium">
@@ -158,7 +192,7 @@ export function ComparePlaces({ locale, text, places, back, listingHref, now }: 
                     id={`row-${index}`}
                     scope="rowgroup"
                     colSpan={2}
-                    className="border-t border-line-strong pt-4 text-[13px] font-normal text-navy"
+                    className="border-t border-line pt-4 text-[15px] font-normal text-muted"
                   >
                     {label}
                   </th>
@@ -168,8 +202,8 @@ export function ComparePlaces({ locale, text, places, back, listingHref, now }: 
                     <td
                       key={place.listing.id}
                       className={cn(
-                        'px-2 pt-1 pb-4 align-top tabular-nums first:border-r first:border-line-strong md:px-5 md:text-lg',
-                        highlight && 'text-xl tracking-tight md:text-[2rem]',
+                        'px-2 pt-1 pb-4 align-top tabular-nums first:border-r first:border-line md:px-5',
+                        highlight ? 'text-xl tracking-tight md:text-[2rem]' : 'md:text-lg',
                         label === s.confirmation && 'text-fresh-ink',
                       )}
                     >
@@ -180,7 +214,9 @@ export function ComparePlaces({ locale, text, places, back, listingHref, now }: 
               </tbody>
             ))}
           </table>
-          <p className="mt-3 text-sm text-muted">{commute.note}</p>
+          <p className="mt-4 text-[15px] text-muted">
+            {commute.note} {text.sample}
+          </p>
         </>
       )}
     </div>

@@ -1,11 +1,8 @@
 import type { LocalName } from '@renthome/contracts';
-import { fill, formatKm } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import type { HeroWhereText } from './hero-where';
 
 /**
- * Rough centres of well-known Dhaka neighbourhoods, [longitude, latitude], used only to name
- * where a visitor is ("Near New Market"). The visitor's position never leaves the browser.
+ * Rough centres of well-known Dhaka neighbourhoods, [longitude, latitude]. The hero uses them to
+ * name where a visitor is, and to let them pick an area when their location is off.
  */
 export const dhakaPlaces: { name: LocalName; at: [number, number] }[] = [
   { name: { en: 'New Market', bn: 'নিউ মার্কেট' }, at: [90.3847, 23.733] },
@@ -51,46 +48,3 @@ export const dhakaPlaces: { name: LocalName; at: [number, number] }[] = [
   { name: { en: 'Khilkhet', bn: 'খিলক্ষেত' }, at: [90.423, 23.829] },
   { name: { en: 'Uttara', bn: 'উত্তরা' }, at: [90.398, 23.874] },
 ];
-
-/** The pilot areas, where bharaghor has places today. */
-export const pilotPlaces = dhakaPlaces.filter(({ name }) =>
-  ['Rampura', 'Banasree', 'Aftabnagar'].includes(name.en),
-);
-
-/** Distance between two [longitude, latitude] points, in kilometres. */
-export function kmBetween([lng1, lat1]: [number, number], [lng2, lat2]: [number, number]): number {
-  const rad = Math.PI / 180;
-  const dLat = (lat2 - lat1) * rad;
-  const dLng = (lng2 - lng1) * rad;
-  const h =
-    Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
-}
-
-export function nearest(at: [number, number], places: typeof dhakaPlaces) {
-  return places
-    .map((place) => ({ place, km: kmBetween(at, place.at) }))
-    .reduce((best, next) => (next.km < best.km ? next : best));
-}
-
-/** Further than this from the nearest named place, we don't guess a neighbourhood. */
-const namedWithinKm = 3;
-/** Closer than this to a pilot area counts as being in it. */
-const insideKm = 1.2;
-
-/** The caption for a visitor at `at`: "Near New Market" and "5.1 km from Rampura, …". */
-export function describeWhere(at: [number, number], locale: Locale, t: HeroWhereText) {
-  const pilot = nearest(at, pilotPlaces);
-  const named = nearest(at, dhakaPlaces);
-  const label =
-    pilot.km > 30
-      ? t.outside
-      : named.km <= namedWithinKm
-        ? fill(t.near, { area: named.place.name[locale] })
-        : t.place;
-  const line =
-    pilot.km <= insideKm
-      ? t.inside
-      : fill(t.away, { km: formatKm(pilot.km, locale), area: pilot.place.name[locale] });
-  return { label, line };
-}

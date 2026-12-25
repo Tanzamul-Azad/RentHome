@@ -1,8 +1,8 @@
-import type { ButtonHTMLAttributes, MouseEvent } from 'react';
+import type { ButtonHTMLAttributes, MouseEvent, Ref } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from './cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'on-dark';
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'on-dark' | 'on-photo';
 export type ButtonSize = 'md' | 'lg';
 
 interface StyleOptions {
@@ -12,35 +12,20 @@ interface StyleOptions {
   block?: boolean | undefined;
 }
 
-const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-navy text-canvas hover:bg-ink',
-  secondary: 'border border-line-strong bg-surface text-ink hover:border-ink',
-  quiet: 'text-navy hover:bg-subtle',
-  danger: 'border border-accent/40 bg-surface text-accent hover:bg-accent-soft',
-  'on-dark': 'bg-canvas text-ink hover:bg-surface',
-};
-
-const sizes: Record<ButtonSize, string> = {
-  md: 'h-11 px-4',
-  lg: 'h-12 px-6',
-};
-
 /**
  * Button look, shared by <Button> and link-buttons in the app. Pressing scales to 0.98 (transform
- * only); colours change instantly. Icons inside are 20 px.
+ * only); colours change instantly. Icons inside are 20 px. The rules are in styles.css.
  */
-export function buttonStyles({ variant = 'primary', size = 'lg', block = false }: StyleOptions = {}) {
-  return cn(
-    'inline-flex items-center justify-center gap-2 rounded-sm text-[15px] font-medium whitespace-nowrap select-none',
-    'transition-transform duration-150 ease-soft active:scale-[0.98] [&_svg]:size-5 [&_svg]:shrink-0',
-    'disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress',
-    variants[variant],
-    sizes[size],
-    block && 'w-full',
-  );
+export function buttonStyles({
+  variant = 'primary',
+  size = 'lg',
+  block = false,
+}: StyleOptions = {}) {
+  return cn('ui-button', `ui-button-${variant}`, `ui-button-${size}`, block && 'w-full');
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, StyleOptions {
+  ref?: Ref<HTMLButtonElement>;
   /** While true the button keeps its place, shows a spinner and the busy text, and ignores taps. */
   loading?: boolean;
   /** The verb in progress ("Sending…"). Defaults to the button's own text. */

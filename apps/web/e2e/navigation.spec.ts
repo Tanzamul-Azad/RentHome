@@ -69,11 +69,7 @@ test('a direct sample listing offers nearby search, photo controls and a reachab
     await expect(page.locator(target)).toBeInViewport();
     await expect(page.locator(target)).toBeFocused();
   }
-  await expect(
-    page.getByText(
-      'This is a sample place. You can’t message the owner or see a phone number here.',
-    ),
-  ).toBeVisible();
+  await expect(page.getByText('This is a sample place, so nobody real will answer.')).toBeVisible();
   await expectNoAxeViolations(page);
 });
 

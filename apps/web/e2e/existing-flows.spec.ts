@@ -1,24 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { expectNoAxeViolations } from './axe';
 
-test('privacy notes open in place; the terms open as their own page', async ({ page }) => {
+test('the terms open as their own page from sign-in', async ({ page }) => {
   await page.goto('/en/signin');
   const terms = page.getByRole('link', { name: 'terms of use', exact: true });
   await expect(terms).toHaveAttribute('href', '/en/terms');
   await expect(terms).toHaveAttribute('target', '_blank');
-  const dialog = page.getByRole('dialog');
-  for (const mode of ['no-preference', 'reduce'] as const) {
-    await page.emulateMedia({ reducedMotion: mode });
-    const button = page.getByRole('button', { name: 'privacy notes', exact: true });
-    await button.click();
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveCSS('animation-name', mode === 'reduce' ? 'none' : 'panel-in');
-    await expectNoAxeViolations(page);
-    await page.keyboard.press('Escape');
-    await expect(button).toBeFocused();
-    await expect(page).toHaveURL('/en/signin');
-  }
-
   await page.goto('/en/terms');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms of use');
   await page
@@ -46,7 +33,7 @@ test('sign-up has its own address and links back to sign-in', async ({ page }) =
 test('gallery follows the viewer, sharing keeps the public path only', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/listing/s-101?from=saved&pick=s-101,s-104');
-  await page.getByRole('button', { name: 'View full screen' }).click();
+  await page.getByRole('button', { name: /^1\/\d+ · All \d+ photos$/ }).click();
   const modal = page.getByRole('dialog');
   if (test.info().project.name === 'phone') {
     const photo = modal.locator('.motion-photo');
@@ -78,16 +65,23 @@ test('report follows the listing, keeps its text offline and gives a reference',
   await page.goto('/en/listing/s-101');
   await page.locator('main a[href*="help?listing="]').click();
   const form = page.locator('#report');
-  await expect(form.getByRole('combobox')).toHaveValue('s-101');
+  const place = form.getByLabel('Which place?');
+  const details = form.getByRole('textbox', { name: /^Details/ });
+  await expect(place).toHaveValue('s-101');
   await form.getByRole('button', { name: 'Send report' }).click();
-  await expect(form.getByRole('alert')).toBeVisible();
-  await form.getByLabel('Already rented').check();
-  await form.getByRole('textbox').fill('Sample note');
+  await expect(form).toContainText('Choose what happened');
+  await form.getByText('Already rented', { exact: true }).click();
+  await details.fill('Sample note');
+  await place.fill('s-999999');
+  await form.getByRole('button', { name: 'Send report' }).click();
+  await expect(form).toContainText("We don't have a place with this code");
+  await expect(place).toBeFocused();
+  await place.fill('https://example.test/bn/listing/s-101?from=saved');
   await page.context().setOffline(true);
   await form.getByRole('button', { name: 'Send report' }).click();
   await expect(form.getByRole('alert')).toContainText('offline');
   await page.context().setOffline(false);
-  await expect(form.getByRole('textbox')).toHaveValue('Sample note');
+  await expect(details).toHaveValue('Sample note');
   await expectNoAxeViolations(page);
   await form.getByRole('button', { name: 'Send report' }).click();
   await expect(form.getByRole('status')).toContainText(/R-[0-9A-Z]{8}/);
@@ -101,7 +95,8 @@ test('draft resumes and review edits preserve choices, photo previews stay local
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/list/place');
   const main = page.getByRole('main');
-  for (const name of ['category', 'block', 'gender'])
+  await page.locator('select[name=area]').selectOption('rampura');
+  for (const name of ['category', 'block', 'bathroom', 'gender'])
     await main
       .locator('input[name=' + name + ']')
       .first()
@@ -117,7 +112,7 @@ test('draft resumes and review edits preserve choices, photo previews stay local
   await submit.click();
   await page.locator('[name=rent]').fill('6000');
   await page.locator('[name=advanceMonths]').fill('2');
-  await expect(main.getByRole('complementary')).toContainText('from ৳18,000');
+  await expect(main.getByText('from ৳18,000')).toBeVisible();
   await main.getByRole('link', { name: 'Finish later' }).click();
   await expect(page).toHaveURL('/en/list');
   await page.reload();
@@ -127,29 +122,23 @@ test('draft resumes and review edits preserve choices, photo previews stay local
   await submit.click();
   await main.getByLabel('I represent the owner').check();
   await page.locator('[name=available]').fill('2027-01-15');
-  await expect(main).toContainText('No SMS is sent');
-  await main.getByRole('link', { name: 'Edit', exact: true }).first().click();
+  await main.getByRole('link', { name: 'Edit: The place' }).click();
   await expect(main.getByLabel('Students')).toBeChecked();
   await submit.click();
   await expect(page).toHaveURL('/en/list/review');
   await expect(main.getByLabel('I represent the owner')).toBeChecked();
   await expect(page.locator('[name=available]')).toHaveValue('2027-01-15');
-  const picker = main.locator('input[type=file]');
+  const picker = main.getByLabel('Add photos: The room');
   await picker.setInputFiles({
     name: 'bad.png',
     mimeType: 'image/png',
     buffer: Buffer.from('invalid'),
   });
   await expect(main.getByRole('alert')).toBeVisible();
-  const pixel = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
-    'base64',
-  );
-  await picker.setInputFiles(
-    ['one', 'two'].map((name) => ({ name: name + '.png', mimeType: 'image/png', buffer: pixel })),
-  );
+  // Any two pictures of ours that are large enough.
+  await picker.setInputFiles(['room', 'owner'].map((name) => `src/images/scenes/${name}.webp`));
   await expect(main.getByText('2 of 15 photos')).toBeVisible();
-  await main.getByRole('button', { name: 'Set as cover' }).click();
+  await main.getByRole('button', { name: 'Set photo 2 as cover' }).click();
   await main.getByRole('button', { name: 'Remove photo 1' }).click();
   await expect(main.getByText('1 of 15 photos')).toBeVisible();
   await expectNoAxeViolations(page);

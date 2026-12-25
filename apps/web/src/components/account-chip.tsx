@@ -8,18 +8,27 @@ import { pill } from './pill';
 interface AccountChipProps extends ComponentProps<'button'> {
   user: SessionUser;
   t: Dictionary['nav']['account'];
+  /** "2 new": messages not read yet, shown as a dot. */
+  waiting: string | null;
 }
 
 /** The signed-in person's initial and first name: the account menu's button. */
-export function AccountChip({ user, t, className, ...props }: AccountChipProps) {
+export function AccountChip({ user, t, waiting, className, ...props }: AccountChipProps) {
   return (
     <button
       type="button"
       className={`${pill} gap-2 border border-line-strong bg-surface pl-1.5 hover:border-ink data-[state=open]:border-ink lg:pl-1.5 ${className ?? ''}`}
       {...props}
     >
-      <span className="size-8 shrink-0 text-sm">
+      <span className="relative size-8 shrink-0 text-sm">
         <ProfileAvatar name={user.firstName} path={user.avatarPath} />
+        {waiting && (
+          <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-surface bg-accent">
+            <span className="sr-only">
+              {t.messages}: {waiting}
+            </span>
+          </span>
+        )}
       </span>
       <span className="max-w-28 truncate">
         {user.firstName && <span className="sr-only">{t.menu}: </span>}

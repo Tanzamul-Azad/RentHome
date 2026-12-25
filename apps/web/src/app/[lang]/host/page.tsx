@@ -1,5 +1,5 @@
 import { getDictionary } from '@/i18n/dictionary';
-import { WorkspacePage } from '@/features/workspace/workspace-page';
+import { OwnerPage } from '@/features/workspace/workspace-page';
 
 export async function generateMetadata() {
   const { t } = await getDictionary();
@@ -7,5 +7,5 @@ export async function generateMetadata() {
 }
 
 export default function Page() {
-  return <WorkspacePage role="host" />;
+  return <OwnerPage />;
 }

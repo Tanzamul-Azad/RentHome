@@ -2,11 +2,13 @@
 
 import type { gsap as GsapType } from 'gsap';
 import { useEffect } from 'react';
-import { fill, formatDhakaTime, formatNumber, formatTaka } from '@renthome/i18n/format';
+import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { LandingMap, MapText } from './landing-map';
-import { commuteMinutes, heroFiles, scenePhotos, unsplash } from './landing-media';
+import { byDistance, listed, type AreaRow, type Zone } from './landing-areas';
+import type { Campus, LandingMap, MapText, Selection } from './landing-map';
+import { scenePhotos, unsplash } from './landing-media';
+import { createPace } from './pace';
 
 export interface LandingMotionText extends MapText {
   kinds: string[];
@@ -15,8 +17,10 @@ export interface LandingMotionText extends MapText {
 interface LandingMotionProps {
   locale: Locale;
   text: LandingMotionText;
-  /** Free places per area, in areaIds order. */
-  vacant: number[];
+  /** Every area, nearest to the first campus first. */
+  rows: AreaRow[];
+  zones: Zone[];
+  campuses: Campus[];
 }
 
 type Connection = { saveData?: boolean; effectiveType?: string };
@@ -34,6 +38,14 @@ interface Frame {
 const WIN = { u0: 0.629, v0: 0.396, u1: 0.742, v1: 0.543 };
 const ROOM_PINS = { a: [0.3, 0.34], b: [0.66, 0.62], c: [0.16, 0.5] } as const;
 
+/** The visitor is at home on the page: the first scroll or, on a computer, a few quiet seconds. */
+const settled = (waitForScroll: boolean) =>
+  new Promise<void>((resolve) => {
+    if (scrollY > 0) return resolve();
+    addEventListener('scroll', () => resolve(), { once: true, passive: true });
+    if (!waitForScroll) setTimeout(resolve, 3500);
+  });
+
 /** Maps photo fractions through object-fit: cover to percentages of the box. */
 function coverMap(bw: number, bh: number, nw: number, nh: number, px = 0.5, py = 0.5) {
   const k = Math.max(bw / nw, bh / nh);
@@ -49,12 +61,12 @@ function coverMap(bw: number, bh: number, nw: number, nh: number, px = 0.5, py =
 
 /**
  * Everything the prototype's scripts did (shared.js, loading.js and the page script of v4-blend.html), in one
- * effect: media, the live Dhaka clock, the search tabs, FAQ, campus and budget controls, the map, the 3D
+ * effect: media, the search tabs, FAQ, campus and budget controls, the map, the 3D
  * building and the scroll story. GSAP, Lenis, MapLibre and three load after first paint. Reduced motion and
  * Save-Data get every section at rest, with no video, WebGL or smooth scroll. All of it is undone on unmount,
  * so the rest of the app never inherits the landing's classes, listeners or scroll triggers.
  */
-export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
+export function LandingMotion({ locale, text, rows, zones, campuses }: LandingMotionProps) {
   useEffect(() => {
     const page = document.querySelector<HTMLElement>(`.landing[lang="${locale}"]`);
     if (!page) return;
@@ -93,13 +105,32 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     const calm = reduce || !!connection?.saveData;
     const small = innerWidth < 860;
     const webgl = 'WebGLRenderingContext' in window;
+    // Set-up starts ahead of the visitor on a good connection, and close to its section on a slow one.
+    const quick = (connection?.effectiveType ?? '4g') === '4g';
+    const pace = createPace();
+    disposers.push(pace.stop);
+    /** Watches how far away a section is, in pixels, without reading the layout. */
+    const within = (el: Element | null, distance: number) => {
+      let close = false;
+      const arrived = new Promise<void>((resolve) =>
+        observe(
+          el,
+          ([entry]) => {
+            close = !!entry?.isIntersecting;
+            if (close) resolve();
+          },
+          { rootMargin: `${distance}px 0px` },
+        ),
+      );
+      return { isClose: () => close, arrived };
+    };
     if (calm) flag('no-motion');
     if (touch) flag('touch');
 
     // Preloader (first landing visit in a session only; the inline gate decided before paint)
     let release: () => void = () => undefined;
     const ready = new Promise<void>((resolve) => (release = resolve));
-    const heroVid = byId<HTMLVideoElement>('heroVid');
+    const roofs = page.querySelector<HTMLImageElement>('.hero-roofs');
     if (root.classList.contains('pl-on')) {
       const started = performance.now();
       const bar = page.querySelector<HTMLElement>('.pl-bar b');
@@ -124,11 +155,8 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       };
       const tasks = [
         document.fonts.ready,
-        new Promise<void>((resolve) => {
-          if (!heroVid || calm || heroVid.readyState >= 2) return resolve();
-          heroVid.addEventListener('loadeddata', () => resolve(), { once: true });
-          heroVid.addEventListener('error', () => resolve(), { once: true });
-        }),
+        // Decoded, so the rooftops never pop in over the motto
+        roofs?.decode().catch(() => undefined) ?? Promise.resolve(),
       ];
       let done = 0;
       tasks.forEach((task) =>
@@ -139,33 +167,6 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       disposers.push(() => clearTimeout(cap));
     } else release();
 
-    // Hero video: the smallest file that is sharp for this screen (cover-cropped 16:9), one step down on slow links
-    const stage = byId('stageIn');
-    if (heroVid && stage) {
-      const box = stage.getBoundingClientRect();
-      const need =
-        Math.max(box.width, (box.height * 16) / 9) * Math.min(devicePixelRatio || 1, small ? 3 : 2);
-      const files = heroFiles.filter(([width]) => width <= (small ? 1920 : 2560));
-      let pick = files.findIndex(([width]) => width >= need * 0.9);
-      if (pick < 0) pick = files.length - 1;
-      if (/(^|-)2g|3g/.test(connection?.effectiveType ?? '')) pick = Math.max(0, pick - 1);
-      const file = files[pick];
-      if (!calm && file) {
-        on(heroVid, 'playing', () => heroVid.classList.add('playing'));
-        on(heroVid, 'error', () => heroVid.classList.remove('playing'));
-        heroVid.src = file[1];
-      }
-    }
-
-    // The dateline shows the real time in Dhaka
-    const clock = byId('dhakaNow');
-    const tick = () => {
-      if (clock) clock.textContent = formatDhakaTime(new Date(), locale);
-    };
-    tick();
-    const clockTimer = setInterval(tick, 30_000);
-    disposers.push(() => clearInterval(clockTimer));
-
     // Scene photos
     const setSrc = (id: string, photo: string, width: number) => {
       const img = byId<HTMLImageElement>(id);
@@ -173,9 +174,15 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     };
     setSrc('i1', scenePhotos.statementA, 300);
     setSrc('i2', scenePhotos.statementB, 300);
-    setSrc('winCity', scenePhotos.windowCity, 2000);
-    setSrc('winRoom', scenePhotos.windowRoom, 2000);
-    setSrc('howImg', scenePhotos.howFallback, 1000);
+    void within(byId('win'), quick ? 4000 : 1200).arrived.then(() => {
+      setSrc('winCity', scenePhotos.windowCity, small ? 1200 : 2000);
+      setSrc('winRoom', scenePhotos.windowRoom, small ? 1200 : 2000);
+    });
+    /** The photo that stands in when the 3D street cannot run. */
+    const no3d = () => {
+      setSrc('howImg', scenePhotos.howFallback, 1000);
+      flag('no-3d');
+    };
 
     // Window: mask, glow, zoom origin and room tags land on the same photo spot at any screen size
     const win = byId('win');
@@ -308,7 +315,11 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     // Skeletons: media boxes shimmer until their image arrives
     const skeleton = () =>
       page.querySelectorAll('img').forEach((img) => {
-        if (img.closest('.preloader, .tints, .hero, nav, footer, .maplibregl-map, #deckEl, #phone'))
+        if (
+          img.closest(
+            '.preloader, .tints, .hero, .hunt, nav, footer, .maplibregl-map, .card, #phone',
+          )
+        )
           return;
         if (!img.getAttribute('src') || (img.complete && img.naturalWidth)) return;
         const box = img.parentElement;
@@ -325,14 +336,32 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     skeleton();
 
     // Campus and area choices: commute minutes and the map's route follow them
-    const selection = { campus: 0, area: 0 };
+    const areaCount = small ? listed.small : listed.wide;
+    const selection: Selection = {
+      campus: campuses[0]!,
+      area: rows[0]!,
+      listed: rows.slice(0, areaCount),
+    };
     let mapApi: LandingMap | null = null;
-    const setMinutes = () =>
-      page.querySelectorAll<HTMLElement>('[data-min]').forEach((el, k) => {
-        el.textContent = fill(text.minutes, {
-          n: number(commuteMinutes[selection.campus]?.[k] ?? 0),
-        });
+    /** Lists the areas nearest to the chosen campus, and chooses the first. */
+    const listAreas = () => {
+      const order = byDistance(rows, selection.campus.id);
+      selection.listed = order.slice(0, areaCount);
+      selection.area = order[0]!;
+      const list = byId('areaList');
+      order.forEach((row, i) => {
+        const button = list?.querySelector<HTMLElement>(`[data-area="${row.id}"]`);
+        if (!list || !button) return;
+        const time = row.minutes[selection.campus.id];
+        button.querySelector('[data-min]')!.textContent = time
+          ? fill(text.minutes, { n: number(time) })
+          : '';
+        button.hidden = i >= areaCount;
+        button.classList.toggle('on', i === 0);
+        button.setAttribute('aria-pressed', String(i === 0));
+        list.append(button);
       });
+    };
     const choose = (
       group: HTMLElement | null,
       selector: string,
@@ -351,48 +380,44 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       });
     };
     choose(byId('campus'), 'button', (button) => {
-      selection.campus = Number(button.dataset.c);
-      setMinutes();
+      selection.campus = campuses[Number(button.dataset.c)] ?? selection.campus;
+      listAreas();
     });
     choose(byId('areaList'), '.hl-row', (button) => {
-      selection.area = Number(button.dataset.i);
+      selection.area = rows.find(({ id }) => id === button.dataset.area) ?? selection.area;
     });
 
-    // Map: loaded when the reader gets close, never on Save-Data or without WebGL
+    // Map: set up after the 3D street, before the reader arrives; never on Save-Data or without WebGL
     const mapCard = byId('mapCard');
     const mapEl = byId('map');
-    if (calm || !webgl) flag('no-map');
-    else {
-      const io = observe(
-        mapCard,
-        ([entry]) => {
-          if (!entry?.isIntersecting || !mapEl || !mapCard) return;
-          io?.disconnect();
-          const landingStyle = getComputedStyle(page);
-          void Promise.all([import('./landing-map'), import('gsap')])
-            .then(([{ mountLandingMap }, { gsap }]) =>
-              mountLandingMap({
-                container: mapEl,
-                stage: mapCard,
-                locale,
-                text,
-                vacant,
-                selection,
-                small,
-                calm,
-                gsap,
-                token: (name) => landingStyle.getPropertyValue(`--lmap-${name}`).trim(),
-              }),
-            )
-            .then((api) => {
-              if (alive) mapApi = api;
-              else api.remove();
-            })
-            .catch(() => flag('no-map'));
-        },
-        { rootMargin: '700px' },
-      );
-    }
+    const loadMap = async () => {
+      if (!mapEl || !mapCard) return;
+      const { isClose } = within(mapCard, 700);
+      await pace.turn(isClose);
+      const [{ mountLandingMap }, { gsap }] = await Promise.all([
+        import('./landing-map'),
+        import('gsap'),
+        import('maplibre-gl'),
+      ]);
+      await pace.turn(isClose);
+      const landingStyle = getComputedStyle(page);
+      const api = await mountLandingMap({
+        container: mapEl,
+        stage: mapCard,
+        locale,
+        text,
+        rows,
+        zones,
+        campuses,
+        selection,
+        small,
+        gsap,
+        turn: () => pace.turn(isClose),
+        token: (name) => landingStyle.getPropertyValue(`--lmap-${name}`).trim(),
+      });
+      if (alive) mapApi = api;
+      else api.remove();
+    };
     disposers.push(() => mapApi?.remove());
 
     // 3D building state, driven by scroll
@@ -410,9 +435,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       explode: 0,
     };
     let building: { dispose: () => void } | null = null;
-    if (calm || !webgl) flag('no-3d');
-    else {
-      let loaded = false;
+    const load3d = async () => {
       const canvas = byId<HTMLCanvasElement>('bld');
       const anchors = {
         t: [0, 1, 2].map((i) => byId(`aTag${i}`)),
@@ -446,40 +469,49 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
           if (el.style.transform !== transform) el.style.transform = transform;
         }
       };
-      const load3d = () => {
-        if (loaded || !canvas || !alive) return;
-        loaded = true;
-        if (small) {
-          measure();
-          void document.fonts.ready.then(measure);
-          on(window, 'resize', measure);
-        }
-        const options = {
-          mobile: small,
-          onFrame(p: Frame) {
-            p.vacant
-              .slice(0, 3)
-              .forEach((q, k) =>
-                place(
-                  anchors.t[k] ?? null,
-                  q.x + 10,
-                  q.y - 34,
-                  S.glow * (1 - S.dive) * (1 - S.cost),
-                ),
-              );
-            place(anchors.f, p.room.x - 90, p.room.y - (small ? 150 : 190), S.focus);
-            place(anchors.c, p.cost.x + (small ? -96 : 28), p.cost.y - 30, S.cost);
-          },
-        };
-        import('./building3d')
-          .then(({ mountBuilding }) => {
-            if (alive) building = mountBuilding(canvas, S, options);
-          })
-          .catch(() => flag('no-3d'));
+      if (!canvas) return;
+      if (small) {
+        measure();
+        void document.fonts.ready.then(measure);
+        on(window, 'resize', measure);
+      }
+      const { isClose } = within(byId('how'), 600);
+      const options = {
+        mobile: small,
+        turn: () => pace.turn(isClose),
+        onFrame(p: Frame) {
+          p.vacant
+            .slice(0, 3)
+            .forEach((q, k) =>
+              place(anchors.t[k] ?? null, q.x + 10, q.y - 34, S.glow * (1 - S.dive) * (1 - S.cost)),
+            );
+          place(anchors.f, p.room.x - 90, p.room.y - (small ? 150 : 190), S.focus);
+          place(anchors.c, p.cost.x + (small ? -96 : 28), p.cost.y - 30, S.cost);
+        },
       };
-      observe(byId('how'), ([entry]) => entry?.isIntersecting && load3d(), { rootMargin: '900px' });
-    }
+      await pace.turn(isClose);
+      const { mountBuilding } = await import('./building3d');
+      await pace.turn(isClose);
+      const street = mountBuilding(canvas, S, options);
+      building = street;
+      await street.ready;
+    };
     disposers.push(() => building?.dispose());
+
+    if (calm || !webgl) {
+      no3d();
+      flag('no-map');
+    } else {
+      // Ahead of time once the visitor sets off, or as they arrive when the connection is slow.
+      const far = quick ? 14000 : 900;
+      const street = within(byId('how'), far)
+        .arrived.then(() => (quick ? settled(small) : undefined))
+        .then(load3d)
+        .catch(() => alive && no3d());
+      void Promise.all([street, within(mapCard, far).arrived])
+        .then(loadMap)
+        .catch(() => flag('no-map'));
+    }
 
     const disposePage = () => {
       alive = false;
@@ -493,7 +525,6 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
       if (!alive) return;
       gsapRef = runLandingScroll({
         page,
-        locale,
         small,
         touch,
         ready,
@@ -507,7 +538,7 @@ export function LandingMotion({ locale, text, vacant }: LandingMotionProps) {
     });
 
     return disposePage;
-  }, [locale, text, vacant]);
+  }, [locale, text, rows, zones, campuses]);
 
   return null;
 }

@@ -9,12 +9,13 @@ export function findListing(id: string): Promise<ListingDetail | null> {
 }
 
 /**
- * The same, kept for a minute, for the page shell and metadata. Anything that depends on the time
- * (freshness, availability, checks) is rendered from `findListing` per request.
+ * The same, for the page shell and metadata: refreshed every minute, and never shown when it is more
+ * than five minutes old, so nobody reads a price or a rule the owner has since changed. Anything
+ * that depends on the time (freshness, availability, checks) comes from `findListing` per request.
  */
 export async function findListingShell(id: string): Promise<ListingDetail | null> {
   'use cache';
-  cacheLife('minutes');
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
   return findListing(id);
 }
 
@@ -23,4 +24,13 @@ export async function nearbyListings(listing: ListingCard, limit = 3): Promise<L
   const area = blocks[listing.block].area;
   const result = await serverGet(`/v1/listings?area=${area}&limit=${limit + 1}`, SearchResult);
   return result.results.filter((other) => other.id !== listing.id).slice(0, limit);
+}
+
+/** What to offer when a place is gone. A page that already says "not here" never fails over this. */
+export async function freshestListings(limit = 3): Promise<ListingCard[]> {
+  try {
+    return (await serverGet(`/v1/listings?limit=${limit}`, SearchResult)).results;
+  } catch {
+    return [];
+  }
 }

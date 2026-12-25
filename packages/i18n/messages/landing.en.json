@@ -1,7 +1,7 @@
 {
   "landing": {
-    "metaTitle": "bharaghor · Seats, rooms, mess and flats in Rampura and Banasree, no broker",
-    "metaDescription": "Find a vacant seat, room, mess or flat near your campus or office in Dhaka. Every place shows the full monthly cost and when the owner last said it's free. No broker fee.",
+    "metaTitle": "bharaghor · To-Lets in one place: seats, rooms, mess and flats in Dhaka",
+    "metaDescription": "Seats, rooms, mess and flats across Dhaka in one search. See the full monthly cost, who checked the place, and when the owner last said it's vacant. No broker.",
     "nav": {
       "label": "Landing page",
       "rooms": "Places",
@@ -12,28 +12,74 @@
       "home": "bharaghor home"
     },
     "hero": {
-      "label": "No broker. No runaround.",
-      "place": "Rampura, Dhaka",
-      "now": "now",
-      "body": "Seats, rooms, mess and flats in Rampura and Banasree. Before you go, see what it really costs each month and when the owner last said it's free.",
+      "body": "Seats, rooms, mess and flats. No group posts to dig through, no broker.",
       "kind": "What are you looking for?",
       "for": "For",
       "search": "Search",
-      "line1": "No broker.",
-      "line2": "No runaround.",
+      "line1": "Every To-Let.",
+      "line2": "One place.",
       "widget": "Live from bharaghor",
-      "vacantNow": "{n} places vacant now",
-      "lastConfirmed": "Last confirmed {ago}",
-      "noneNow": "Nothing vacant right this minute",
-      "near": "Near {area}",
-      "outside": "Outside Dhaka",
-      "locate": "Use my location",
-      "locating": "Finding you…",
-      "locatePrivacy": "Your location stays on this device and is never sent to us.",
-      "inside": "You’re in our area. These places are close by.",
-      "away": "{km} km from {area}, where our places are",
-      "locateFailed": "Location is off, so this shows Rampura.",
-      "rotate": ["No runaround.", "No hidden costs.", "No stale ads."]
+      "live": {
+        "pick": "Choose your area",
+        "allAreas": "All areas",
+        "locate": "Near me",
+        "locating": "Finding you…",
+        "near": "Near {area}",
+        "outside": "Outside Dhaka",
+        "vacantIn": "vacant in {area}",
+        "vacantAll": "vacant across Dhaka",
+        "noneNow": "Nothing vacant right this minute",
+        "away": "{km} km from you",
+        "live": "Live {time}",
+        "lastConfirmed": "last confirmed {ago}",
+        "blocked": "Location is blocked for this site. Choose your area instead.",
+        "notFound": "We could not tell where you are. Choose your area instead.",
+        "locatePrivacy": "Your location stays on this device and is never sent to us."
+      },
+      "scenes": {
+        "pause": "Pause the pictures",
+        "play": "Play the pictures",
+        "places": {
+          "city": "Dhaka homes, made with AI",
+          "monsoon": "Dhaka before the rain",
+          "dusk": "Dhaka rooftops at dusk"
+        }
+      },
+      "write": "Say it in your own words",
+      "pick": "Pick from lists"
+    },
+    "hunt": {
+      "walk": {
+        "word": "Walk.",
+        "line": "Every wall, every gate."
+      },
+      "call": {
+        "word": "Call.",
+        "line": "“Sorry, it went last week.”"
+      },
+      "scroll": {
+        "word": "Scroll.",
+        "line": "“Inbox me.”"
+      },
+      "again": {
+        "word": "Repeat.",
+        "line": "Another street, another number, another group."
+      },
+      "once": {
+        "word": "Or search once.",
+        "line": "Seats, rooms and mess in one place. Each one shows who checked it and when."
+      },
+      "paper": {
+        "title": "TO-LET",
+        "line": "Room for rent"
+      },
+      "stamp": "Rented",
+      "replies": ["Rent?", "Inbox me", "Is it still free?", "Which area?", "Booked"],
+      "vacant": {
+        "count": "{n} vacant now",
+        "plain": "See vacant places"
+      },
+      "note": "The people here are made with AI. Listing photos never are."
     },
     "deck": {
       "title": "Vacant right now",
@@ -55,25 +101,28 @@
       "canvas": "A six-storey building in Dhaka opens to show a furnished room as you scroll.",
       "fallback": "Residential buildings in Dhaka",
       "tag": "To-Let",
-      "bubble": "Is your seat still vacant? Reply 1 for yes.",
       "focus": "Example · Confirmed 6 h ago",
       "cost": "To move in",
+      "drag": "Drag",
+      "open": "Look in",
+      "lamp": "Light",
+      "hint": "Drag to look around",
       "steps": [
         {
           "title": "Which block is it in?",
-          "body": "You see the area, the block and what's nearby. The house number stays private until you message the owner."
+          "body": "Area, block and what's nearby. The house number stays private."
         },
         {
           "title": "Is it still vacant?",
-          "body": "We text the owner to ask, and they reply. Every place shows when they last said it was free."
+          "body": "The owner answers with one tap. You see when they last did."
         },
         {
           "title": "What's the room like?",
-          "body": "Someone from our team visits, takes the photos and checks the gas, water and lift."
+          "body": "Our team visits, takes the photos and checks gas, water and lift."
         },
         {
           "title": "What will it cost?",
-          "body": "Rent, service charge and bills each month, and how much advance you pay on the day you move in."
+          "body": "Rent, service charge, bills and advance. All of it, before you go."
         }
       ]
     },
@@ -89,30 +138,36 @@
     "areas": {
       "title": "How far from class?",
       "campusLabel": "Choose campus",
-      "campuses": [
-        {
-          "name": "East West University",
-          "short": "EWU"
+      "campuses": {
+        "du": {
+          "name": "Dhaka University",
+          "short": "DU"
         },
-        {
+        "nsu": {
+          "name": "NSU",
+          "short": "NSU"
+        },
+        "bracu": {
           "name": "BRAC University",
           "short": "BRACU"
         },
-        {
-          "name": "UIU",
-          "short": "UIU"
+        "ewu": {
+          "name": "East West University",
+          "short": "EWU"
+        },
+        "jnu": {
+          "name": "Jagannath University",
+          "short": "JnU"
         }
-      ],
-      "free": "{n} free",
-      "soon": "Coming soon",
+      },
+      "free": "{n} vacant",
+      "soon": "None yet",
       "minutes": "{n} min",
-      "at": "at 9 am",
-      "note": "Door-to-gate time by rickshaw or bus",
-      "notePhone": ", at 9 am",
-      "noteRest": ". Map dots are moved up to 200 m, so no home can be found from the map. Sample data.",
-      "map": "Map of free rooms in Rampura, Banasree and Aftabnagar",
-      "legendFree": "Free room, approximate",
-      "legendCampus": "Campus"
+      "note": "Estimated daytime travel on foot, by rickshaw or by bus. Map dots are moved a little, so no home can be found from them. Sample data.",
+      "map": "Map of vacant places across Dhaka",
+      "legendFree": "Vacant place, approximate",
+      "legendCampus": "Campus",
+      "all": "All {n} areas"
     },
     "budget": {
       "title": "Move the slider. See what you'll really pay.",
@@ -129,62 +184,51 @@
     },
     "phone": {
       "title": "Made for your phone. No app to install.",
-      "lede": "Open bharaghor in your phone's browser and add it to your home screen. It opens like an app, without the download.",
+      "lede": "Add it to your home screen and it opens like an app.",
       "points": [
         {
           "title": "Check a place between classes",
-          "body": "The full monthly cost and who checked it, on one screen."
+          "body": "Full cost and who checked it, on one screen."
         },
         {
           "title": "Keep a shortlist",
-          "body": "Save places and compare them side by side when you're back home."
+          "body": "Save places and compare them side by side."
         },
         {
-          "title": "Message the owner when you're ready",
-          "body": "Your number stays hidden until you choose to share it."
+          "title": "Message the owner",
+          "body": "Your number stays hidden until you share it."
         }
       ],
       "screen": "How {place} looks on a phone: the photo, when the owner last confirmed it, the monthly cost broken down, and the checks with their dates.",
       "cta": "Message the owner"
     },
-    "voices": {
-      "label": "In their own words",
-      "title": "They moved in. Here's how it went.",
-      "lede": "People who found a seat, room or mess through bharaghor. A quote appears only with the person’s written permission, with the month they moved in.",
-      "sample": "Design preview: these quotes are samples, not real people. Real quotes appear here only with permission.",
-      "moved": "Moved in {month}",
-      "of": "Story {n} of {total}",
-      "stories": "Stories from people who moved in",
-      "prev": "Previous story",
-      "next": "Next story"
-    },
     "owners": {
       "title": "Got a vacant room? List it for free.",
       "steps": [
-        "Tell us where it is and what it really costs.",
+        "Say where it is and what it really costs.",
         "We visit once and note your permission.",
-        "When we text to ask if it's still free, reply 1 or 2."
+        "When we ask if it's still vacant, answer with one tap."
       ],
       "cta": "List your place",
-      "sms": "Example SMS exchange",
+      "sms": "Example of a vacancy check",
       "smsTitle": "Example vacancy check",
       "messages": [
-        "Is your Rampura seat still vacant? Reply 1 for yes, 2 if it is rented.",
-        "1",
-        "Done. Your card now says “Owner confirmed just now.”"
+        "Is your Rampura seat still vacant?",
+        "Yes, still vacant",
+        "Done. Your place now says “Confirmed just now”."
       ]
     },
     "faq": {
       "title": "Questions people ask",
-      "lede": "Read these before you pay anyone anything.",
+      "lede": "Read these before you pay anyone.",
       "helpTitle": "Didn't find your answer?",
       "helpCta": "Ask us on the help page"
     },
     "footer": {
-      "title": "Find your next room without a broker.",
+      "title": "Your next room, without the runaround.",
       "find": "Find a room",
       "list": "List your place",
-      "brand": "No broker. No runaround. Vacant seats, rooms and mess in Dhaka, each one checked by a person and dated.",
+      "brand": "Every To-Let. One place. Each one checked by a person, with the date.",
       "language": "Language",
       "renters": "Renters",
       "rentersLinks": ["Search rooms", "Move-in cost", "How we check"],
@@ -192,13 +236,13 @@
       "ownersLinks": ["List your place", "Report a place"],
       "areasTitle": "Areas",
       "company": "Company",
-      "companyLinks": ["About", "Help and FAQ", "Sign in", "Terms of use"],
+      "companyLinks": ["About", "Help and FAQ", "Sign in", "Terms of use", "Privacy policy"],
       "copyright": "© 2026 bharaghor · Dhaka, Bangladesh",
-      "credits": "Pilot: the places, dates and prices are sample data. Photos: Unsplash · Video: Pexels (aerial Dhaka at sunset)"
+      "credits": "Pilot: the places, dates and prices are sample data. Photos: Unsplash"
     },
     "pricing": {
       "title": "Free to find. Free to list.",
-      "lede": "One account to rent, to list, or both. Sign in with your phone number. No card needed.",
+      "lede": "One account to rent, to list, or both. No card needed.",
       "free": "Free",
       "soon": "Coming soon",
       "renter": {
@@ -221,7 +265,7 @@
         "perks": [
           "List seats, rooms, mess and flats",
           "One visit from us, and your permission noted",
-          "A text each week to keep your place marked vacant",
+          "A weekly reminder; one tap keeps your place marked vacant",
           "Your own page to see and edit your places"
         ]
       },

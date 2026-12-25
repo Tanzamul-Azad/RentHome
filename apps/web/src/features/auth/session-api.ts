@@ -21,7 +21,8 @@ function isUser(value: unknown): value is SessionUser {
     isTextOrNull(user.phoneMasked) &&
     isTextOrNull(user.email) &&
     (user.intent === null || intents.includes(user.intent)) &&
-    typeof user.profileComplete === 'boolean'
+    typeof user.profileComplete === 'boolean' &&
+    typeof user.reviewer === 'boolean'
   );
 }
 
