@@ -5,14 +5,11 @@ search page already has. Whatever it does not know is handed back in `unused`.
 """
 
 import re
-import unicodedata
 from dataclasses import dataclass
 from datetime import date
 
+from common.words import BANGLA, clean, word
 from modules.geo.services import AreaInfo, BlockInfo
-
-_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
-_BANGLA = "\u0980-\u09ff"
 
 
 @dataclass(frozen=True)
@@ -21,58 +18,40 @@ class Described:
     unused: list[str]
 
 
-def _clean(text: str) -> str:
-    return unicodedata.normalize("NFC", text).translate(_DIGITS).lower()
-
-
-def _word(*forms: str) -> str:
-    """Any of the forms as a whole word, with the endings Bangla and Banglish add ("rampurate",
-    "রামপুরায়"). Bangla forms may end in "$" to refuse an ending that makes another word."""
-    latin = [f for f in map(_clean, forms) if f.isascii()]
-    bangla = [f for f in map(_clean, forms) if not f.isascii()]
-    parts = []
-    if latin:
-        parts.append(rf"\b(?:{'|'.join(latin)})(?:-?(?:r|er|e|te|ey|der|s|ta))?\b")
-    if bangla:
-        whole = "|".join(f[:-1] + f"(?![{_BANGLA}])" if f.endswith("$") else f for f in bangla)
-        parts.append(rf"(?<![{_BANGLA}])(?:{whole})[{_BANGLA}]*")
-    return "(?:" + "|".join(parts) + ")"
-
-
 # In order: the first type found wins, so "a seat in a mess" is a seat.
 _TYPES = {
-    "seat": _word("seat", "sit", "bed", "সিট", "সীট", "বেড"),
-    "mess": _word("mess", "hostel", "মেস", "হোস্টেল"),
-    "room": _word("room", "rum", "sublet", "রুম", "ঘর", "সাবলেট"),
-    "flat": _word(
+    "seat": word("seat", "sit", "bed", "সিট", "সীট", "বেড"),
+    "mess": word("mess", "hostel", "মেস", "হোস্টেল"),
+    "room": word("room", "rum", "sublet", "রুম", "ঘর", "সাবলেট"),
+    "flat": word(
         "flat", "apartment", "basa", "basha", "bari", "house", "family",
         "ফ্ল্যাট", "ফ্লাট", "বাসা$", "বাসার$", "ফ্যামিলি",
     ),
 }  # fmt: skip
 # "3 room flat" and "২ রুমের বাসা" count rooms; the place itself is a flat.
 _ROOM_COUNT = re.compile(
-    rf"\b\d\s*(?:ta\s+|টা\s+)?(?:{_word('bed ?room', 'room', 'rum', 'bed', 'bhk', 'রুম', 'বেড')})"
+    rf"\b\d\s*(?:ta\s+|টা\s+)?(?:{word('bed ?room', 'room', 'rum', 'bed', 'bhk', 'রুম', 'বেড')})"
 )
 
 _NEAR = {
-    "bracu": _word("bracu", "brac(?: uni(?:versity)?)?", "ব্র্যাক", "ব্রাক"),
-    "ewu": _word("ewu", "east west(?: uni(?:versity)?)?", "ইস্ট ওয়েস্ট"),
-    "du": _word(
+    "bracu": word("bracu", "brac(?: uni(?:versity)?)?", "ব্র্যাক", "ব্রাক"),
+    "ewu": word("ewu", "east west(?: uni(?:versity)?)?", "ইস্ট ওয়েস্ট"),
+    "du": word(
         "du", "dhaka uni(?:versity)?", "dhaka varsity", "tsc",
         "ঢাকা বিশ্ববিদ্যালয়", "ঢাকা ভার্সিটি", "ঢাবি", "টিএসসি",
     ),
-    "nsu": _word("nsu", "north south(?: uni(?:versity)?)?", "নর্থ সাউথ", "এনএসইউ"),
-    "buet": _word("buet", "বুয়েট"),
-    "jnu": _word("jnu", "jagannath(?: uni(?:versity)?)?", "জগন্নাথ(?: বিশ্ববিদ্যালয়)?", "জবি$"),
+    "nsu": word("nsu", "north south(?: uni(?:versity)?)?", "নর্থ সাউথ", "এনএসইউ"),
+    "buet": word("buet", "বুয়েট"),
+    "jnu": word("jnu", "jagannath(?: uni(?:versity)?)?", "জগন্নাথ(?: বিশ্ববিদ্যালয়)?", "জবি$"),
 }  # fmt: skip
 # Also names of areas: "farmgate" is the area, "near Farmgate" the travel time.
 _NEAR_IF_SAID = {
-    "gulshan1": _word("gulshan(?: ?-?1)?", "গুলশান(?: ?-?1)?"),
-    "farmgate": _word("farm ?gate", "ফার্মগেট"),
-    "motijheel": _word("moti(?:jheel|jhil|jhel)", "মতিঝিল"),
-    "banani": _word("banani", "bonani", "বনানী"),
-    "mirpur10": _word("mirpur ?-?10", "মিরপুর ?-?10"),
-    "uttara": _word("uttara", "uttora", "উত্তরা"),
+    "gulshan1": word("gulshan(?: ?-?1)?", "গুলশান(?: ?-?1)?"),
+    "farmgate": word("farm ?gate", "ফার্মগেট"),
+    "motijheel": word("moti(?:jheel|jhil|jhel)", "মতিঝিল"),
+    "banani": word("banani", "bonani", "বনানী"),
+    "mirpur10": word("mirpur ?-?10", "মিরপুর ?-?10"),
+    "uttara": word("uttara", "uttora", "উত্তরা"),
 }
 _SAID_BEFORE = r"\b(?:near|close to|beside|around|next to)\s+"
 _SAID_AFTER = (
@@ -106,18 +85,18 @@ _SPELLINGS = {
     "basabo": ("b[ao]sh?abo",),
 }
 
-_WOMEN = _word(
+_WOMEN = word(
     "women", "woman", "female", "girl", "lady", "ladies", "meye", "chatri", "mohila",
     "মেয়ে", "মহিলা", "ছাত্রী", "নারী",
 )  # fmt: skip
-_MEN = _word("men", "man", "male", "boy", "chele", "purush", "ছেলে", "পুরুষ")
+_MEN = word("men", "man", "male", "boy", "chele", "purush", "ছেলে", "পুরুষ")
 
 _FEATURES = {
-    "gas_line": _word("gas(?: line)?", "titas", "গ্যাস(?: লাইন)?"),
-    "ips": _word("ips", "আইপিএস"),
-    "lift": _word("lift", "elevator", "লিফট"),
-    "meals": _word("meal", "food", "khabar", "khawa", "খাবার", "খাওয়া"),
-    "wifi": _word("wi-?fi", "internet", "ওয়াই-?ফাই", "ইন্টারনেট"),
+    "gas_line": word("gas(?: line)?", "titas", "গ্যাস(?: লাইন)?"),
+    "ips": word("ips", "আইপিএস"),
+    "lift": word("lift", "elevator", "লিফট"),
+    "meals": word("meal", "food", "khabar", "khawa", "খাবার", "খাওয়া"),
+    "wifi": word("wi-?fi", "internet", "ওয়াই-?ফাই", "ইন্টারনেট"),
 }
 # "lift lagbe na", "গ্যাস ছাড়া", "no lift": mentioned, but not wanted.
 _NOT_BEFORE = re.compile(r"\b(?:no|without|not)\s*$")
@@ -125,7 +104,8 @@ _NOT_AFTER = re.compile(
     r"^\s*(?:(?:na lagle|(?:lagbe|dorkar|chai) na|chara|charao)\b|না লাগলে|(?:লাগবে|দরকার|চাই) না|ছাড়া)"
 )
 
-_CHEAP = _word(
+_CHEAP = word(
+    "cheapest first", "kom vara age", "kom bhara age", "কম ভাড়া আগে",
     "cheap", "cheapest", "sosta", "shosta", "kom dam", "kom vara", "kom bhara",
     "সস্তা", "কম দাম", "কম ভাড়া",
 )  # fmt: skip
@@ -133,7 +113,7 @@ _CHEAP = _word(
 _THOUSAND = r"(?:k|hajar|hazar|thousand|হাজার)"
 _AMOUNT = re.compile(
     rf"(?<![\d.])(?:\d[\d,.]*\s*{_THOUSAND}?\s*(?:-|to|theke|থেকে)\s*)?"
-    rf"(\d[\d,]*(?:\.\d+)?)\s*({_THOUSAND})?(?![\d])[{_BANGLA}]*"
+    rf"(\d[\d,]*(?:\.\d+)?)\s*({_THOUSAND})?(?![\d])[{BANGLA}]*"
 )
 
 _MONTHS = (
@@ -142,14 +122,15 @@ _MONTHS = (
     ("august", "আগস্ট"), ("september", "sept", "সেপ্টেম্বর"), ("october", "oct", "অক্টোবর"),
     ("november", "nov", "নভেম্বর"), ("december", "dec", "ডিসেম্বর"),
 )  # fmt: skip
-_NEXT_MONTH = _word("next month", "agami mash", "samner mash", "আগামী মাস", "সামনের মাস")
-_NOW = _word("now", "today", "immediately", "ekhon", "ekhoni", "ajke", "এখন", "আজ")
+_NEXT_MONTH = word("next month", "agami mash", "samner mash", "আগামী মাস", "সামনের মাস")
+_NOW = word("now", "today", "immediately", "ekhon", "ekhoni", "ajke", "এখন", "আজ")
 
 _FILLER = set(
-    _clean(
+    clean(
         "a an the i we me my in at on of for to from by with and or near around within under "
         "below less than max maximum upto up budget need want looking find rent month monthly per "
-        "please good single available dhaka area side place taka tk bdt only "
+        "please if possible prefer preferably maybe some also good available dhaka area side "
+        "single place taka tk bdt only "
         "ami amar amra amader chai lagbe dorkar khujchi khujtesi ekta ekti ek jon jonno jonne er e "
         "te theke moddhe modhe moddhey vitore bhitore niche porjonto kache kacha pashe pase ache "
         "soho shoho sathe shathe vara bhara mash mase mashe masher khali elaka elakay kono hobe "
@@ -203,9 +184,9 @@ def _move_in(reader: _Reader, today: date) -> date | None:
     for number, names in enumerate(_MONTHS, start=1):
         # "may" is also a verb, so only a month next to "from", "in" or "month" counts.
         pattern = (
-            r"\b(?:in|from|by) may\b|\bmay (?:month|mash|theke)\b|" + _word(*names[1:])
+            r"\b(?:in|from|by) may\b|\bmay (?:month|mash|theke)\b|" + word(*names[1:])
             if names[0] == "may"
-            else _word(*names)
+            else word(*names)
         )
         if reader.take(pattern):
             year = today.year + (number < today.month)
@@ -214,8 +195,8 @@ def _move_in(reader: _Reader, today: date) -> date | None:
 
 
 def _place(place: AreaInfo | BlockInfo) -> str:
-    english = _SPELLINGS.get(place.slug) or (re.escape(_clean(place.name_en)),)
-    return _word(*english, re.escape(_clean(place.name_bn)))
+    english = _SPELLINGS.get(place.slug) or (re.escape(clean(place.name_en)),)
+    return word(*english, re.escape(clean(place.name_bn)))
 
 
 def _areas(areas: list[AreaInfo]) -> list[tuple[str, str]]:
@@ -253,7 +234,7 @@ def _wanted(reader: _Reader) -> list[str]:
 
 
 def understand(text: str, areas: list[AreaInfo], today: date) -> Described:
-    reader = _Reader(_clean(text))
+    reader = _Reader(clean(text))
     found: dict[str, str] = {}
 
     near = _near(reader)
@@ -285,6 +266,6 @@ def understand(text: str, areas: list[AreaInfo], today: date) -> Described:
     if reader.take_all(_CHEAP):
         found["sort"] = "price"
 
-    left = re.findall(rf"[a-z]+|[{_BANGLA}]+", reader.text)
+    left = re.findall(rf"[a-z]+|[{BANGLA}]+", reader.text)
     unused = [word for word in dict.fromkeys(left) if word not in _FILLER and len(word) > 1]
     return Described(params=list(found.items()), unused=unused[:5])

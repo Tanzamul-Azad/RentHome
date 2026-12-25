@@ -5,7 +5,13 @@ from .base import *  # noqa: F403
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 SMS_BACKEND = "console"
-REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"auth": "1000/min", "writes": "1000/min"}  # noqa: F405
+# Never a real call to the model, whatever the developer has in .env.
+GEMINI_API_KEY = ""
+REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
+    "auth": "1000/min",
+    "writes": "1000/min",
+    "assistant": "1000/min",
+}
 # The limits the tests check, whatever the local stack sets for the browser tests.
 AUTH_CODE_RESEND = 60
 AUTH_CODES_PER_HOUR = 5

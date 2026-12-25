@@ -29,6 +29,21 @@ def test_the_queue_says_how_many_wait_beyond_the_page(desk: Api, make_listing: A
     assert body["waiting"] == 52
 
 
+def test_a_search_reaches_places_behind_the_page(desk: Api, make_listing: Any) -> None:
+    for _ in range(50):
+        make_listing(photos=0, review="in_review", submitted_at=timezone.now())
+    lister = person("u-last", "Tareq")
+    last = make_listing(lister=lister, review="in_review", submitted_at=timezone.now())
+    make_listing(lister=lister)
+
+    shown = desk.get("/v1/staff/places").json()["places"]
+    assert last.public_id not in {place["id"] for place in shown}
+    for words in ("tareq", last.public_id):
+        found = desk.call("POST", "/v1/staff/place-search", {"query": words}).json()
+        assert [place["id"] for place in found] == [last.public_id]
+    assert desk.call("POST", "/v1/staff/place-search", {"query": "nobody"}).json() == []
+
+
 def test_the_queue_shows_why_to_look_closer(desk: Api, make_listing: Any, settings: Any) -> None:
     settings.RENT_GUIDE_MIN = 5
     original = make_listing(photos=0)

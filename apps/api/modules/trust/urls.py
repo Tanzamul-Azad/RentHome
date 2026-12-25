@@ -13,6 +13,7 @@ from .views import (
     StaffPlaceCheckView,
     StaffPlaceDecisionView,
     StaffPlacePhotoView,
+    StaffPlaceSearchView,
     StaffPlacesView,
     StaffReportsView,
 )
@@ -33,6 +34,7 @@ urlpatterns = [
     path("staff/directory", DirectoryView.as_view(), name="staff-directory"),
     path(f"{PLACE}/take-down", TakeDownView.as_view(), name="staff-place-take-down"),
     path("staff/places", StaffPlacesView.as_view(), name="staff-places"),
+    path("staff/place-search", StaffPlaceSearchView.as_view(), name="staff-place-search"),
     path(f"{PLACE}/decision", StaffPlaceDecisionView.as_view(), name="staff-place-decision"),
     path(f"{PLACE}/checks", StaffPlaceCheckView.as_view(), name="staff-place-checks"),
     path(f"{PLACE}/photos", StaffPlacePhotoView.as_view(), name="staff-place-photos"),

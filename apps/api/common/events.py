@@ -28,5 +28,7 @@ def publish(event: str, subject: str) -> None:
 
 LISTING_CHANGED = "inventory.listing_changed"
 CHECKS_CHANGED = "verification.checks_changed"
+PLACE_OPENED = "discovery.place_opened"
+PLACE_CLOSED = "discovery.place_closed"
 ACCOUNT_CHANGED = "identity.account_changed"
 ACCOUNT_DELETED = "identity.account_deleted"

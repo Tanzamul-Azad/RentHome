@@ -35,6 +35,7 @@ class AlertInputSerializer(serializers.Serializer[dict[str, object]]):
 class AlertSerializer(AlertInputSerializer):
     id = serializers.CharField()
     createdAt = serializers.DateTimeField()  # noqa: N815
+    newPlaces = serializers.ListField(child=serializers.CharField())  # noqa: N815
 
 
 class AlertListSerializer(serializers.Serializer[dict[str, object]]):
@@ -82,7 +83,7 @@ class AlertListView(APIView):
 
     @extend_schema(responses=AlertListSerializer)
     def get(self, request: Request) -> Response:
-        return Response({"alerts": renter.alerts(_account(request))})
+        return Response({"alerts": renter.alerts(_account(request), timezone.now())})
 
     @extend_schema(request=AlertInputSerializer, responses={201: AlertSerializer})
     @idempotent
@@ -110,4 +111,16 @@ class AlertView(APIView):
     def delete(self, request: Request, alert: str) -> Response:
         require_key(request)
         renter.stop_alert(_account(request), alert)
+        return Response(status=204)
+
+
+class AlertSeenView(APIView):
+    """The person opened what an alert found, so it is no longer new to them."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses={204: None})
+    def put(self, request: Request, alert: str) -> Response:
+        require_key(request)
+        renter.seen(_account(request), alert)
         return Response(status=204)

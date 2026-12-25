@@ -1,17 +1,15 @@
 """Message texts in both languages. Codes and links are filled in; nothing else is personal."""
 
-from typing import Literal
-
-Lang = Literal["bn", "en"]
+from common.lang import Lang
 
 SIGN_IN_CODE: dict[Lang, str] = {
     "en": "{code} is your bharaghor code. It works for 5 minutes. Never share it with anyone.",
-    "bn": "{code} আপনার ভাড়াঘর কোড। ৫ মিনিট কাজ করবে। কাউকে বলবেন না।",
+    "bn": "আপনার bharaghor কোড {code}। ৫ মিনিট চলবে। কাউকে বলবেন না।",
 }
 
 SIGN_IN_SUBJECT: dict[Lang, str] = {
     "en": "Your bharaghor code",
-    "bn": "আপনার ভাড়াঘর কোড",
+    "bn": "আপনার bharaghor কোড",
 }
 
 # The message itself stays on the site: an inbox preview should not show someone's words.
@@ -22,7 +20,7 @@ MESSAGE_SUBJECT: dict[Lang, str] = {
 
 MESSAGE_TEXT: dict[Lang, str] = {
     "en": "{name} wrote to you on bharaghor. Read it and reply here: {link}",
-    "bn": "{name} ভাড়াঘরে আপনাকে লিখেছেন। এখানে পড়ুন ও উত্তর দিন: {link}",
+    "bn": "bharaghor-এ {name} আপনাকে লিখেছেন। এখানে পড়ে উত্তর দিন: {link}",
 }
 
 CATEGORY: dict[Lang, dict[str, str]] = {
@@ -38,13 +36,51 @@ VACANT_SUBJECT: dict[Lang, str] = {
 VACANT_TEXT: dict[Lang, str] = {
     "en": "Is your {place} in {block} still vacant? Tap to answer, no sign-in needed: {link}\n"
     "Places not confirmed for 14 days stop showing in search.",
-    "bn": "{block}-এ আপনার {place} কি এখনো খালি? এক ট্যাপে জানান, সাইন ইন লাগবে না: {link}\n"
-    "১৪ দিন কনফার্ম না করলে জায়গাটা আর সার্চে দেখায় না।",
+    "bn": "{block}-এ আপনার {place} কি এখনো খালি? এক চাপেই জানান, সাইন ইন লাগবে না: {link}\n"
+    "১৪ দিন না জানালে বাসাটা আর সার্চে দেখায় না।",
 }
 
-ALERT_TEXT: dict[Lang, str] = {
-    "en": "{count} new places match your bharaghor alert: {link}",
-    "bn": "আপনার ভাড়াঘর অ্যালার্টের সাথে মেলে এমন {count}টি নতুন জায়গা: {link}",
+PLACE_NAME: dict[Lang, dict[str, str]] = {
+    "en": {"seat": "Seat", "room": "Room", "mess": "Mess seat", "flat": "Flat"},
+    "bn": CATEGORY["bn"],
+}
+
+PRICE: dict[Lang, str] = {"en": "Tk {amount} a month in all", "bn": "মাসে মোট {amount} টাকা"}
+PRICE_FROM: dict[Lang, str] = {
+    "en": "from Tk {amount} a month",
+    "bn": "মাসে {amount} টাকা থেকে",
+}
+FREE_NOW: dict[Lang, str] = {"en": "vacant now", "bn": "এখনই খালি"}
+FREE_FROM: dict[Lang, str] = {"en": "free from {date}", "bn": "{date} থেকে খালি"}
+
+ALERT_PLACE: dict[Lang, str] = {
+    "en": "{place} in {block}, {price}, {when}",
+    "bn": "{block}-এ {place}, {price}, {when}",
+}
+
+ALERT_ONE_SUBJECT: dict[Lang, str] = {
+    "en": "Just vacant: {place}",
+    "bn": "এইমাত্র খালি: {place}",
+}
+
+ALERT_ONE: dict[Lang, str] = {
+    "en": "A home you were waiting for: {place}. See it: {link}",
+    "bn": "যেমন বাসা খুঁজছিলেন: {place}। দেখুন: {link}",
+}
+
+ALERT_MANY_SUBJECT: dict[Lang, str] = {
+    "en": "{count} homes you were waiting for",
+    "bn": "যেমন খুঁজছিলেন, এমন {count}টি বাসা খালি",
+}
+
+ALERT_MANY: dict[Lang, str] = {
+    "en": "{count} homes you were waiting for:\n{places}\nSee them all: {link}",
+    "bn": "যেমন খুঁজছিলেন, এমন {count}টি বাসা খালি:\n{places}\nসবগুলো দেখুন: {link}",
+}
+
+ALERT_STOP: dict[Lang, str] = {
+    "en": "Stop or change this alert: {link}",
+    "bn": "এই অ্যালার্ট বন্ধ করতে বা বদলাতে: {link}",
 }
 
 ANSWER_SUBJECT: dict[Lang, str] = {
@@ -65,11 +101,6 @@ REPORT_ACTIONED: dict[Lang, str] = {
 REPORT_KEPT: dict[Lang, str] = {
     "en": "Thank you for report {reference}. We checked the place and found nothing to change. "
     "If you see something new, please report it again.",
-    "bn": "অভিযোগ {reference}-এর জন্য ধন্যবাদ। জায়গাটা দেখেছি, বদলানোর মতো কিছু পাইনি। "
+    "bn": "অভিযোগ {reference}-এর জন্য ধন্যবাদ। বাসাটা দেখেছি, বদলানোর মতো কিছু পাইনি। "
     "নতুন কিছু চোখে পড়লে আবার জানান।",
-}
-
-ALERT_SUBJECT: dict[Lang, str] = {
-    "en": "New places for your search",
-    "bn": "আপনার খোঁজের নতুন জায়গা",
 }

@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from modules.geo.services import LANDMARK_SLUGS
 
-from .services import Query
+from .query import Query
 
 CATEGORIES = ("seat", "room", "mess", "flat")
 FEATURES = ("gas_line", "ips", "lift", "meals", "wifi")
@@ -61,6 +61,29 @@ def parse_query(params: QueryDict, areas: set[str]) -> Query:
         sort="price" if params.get("sort") == "price" else "fresh",
         include_unknown=params.get("unknown") == "1",
     )
+
+
+def read_query(params: str, areas: set[str]) -> Query:
+    """The search in a stored or shared address ("type=seat&max=7000")."""
+    return parse_query(QueryDict(params), areas)
+
+
+def known_params(params: dict[str, str], areas: set[str]) -> dict[str, str]:
+    """The filters search understands, without values it does not know."""
+    lists = {"type": CATEGORIES, "area": areas, "has": FEATURES}
+    known = {key: ",".join(_listed(params.get(key), allowed)) for key, allowed in lists.items()}
+    if params.get("near") in LANDMARK_SLUGS:
+        known["near"] = params["near"]
+    if (most := _positive_int(params.get("max"))) is not None:
+        known["max"] = str(most)
+    for who in ("women", "men"):
+        if params.get(who) in _AUDIENCE:
+            known[who] = params[who]
+    if free_by(params.get("by"), timezone.localdate()):
+        known["by"] = params["by"]
+    if params.get("sort") == "price":
+        known["sort"] = "price"
+    return {key: value for key, value in known.items() if value}
 
 
 def parse_page(params: QueryDict) -> tuple[int, int]:

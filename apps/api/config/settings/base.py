@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "modules.reputation",
     "modules.audit",
     "modules.commerce",
+    "modules.ai",
 ]
 
 MIDDLEWARE = [
@@ -132,6 +133,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "auth": env("AUTH_RATE", default="20/min"),
         "writes": env("WRITE_RATE", default="120/min"),
+        "assistant": env("ASSISTANT_RATE", default="15/min"),
     },
     # How many proxies (load balancer, CDN) sit in front of the API: the client address is read
     # from X-Forwarded-For that many hops from the right. 0 trusts no header.
@@ -167,6 +169,12 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="bharaghor <no-reply@loca
 # "Continue with Google" shows only when both are set (docs/FOUNDER_SETUP.md §5).
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
 GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
+
+# The assistant's language model (ADR 0018). Without a key the assistant answers from rules alone.
+GEMINI_API_KEY = env("GEMINI_API_KEY", default="")
+GEMINI_MODEL = env("GEMINI_MODEL", default="gemini-3.5-flash-lite")
+# Calls to the model in a day, over everyone; a question takes two or three.
+ASSISTANT_CALLS_PER_DAY = env.int("ASSISTANT_CALLS_PER_DAY", default=900)
 
 # The public web address, for links in messages (alerts) and for Google to return to.
 SITE_URL = env("SITE_URL", default="http://localhost:3000")
@@ -234,6 +242,9 @@ SPECTACULAR_SETTINGS = {
         "MoneyCategoryEnum": "modules.commerce.models.Category.values",
         "ReportStatusEnum": "modules.trust.models.Status.values",
         "StoryStatusEnum": "modules.reputation.models.Status.values",
+        "QuestionTopicEnum": "modules.trust.models.Topic.values",
+        "AssistantTopicEnum": "modules.ai.reply.TOPICS",
+        "SitePageEnum": "modules.ai.reply.PAGES",
     },
 }
 

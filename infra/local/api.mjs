@@ -6,7 +6,7 @@
  *   pnpm api:jobs      the same, with the background worker (needs Redis, or Memurai on Windows)
  *   pnpm api:stop      stop the database if a window was closed without Ctrl+C
  *   pnpm api:check     what CI runs: format, lint, types, migrations, schema, tests
- *   pnpm api:manage …  any manage.py command, for example `pnpm api:manage createsuperuser`
+ *   pnpm api:manage …  any manage.py command, for example `pnpm api:manage make_admin <email>`
  *
  * Everything lives in BHARAGHOR_LOCAL (default: a `bharaghor-local` folder on the drive that holds
  * the repository). Delete that folder to undo the setup. Values here are for local synthetic data.
@@ -81,6 +81,7 @@ const env = (extra = {}) => ({
   SMS_BACKEND: 'console',
   AUTH_TEST_CODE: '123456',
   AUTH_RATE: '600/min',
+  ASSISTANT_RATE: '600/min',
   AUTH_CODE_RESEND: '0',
   AUTH_CODES_PER_HOUR: '100',
   ...extra,

@@ -24,14 +24,12 @@ class Verdict:
     note: str = ""
 
 
-def review_queue(limit: int) -> list[dict[str, Any]]:
-    """Places waiting for a decision, longest wait first."""
-    rows = (
-        Listing.objects.filter(review=Review.IN_REVIEW)
-        .prefetch_related("photos")
-        .order_by("submitted_at", "id")[:limit]
-    )
-    return [staff_view(listing) for listing in rows]
+def review_queue(limit: int, only: list[str] | None = None) -> list[dict[str, Any]]:
+    """Places waiting for a decision, longest wait first; just the ones in `only` when given."""
+    rows = Listing.objects.filter(review=Review.IN_REVIEW).order_by("submitted_at", "id")
+    if only is not None:
+        rows = rows.filter(public_id__in=only)
+    return [staff_view(listing) for listing in rows.prefetch_related("photos")[:limit]]
 
 
 def waiting_place(public_id: str) -> dict[str, Any]:

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .renter_views import AlertListView, AlertView, SavedListView, SavedPlaceView
+from .renter_views import AlertListView, AlertSeenView, AlertView, SavedListView, SavedPlaceView
 from .views import (
     DescribeView,
     ListingCountView,
@@ -23,4 +23,5 @@ urlpatterns = [
     path("me/saved/<slug:listing>", SavedPlaceView.as_view(), name="me-saved-place"),
     path("me/alerts", AlertListView.as_view(), name="me-alerts"),
     path("me/alerts/<slug:alert>", AlertView.as_view(), name="me-alert"),
+    path("me/alerts/<slug:alert>/seen", AlertSeenView.as_view(), name="me-alert-seen"),
 ]

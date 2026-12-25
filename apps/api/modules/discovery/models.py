@@ -34,7 +34,7 @@ class DiscoverableUnit(models.Model):
     detail = models.JSONField(default=dict)
     # The account that listed it, so a changed first name refreshes its places.
     lister = models.SlugField(max_length=24, blank=True, db_index=True)
-    # When the place first appeared in search, for new-match alerts.
+    # When the place last came into search.
     listed_at = models.DateTimeField(default=timezone.now, db_index=True)
 
     class Meta:
@@ -71,7 +71,8 @@ def new_alert_id() -> str:
 
 
 class Alert(models.Model):
-    """New places matching a search, sent by SMS or email, at once or once a day."""
+    """Tells someone when a place that suits their search becomes vacant, by SMS or email and on
+    the site, at once or once a day."""
 
     public_id = models.SlugField(unique=True, max_length=24, default=new_alert_id)
     account = models.SlugField(max_length=24, db_index=True)
@@ -81,8 +82,12 @@ class Alert(models.Model):
     email = models.BooleanField()
     frequency = models.CharField(max_length=8, choices=[("instant", "Instant"), ("daily", "Daily")])
     created_at = models.DateTimeField(auto_now_add=True)
-    # Places listed after this moment are new to the alert.
     checked_at = models.DateTimeField()
+    # The places that matched when it last looked, so only a newcomer is news. A place that is
+    # rented and comes back later is news again. Null until an alert from before this has looked.
+    known = ArrayField(models.CharField(max_length=24), null=True, blank=True)
+    # Told about, and not looked at on the site yet.
+    unseen = ArrayField(models.CharField(max_length=24), default=list, blank=True)
     last_sent_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

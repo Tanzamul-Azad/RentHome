@@ -6,6 +6,8 @@ from django.utils import timezone
 
 from conftest import Api, MakeListing
 from modules.discovery import renter
+from modules.inventory import services as inventory
+from modules.inventory.models import Availability, Listing
 
 pytestmark = pytest.mark.django_db
 
@@ -51,13 +53,60 @@ def test_alerts_send_new_matches_once(api: Api, make_listing: MakeListing, caplo
     now = timezone.now()
     assert renter.send_due(now) == 0
 
-    make_listing(public_id="new-seat", category="seat")
-    make_listing(public_id="new-room", category="room")
-    later = now + timedelta(minutes=10)
     with caplog.at_level("INFO"):
-        assert renter.send_due(later) == 1
-    assert "1 new places match" in caplog.text
-    assert renter.send_due(later + timedelta(minutes=10)) == 0
+        make_listing(public_id="new-seat", category="seat")
+        make_listing(public_id="new-room", category="room")
+    told = [line for line in caplog.messages if line.startswith("SMS") and "waiting" in line]
+    assert len(told) == 1
+    assert "Seat in East Rampura, Tk 6,000 a month in all, vacant now" in told[0]
+    assert "/en/listing/new-seat" in told[0]
+    assert renter.send_due(now + timedelta(minutes=10)) == 0
+
+    (alert,) = api.get("/v1/me/alerts").json()["alerts"]
+    assert alert["newPlaces"] == ["new-seat"]
+    assert api.call("PUT", f"/v1/me/alerts/{alert['id']}/seen").status_code == 204
+    assert api.get("/v1/me/alerts").json()["alerts"][0]["newPlaces"] == []
+
+
+def test_a_place_that_comes_to_suit_is_news_and_an_unchanged_one_is_not(
+    api: Api, make_listing: MakeListing, caplog: Any
+) -> None:
+    dear = make_listing(public_id="dear", category="room", rent=9000)
+    make_listing(public_id="fits", category="room", rent=4000)
+    api.sign_in()
+    api.call("POST", "/v1/me/alerts", {**ALERT, "query": "type=room&max=7000",
+                                       "frequency": "instant"})  # fmt: skip
+
+    def told(change: dict[str, Any]) -> list[str]:
+        caplog.clear()
+        with caplog.at_level("INFO"):
+            Listing.objects.filter(pk=dear.pk).update(**change)
+            inventory.listing_changed("dear")
+        return [line for line in caplog.messages if line.startswith("SMS")]
+
+    assert told({"rent": 8000}) == []  # cheaper, still over
+    assert len(told({"rent": 5000})) == 1
+    assert told({"confirmed_at": timezone.now()}) == []  # "still vacant" is not news
+    assert told({"availability": Availability.RENTED}) == []
+    assert len(told({"availability": Availability.AVAILABLE})) == 1  # vacant again
+
+
+def test_a_daily_alert_gathers_the_day_and_skips_the_persons_own_places(
+    api: Api, make_listing: MakeListing, caplog: Any
+) -> None:
+    me = api.sign_in()["user"]["id"]
+    api.call("POST", "/v1/me/alerts", ALERT)
+    for name in ("one", "two", "three", "four"):
+        make_listing(public_id=name)
+    make_listing(public_id="mine", lister=me)
+    now = timezone.now()
+    with caplog.at_level("INFO"):
+        assert renter.send_due(now) == 1
+    assert "4 homes you were waiting for" in caplog.text
+    assert caplog.text.count("Seat in East Rampura") == renter.NAMED
+    make_listing(public_id="five")
+    assert renter.send_due(now + timedelta(hours=2)) == 0
+    assert renter.send_due(now + timedelta(hours=24)) == 1
 
 
 def test_an_alert_stops_only_for_its_owner(api: Api) -> None:

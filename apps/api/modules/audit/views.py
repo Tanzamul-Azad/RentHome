@@ -22,6 +22,9 @@ class LogEntrySerializer(serializers.Serializer[dict[str, Any]]):
     actorName = serializers.CharField(allow_null=True)  # noqa: N815
     action = serializers.ChoiceField(Action.values)
     target = serializers.CharField()
+    targetName = serializers.CharField(  # noqa: N815
+        allow_null=True, help_text="Who it was about, when that is a person with an account."
+    )
     note = serializers.CharField()
 
 
@@ -55,7 +58,7 @@ class LogView(APIView):
         if cursor:
             rows = rows.filter(pk__lt=cursor)
         page = list(rows[: PAGE + 1])
-        names = identity.full_names([entry.actor for entry in page])
+        names = identity.full_names([one for entry in page for one in (entry.actor, entry.target)])
         return Response(
             {
                 "entries": [
@@ -66,6 +69,7 @@ class LogView(APIView):
                         "actorName": names.get(entry.actor),
                         "action": entry.action,
                         "target": entry.target,
+                        "targetName": names.get(entry.target),
                         "note": entry.note,
                     }
                     for entry in page[:PAGE]

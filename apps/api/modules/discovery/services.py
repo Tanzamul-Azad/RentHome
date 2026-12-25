@@ -1,28 +1,51 @@
 """Search over the public projection, and keeping that projection current."""
 
-from dataclasses import dataclass, field, replace
-from datetime import UTC, date, datetime, timedelta
-from typing import Any, Literal
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
+from django.conf import settings
 from django.db.models import QuerySet
 
+from common import events
 from modules.geo import services as geo
 from modules.identity import services as identity
 from modules.inventory import services as inventory
 from modules.verification import services as verification
 
 from .cache import projection_changed
+from .describe import understand as understand
 from .fresh import fresh
 from .models import DiscoverableUnit
+from .params import CATEGORIES as CATEGORIES
+from .params import FEATURES as FEATURES
+from .params import known_params as known_params
+from .params import read_query as read_query
+from .query import NEAR_MINUTES, Query
 from .rent_guide import rent_guide as rent_guide
 
-Sort = Literal["fresh", "price"]
-NEAR_MINUTES = 30
 _RECENT = timedelta(hours=72)
 
 
 def iso(moment: datetime) -> str:
     return moment.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+
+# What decides whether a place suits a search.
+_SUITS = (
+    "category", "area", "gender", "monthly_total", "monthly_is_partial", "available_from",
+    "features", "travel",
+)  # fmt: skip
+
+
+def _opens_to_more(before: DiscoverableUnit | None, after: DiscoverableUnit) -> bool:
+    """Whether the place may now suit someone it did not a moment ago: it is new, back after a
+    silence, or something people filter by has changed. A plain "still vacant" changes nothing."""
+    if before is None:
+        return True
+    if before.confirmed_at < after.confirmed_at - settings.LISTING_CONFIRM_WINDOW:
+        return True
+    return any(getattr(before, name) != getattr(after, name) for name in _SUITS)
 
 
 def refresh(public_id: str) -> None:
@@ -39,6 +62,7 @@ def refresh(public_id: str) -> None:
     ):
         if DiscoverableUnit.objects.filter(public_id=public_id).delete()[0]:
             projection_changed()
+            events.publish(events.PLACE_CLOSED, public_id)
         return
     monthly_is_partial = facts.service_charge is None or facts.utilities_estimate is None
     first = facts.commutes[0]
@@ -86,7 +110,8 @@ def refresh(public_id: str) -> None:
             for commute in facts.commutes
         ],
     }
-    DiscoverableUnit.objects.update_or_create(
+    before = DiscoverableUnit.objects.filter(public_id=public_id).first()
+    unit, _ = DiscoverableUnit.objects.update_or_create(
         public_id=public_id,
         defaults={
             "category": facts.category,
@@ -107,6 +132,8 @@ def refresh(public_id: str) -> None:
         },
     )
     projection_changed()
+    if _opens_to_more(before, unit):
+        events.publish(events.PLACE_OPENED, public_id)
 
 
 def refresh_lister(lister: str) -> None:
@@ -122,29 +149,6 @@ def rebuild() -> int:
         refresh(public_id)
     DiscoverableUnit.objects.exclude(public_id__in=public_ids).delete()
     return DiscoverableUnit.objects.count()
-
-
-@dataclass(frozen=True)
-class Query:
-    """Search filters; the same meaning as packages/contracts SearchQuery."""
-
-    categories: tuple[str, ...] = ()
-    areas: tuple[str, ...] = ()
-    """Several kinds or areas: a place in any one of them matches."""
-    near: str | None = None
-    """A landmark slug: only places within NEAR_MINUTES of it."""
-    max_monthly: int | None = None
-    gender: Literal["female", "male"] | None = None
-    gender_only: bool = True
-    """Only places kept for that gender; otherwise places open to everyone count too."""
-    available_by: date | None = None
-    features: tuple[str, ...] = field(default_factory=tuple)
-    sort: Sort = "fresh"
-    include_unknown: bool = False
-
-    @property
-    def is_filtered(self) -> bool:
-        return replace(self, sort="fresh", include_unknown=False) != Query()
 
 
 @dataclass(frozen=True)
@@ -290,6 +294,12 @@ def detail(public_id: str, now: datetime) -> dict[str, Any] | None:
     """The public detail of a place search would show, or None."""
     unit = fresh(now).filter(public_id=public_id).first()
     return {**unit.card, **unit.detail} if unit else None
+
+
+def card(public_id: str, now: datetime) -> dict[str, Any] | None:
+    """The card of a place search would show, or None."""
+    unit = fresh(now).filter(public_id=public_id).first()
+    return unit.card if unit else None
 
 
 def details(public_ids: list[str], now: datetime) -> list[dict[str, Any]]:

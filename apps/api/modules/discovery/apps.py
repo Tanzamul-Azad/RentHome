@@ -14,4 +14,6 @@ class DiscoveryConfig(AppConfig):
         events.subscribe(events.LISTING_CHANGED, services.refresh)
         events.subscribe(events.CHECKS_CHANGED, services.refresh)
         events.subscribe(events.ACCOUNT_CHANGED, services.refresh_lister)
+        events.subscribe(events.PLACE_OPENED, renter.place_opened)
+        events.subscribe(events.PLACE_CLOSED, renter.place_closed)
         events.subscribe(events.ACCOUNT_DELETED, renter.forget)

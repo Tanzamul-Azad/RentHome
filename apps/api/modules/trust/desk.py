@@ -78,5 +78,12 @@ def queue(now: datetime, limit: int = 50) -> list[dict[str, Any]]:
     return [_with_context(place, now) for place in inventory.review_queue(limit)]
 
 
+def find(text: str, now: datetime, limit: int = 20) -> list[dict[str, Any]]:
+    """Waiting places by id, area or owner, also those too far back for the queue's page."""
+    rows, _ = inventory.places(text, identity.ids_matching(text), "waiting", 0, limit)
+    found = inventory.review_queue(limit, only=[row["id"] for row in rows])
+    return [_with_context(place, now) for place in found]
+
+
 def one(public_id: str, now: datetime) -> dict[str, Any]:
     return _with_context(inventory.waiting_place(public_id), now)

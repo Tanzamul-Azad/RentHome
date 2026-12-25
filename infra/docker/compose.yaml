@@ -44,6 +44,7 @@ services:
       # The browser tests sign in many times from one address, and sign in again to the accounts
       # they just made, so locally there is no wait between codes (the API tests cover the wait).
       AUTH_RATE: 600/min
+      ASSISTANT_RATE: 600/min
       AUTH_CODE_RESEND: '0'
       AUTH_CODES_PER_HOUR: '100'
       REDIS_URL: redis://redis:6379/0

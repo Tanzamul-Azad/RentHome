@@ -220,6 +220,10 @@ def _private(body: Any, status: int = 200) -> Response:
     return response
 
 
+class PlaceSearchSerializer(serializers.Serializer[dict[str, Any]]):
+    query = serializers.CharField(max_length=80)
+
+
 class StaffPlacesView(APIView):
     """Places waiting for review, longest wait first, and the latest decisions."""
 
@@ -235,6 +239,20 @@ class StaffPlacesView(APIView):
                 "decided": inventory.review_decisions(20),
             }
         )
+
+
+class StaffPlaceSearchView(APIView):
+    """Search the whole review queue. A POST for the same reason as the directory's: an owner may
+    be searched by phone number, and addresses are logged. It changes nothing."""
+
+    permission_classes = [StaffPermission]
+    required_permission = "inventory.change_listing"
+
+    @extend_schema(request=PlaceSearchSerializer, responses=StaffPlaceSerializer(many=True))
+    def post(self, request: Request) -> Response:
+        data = PlaceSearchSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        return _private(desk.find(data.validated_data["query"], timezone.now()))
 
 
 class StaffPlaceDecisionView(APIView):

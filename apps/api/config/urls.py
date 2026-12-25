@@ -19,6 +19,7 @@ urlpatterns = [
     path("v1/", include("modules.reputation.urls")),
     path("v1/", include("modules.audit.urls")),
     path("v1/", include("modules.commerce.urls")),
+    path("v1/", include("modules.ai.urls")),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path(settings.ADMIN_PATH, admin.site.urls),
     # Development only (empty when DEBUG is off): Caddy serves uploaded photos in production.

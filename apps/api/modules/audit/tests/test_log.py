@@ -35,6 +35,15 @@ def test_the_log_is_read_a_page_at_a_time_and_by_action(api: Api) -> None:
     assert api.get("/v1/staff/log").json()["entries"][0]["actorName"] is None
 
 
+def test_a_line_about_a_person_gives_their_name(api: Api) -> None:
+    staff(api, "admin")
+    services.record("u-admin", Action.PLACE_APPROVED, "p-1")
+    services.record("u-admin", Action.CONTACT_SEEN, "u-admin")
+    about_person, about_place = api.get("/v1/staff/log").json()["entries"]
+    assert about_person["targetName"] == "Admin Test"
+    assert about_place["targetName"] is None
+
+
 @pytest.mark.parametrize("query", ["action=nothing", "before=abc"])
 def test_a_wrong_filter_is_refused(api: Api, query: str) -> None:
     staff(api, "admin")
