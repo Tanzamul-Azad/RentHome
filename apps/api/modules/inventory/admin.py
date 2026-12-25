@@ -31,8 +31,23 @@ class ListingAdmin(admin.GISModelAdmin):
     list_filter = ["review", "availability", "category"]
     search_fields = ["public_id", "block", "lister"]
     # Review decisions are made at the review desk (/admin on the web), which records who and why.
-    readonly_fields = ["review", "submitted_at", "version", "created_at", "updated_at"]
-    inlines = [PhotoInline, CommuteInline]
+    readonly_fields = [
+        "public_id",
+        "declared_at",
+        "category",
+        "lister",
+        "block",
+        "lister_kind",
+        "floor",
+        "floors",
+        "size_sqft",
+        "review",
+        "submitted_at",
+        "version",
+        "created_at",
+        "updated_at",
+    ]
+    inlines = [CommuteInline]
 
     def save_model(
         self, request: HttpRequest, obj: Listing, form: ModelForm[Listing], change: bool

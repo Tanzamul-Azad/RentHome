@@ -147,6 +147,11 @@ def test_a_reviewed_place_reaches_search_or_comes_back_with_a_reason(api: Api) -
     again = api.call("PATCH", path, {"version": version, "rent": 4800}).json()
     resent = api.call("POST", f"{path}/submit", {"version": again["version"]}).json()
     assert resent["sentBack"] is None
+    from modules.verification import services as verification
+
+    verification.replace_checks(
+        place["id"], [(kind, now) for kind in ("owner_permission", "site_visit", "photos_on_site")]
+    )
     inventory.decide_review(place["id"], resent["version"], inventory.Verdict(True, staff, now))
     assert [d["decision"] for d in inventory.review_decisions(5)] == ["approved", "sent_back"]
 

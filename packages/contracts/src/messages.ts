@@ -68,6 +68,7 @@ export const Inbox = z.object({ conversations: z.array(Conversation) });
 export type Inbox = z.infer<typeof Inbox>;
 
 export const Thread = Conversation.extend({
+  hasEarlier: z.boolean().optional(),
   messages: z.array(Message),
   /** When the other person last read the conversation. */
   seenAt: at.nullable(),

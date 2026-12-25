@@ -10,6 +10,8 @@ from conftest import Api, person
 from modules.availability import services
 from modules.inventory.models import Availability, Listing
 
+pytestmark = pytest.mark.django_db(transaction=True)
+
 
 @pytest.fixture
 def lister(db: None) -> str:
@@ -27,6 +29,18 @@ def token() -> str:
     found = re.search(r"/confirm#(\S+)", str(mail.outbox[-1].body))
     assert found
     return found[1]
+
+
+def test_a_missed_reminder_is_retryable(
+    make_listing: Any, lister: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    confirmed(make_listing, lister, 7.5)
+    now = timezone.now()
+    with monkeypatch.context() as patch:
+        patch.setattr(services, "_remind", lambda *_: False)
+        assert services.send_due(now) == 0
+    assert services.send_due(now) == 1
+    assert services.send_due(now) == 0
 
 
 def test_each_stage_is_sent_once(make_listing: Any, lister: str) -> None:

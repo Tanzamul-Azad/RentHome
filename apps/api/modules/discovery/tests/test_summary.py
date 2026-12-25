@@ -18,6 +18,25 @@ def get(client: Client, path: str) -> dict[str, Any]:
     return data
 
 
+def test_move_in_groups_at_dhaka_midnight(make_listing: MakeListing) -> None:
+    from datetime import datetime
+
+    from modules.discovery.query import Query
+
+    now = datetime(2026, 12, 26, 18, tzinfo=UTC)
+    today = timezone.localdate(now)
+    for delta in (-1, 0, 1, 7, 8):
+        make_listing(
+            available_from=today + timedelta(days=delta), confirmed_at=now - timedelta(hours=1)
+        )
+    assert services.summary(Query(), now).availability == {"today": 2, "week": 2, "later": 1}
+    assert services.summary(Query(), now - timedelta(seconds=1)).availability == {
+        "today": 1,
+        "week": 2,
+        "later": 2,
+    }
+
+
 def test_blocks_give_count_cheapest_price_and_first_place(
     client: Client, make_listing: MakeListing
 ) -> None:
@@ -41,8 +60,8 @@ def test_blocks_give_count_cheapest_price_and_first_place(
         "count": 2,
         "monthly": 4500,
         "monthlyIsPartial": True,
-        "firstIndex": 0,
-        "firstId": "a",
+        "firstIndex": 2,
+        "firstId": "b",
         "confirmedAt": services.iso(now),
     }
     assert blocks["banasree-c"]["firstIndex"] == 1

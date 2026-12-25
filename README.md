@@ -37,6 +37,8 @@ pnpm dev
 
 Open http://localhost:3000.
 
+On Windows, once the API is set up, `python run.py` starts the database, the API and the web app together and opens the site. Ctrl+C stops all three.
+
 | Command | What it does |
 | --- | --- |
 | `pnpm lint` | Lint every package |

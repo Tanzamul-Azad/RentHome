@@ -27,6 +27,22 @@ def answer(api: Api, thread: dict[str, Any], state: str, which: int = 0) -> Any:
     return api.call("POST", path, {"state": state})
 
 
+def test_rental_blocks_new_visits_but_keeps_cancellation(
+    renter: Api,  # noqa: F811
+    owner: Api,  # noqa: F811
+    place: str,  # noqa: F811
+) -> None:
+    from modules.inventory import services as inventory
+    from modules.inventory.models import Listing
+
+    thread = ask(renter, place, at()).json()
+    Listing.objects.filter(public_id=place).update(availability="rented")
+    inventory.listing_changed(place)
+    assert answer(owner, thread, "agreed").status_code == 404
+    assert ask(renter, place, at(3)).status_code == 404
+    assert answer(renter, thread, "cancelled").status_code == 200
+
+
 def states(thread: dict[str, Any]) -> list[str]:
     return [m["visit"]["state"] for m in thread["messages"] if m["visit"]]
 

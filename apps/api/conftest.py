@@ -31,6 +31,16 @@ def person(public_id: str, first_name: str, **fields: Any) -> str:
 @pytest.fixture
 def make_listing(db: None) -> MakeListing:
     """A listed (approved, available, confirmed, photographed) place; override any field."""
+    # Transaction tests flush migration data between cases.
+    from importlib import import_module
+
+    from django.apps import apps
+
+    from modules.geo.models import Area
+
+    if not Area.objects.exists():
+        for migration in ("0002_pilot_areas", "0003_all_dhaka"):
+            import_module("modules.geo.migrations." + migration).add(apps, None)
     counter = iter(range(1000, 9999))
 
     lister = person("u-test-lister", "Rina", intent="list")
@@ -52,6 +62,7 @@ def make_listing(db: None) -> MakeListing:
             "floors": 6,
             "bathroom": "shared",
             "review": Review.APPROVED,
+            "declared_at": timezone.now(),
             "availability": Availability.AVAILABLE,
             "confirmed_at": timezone.now() - timedelta(hours=1),
         }
@@ -66,7 +77,18 @@ def make_listing(db: None) -> MakeListing:
                 kind="room",
                 position=position,
             )
-        inventory.listing_changed(listing.public_id)
+        if listing.review == Review.APPROVED:
+            from modules.verification import services as verification
+
+            verification.replace_checks(
+                listing.public_id,
+                [
+                    (kind, timezone.now())
+                    for kind in ("owner_permission", "site_visit", "photos_on_site")
+                ],
+            )
+        else:
+            inventory.listing_changed(listing.public_id)
         return listing
 
     return make

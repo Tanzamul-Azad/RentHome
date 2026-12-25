@@ -88,7 +88,10 @@ export function AccountCard({
             type="button"
             className="flex min-h-12 w-full items-center justify-between gap-3 text-left text-[15px] hover:underline"
             onClick={async () => {
-              await signOut();
+              if (!(await signOut())) {
+                toast(links.signOutFailed);
+                return;
+              }
               toast(links.signedOut);
               router.push(`/${locale}`);
             }}

@@ -89,6 +89,10 @@ class VersionSerializer(serializers.Serializer[dict[str, Any]]):
     version = serializers.IntegerField(min_value=1)
 
 
+class SubmitSerializer(VersionSerializer):
+    ownerPhone = serializers.CharField(max_length=20, required=False)  # noqa: N815
+
+
 class AvailabilityChangeSerializer(VersionSerializer):
     action = serializers.ChoiceField(["confirm", "pause", "rented", "reopen"])
 
@@ -118,6 +122,14 @@ class GlimpseSerializer(serializers.Serializer[dict[str, Any]]):
     photo = serializers.CharField(allow_null=True)
 
 
+class ListingFeeSerializer(serializers.Serializer[dict[str, Any]]):
+    state = serializers.CharField()
+    amount = serializers.IntegerField()
+    reference = serializers.UUIDField()
+    receipt = serializers.CharField(allow_null=True)
+    enabled = serializers.BooleanField()
+
+
 class PlaceSerializer(serializers.Serializer[dict[str, Any]]):
     """A lister's place as their workspace shows it. Never public: it carries contact settings."""
 
@@ -143,6 +155,7 @@ class PlaceSerializer(serializers.Serializer[dict[str, Any]]):
     minStayMonths = serializers.IntegerField(allow_null=True)  # noqa: N815
     gateClosesAt = serializers.CharField(allow_null=True)  # noqa: N815
     options = serializers.ListField(child=serializers.CharField())
+    fee = ListingFeeSerializer(required=False, allow_null=True)
     authority = serializers.CharField()
     contact = ContactSerializer()
     photos = PlacePhotoSerializer(many=True)

@@ -71,6 +71,8 @@ class Talk:
 def _arguments(value: Any) -> dict[str, Any]:
     try:
         found = json.loads(value or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return found if isinstance(found, dict) else {}
+    except (TypeError, ValueError) as exc:
+        raise NoAnswerError("invalid arguments") from exc
+    if not isinstance(found, dict):
+        raise NoAnswerError("invalid arguments")
+    return found

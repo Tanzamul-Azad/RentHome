@@ -58,7 +58,7 @@ export function DeskPlace({
     if (busy) return;
     setBusy(true);
     try {
-      onChange(await recordCheck(place.id, kind, passed), d.checked);
+      onChange(await recordCheck(place.id, kind, passed, place.version), d.checked);
     } catch (error) {
       onProblem(error);
     }
@@ -161,7 +161,11 @@ export function DeskPlace({
               {place.listerName ?? d.owner}
             </h3>
             <p className="mt-0.5 text-[15px] text-muted">
-              {place.authority === 'agent' ? d.saysAgent : d.saysOwner}
+              {place.authority === 'agent'
+                ? place.consent
+                  ? d.agentConsent
+                  : d.saysAgent
+                : d.saysOwner}
             </p>
             {place.listerPhone ? (
               <a
@@ -252,7 +256,14 @@ export function DeskPlace({
             <button
               type="button"
               className={cn(primary, 'max-sm:flex-1')}
-              disabled={busy || place.photos.length === 0}
+              disabled={
+                busy ||
+                place.photos.length === 0 ||
+                (place.authority !== 'owner' && !place.consent) ||
+                !['site_visit', 'owner_permission', 'photos_on_site'].every((kind) =>
+                  place.checks.some((item) => item.kind === kind),
+                )
+              }
               onClick={() => void decide({ decision: 'approved' })}
             >
               {d.approve}

@@ -5,12 +5,13 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from django.db.models import Sum
+from django.utils import timezone
 
 from modules.discovery import services as discovery
 from modules.inventory import services as inventory
 from modules.messaging import services as messaging
 
-from .models import SearchDay
+from .models import PilotSample, SearchDay
 
 WEEK = timedelta(days=7)
 MONTH = timedelta(days=30)
@@ -33,6 +34,10 @@ def _share(part: int, whole: int) -> float | None:
 
 
 def measures(now: datetime) -> list[Measure]:
+    today = timezone.localdate(now)
+    sample = PilotSample.objects.filter(
+        week_ending__lte=today, week_ending__gt=today - WEEK
+    ).first()
     active, recent = discovery.active_count(now)
     good, opened = messaging.qualified_connections(now - WEEK)
     searches = SearchDay.objects.filter(day__gt=(now - WEEK).date()).aggregate(
@@ -53,4 +58,38 @@ def measures(now: datetime) -> list[Measure]:
             based_on=searches["all"],
         ),
         Measure("reviewHours", hours, "hours", 48, at_most=True, based_on=decided),
+        Measure(
+            "stale",
+            _share(sample.stale, sample.rechecked) if sample else None,
+            "percent",
+            based_on=sample.rechecked if sample else None,
+        ),
+        Measure(
+            "relevant",
+            _share(sample.relevant, sample.replies_reviewed) if sample else None,
+            "percent",
+            based_on=sample.replies_reviewed if sample else None,
+        ),
+        Measure(
+            "returned",
+            _share(sample.returned_week_two, sample.joined) if sample else None,
+            "percent",
+            based_on=sample.joined if sample else None,
+        ),
+        Measure(
+            "fieldCost",
+            round(sample.field_cost_taka / sample.active_units)
+            if sample and sample.active_units
+            else None,
+            "count",
+            based_on=sample.active_units if sample else None,
+        ),
+        Measure(
+            "scams",
+            round(1000 * sample.upheld_scams / sample.active_units, 2)
+            if sample and sample.active_units
+            else None,
+            "count",
+            based_on=sample.active_units if sample else None,
+        ),
     ]

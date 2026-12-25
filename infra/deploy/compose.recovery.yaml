@@ -1,0 +1,28 @@
+# Live only. Both mounts must be on the protected remote filesystem.
+services:
+  db:
+    command:
+      - postgres
+      - -c
+      - hba_file=/etc/postgresql/recovery-hba.conf
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_timeout=300
+      - -c
+      - archive_command=sh /archive.sh %p %f
+    volumes:
+      - ./archive.sh:/archive.sh:ro
+      - ./recovery-hba.conf:/etc/postgresql/recovery-hba.conf:ro
+      - type: bind
+        source: ${RECOVERY_ROOT:?Set RECOVERY_ROOT}/wal
+        target: /archive
+        bind:
+          create_host_path: false
+  backup:
+    volumes:
+      - type: bind
+        source: ${RECOVERY_ROOT:?Set RECOVERY_ROOT}
+        target: /backups
+        bind:
+          create_host_path: false

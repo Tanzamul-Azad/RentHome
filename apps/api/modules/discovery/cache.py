@@ -28,7 +28,7 @@ def projection_changed() -> None:
 
 
 def public_answer(request: Request, build: Callable[[], Any]) -> Response:
-    seconds = int(settings.SEARCH_CACHE_SECONDS)
+    seconds = min(25, int(settings.SEARCH_CACHE_SECONDS))
     version = cache.get(VERSION_KEY) or "0"
     path = hashlib.sha256(request.get_full_path().encode()).hexdigest()
     key = f"public:{version}:{path}"
@@ -37,5 +37,5 @@ def public_answer(request: Request, build: Callable[[], Any]) -> Response:
         body = build()
         cache.set(key, body, seconds)
     response = Response(body)
-    response["Cache-Control"] = f"public, max-age={seconds}, stale-while-revalidate={seconds * 2}"
+    response["Cache-Control"] = f"public, max-age={seconds}, must-revalidate"
     return response

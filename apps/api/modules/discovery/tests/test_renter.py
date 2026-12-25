@@ -9,7 +9,7 @@ from modules.discovery import renter
 from modules.inventory import services as inventory
 from modules.inventory.models import Availability, Listing
 
-pytestmark = pytest.mark.django_db
+pytestmark = pytest.mark.django_db(transaction=True)
 
 
 def test_saved_places_need_an_account_and_keep_newest_first(
@@ -107,6 +107,22 @@ def test_a_daily_alert_gathers_the_day_and_skips_the_persons_own_places(
     make_listing(public_id="five")
     assert renter.send_due(now + timedelta(hours=2)) == 0
     assert renter.send_due(now + timedelta(hours=24)) == 1
+
+
+def test_alert_outage_retries_once(api: Api, make_listing: MakeListing, settings: Any) -> None:
+    api.sign_in()
+    settings.SMS_BACKEND = "disabled"
+    assert api.call("POST", "/v1/me/alerts", ALERT).status_code == 400
+    settings.SMS_BACKEND = "console"
+    for filters in ("type=seat&unknown=1&max=9000", "max=9000&type=seat&unknown=1"):
+        api.call("POST", "/v1/me/alerts", {**ALERT, "query": filters})
+    assert len(api.get("/v1/me/alerts").json()["alerts"]) == 1
+    make_listing(utilities_estimate=None)
+    settings.SMS_BACKEND = "disabled"
+    assert renter.send_due(timezone.now()) == 0
+    settings.SMS_BACKEND = "console"
+    assert renter.send_due(timezone.now()) == 1
+    assert renter.send_due(timezone.now()) == 0
 
 
 def test_an_alert_stops_only_for_its_owner(api: Api) -> None:

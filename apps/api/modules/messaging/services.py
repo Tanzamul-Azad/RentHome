@@ -9,7 +9,7 @@ from typing import Any
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import F, OuterRef, Q, Subquery
+from django.db.models import Count, F, OuterRef, Q, Subquery
 from django.utils import timezone
 
 from common import locks
@@ -85,7 +85,10 @@ def _on_whatsapp(conversation: Conversation, now: datetime) -> bool:
 
 def _person(account: str) -> dict[str, Any] | None:
     """The first name and picture of the other person, or None once their account is gone."""
-    person = identity.lister(account) if account else None
+    return _person_json(identity.lister(account) if account else None)
+
+
+def _person_json(person: identity.Lister | None) -> dict[str, Any] | None:
     if person is None:
         return None
     return {
@@ -132,10 +135,74 @@ def _summary(conversation: Conversation, account: str, now: datetime) -> dict[st
     }
 
 
-def inbox(account: str, now: datetime) -> list[dict[str, Any]]:
-    """The person's conversations as a renter and as a lister, latest message first."""
-    rows = Conversation.objects.filter(Q(renter=account) | Q(lister=account))[:200]
-    return [_summary(conversation, account, now) for conversation in rows]
+def inbox(account: str, now: datetime, offset: int = 0) -> list[dict[str, Any]]:
+    """One page, with a constant number of lookups regardless of thread count."""
+    incoming = Message.objects.filter(conversation=OuterRef("pk")).exclude(sender=account)
+    waiting = (
+        incoming.filter(
+            (
+                Q(conversation__renter=account)
+                & (
+                    Q(conversation__renter_read_at__isnull=True)
+                    | Q(sent_at__gt=F("conversation__renter_read_at"))
+                )
+            )
+            | (
+                Q(conversation__lister=account)
+                & (
+                    Q(conversation__lister_read_at__isnull=True)
+                    | Q(sent_at__gt=F("conversation__lister_read_at"))
+                )
+            )
+        )
+        .order_by()
+        .values("conversation")
+        .annotate(n=Count("pk"))
+        .values("n")
+    )
+    newest = Message.objects.filter(conversation=OuterRef("pk")).order_by("-sent_at", "-pk")
+    rows = list(
+        Conversation.objects.filter(Q(renter=account) | Q(lister=account)).annotate(
+            last_id=Subquery(newest.values("id")[:1]), waiting=Subquery(waiting[:1])
+        )[offset : offset + 50]
+    )
+    ids = [row.listing for row in rows]
+    places = inventory.glimpses(ids)
+    shown = discovery.shown_ids(ids, now)
+    whatsapp = inventory.whatsapp_ids(ids) & shown
+    people = identity.listers({_other(row, account) for row in rows})
+    latest = Message.objects.in_bulk([row.last_id for row in rows if row.last_id])
+    result = []
+    for row in rows:
+        facts = places.get(row.listing, {})
+        with_person = people.get(_other(row, account))
+        last = latest.get(row.last_id)
+        blocked = row.blocked_by
+        result.append(
+            {
+                "id": row.public_id,
+                "role": "renter" if row.renter == account else "lister",
+                "place": {
+                    "id": row.listing,
+                    "category": facts.get("category"),
+                    "block": facts.get("block"),
+                    "photoUrl": facts.get("photo"),
+                    "shown": row.listing in shown,
+                },
+                "whatsapp": bool(
+                    row.renter == account
+                    and not blocked
+                    and row.listing in whatsapp
+                    and with_person
+                    and with_person.has_phone
+                ),
+                "with": _person_json(with_person),
+                "last": _message_json(last, account) if last else None,
+                "unread": row.waiting or 0,
+                "blocked": None if not blocked else "you" if blocked == account else "them",
+            }
+        )
+    return result
 
 
 def unread(account: str) -> int:
@@ -152,11 +219,11 @@ def unread(account: str) -> int:
     return waiting
 
 
-def thread(account: str, public_id: str, now: datetime) -> dict[str, Any]:
+def thread(account: str, public_id: str, now: datetime, before: int = 0) -> dict[str, Any]:
     conversation = _own(account, public_id)
     return {
         **_summary(conversation, account, now),
-        "messages": [_message_json(m, account) for m in conversation.messages.all()],
+        **_messages(conversation, account, before),
         # When the other person last looked, for "Seen" under the reader's own last message.
         "seenAt": _iso(
             getattr(conversation, _read_field(conversation, _other(conversation, account)))
@@ -164,11 +231,27 @@ def thread(account: str, public_id: str, now: datetime) -> dict[str, Any]:
     }
 
 
+def _messages(conversation: Conversation, account: str, before: int) -> dict[str, Any]:
+    messages = conversation.messages.order_by("-sent_at", "-id")
+    if before:
+        pivot = messages.filter(pk=before).first()
+        if not pivot:
+            raise ApiProblem(404, "NOT_FOUND")
+        messages = messages.filter(
+            Q(sent_at__lt=pivot.sent_at) | Q(sent_at=pivot.sent_at, pk__lt=before)
+        )
+    page = list(messages[:51])
+    return {
+        "messages": [_message_json(m, account) for m in reversed(page[:50])],
+        "hasEarlier": len(page) > 50,
+    }
+
+
 def _notify(conversation: Conversation, sender: str) -> None:
     """One email per unread stretch: the next one goes only after they have read this one."""
     to = _other(conversation, sender)
     contact = identity.contact(to) if to else None
-    if contact is None or not contact.email:
+    if contact is None or not contact.email or not notifications.email_available():
         return
     seen: datetime | None = getattr(conversation, _read_field(conversation, to))
     waiting = conversation.messages.filter(sender=sender)
@@ -249,6 +332,8 @@ def reply(account: str, public_id: str, text: str, now: datetime) -> dict[str, A
 
 def _suggest(conversation: Conversation, account: str, at: datetime, now: datetime) -> None:
     """Send a time to visit. A conversation has one visit at a time, so an earlier one gives way."""
+    if not discovery.is_shown(conversation.listing, now):
+        raise ApiProblem(404, "NOT_FOUND")
     if not now < at <= now + _VISIT_WITHIN or timezone.localtime(at).hour not in _VISIT_HOURS:
         raise ApiProblem(400, "VISIT_TIME")
     conversation.messages.filter(
@@ -292,6 +377,8 @@ def answer_visit(
         raise ApiProblem(403, "FORBIDDEN")
     if visit.visit_at is None or visit.visit_at <= now:
         raise ApiProblem(409, "VISIT_OVER")
+    if state == VisitState.AGREED and not discovery.is_shown(conversation.listing, now):
+        raise ApiProblem(404, "NOT_FOUND")
     visit.visit_state = state
     visit.save(update_fields=["visit_state"])
     _send(
@@ -379,9 +466,11 @@ def measure_reply_times(now: datetime) -> int:
     than three answers says too little, so it stays unknown. Returns how many were set."""
     waits: defaultdict[str, list[float]] = defaultdict(list)
     for answer in _answers(now - _REPLY_WINDOW):
-        # A question still open counts with the time it has waited so far.
-        until = answer.answered_at or now
+        if answer.answered_at is None:
+            continue
+        until = answer.answered_at
         waits[answer.lister].append((until - answer.asked_at).total_seconds() / 3600)
+    identity.expire_reply_times(set(waits))
     for lister, hours in waits.items():
         known = len(hours) >= _REPLIES_NEEDED
         identity.set_reply_time(lister, max(1, math.ceil(median(hours))) if known else None)

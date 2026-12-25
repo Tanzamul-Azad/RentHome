@@ -20,7 +20,15 @@ export interface AccountText extends Pick<Dictionary, 'account'> {
   types: Dictionary['search']['type'];
   sentence: SentenceText;
   links: Record<
-    'saved' | 'messages' | 'host' | 'finish' | 'signOut' | 'signedOut' | 'signIn' | 'privacy',
+    | 'saved'
+    | 'messages'
+    | 'host'
+    | 'finish'
+    | 'signOut'
+    | 'signedOut'
+    | 'signOutFailed'
+    | 'signIn'
+    | 'privacy',
     string
   >;
 }

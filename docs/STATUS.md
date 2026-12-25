@@ -2,6 +2,27 @@
 
 Last updated: 26 Dec 2026. Update this file at the end of every working session.
 
+## Consent, payments and recovery · 26 December 2026
+
+- The release branch includes the [audit changes](AUDIT_IMPLEMENTATION.md), the Windows launcher, bilingual representative approval and withdrawal, an optional hosted checkout with receipts and refund reconciliation, and three further migrations. [ADR 0022](adr/0022-owner-approval-and-fees.md) records the limits. SMS and collection remain off in production.
+- Local verification passed for 358 Django tests, 100 web and translation tests, 174 Chrome tests (20 conditional skips) and 200 responsive route snapshots in English and Bangla. A clean PostGIS database applied all seven migrations. The owner approval and withdrawal journey passed on phone and desktop.
+- [PR 3](https://github.com/Tanzamul-Azad/RentHome/pull/3) caught a production-only worker failure. The Redis transport needs packaging even in a no-dev install. It is now a direct runtime dependency at the already locked version.
+- The [runbook](runbooks/release.md) covers the opt-in public readiness workflow, the worker and backup probe, and the isolated recovery rehearsal in ARM CI. Live monitoring, off-host access, rollback and accepted provider tests still require a real environment. No deployment is requested.
+
+## Release fixes · 26 December 2026
+
+- [Implementation and open work](AUDIT_IMPLEMENTATION.md) maps the 41 audit items to changes, measurements and launch gates. The local branch is `fix/release-audit` based on main `0244acd`. At this checkpoint no push or deployment had taken place. Main now requires a PR and all three current CI checks even for admins.
+- The landing area list and map stream within Suspense. Both languages returned 200 on the running dev server without a blocking-route error. Search distinguishes today, the next seven days and later. Dates, travel provenance, private search, session handling, review, messaging, alerts and the pilot dashboard changed.
+- Four migrations and a projection rebuild ran locally after backup. One legacy approval lacks a declaration and is hidden until fresh review. Owner-only pilot, live SMS disabled, no checkout and no external live AI. [ADR 0021](adr/0021-release-guards.md) records the constraints.
+- Verification passed for 354 API tests, 100 web and translation tests, lint, types, schema, migration drift, 83 generated pages, 172 Chrome journeys with 20 conditional skips and 200 responsive snapshots. A synthetic database restore passed. Compose configuration and shell syntax passed. Production containers, provider delivery, remote recovery, external monitors and rollback remain unverified. See the [runbook](runbooks/release.md).
+
+## Release audit · 26 December 2026
+
+- [Audit, evidence and pilot plan](AUDIT_2026-12-26.md) covers 41 findings and gaps. Keep the sample preview until six release gates close. They cover future dates counted as vacant today, missing authority and visit requirements, checks surviving material edits, false sign-out confirmation, delivery and account setup, and independent recovery. No product fixes were applied during the audit.
+- PR #2 merged during review. GitHub main at `0244acd` has the same tree as the local tests on `0368e19`. [Main CI](https://github.com/Tanzamul-Azad/RentHome/actions/runs/51842906551) passed Web, API and production-container smoke checks on ARM. A real deployment and external providers remain unverified.
+- Local checks passed for lint, types, migrations, schema, 331 API tests, 90 web tests, 10 i18n tests and the production build. Chrome passed 170 journeys with 20 conditional skips. A separate signed-out matrix covered 25 routes in both languages at four widths. A synthetic PostgreSQL dump restored into an empty local database.
+- [Product showcase](design/product-showcase.md) includes a Bangla mobile campaign and a desktop and mobile presentation, each as a 1280 × 720 thumbnail and a 1920 × 1080 master. Screens show sample data.
+
 ## Where we are
 
 - **Planning:** `MASTER_PLAN.md` v1 done. Design direction v0.2 (the palette is locked in ADR 0007).

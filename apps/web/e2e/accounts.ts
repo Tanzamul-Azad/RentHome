@@ -24,7 +24,7 @@ export function newPhone(): string {
   return `019${String(randomInt(0, 100_000_000)).padStart(8, '0')}`;
 }
 
-async function call(
+export async function call(
   api: APIRequestContext,
   method: string,
   path: string,
@@ -41,7 +41,7 @@ async function call(
   return response.status() === 204 ? null : response.json();
 }
 
-async function signUp(api: APIRequestContext, firstName: string): Promise<string> {
+export async function signUp(api: APIRequestContext, firstName: string): Promise<string> {
   await api.get('/api/v1/auth/session');
   const to = newPhone();
   await call(api, 'POST', '/v1/auth/otp/request', { channel: 'sms', to });
@@ -138,6 +138,7 @@ export async function waitingPlace(baseURL: string): Promise<string> {
       serviceCharge: 500,
       utilitiesEstimate: 600,
       advanceMonths: 1,
+      authority: 'owner',
       availableFrom: '2027-02-01',
       floor: 3,
       floors: 6,

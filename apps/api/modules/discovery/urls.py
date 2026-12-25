@@ -3,6 +3,7 @@ from django.urls import path
 from .renter_views import AlertListView, AlertSeenView, AlertView, SavedListView, SavedPlaceView
 from .views import (
     DescribeView,
+    ImpressionView,
     ListingCountView,
     ListingDetailsView,
     ListingDetailView,
@@ -12,6 +13,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("search-impressions", ImpressionView.as_view(), name="search-impressions"),
     path("describe-search", DescribeView.as_view(), name="describe-search"),
     path("rent-guide", RentGuideView.as_view(), name="rent-guide"),
     path("listings", ListingSearchView.as_view(), name="listing-search"),

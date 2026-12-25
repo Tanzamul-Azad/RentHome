@@ -9,10 +9,13 @@ from django.db import transaction
 
 from common.problems import ApiProblem
 from modules.audit import services as audit
+from modules.authority import services as authority
+from modules.commerce import services as commerce
+from modules.verification import services as verification
 
 from . import lister, photos
-from .facts import glimpses, listing_changed
-from .models import Decision, Listing, Review, ReviewDecision
+from .facts import evidence_complete, glimpses, listing_changed
+from .models import Decision, ListerKind, Listing, Review, ReviewDecision
 
 
 @dataclass(frozen=True)
@@ -29,21 +32,36 @@ def review_queue(limit: int, only: list[str] | None = None) -> list[dict[str, An
     rows = Listing.objects.filter(review=Review.IN_REVIEW).order_by("submitted_at", "id")
     if only is not None:
         rows = rows.filter(public_id__in=only)
-    return [staff_view(listing) for listing in rows.prefetch_related("photos")[:limit]]
+    batch = list(rows.prefetch_related("photos")[:limit])
+    checks = verification.checks_by_listing(row.public_id for row in batch)
+    mandates = authority.approved(
+        [row.public_id for row in batch if row.lister_kind == ListerKind.MANAGER]
+    )
+    return [
+        staff_view(row, checks.get(row.public_id, []), (row.public_id, row.lister) in mandates)
+        for row in batch
+    ]
 
 
-def waiting_place(public_id: str) -> dict[str, Any]:
-    listing = Listing.objects.filter(public_id=public_id, review=Review.IN_REVIEW).first()
+def waiting_place(public_id: str, *, lock: bool = False) -> dict[str, Any]:
+    rows = Listing.objects.filter(public_id=public_id, review=Review.IN_REVIEW)
+    listing = (rows.select_for_update() if lock else rows).first()
     if listing is None:
         raise ApiProblem(404, "NOT_FOUND")
     return staff_view(listing)
 
 
-def staff_view(listing: Listing) -> dict[str, Any]:
+def staff_view(
+    listing: Listing, checks: list[tuple[str, datetime]] | None = None, consent: bool | None = None
+) -> dict[str, Any]:
     """The lister's own view, plus who sent it, when, and where its photos were seen before."""
     return {
-        **lister.view(listing),
+        **lister.view(listing, checks),
         "lister": listing.lister,
+        "consent": consent
+        if consent is not None
+        else listing.lister_kind == ListerKind.MANAGER
+        and authority.valid_until(listing.public_id, listing.lister) is not None,
         "submittedAt": listing.submitted_at.isoformat() if listing.submitted_at else None,
         "photosAlsoOn": photos.reused_in(listing),
     }
@@ -64,6 +82,8 @@ def decide_review(public_id: str, expected: int, verdict: Verdict) -> None:
         raise ApiProblem(403, "OWN_LISTING")
     if verdict.approve and not listing.photos.exists():
         raise ApiProblem(422, "PHOTOS_NEEDED")
+    if verdict.approve and not evidence_complete(listing):
+        raise ApiProblem(422, "EVIDENCE_REQUIRED")
     ReviewDecision.objects.create(
         listing=public_id,
         version=listing.version,
@@ -76,6 +96,10 @@ def decide_review(public_id: str, expected: int, verdict: Verdict) -> None:
     )
     action = audit.Action.PLACE_APPROVED if verdict.approve else audit.Action.PLACE_SENT_BACK
     audit.record(verdict.reviewer, action, public_id, verdict.note)
+    if verdict.approve and listing.lister_kind == ListerKind.OWNER:
+        commerce.require_fee(public_id, listing.lister, listing.created_at)
+    if not verdict.approve:
+        authority.close(public_id)
     listing.review = Review.APPROVED if verdict.approve else Review.REJECTED
     listing.version += 1
     listing.save(update_fields=["review", "version", "updated_at"])
@@ -106,6 +130,7 @@ def take_down(public_id: str, verdict: Verdict) -> bool:
         decided_at=verdict.at,
     )
     audit.record(verdict.reviewer, audit.Action.PLACE_TAKEN_DOWN, public_id, verdict.note)
+    authority.close(public_id)
     listing.review = Review.REJECTED
     listing.version += 1
     listing.save(update_fields=["review", "version", "updated_at"])
@@ -125,6 +150,19 @@ def review_hours(since: datetime) -> tuple[float | None, int]:
         if row.submitted_at
     ]
     return (round(median(waits), 1) if waits else None), len(waits)
+
+
+def review_history(listers: set[str], ids: list[str]) -> tuple[dict[str, str], dict[str, int]]:
+    from django.db.models import Count
+
+    owners = dict(Listing.objects.filter(lister__in=listers).values_list("public_id", "lister"))
+    returns = (
+        ReviewDecision.objects.filter(listing__in=ids, decision=Decision.SENT_BACK)
+        .order_by()
+        .values("listing")
+        .annotate(n=Count("pk"))
+    )
+    return owners, {row["listing"]: row["n"] for row in returns}
 
 
 def times_sent_back(public_id: str) -> int:
@@ -159,6 +197,9 @@ def add_visit_photo(public_id: str, data: bytes, kind: str) -> dict[str, Any]:
     if listing is None:
         raise ApiProblem(404, "NOT_FOUND")
     photos.add(listing, data, kind)
+    from django.utils import timezone
+
+    verification.record_check(public_id, "photos_on_site", False, timezone.now())
     listing.version += 1
     listing.save(update_fields=["version", "updated_at"])
     return staff_view(listing)

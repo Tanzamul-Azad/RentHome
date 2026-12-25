@@ -12,9 +12,11 @@
   },
   "search": {
     "metaTitle": "Vacant seats, rooms and mess across Dhaka · bharaghor",
-    "metaDescription": "Seats, rooms and mess that are vacant now, each with who checked it, when it was last confirmed, and the full monthly cost.",
-    "headingMany": "{n} places vacant now",
-    "headingOne": "1 place vacant now",
+    "metaDescription": "Seats, rooms and mess with move-in dates, each with who checked it, when it was last confirmed, and the full monthly cost.",
+    "demo": "Preview · Sample listings for exploring the site. No bookings or payments.",
+    "availability": "{today} today · {week} in the next 7 days · {later} later",
+    "headingMany": "{n} listings",
+    "headingOne": "1 listing",
     "withinDays": "Availability confirmed in the past {n} days.",
     "withinDay": "Availability confirmed in the past 24 hours.",
     "resultsLabel": "Search results",
@@ -173,6 +175,7 @@
       "example": "Try: women’s seat near EWU, under 6,000, with Wi-Fi",
       "submit": "Search",
       "unused": "Searched without “{words}”. There is no filter for that yet, so ask the owner.",
+      "failed": "Search failed. Please try again.",
       "nothing": "We could not tell what to look for in “{words}”. Here is everything vacant."
     },
     "audiences": {
@@ -204,6 +207,11 @@
     "moveIn": "To move in: {amount}",
     "moveInAdvance": "{n} months’ advance",
     "moveInUnknown": "To move in: advance not stated yet",
+    "today": "Available today",
+    "starts": "Available from {date}",
+    "estimate": "Estimated",
+    "measured": "Measured",
+    "modes": { "walk": "walk ·", "rickshaw": "rickshaw ·", "bus": "bus ·" },
     "commute": "{min} min to {place}",
     "photoAlt": "Photo of the {category} in {block}",
     "checks": {

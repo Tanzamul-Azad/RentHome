@@ -105,6 +105,7 @@ export async function sendDraft(
   draft: Draft,
   key: string,
   onPhoto: (sending: number, total: number) => void,
+  ownerPhone?: string,
 ): Promise<SendResult> {
   const body = placeBody(draft);
   let id = draft.placeId;
@@ -136,7 +137,7 @@ export async function sendDraft(
   if (current.missing.length) return { id, sent: false };
   await api(`${place(id)}/submit`, {
     method: 'POST',
-    body: { version: current.version },
+    body: { version: current.version, ownerPhone },
     schema: saved,
   });
   return { id, sent: true };

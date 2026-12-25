@@ -13,6 +13,7 @@ import {
 import { fill, formatNumber, formatTaka, listFormat } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
+import { isPreview } from '@/lib/site';
 import { readPanel } from '@/lib/panels-server';
 import { AlertButton } from '@/features/saved/alert-button';
 import { SavedIntents } from '@/features/saved/intents';
@@ -39,8 +40,7 @@ interface SearchResultsProps {
 
 export async function SearchResults({ searchParams, locale, t }: SearchResultsProps) {
   await connection();
-  const asked = await askedSearch(await searchParams);
-  const { query } = asked;
+  const query = askedSearch(await searchParams);
   const now = new Date();
   const [{ listings, total, hidden }, summary] = await Promise.all([
     searchListings(query),
@@ -61,7 +61,11 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
     <SearchLayout
       filters={
         <div className="min-[1700px]:flex min-[1700px]:items-start min-[1700px]:gap-4">
-          <WordsSearch locale={locale} asked={asked} t={t.search.words} />
+          <WordsSearch
+            locale={locale}
+            filters={query.shown ? '' : alert.query}
+            t={t.search.words}
+          />
           <FilterBar locale={locale} query={query} total={total} t={t} />
         </div>
       }
@@ -72,6 +76,11 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
     >
       <SavedIntents t={t.search.save} />
       <OwnSearch locale={locale} t={t.search.own} />
+      {isPreview() && (
+        <p className="mb-3 rounded-lg bg-surface px-3 py-2 text-sm font-medium text-navy">
+          {t.search.demo}
+        </p>
+      )}
       {total === 0 ? (
         <EmptyState locale={locale} query={query} drop={drop} hidden={hidden} alert={alert} t={t}>
           {closest.length > 0 && (
@@ -116,6 +125,15 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
                   : fill(t.search.headingMany, { n: formatNumber(total, locale) })}
               </h1>
               <p className="row-start-2 mt-1 text-ink/75 max-lg:col-span-2 max-md:text-[14px]">
+                {summary.availability && (
+                  <span className="block font-medium">
+                    {fill(t.search.availability, {
+                      today: formatNumber(summary.availability.today, locale),
+                      week: formatNumber(summary.availability.week, locale),
+                      later: formatNumber(summary.availability.later, locale),
+                    })}
+                  </span>
+                )}
                 {freshnessLine(summary, now, locale, t)}
               </p>
             </div>
@@ -129,13 +147,13 @@ export async function SearchResults({ searchParams, locale, t }: SearchResultsPr
             aria-labelledby="results-heading"
             className="mt-4 grid gap-5 md:mt-6 md:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))]"
           >
-            {listings.slice(0, open).map((listing, i) => {
+            {listings.map((listing, i) => {
               const fresh = open > PAGE_SIZE && i >= open - lastPage;
               return (
                 <li
                   key={listing.id}
                   id={'result-' + listing.id}
-                  data-result-index={i}
+                  data-result-index={i + open - listings.length}
                   className={cn(
                     'scroll-mt-24',
                     fresh && 'animate-rise-in [animation-fill-mode:both]',

@@ -130,8 +130,17 @@ export function ListingCard({
             {title}
           </Link>
         </h2>
-        <p className="mt-1 flex items-center gap-2 text-[13px] text-muted">
+        {listing.availableFrom && (
+          <p className="mt-1 text-sm font-medium text-fresh-ink">
+            {listing.availableFrom <= new Date(now.getTime() + 21600000).toISOString().slice(0, 10)
+              ? t.today
+              : fill(t.starts, { date: formatShortDate(new Date(listing.availableFrom), locale) })}
+          </p>
+        )}
+        <p className="mt-1 flex flex-wrap items-center gap-1 text-[13px] text-muted">
           <HomeIcon name="bus" className="text-navy" />
+          {listing.commute.source && t[listing.commute.source]}{' '}
+          {listing.commute.mode && t.modes[listing.commute.mode]}{' '}
           {fill(t.commute, {
             min: formatNumber(listing.commute.minutes, locale),
             place: t.places[listing.commute.to],

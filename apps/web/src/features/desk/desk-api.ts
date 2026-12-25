@@ -108,8 +108,12 @@ export const decidePlace = (
   });
 
 /** Records a check made today, or takes one back. */
-export const recordCheck = (id: string, kind: CheckKind, passed: boolean) =>
-  api(`${place(id)}/checks`, { method: 'POST', body: { kind, passed }, schema: StaffPlace });
+export const recordCheck = (id: string, kind: CheckKind, passed: boolean, version: number) =>
+  api(`${place(id)}/checks`, {
+    method: 'POST',
+    body: { kind, passed, version },
+    schema: StaffPlace,
+  });
 
 export const addVisitPhoto = (id: string, kind: PhotoKind, photo: Blob) =>
   api(`${place(id)}/photos?kind=${kind}`, { method: 'POST', body: photo, schema: StaffPlace });

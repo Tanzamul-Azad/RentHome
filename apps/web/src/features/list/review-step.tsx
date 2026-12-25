@@ -15,7 +15,7 @@ import type { StepProps } from './step-types';
 import { Progress, StepActions, StepColumns } from './step-parts';
 import { usePlacePhotos } from './use-place-photos';
 
-type Problem = 'signIn' | 'failed' | 'locked';
+type Problem = 'signIn' | 'sms' | 'failed' | 'locked';
 
 /** Step 3: photos, when it is free and how to reach the lister, everything entered, then send. */
 export function ReviewStep({ locale, t, blocks }: StepProps) {
@@ -90,7 +90,10 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
     missing: step.missing.filter((name) => name !== false),
   }));
 
-  const contactDone = !!draft.available && !!draft.authority;
+  const [phone, setPhone] = useState('');
+  const agent = draft.authority === 'agent';
+  const contactDone =
+    !!draft.available && (draft.authority === 'owner' || (agent && !!phone.trim()));
   const ready = contactDone && answers.every((step) => step.missing.length === 0);
 
   async function send() {
@@ -104,8 +107,11 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
     }
     try {
       const { sendDraft } = await import('./place-api');
-      const { id, sent } = await sendDraft(draft, key.get(), (photo, total) =>
-        setSending(fill(r.sendingPhoto, { n: n(photo), total: n(total) })),
+      const { id, sent } = await sendDraft(
+        draft,
+        key.get(),
+        (photo, total) => setSending(fill(r.sendingPhoto, { n: n(photo), total: n(total) })),
+        agent ? phone.trim() : undefined,
       );
       key.reset();
       finishDraft();
@@ -116,7 +122,13 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
       setSending(undefined);
       const locked = error instanceof ApiError && error.code === 'LISTING_LOCKED';
       if (locked) finishDraft();
-      setProblem(locked ? 'locked' : 'failed');
+      setProblem(
+        locked
+          ? 'locked'
+          : error instanceof ApiError && error.code === 'SMS_UNAVAILABLE'
+            ? 'sms'
+            : 'failed',
+      );
     }
   }
 
@@ -162,6 +174,20 @@ export function ReviewStep({ locale, t, blocks }: StepProps) {
         <PhotoSlots t={t} locale={locale} source={photos} />
         <div id="place-contact" className="mt-7 scroll-mt-24">
           <ContactSection t={t} tried={attempt > 0} />
+          {agent && (
+            <label className="block rounded-lg bg-tint-sky p-5 font-medium">
+              {r.ownerPhone}
+              <input
+                type="tel"
+                autoComplete="off"
+                maxLength={20}
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                aria-invalid={attempt > 0 && !phone.trim()}
+                className="mt-2 block min-h-12 w-full rounded-sm border border-ink bg-canvas px-3"
+              />
+            </label>
+          )}
         </div>
 
         <section
@@ -236,6 +262,7 @@ function SendProblem({
       },
     },
     locked: { text: r.alreadySent, go: { href: `/${locale}/host`, label: t.list.done.places } },
+    sms: { text: r.smsOff, go: null },
     failed: { text: r.sendFailed, go: null },
   }[problem];
   return (

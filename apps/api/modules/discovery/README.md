@@ -7,6 +7,8 @@
 
 **Added (25 Dec 2026):** `/v1/describe-search` turns a sentence in Bangla, Banglish or English into filters (`describe.py`), the `near` filter uses travel times, and `/v1/rent-guide` gives the usual range for a type of place (ADR 0016).
 
+The results page defaults to 24. A card carries its move-in date and the travel source and mode. `by=now` ends today in Dhaka. The summary separates today, the following seven days and later. A private `POST /v1/describe-search` accepts words in the body. A separate `POST /v1/search-impressions` counts a visible filtered result. Neither endpoint needs private words in the URL. Current alert matches are indexed by subscription and listing.
+
 Reads only the public projection (`discoverable_units`). Ranking rules are transparent.
 
 Django app. Boundary: other modules use it only through `services.py` and its domain events, never its models. See `apps/api/README.md` and `docs/MASTER_PLAN.md` §6.

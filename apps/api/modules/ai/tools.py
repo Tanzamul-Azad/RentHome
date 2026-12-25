@@ -110,7 +110,9 @@ def _brief(card: dict[str, Any]) -> dict[str, Any]:
         "advance_months": card["advanceMonths"],
         "features": card["features"],
         "minutes_to": {card["commute"]["to"]: card["commute"]["minutes"]},
-        "confirmed_vacant_at": card["confirmedAt"],
+        "confirmed_at": card["confirmedAt"],
+        "available_from": card["availableFrom"],
+        "travel": card["commute"],
         "checks": [check["kind"] for check in card["checks"]],
     }
 

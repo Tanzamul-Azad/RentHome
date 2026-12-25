@@ -89,6 +89,12 @@ test('a place from the owner’s form to a renter’s alert, a visit, a complain
     await reviewer.goto(`/en/admin#places/waiting/${id}`);
     await reviewer.getByRole('button', { name: 'Record for today: Owner permission' }).click();
     await expect(reviewer.getByText('Check saved.')).toBeVisible();
+    for (const label of ['Visited', 'Photos on site']) {
+      await reviewer.getByRole('button', { name: 'Record for today: ' + label }).click();
+      await expect(
+        reviewer.getByRole('button', { name: 'Record for today: ' + label }),
+      ).toHaveCount(0);
+    }
     await reviewer.getByRole('button', { name: 'Approve' }).click();
     await expect(reviewer.getByText(/is approved/)).toBeVisible();
   });
@@ -127,7 +133,7 @@ test('a place from the owner’s form to a renter’s alert, a visit, a complain
     await card.getByRole('button', { name: 'Mark rented' }).click();
     await expect(owner.getByText('Availability updated')).toBeVisible();
     await guest.goto(search);
-    await expect(guest.getByRole('main')).toContainText('vacant now');
+    await expect(guest.getByRole('main')).toContainText('listings');
     await expect(guest.locator(`main a[href*="/listing/${id}"]`)).toHaveCount(0);
     await card.getByRole('button', { name: 'Make available' }).click();
     await expect(card.getByRole('button', { name: 'Mark rented' })).toBeVisible();

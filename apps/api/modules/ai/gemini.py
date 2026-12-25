@@ -43,7 +43,7 @@ class Talk:
         # The model's turn goes back exactly as it came: its signatures must match.
         self.contents.append({"role": "model", "parts": parts})
         calls = [
-            (str(call.get("id") or ""), str(call.get("name")), call.get("args") or {})
+            (str(call.get("id") or ""), str(call.get("name")), call.get("args", {}))
             for call in (part["functionCall"] for part in parts if "functionCall" in part)
         ]
         return calls, "".join(part.get("text", "") for part in parts if not part.get("thought"))

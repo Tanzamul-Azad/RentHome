@@ -46,6 +46,11 @@ def _visit_time(request: Request) -> datetime:
     return at
 
 
+def _position(request: Request, key: str) -> int:
+    raw = request.query_params.get(key, "0")
+    return int(raw) if raw.isdecimal() and len(raw) < 16 else 0
+
+
 class InboxView(APIView):
     """The signed-in person's conversations, latest first."""
 
@@ -53,7 +58,13 @@ class InboxView(APIView):
 
     @extend_schema(responses=InboxSerializer, operation_id="v1_me_messages_list")
     def get(self, request: Request) -> Response:
-        return Response({"conversations": services.inbox(_account(request), timezone.now())})
+        return Response(
+            {
+                "conversations": services.inbox(
+                    _account(request), timezone.now(), _position(request, "offset")
+                )
+            }
+        )
 
 
 class UnreadView(APIView):
@@ -114,7 +125,11 @@ class ThreadView(APIView):
 
     @extend_schema(responses=ThreadSerializer)
     def get(self, request: Request, public_id: str) -> Response:
-        return Response(services.thread(_account(request), public_id, timezone.now()))
+        return Response(
+            services.thread(
+                _account(request), public_id, timezone.now(), _position(request, "before")
+            )
+        )
 
 
 class ReplyView(WriteView):

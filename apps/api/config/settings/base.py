@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "modules.reputation",
     "modules.audit",
     "modules.commerce",
+    "modules.authority",
     "modules.ai",
 ]
 
@@ -156,6 +157,18 @@ AUTH_TEST_CODE = ""
 STAFF_SECOND_STEP = env.bool("STAFF_SECOND_STEP", default=True)
 
 # "console" logs messages (development); "disabled" refuses SMS until a gateway is chosen.
+SITE_STAGE = env("SITE_STAGE", default="preview")
+SMS_URL = env("SMS_URL", default="")
+SMS_TOKEN = env("SMS_TOKEN", default="")
+# Both an explicit start date and a configured provider are required in live mode.
+BACKUP_MARKER = env("BACKUP_MARKER", default="")
+CHECKOUT_START = env("CHECKOUT_START", default="")
+CHECKOUT_URL = env("CHECKOUT_URL", default="")
+CHECKOUT_TOKEN = env("CHECKOUT_TOKEN", default="")
+CHECKOUT_ORIGIN = env("CHECKOUT_ORIGIN", default="")
+SMS_SEND_ENABLED = env.bool("SMS_SEND_ENABLED", default=False)
+ALLOW_CONSOLE_SMS = False
+EMAIL_TIMEOUT = 6
 SMS_BACKEND = env("SMS_BACKEND", default="disabled")
 # smtp+tls://user:password@host:587 in production; the console in development.
 _email = env.email_url("EMAIL_URL", default="consolemail://")

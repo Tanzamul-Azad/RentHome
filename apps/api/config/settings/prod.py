@@ -3,8 +3,22 @@
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import DATABASES, REDIS_URL, env
+from .base import (
+    DATABASES,
+    EMAIL_BACKEND,
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
+    REDIS_URL,
+    SITE_STAGE,
+    env,
+)
 
+if SITE_STAGE not in ("preview", "live"):
+    raise ImproperlyConfigured("SITE_STAGE must be preview or live")
+if SITE_STAGE == "live" and not (
+    EMAIL_BACKEND.endswith("smtp.EmailBackend") or (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET)
+):
+    raise ImproperlyConfigured("Configure SMTP or Google sign-in before launch")
 # Several API servers share rate limits, sessions and jobs only through Redis.
 if not REDIS_URL:
     raise ImproperlyConfigured("Set REDIS_URL in production.")

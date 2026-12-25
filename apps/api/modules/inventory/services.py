@@ -23,7 +23,7 @@ from .facts import (
     public_ids,
     vacancy,
 )
-from .lister import Change, change_availability
+from .lister import Change, change_availability, lock_represented, payable, withdraw_permission
 from .models import Decision, PhotoKind, SentBackReason
 from .review import (
     Verdict,
@@ -64,11 +64,14 @@ __all__ = [
     "ids_listed_by",
     "listing_changed",
     "load_sample",
+    "lock_represented",
     "oldest_waiting",
+    "payable",
     "places",
     "public_facts",
     "public_ids",
     "review_decisions",
+    "review_history",
     "review_hours",
     "review_queue",
     "take_down",
@@ -76,4 +79,9 @@ __all__ = [
     "vacancy",
     "waiting_count",
     "waiting_place",
+    "whatsapp_ids",
+    "withdraw_permission",
 ]
+
+from .facts import whatsapp_ids as whatsapp_ids
+from .review import review_history as review_history

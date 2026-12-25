@@ -10,14 +10,27 @@ const nothing: Schema<true> = { safeParse: () => ({ success: true, data: true })
 const one = (id: string) => `/v1/me/messages/${encodeURIComponent(id)}`;
 const listing = (id: string) => `/v1/listings/${encodeURIComponent(id)}`;
 
-export const fetchInbox = (): Promise<Conversation[]> =>
-  api('/v1/me/messages', { schema: Inbox, fresh: true }).then(({ conversations }) => conversations);
+export async function fetchInbox(): Promise<Conversation[]> {
+  const rows = new Map<string, Conversation>();
+  for (let offset = 0; ; offset += 50) {
+    const { conversations } = await api('/v1/me/messages?offset=' + offset, {
+      schema: Inbox,
+      fresh: true,
+    });
+    for (const row of conversations) rows.set(row.id, row);
+    if (conversations.length < 50) return [...rows.values()];
+  }
+}
 
 /** The signed-in person's conversations, latest first. */
 export const inbox = userResource<Conversation[]>(fetchInbox, []);
 
-export const fetchThread = (id: string, signal?: AbortSignal) =>
-  api(one(id), { schema: Thread, fresh: true, ...(signal ? { signal } : {}) });
+export const fetchThread = (id: string, signal?: AbortSignal, before?: number) =>
+  api(one(id) + (before ? '?before=' + before : ''), {
+    schema: Thread,
+    fresh: true,
+    ...(signal ? { signal } : {}),
+  });
 
 /** The first message about a place, or the next one when the conversation exists. */
 export const ask = (id: string, text: string, idempotencyKey: string) =>

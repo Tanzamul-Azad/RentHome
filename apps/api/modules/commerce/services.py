@@ -1,5 +1,4 @@
-"""The commerce module's public interface: the money book. Nothing is sold online yet (ADR 0008),
-so staff write down what came in and went out."""
+"""The money book and owner listing fees."""
 
 import csv
 from collections import defaultdict
@@ -16,7 +15,10 @@ from common.problems import ApiProblem
 from modules.audit import services as audit
 from modules.identity import services as identity
 
-from .models import Entry, Kind
+from .checkout import cleared as cleared
+from .checkout import fees as fees
+from .checkout import require_fee as require_fee
+from .models import Entry, Fee, Kind
 
 TREND = 6
 
@@ -55,6 +57,8 @@ def reverse(reference: str, reason: str, by: str, now: datetime) -> dict[str, An
     entry = Entry.objects.select_for_update().filter(reference=reference).first()
     if entry is None:
         raise ApiProblem(404, "NOT_FOUND")
+    if Fee.objects.filter(receipt=entry).exists() and by != "gateway":
+        raise ApiProblem(409, "PROVIDER_REFUND_REQUIRED")
     if entry.reverses_id or Entry.objects.filter(reverses=entry).exists():
         raise ApiProblem(409, "ALREADY_DECIDED")
     undo = Entry.objects.create(

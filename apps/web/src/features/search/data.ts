@@ -48,10 +48,14 @@ export async function searchListings(query: SearchQuery): Promise<Results> {
     params.set('limit', String(Math.min(API_PAGE_SIZE, wanted - offset)));
     return serverGet(`/v1/listings?${params}`, SearchResult);
   };
-  const first = await page(0);
+  // Keep a bounded window even for links deep into large result sets.
+  const start = Math.max(0, wanted - 10 * PAGE_SIZE);
+  const first = await page(start);
+  if (start && first.total <= start)
+    return searchListings({ ...query, shown: Math.max(1, first.total) });
   const offsets: number[] = [];
   for (
-    let offset = API_PAGE_SIZE;
+    let offset = start + API_PAGE_SIZE;
     offset < Math.min(wanted, first.total);
     offset += API_PAGE_SIZE
   ) {

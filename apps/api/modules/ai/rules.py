@@ -44,12 +44,30 @@ _THIS = re.compile(
 _OF_A_PLACE: frozenset[Topic] = frozenset({"total", "advance", "fresh", "address", "visit"})
 
 
+_NO_BUDGET = re.compile(
+    r"(?:remove|drop|no|without|ignore) (?:the |my )?(?:budget|price limit|max)|"
+    r"(?:বাজেট|budget) (?:বাদ|নেই|লাগবে না|bad|lagbe na)"
+)
+_NO_WIFI = re.compile(
+    r"(?:remove|drop|no|without|ignore) (?:the )?wi[ -]?fi|"
+    r"(?:ওয়াইফাই|ওয়াইফাই|wifi|wi-fi) (?:বাদ|নেই|লাগবে না|bad|lagbe na|not needed)"
+)
+
+
 def merged(before: str, said: list[tuple[str, str]], text: str) -> dict[str, str]:
     """The earlier search with what was just said on top, unless it is a search of its own."""
     new = dict(said)
     if _AFRESH.search(text) or ("type" in new and ("area" in new or "near" in new)):
         return new
-    kept = dict(parse_qsl(before))
+    kept = discovery.known_params(dict(parse_qsl(before)), geo.area_slugs())
+    if _NO_BUDGET.search(text):
+        kept.pop("max", None)
+        kept.pop("unknown", None)
+    if _NO_WIFI.search(text):
+        for params in (kept, new):
+            left = [item for item in params.pop("has", "").split(",") if item and item != "wifi"]
+            if left:
+                params["has"] = ",".join(left)
     if _ANYWHERE.search(text):
         kept.pop("area", None)
         kept.pop("near", None)
@@ -112,6 +130,8 @@ def answer(ask: Ask, now: datetime) -> Reply:
     said = discovery.understand(ask.text, geo.areas(), timezone.localdate(now))
     new = dict(said.params)
 
+    if ask.params and (_NO_WIFI.search(text) or _NO_BUDGET.search(text)):
+        return search(merged(ask.params, said.params, text), [], now)
     if topic == "rent_guide" and "type" in new:
         area = new.get("area", "").split(",")[0] or None
         return rent_guide(new["type"], area, now)

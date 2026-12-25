@@ -89,7 +89,14 @@ export const ListingDetail = ListingCard.extend({
     repliesWithinHours: z.number().int().positive().nullable(),
   }),
   commutes: z
-    .array(z.object({ to: CommutePlace, minutes: z.number().int().positive(), mode: TravelMode }))
+    .array(
+      z.object({
+        to: CommutePlace,
+        minutes: z.number().int().positive(),
+        mode: TravelMode,
+        source: z.enum(['measured', 'estimate']).optional(),
+      }),
+    )
     .min(1),
 });
 export type ListingDetail = z.infer<typeof ListingDetail>;

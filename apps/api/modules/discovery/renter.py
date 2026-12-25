@@ -2,10 +2,12 @@
 
 from datetime import date, datetime, timedelta
 from typing import Any
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import F, Func, QuerySet, Value
+from django.db.models import QuerySet
+from django.http import QueryDict
 from django.utils import timezone
 
 from common import locks
@@ -19,8 +21,8 @@ from modules.notifications import services as notifications
 from modules.notifications import templates
 
 from .fresh import fresh
-from .models import Alert, DiscoverableUnit, SavedPlace
-from .params import read_query
+from .models import Alert, AlertMatch, DiscoverableUnit, SavedPlace
+from .params import known_params, read_query
 from .services import _matching, iso
 
 # A message names this many places; the link shows the rest.
@@ -92,10 +94,28 @@ def set_alert(
 ) -> dict[str, Any]:
     """Create the alert for a search, replacing an earlier one for the same search."""
     contact = identity.contact(account)
-    if contact is None or (sms and not contact.phone) or (email and not contact.email):
+    if (
+        contact is None
+        or not (sms or email)
+        or (sms and (not contact.phone or not notifications.sms_available()))
+        or (email and (not contact.email or not notifications.email_available()))
+    ):
         raise ApiProblem(400, "VALIDATION", errors=[{"field": "channels", "code": "NO_CHANNEL"}])
     locks.until_commit(f"alerts:{account}")
-    Alert.objects.filter(account=account, query=query).delete()
+    areas = geo.area_slugs()
+
+    def signature(raw: str) -> str:
+        fields = known_params(QueryDict(raw).dict(), areas)
+        fields.pop("sort", None)
+        if "women" in fields:
+            fields.pop("men", None)
+        order = ("type", "area", "near", "max", "women", "men", "by", "has", "unknown")
+        return urlencode([(key, fields[key]) for key in order if key in fields])
+
+    query = signature(query)
+    for previous in Alert.objects.filter(account=account):
+        if signature(previous.query) == query:
+            previous.delete()
     alert = Alert(
         account=account,
         query=query,
@@ -105,8 +125,15 @@ def set_alert(
         checked_at=now,
     )
     # The person has these in front of them: only what comes after is news.
-    alert.known = list(_suiting(alert, geo.area_slugs(), now).values_list("pk", flat=True))
+    alert.initialized = True
     alert.save()
+    AlertMatch.objects.bulk_create(
+        [
+            AlertMatch(alert=alert, listing=pk)
+            for pk in _suiting(alert, areas, now).values_list("pk", flat=True)
+        ],
+        batch_size=500,
+    )
     return alert_json(alert, set())
 
 
@@ -119,22 +146,54 @@ def _due(alert: Alert, now: datetime) -> bool:
 def send_due(now: datetime) -> int:
     """Send each due alert that has new matches. Returns how many messages were sent."""
     areas = geo.area_slugs()
-    ids = Alert.objects.values_list("pk", flat=True)
-    return sum(_look(pk, areas, now) for pk in ids.iterator(chunk_size=500))
-
-
-@transaction.atomic
-def _look(pk: int, areas: set[str], now: datetime) -> int:
-    """Compare what suits one alert now with what suited it before, and tell the person."""
-    alert = Alert.objects.select_for_update(skip_locked=True).filter(pk=pk).first()
-    if alert is None or not _due(alert, now):
-        return 0
-    suiting = list(_suiting(alert, areas, now).values_list("pk", flat=True))
-    before = None if alert.known is None else set(alert.known)
-    alert.known = suiting
-    alert.checked_at = now
-    new = [] if before is None else [place for place in suiting if place not in before]
-    return _tell(alert, new, now)
+    sent = 0
+    queries = Alert.objects.order_by("query").values_list("query", flat=True).distinct()
+    for raw in queries.iterator(chunk_size=100):
+        query = read_query(raw, areas)
+        candidates = list(
+            _matching(query, now, query.include_unknown)
+            .order_by("-confirmed_at", "public_id")
+            .values_list("pk", "lister")
+        )
+        # Lock at most a small page. Idle alerts share a match lookup and a timestamp write.
+        cursor = 0
+        while True:
+            with transaction.atomic():
+                batch = list(
+                    Alert.objects.select_for_update(skip_locked=True)
+                    .filter(query=raw, pk__gt=cursor)
+                    .order_by("pk")
+                    .prefetch_related("matches")[:100]
+                )
+                if not batch:
+                    break
+                cursor = batch[-1].pk
+                idle = []
+                for alert in batch:
+                    if not _due(alert, now):
+                        continue
+                    suiting = [place for place, owner in candidates if owner != alert.account]
+                    before = {match.listing for match in alert.matches.all()}
+                    add = [place for place in suiting if place not in before]
+                    new = add if alert.initialized else []
+                    if new:
+                        delivered = _tell(alert, new, now)
+                        if not delivered:
+                            continue
+                        sent += delivered
+                    else:
+                        idle.append(alert.pk)
+                    stale = before.difference(suiting)
+                    if stale:
+                        AlertMatch.objects.filter(alert=alert, listing__in=stale).delete()
+                    AlertMatch.objects.bulk_create(
+                        [AlertMatch(alert=alert, listing=place) for place in add],
+                        batch_size=500,
+                        ignore_conflicts=True,
+                    )
+                if idle:
+                    Alert.objects.filter(pk__in=idle).update(checked_at=now, initialized=True)
+    return sent
 
 
 def place_opened(place: str) -> None:
@@ -148,26 +207,37 @@ def place_opened(place: str) -> None:
 
 def place_closed(place: str) -> None:
     """A place left search. If it comes back, that is news again (PLACE_CLOSED)."""
-    Alert.objects.filter(known__contains=[place]).update(
-        known=Func(F("known"), Value(place), function="array_remove")
-    )
+    AlertMatch.objects.filter(listing=place).delete()
 
 
 def tell_waiting(place: str, now: datetime) -> int:
-    """Tell every "at once" alert this place suits and has not heard of it."""
+    """Check each distinct filter once for this opening."""
     areas = geo.area_slugs()
-    waiting = Alert.objects.filter(frequency="instant", known__isnull=False).exclude(
-        known__contains=[place]
+    waiting = Alert.objects.filter(frequency="instant", initialized=True).exclude(
+        matches__listing=place
     )
     sent = 0
-    for pk in waiting.values_list("pk", flat=True).iterator(chunk_size=500):
-        with transaction.atomic():
-            alert = Alert.objects.select_for_update().filter(pk=pk).first()
-            if alert is None or alert.known is None or place in alert.known:
-                continue
-            if _suiting(alert, areas, now).filter(pk=place).exists():
-                alert.known = [*alert.known, place]
-                sent += _tell(alert, [place], now)
+    for raw in waiting.order_by("query").values_list("query", flat=True).distinct().iterator():
+        query = read_query(raw, areas)
+        owner = (
+            _matching(query, now, query.include_unknown)
+            .filter(pk=place)
+            .values_list("lister", flat=True)
+            .first()
+        )
+        if not owner:
+            continue
+        for pk in (
+            waiting.filter(query=raw).exclude(account=owner).values_list("pk", flat=True).iterator()
+        ):
+            with transaction.atomic():
+                alert = Alert.objects.select_for_update().filter(pk=pk).first()
+                if not alert or AlertMatch.objects.filter(alert=alert, listing=place).exists():
+                    continue
+                delivered = _tell(alert, [place], now)
+                if delivered:
+                    AlertMatch.objects.create(alert=alert, listing=place)
+                    sent += delivered
     return sent
 
 
@@ -175,10 +245,14 @@ def _tell(alert: Alert, new: list[str], now: datetime) -> int:
     """Save what the alert knows and send what is new. Returns how many messages went out."""
     sent = 0
     if new:
+        sent = _notify(alert, new)
+        if not sent:
+            return 0
         alert.last_sent_at = now
         alert.unseen = [*new, *(old for old in alert.unseen if old not in new)][:MAX_UNSEEN]
-        sent = _notify(alert, new)
-    alert.save(update_fields=["checked_at", "last_sent_at", "known", "unseen"])
+    alert.initialized = True
+    alert.checked_at = now
+    alert.save(update_fields=["checked_at", "last_sent_at", "initialized", "unseen"])
     return sent
 
 
@@ -208,6 +282,8 @@ def _notify(alert: Alert, new: list[str]) -> int:
     today = timezone.localdate()
     units = {unit.pk: unit for unit in DiscoverableUnit.objects.filter(pk__in=new[:NAMED])}
     named = [_place_text(units[pk], lang, today) for pk in new[:NAMED] if pk in units]
+    if not named:
+        return 0
     if len(new) == 1:
         link = f"{site}/listing/{new[0]}"
         subject = templates.ALERT_ONE_SUBJECT[lang].format(place=named[0])
@@ -221,7 +297,7 @@ def _notify(alert: Alert, new: list[str]) -> int:
     if alert.sms and contact.phone and notifications.sms_available():
         notifications.send_sms(contact.phone, text, "new_matches")
         sent += 1
-    if alert.email and contact.email:
+    if alert.email and contact.email and notifications.email_available():
         stop = templates.ALERT_STOP[lang].format(link=f"{site}/me")
         notifications.send_email(contact.email, subject, f"{text}\n\n{stop}", "new_matches")
         sent += 1

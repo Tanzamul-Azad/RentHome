@@ -38,16 +38,14 @@ export const SearchQuery = z.object({
   /** Include places whose monthly total is only a lower bound (a part is unknown). */
   unknown: z.literal('1').optional().catch(undefined),
   /** How many results are open; rounded to whole pages where it is used. */
-  shown: z.coerce.number().int().positive().max(1000).optional().catch(undefined),
+  shown: z.coerce.number().int().positive().max(1000000).optional().catch(undefined),
 });
 export type SearchQuery = z.infer<typeof SearchQuery>;
-
-const DAY = 86_400_000;
 
 /** The day `by` stands for, in Dhaka. The API counts the words the same way (discovery/params.py). */
 export function freeBy(by: NonNullable<SearchQuery['by']>, now = new Date()): string {
   const today = new Date(now.getTime() + 6 * 3_600_000);
-  if (by === 'now') return new Date(today.getTime() + 7 * DAY).toISOString().slice(0, 10);
+  if (by === 'now') return today.toISOString().slice(0, 10);
   if (by === 'next-month')
     return new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 2, 0))
       .toISOString()
@@ -99,6 +97,7 @@ export const SearchSummary = z.object({
       confirmedAt: z.iso.datetime(),
     }),
   ),
+  availability: z.object({ today: count, week: count, later: count }).optional(),
   oldestConfirmedAt: z.iso.datetime().nullable(),
   /** For each filter in use (type, area, near, max, women, men, by or a feature): matches without it. */
   countsWithout: z.record(z.string(), count),

@@ -34,7 +34,13 @@ export const ListingCard = z.object({
   serviceCharge: taka.nullable(),
   utilitiesEstimate: taka.nullable(),
   advanceMonths: z.number().int().nonnegative().nullable(),
-  commute: z.object({ minutes: z.number().int().positive(), to: CommutePlace }),
+  availableFrom: z.iso.date().optional(),
+  commute: z.object({
+    mode: z.enum(['walk', 'rickshaw', 'bus']).optional(),
+    source: z.enum(['measured', 'estimate']).optional(),
+    minutes: z.number().int().positive(),
+    to: CommutePlace,
+  }),
   features: z.array(Feature),
   /** The cover; the other photos are on the listing page. */
   photoUrl: PhotoUrl,

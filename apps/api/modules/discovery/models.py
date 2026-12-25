@@ -35,6 +35,7 @@ class DiscoverableUnit(models.Model):
     # The account that listed it, so a changed first name refreshes its places.
     lister = models.SlugField(max_length=24, blank=True, db_index=True)
     # When the place last came into search.
+    consent_until = models.DateTimeField(null=True)
     listed_at = models.DateTimeField(default=timezone.now, db_index=True)
 
     class Meta:
@@ -83,9 +84,9 @@ class Alert(models.Model):
     frequency = models.CharField(max_length=8, choices=[("instant", "Instant"), ("daily", "Daily")])
     created_at = models.DateTimeField(auto_now_add=True)
     checked_at = models.DateTimeField()
-    # The places that matched when it last looked, so only a newcomer is news. A place that is
-    # rented and comes back later is news again. Null until an alert from before this has looked.
+    # Legacy arrays are read only once on upgrade. New matches use the indexed relation.
     known = ArrayField(models.CharField(max_length=24), null=True, blank=True)
+    initialized = models.BooleanField(default=False)
     # Told about, and not looked at on the site yet.
     unseen = ArrayField(models.CharField(max_length=24), default=list, blank=True)
     last_sent_at = models.DateTimeField(null=True, blank=True)
@@ -98,3 +99,18 @@ class Alert(models.Model):
 
     def __str__(self) -> str:
         return self.public_id
+
+
+class AlertMatch(models.Model):
+    """One current match. Removed when the home leaves the market."""
+
+    alert = models.ForeignKey(Alert, on_delete=models.CASCADE, related_name="matches")
+    listing = models.SlugField(max_length=24, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["alert", "listing"], name="distinct_current_match")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.alert_id} {self.listing}"

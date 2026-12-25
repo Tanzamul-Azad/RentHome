@@ -1,13 +1,13 @@
 name: Deploy
 
 # Manual for now: Actions → Deploy → Run workflow, after CI is green on main.
-# The server pulls main and rebuilds (docs/DEPLOY_FREE.md). Needs repository secrets
-# DEPLOY_HOST, DEPLOY_USER and DEPLOY_SSH_KEY (a key used only for deploys).
+# Deploy the exact main revision that passed CI. See docs/runbooks/release.md.
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: deploy
@@ -15,25 +15,43 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
     steps:
-      - name: Pull and rebuild on the server
+      - name: Require completed main CI for this commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0].conclusion')
+          test "$result" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Build and verify the selected revision
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}
           USER: ${{ secrets.DEPLOY_USER }}
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST_KEYS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
-          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
-          ssh-keyscan -H "$HOST" >> known_hosts
-          ssh -i key -o UserKnownHostsFile=known_hosts "$USER@$HOST" '
-            set -e
-            cd ~/RentHome
-            git fetch --quiet origin main
-            git checkout --quiet main
-            git reset --quiet --hard origin/main
-            docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env up -d --build --remove-orphans
-            docker image prune -f >/dev/null
-          '
-          rm -f key
+          set -euo pipefail
+          umask 077
+          trap 'rm -f key known_hosts' EXIT
+          printf '%s\n' "$KEY" > key
+          printf '%s\n' "$HOST_KEYS" > known_hosts
+          ssh -i key -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts "$USER@$HOST" "bash -s -- $GITHUB_SHA" <<'REMOTE'
+          set -euo pipefail
+          cd ~/RentHome
+          git fetch --quiet origin main
+          test "$(git rev-parse FETCH_HEAD)" = "$1"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git rev-parse HEAD > .git/previous-release
+          git checkout --detach "$1"
+          bash infra/deploy/start.sh
+          domain=$(sed -n 's/^SITE_DOMAIN=//p' infra/deploy/.env)
+          for path in /en /bn/search /api/v1/health /api/v1/auth/session; do
+            curl --fail --silent --show-error --max-time 15 --retry 3 "https://$domain$path" >/dev/null
+          done
+          git rev-parse HEAD > .git/current-release
+          REMOTE

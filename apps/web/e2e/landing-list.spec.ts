@@ -168,9 +168,9 @@ test('the live count follows the area chosen in the search, and opens the same p
 }) => {
   await page.goto('/en');
   const live = page.getByRole('group', { name: 'Live from bharaghor' });
-  await expect(live.getByRole('link')).toContainText('vacant across Dhaka');
+  await expect(live.getByRole('link')).toContainText('listings across Dhaka');
   await page.locator('#hero-area').selectOption('dhanmondi');
-  const link = live.getByRole('link', { name: /vacant in Dhanmondi/ });
+  const link = live.getByRole('link', { name: /listings in Dhanmondi/ });
   await expect(link).toHaveAttribute('href', '/en/search?area=dhanmondi');
   const count = Number((await link.innerText()).match(/\d+/)?.[0]);
   const answer = await page.request.get('/api/v1/listings/count?area=dhanmondi');

@@ -14,7 +14,7 @@ test('results open 24 at a time; Show more adds the next page and moves focus to
   page,
 }) => {
   await page.goto('/en/search?max=7000');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('places vacant now');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('listings');
   await expect(results(page)).toHaveCount(24);
   await expect(page.getByText(/^Showing 24 of \d+$/)).toBeVisible();
   await expectNoAxeViolations(page);
@@ -31,7 +31,7 @@ test('a budget search leaves out unknown costs until asked, and says why each pl
 }) => {
   await page.goto('/en/search?max=7000');
   const heading = page.getByRole('heading', { level: 1 });
-  await expect(heading).toContainText('places vacant now');
+  await expect(heading).toContainText('listings');
   const before = Number((await heading.innerText()).match(/\d+/)?.[0]);
   await expect(results(page).first()).toContainText(/under your budget|Within your budget/);
 
@@ -111,7 +111,7 @@ test('an alert is turned on for the search, with at least one way to reach the p
   await dialog.getByRole('button', { name: 'Turn on alert' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(/^Alert on\. /)).toBeVisible();
-  const results = page.locator('header').filter({ hasText: 'vacant now' });
+  const results = page.locator('header').filter({ hasText: 'listings' });
   await expect(results.getByRole('button', { name: 'Change' })).toBeFocused();
   await expect(results).toContainText('As soon as one is vacant, by SMS');
 });

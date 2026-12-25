@@ -25,11 +25,47 @@ def test_measures_come_from_real_rows_and_say_when_there_are_none(make_listing: 
     client.get("/v1/listings?type=flat")
     client.get("/v1/listings?type=seat&offset=20")  # the next page is not a new search
     client.get("/v1/listings")  # opening the page is not a search
+    assert not SearchDay.objects.exists()
+    api = Api()
+    for kind in ("seat", "flat", "seat"):
+        assert (
+            api.call(
+                "POST", "/v1/search-impressions", {"filters": f"type={kind}"}, key=f"search-{kind}"
+            ).status_code
+            == 204
+        )
     day = SearchDay.objects.get()
     assert (day.searches, day.with_choice) == (2, 0)
     found = {m.key: m for m in pilot.measures(timezone.now())}
     assert (found["active"].value, found["recent"].value) == (2, 50)
     assert (found["choice"].value, found["choice"].based_on) == (0, 2)
+
+
+def test_no_automatic_credit_for_field_work(api: Api) -> None:
+    from modules.analytics.models import PilotSample
+
+    now = timezone.now()
+    PilotSample.objects.create(
+        week_ending=timezone.localdate(now),
+        rechecked=4,
+        stale=1,
+        replies_reviewed=2,
+        relevant=1,
+        active_units=100,
+        field_cost_taka=500,
+        upheld_scams=1,
+        joined=20,
+        returned_week_two=6,
+    )
+    values = {m.key: m.value for m in pilot.measures(now)}
+    assert [values[k] for k in ("stale", "relevant", "fieldCost", "scams", "returned")] == [
+        25,
+        50,
+        5,
+        10,
+        30,
+    ]
+    assert all(m.value is None for m in pilot.measures(now + timedelta(days=8)) if m.key == "stale")
 
 
 def test_only_staff_see_the_board(api: Api) -> None:

@@ -105,6 +105,9 @@ class OtpVerifyView(AuthView):
             client_of(request),
         )
         login(request._request, user, backend="django.contrib.auth.backends.ModelBackend")
+        request.session["phone_login"] = (
+            int(timezone.now().timestamp()) if data.validated_data["channel"] == "sms" else 0
+        )
         return Response({"user": services.session_user(user), "isNew": is_new})
 
 
@@ -123,6 +126,7 @@ class PasswordView(AuthView):
             client_of(request),
         )
         login(request._request, user, backend="django.contrib.auth.backends.ModelBackend")
+        request.session.pop("phone_login", None)
         return Response({"user": services.session_user(user), "isNew": False})
 
 
@@ -193,6 +197,7 @@ class GoogleCallbackView(APIView):
                 refused.problem_code, "failed"
             )
         login(request._request, user, backend="django.contrib.auth.backends.ModelBackend")
+        request.session.pop("phone_login", None)
         return None
 
 

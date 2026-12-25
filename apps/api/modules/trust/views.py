@@ -172,6 +172,7 @@ class SignalSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class StaffPlaceSerializer(inventory.PlaceSerializer):
+    consent = serializers.BooleanField()
     submittedAt = serializers.DateTimeField(allow_null=True)  # noqa: N815
     lister = serializers.CharField()
     listerName = serializers.CharField(allow_null=True)  # noqa: N815
@@ -211,6 +212,7 @@ class ReviewInputSerializer(serializers.Serializer[dict[str, Any]]):
 class CheckInputSerializer(serializers.Serializer[dict[str, Any]]):
     kind = serializers.ChoiceField(verification.CheckKind.values)
     passed = serializers.BooleanField()
+    version = serializers.IntegerField(min_value=1)
 
 
 def _private(body: Any, status: int = 200) -> Response:
@@ -285,14 +287,24 @@ class StaffPlaceCheckView(APIView):
 
     @extend_schema(request=CheckInputSerializer, responses=StaffPlaceSerializer)
     def post(self, request: Request, public_id: str) -> Response:
-        # Recording a check twice changes nothing, so no stored answer is needed.
-        require_key(request)
+        self._apply_check(request, public_id)
+        return _private(desk.one(public_id, timezone.now()))
+
+    @idempotent
+    def _apply_check(self, request: Request, public_id: str) -> Response:
+        # Only the receipt is replayed. Staff contact details never enter the replay table.
         data = CheckInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         now = timezone.now()
-        inventory.waiting_place(public_id)
         kind, passed = data.validated_data["kind"], data.validated_data["passed"]
         with transaction.atomic():
+            place = inventory.waiting_place(public_id, lock=True)
+            if place["version"] != data.validated_data["version"]:
+                raise ApiProblem(409, "VERSION_CONFLICT", currentVersion=place["version"])
+            if place["lister"] == identity.signed_in_id(request.user):
+                raise ApiProblem(403, "OWN_LISTING")
+            if any(item["kind"] == kind for item in place["checks"]) == passed:
+                return Response(status=204)
             verification.record_check(public_id, kind, passed, now)
             audit.record(
                 identity.signed_in_id(request.user),
@@ -300,7 +312,7 @@ class StaffPlaceCheckView(APIView):
                 public_id,
                 kind if passed else f"{kind} taken back",
             )
-        return _private(desk.one(public_id, now))
+        return Response(status=204)
 
 
 class StaffPlacePhotoView(APIView):

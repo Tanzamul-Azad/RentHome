@@ -37,6 +37,8 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args: Any, **options: Any) -> None:
+        if settings.SITE_STAGE == "live":
+            raise CommandError("Sample accounts and listings cannot be installed on a live site.")
         if not settings.DEBUG and not options["allow_production"]:
             raise CommandError("Sample data is for development. Pass --allow-production to insist.")
         listings = json.loads((SEED / "sample-listings.json").read_text(encoding="utf-8"))
@@ -137,6 +139,9 @@ class Command(BaseCommand):
         identity.ensure_sample_preferences(public_id, person["preferences"])
         for listing in reversed(person["saved"]):
             renter.save(public_id, listing)
+        # Production previews must never schedule messages to synthetic recipients.
+        if not settings.DEBUG and password is None and not settings.ALLOW_CONSOLE_SMS:
+            return
         for alert in person["alerts"]:
             renter.set_alert(
                 public_id, alert["query"], alert["sms"], alert["email"], alert["frequency"], now
