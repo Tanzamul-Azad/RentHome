@@ -48,7 +48,7 @@ test('sign-in keeps the search and its pending action across a language change',
 test('a listing links back to the same filtered results and open page count', async ({ page }) => {
   const results = '/en/search?max=7000&shown=40';
   await page.goto(results);
-  const card = page.locator('[data-result-index="20"] h2 a');
+  const card = page.locator('[data-result-index="24"] h2 a');
   await card.click();
   const back = page.getByRole('link', { name: 'Back to results' });
   await expect(back).toHaveAttribute('href', results);
@@ -89,7 +89,7 @@ test('a direct sample listing offers nearby search, photo controls and a reachab
     await expect(page.locator(target)).toBeInViewport();
     await expect(page.locator(target)).toBeFocused();
   }
-  await expect(page.getByText('This is a sample place, so nobody real will answer.')).toBeVisible();
+  await expect(page.getByText('Preview listing. Replies start at launch.')).toBeVisible();
   await expectNoAxeViolations(page);
 });
 
