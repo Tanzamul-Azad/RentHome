@@ -1,0 +1,489 @@
+/* The closing advert. --h is the height of one print, held back on low screens so that all four are
+   seen together with the top of the card. */
+.landing .advert {
+  --h: min((100svh - 250px) / 2, 22.5vw, 300px);
+  padding-top: 32px;
+  background: var(--color-canvas);
+}
+.landing .advert-sheet {
+  position: sticky;
+  top: 100px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: min(100% - 48px, 1280px, var(--h) * 4.3);
+  margin-inline: auto;
+  padding-bottom: 32px;
+}
+.landing .advert-print {
+  position: relative;
+  height: var(--h);
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--color-midnight);
+  container-type: size;
+}
+.landing .advert-print img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.landing .advert-word {
+  position: absolute;
+  top: 5cqh;
+  left: 3.4cqw;
+  margin: 0;
+  color: var(--color-canvas);
+  font-family: var(--display);
+  font-size: min(23cqw, 50cqh);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+/* The notice he is calling about, already stamped */
+.landing .advert-note {
+  position: absolute;
+  top: 17cqh;
+  right: 5cqw;
+  width: 24cqw;
+  height: 60cqh;
+  margin: 0;
+  padding-top: 5cqh;
+  background: var(--color-canvas);
+  clip-path: polygon(1% 2%, 52% 0, 99% 1%, 100% 97%, 71% 100%, 38% 97%, 0 99%);
+  color: var(--color-midnight);
+  font-family: var(--display);
+  font-size: 6cqw;
+  line-height: 1.1;
+  text-align: center;
+  rotate: 2deg;
+}
+.landing .advert-note b {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.landing .advert-stamp {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  border: 0.12em solid var(--color-accent);
+  border-radius: 0.2em;
+  padding: 0.16em 0.4em;
+  color: var(--color-accent);
+  font-size: 4.4cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  text-transform: uppercase;
+  translate: -50% 0;
+  rotate: -13deg;
+}
+.landing .advert-replies {
+  position: absolute;
+  right: 4cqw;
+  bottom: 7cqh;
+  display: grid;
+  gap: 1.1cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-midnight);
+  font-size: max(12px, 2.7cqw);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.landing .advert-replies li {
+  justify-self: start;
+  border-radius: 1.1em 1.1em 1.1em 0.25em;
+  padding: 0.45em 0.9em;
+  background: var(--color-canvas);
+}
+.landing .advert-replies li:nth-child(2) {
+  margin-left: 4cqw;
+}
+/* From one man to the next, on the white rules between them */
+.landing .advert-turn {
+  position: absolute;
+  top: 78cqh;
+  left: 29.6cqw;
+  width: 6.4cqw;
+  height: auto;
+  color: var(--color-canvas);
+}
+.landing .advert-turn + .advert-turn {
+  left: 62.9cqw;
+}
+
+/* The card slides up over the sheet, which holds still. --card is its height, --room the height of the
+   picture at that width; the picture is held where his face and the phone show */
+.landing .advert-card {
+  --card: max(500px, 40vw);
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: var(--card);
+  overflow: hidden;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-canvas);
+  color: var(--color-midnight);
+}
+.landing .advert-room {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: max(100%, var(--card) * 1.85);
+  translate: 0 -8%;
+}
+.landing .advert-room > * {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.landing .advert-room svg {
+  position: absolute;
+  inset: 0;
+}
+/* The wall is lit behind the words */
+.landing .advert-room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-canvas) 12%, transparent 56%);
+}
+.landing .advert-paper .sheet {
+  fill: var(--color-canvas);
+}
+.landing .advert-paper :is(.lines, .trail) {
+  fill: none;
+  stroke: var(--color-midnight);
+  stroke-width: 4;
+}
+.landing .advert-paper .trail {
+  stroke: var(--color-canvas);
+  stroke-width: 5;
+}
+.landing .advert-paper text {
+  fill: var(--color-midnight);
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+.landing .advert-card .wrap {
+  position: relative;
+}
+.landing .advert-say {
+  max-width: 44%;
+  padding-block: 32px;
+}
+.landing .advert-brand {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.landing .advert-card h2 {
+  margin: 16px 0 0;
+  color: inherit;
+  font-family: var(--display);
+  font-size: clamp(56px, 7.4vw, 116px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.88;
+}
+.landing .advert-card ul {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.landing .advert-card li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+.landing .advert-card li svg {
+  margin-top: 2px;
+}
+.landing .advert-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.landing .advert-acts .btn--primary {
+  background: var(--color-sun);
+  color: var(--color-midnight);
+}
+.landing .advert-acts .btn--ghost {
+  border-color: var(--color-midnight);
+  background: var(--color-canvas);
+}
+
+/* Bangla letters carry signs above and below, and words the size of Latin capitals */
+.landing:lang(bn) .advert-word {
+  top: 3cqh;
+  font-size: min(21cqw, 42cqh);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+/* The dot that makes the last letter must clear the second man's hair */
+.landing:lang(bn) .advert-repeat .advert-word {
+  top: 1cqh;
+  font-size: min(17cqw, 34cqh);
+}
+.landing:lang(bn) .advert-stamp {
+  font-size: 3cqw;
+}
+.landing:lang(bn) .advert-replies {
+  font-size: max(12px, 2.4cqw);
+}
+.landing:lang(bn) .advert-card h2 {
+  font-size: clamp(42px, 5.2vw, 80px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* Phones and tablets. The prints run in one strip, all four in one view under the header with the top
+   of the card below them. On the card the picture comes first, cut to his face, the phone and the
+   notices, and the words stand under it on plain ground. */
+@media (max-width: 859.98px) {
+  .landing .advert {
+    --h: clamp(34vw, (100svh - 250px) / 4, 38vw);
+    --sheet: calc(var(--h) * 4 + 40px);
+    padding-top: 20px;
+  }
+  .landing .advert-sheet {
+    top: 76px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: calc(100% - 32px);
+    padding-bottom: 16px;
+  }
+  /* In a flatter print the word grows with the width, so that it comes out on both sides of him */
+  .landing :is(.advert-walk, .advert-call) .advert-word {
+    font-size: min(23cqw, 58cqh);
+  }
+  /* Short of the first reply */
+  .landing .advert-scroll .advert-word {
+    font-size: min(23cqw, 45cqh);
+  }
+  .landing:lang(bn) .advert-walk .advert-word {
+    font-size: min(16cqw, 42cqh);
+  }
+  .landing:lang(bn) .advert-call .advert-word {
+    font-size: min(17.5cqw, 42cqh);
+  }
+  .landing:lang(bn) .advert-scroll .advert-word {
+    font-size: min(17cqw, 42cqh);
+  }
+  .landing .advert-replies {
+    bottom: 4cqh;
+    gap: 3px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .landing .advert-replies li {
+    padding: 0.32em 0.8em;
+  }
+  .landing:lang(bn) .advert-replies {
+    font-size: 12px;
+  }
+  .landing:lang(bn) .advert-stamp {
+    font-size: max(12px, 3cqw);
+  }
+
+  /* Never lower than the sheet, or the sheet would look out above it at the end */
+  .landing .advert-card {
+    display: block;
+    min-height: var(--sheet);
+    padding-top: 74vw;
+    overflow: clip;
+  }
+  .landing .advert-room {
+    width: 187%;
+    translate: 0 -7%;
+  }
+  .landing .advert-room::before {
+    content: none;
+  }
+  .landing .advert-card .wrap {
+    width: auto;
+    padding-inline: 16px;
+    background: var(--color-canvas);
+  }
+  .landing .advert-say {
+    max-width: none;
+    padding-block: 20px 28px;
+  }
+  .landing .advert-brand {
+    font-size: 22px;
+  }
+  .landing .advert-card h2 {
+    margin-top: 10px;
+    font-size: min(12.9vw, 72px);
+    line-height: 1;
+  }
+  .landing .advert-card ul {
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 15.5px;
+    text-wrap: pretty;
+  }
+  .landing .advert-acts {
+    margin-top: 18px;
+  }
+  .landing .advert-acts .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    height: 48px;
+    padding-inline: 14px;
+  }
+  .landing:lang(bn) .advert-card h2 {
+    font-size: min(10.6vw, 60px);
+    line-height: 1.2;
+  }
+
+  /* Tablets: two by two, and more of the room */
+  @media (min-width: 600px) {
+    .landing:lang(bn) .advert-note {
+      width: 30cqw;
+    }
+    .landing .advert {
+      --h: min((100svh - 250px) / 2, 23vw);
+      --sheet: calc(var(--h) * 2 + 26px);
+    }
+    .landing .advert-sheet {
+      top: 92px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: calc(100% - 48px);
+    }
+    .landing .advert-room {
+      width: 128%;
+    }
+    .landing .advert-card {
+      padding-top: 50vw;
+    }
+    .landing .advert-card .wrap {
+      padding-inline: 24px;
+    }
+    .landing .advert-acts .btn {
+      flex: none;
+      padding-inline: 22px;
+    }
+  }
+
+  /* A phone on its side is too low to hold the sheet still, so the prints scroll by. Where there is
+     width for it, the words on the card stand beside the picture */
+  @media (max-height: 560px) {
+    .landing .advert {
+      --h: 38vw;
+    }
+    .landing .advert-sheet {
+      position: relative;
+      top: auto;
+    }
+    .landing .advert-card {
+      min-height: 0;
+    }
+  }
+  @media (min-width: 600px) and (max-height: 560px) {
+    .landing .advert {
+      --h: 23vw;
+    }
+  }
+  @media (min-width: 800px) and (max-height: 560px) {
+    .landing .advert-card {
+      padding-top: 0;
+    }
+    .landing .advert-room {
+      width: 92%;
+    }
+    .landing .advert-card .wrap {
+      width: 50%;
+      margin-inline: 0;
+    }
+    .landing .advert-card h2 {
+      font-size: min(6vw, 52px);
+    }
+    .landing:lang(bn) .advert-card h2 {
+      font-size: min(5vw, 44px);
+    }
+  }
+}
+
+/* The prints come alive as they scroll into view: the word rises from behind the man, then the paper
+   things fall into place. The notices on the card fly in when it comes up */
+@media (prefers-reduced-motion: no-preference) {
+  .landing .advert-word {
+    transition:
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.5s;
+    transition-delay: calc(var(--i) * 0.14s);
+  }
+  .landing :is(.advert-stamp, .advert-replies li, .advert-turn) {
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.2s;
+    transition-delay: 1s;
+  }
+  .landing :is(.advert-replies li:nth-child(2), .advert-turn + .advert-turn) {
+    transition-delay: 1.2s;
+  }
+  .landing .advert-replies li:nth-child(3) {
+    transition-delay: 1.4s;
+  }
+  html.advert-set .landing .advert:not(.live) .advert-word {
+    transform: translateY(55%);
+    opacity: 0;
+  }
+  html.advert-set .landing .advert:not(.live) .advert-stamp {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  html.advert-set .landing .advert:not(.live) .advert-replies li {
+    transform: translateY(60%);
+    opacity: 0;
+  }
+  html.advert-set .landing .advert:not(.live) .advert-turn {
+    transform: translateX(-60%);
+    opacity: 0;
+  }
+  @supports (animation-timeline: view()) {
+    .landing .advert-paper {
+      animation: advert-fly linear both;
+      animation-timeline: view();
+      animation-range: entry 45% entry 100%;
+    }
+    .landing .advert-paper:nth-child(2) {
+      animation-range: entry 55% cover 48%;
+    }
+    .landing .advert-paper:nth-child(3) {
+      animation-range: entry 65% cover 54%;
+    }
+  }
+}
+@keyframes advert-fly {
+  from {
+    transform: translate(260px, -160px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .advert-sheet {
+    position: relative;
+    top: auto;
+  }
+}

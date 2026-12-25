@@ -17,7 +17,9 @@ export function useCountdown(until: number | null): number | null {
     [until],
   );
   // The snapshot is a whole number, so the 250 ms check re-renders only when a second passes.
-  return useSyncExternalStore(until === null ? noop : tick, read, () => (until === null ? 0 : null));
+  return useSyncExternalStore(until === null ? noop : tick, read, () =>
+    until === null ? 0 : null,
+  );
 }
 
 const noop = () => () => {};

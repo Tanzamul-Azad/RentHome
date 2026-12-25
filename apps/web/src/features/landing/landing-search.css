@@ -1,0 +1,380 @@
+/* The hero search: the kinds on a strip of glass over the city, then one white bar with three
+   segments that each open their list from anywhere on them, and the button. */
+.landing .search .ways {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.landing .search .tabs {
+  display: flex;
+  gap: 2px;
+}
+.landing .search .tabs,
+.landing .search .way {
+  width: fit-content;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(150, 178, 212, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #fff;
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .landing .search .tabs,
+  .landing .search .way {
+    background: rgba(18, 32, 54, 0.86);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .landing .search .tabs,
+  .landing .search .way {
+    background: var(--color-midnight);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.landing .search .way {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 56px;
+  padding: 0 20px;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.landing .search .way-mark {
+  width: 24px;
+  height: 24px;
+}
+.landing .search .words .f-ic svg {
+  width: 24px;
+  height: 24px;
+}
+.landing .search .way:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.landing .search .tabs label {
+  position: relative;
+  cursor: pointer;
+}
+.landing .search .tabs label span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.landing .search .tabs input:checked + span {
+  background: #fff;
+  color: var(--ink);
+}
+.landing .search .tabs input:focus-visible + span {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .landing .search .way:hover {
+    background: rgba(150, 178, 212, 0.34);
+  }
+  .landing .search .tabs input:not(:checked) + span:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+.landing .search .fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55);
+}
+.landing .search .f {
+  position: relative;
+  min-width: 0;
+  border-radius: 16px;
+}
+.landing .search .words {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.landing .search .f input {
+  width: 100%;
+  height: 60px;
+  padding: 0 16px 0 62px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+.landing .search .f input::placeholder {
+  color: var(--muted);
+}
+.landing .search .f input:focus-visible {
+  outline: 2px solid var(--on-subtle);
+  outline-offset: 0;
+}
+.landing .search .f + .f::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: -2.5px;
+  width: 1px;
+  background: var(--line);
+}
+.landing .search .f:hover,
+.landing .search .f:focus-within {
+  background: var(--subtle);
+}
+.landing .search .f-ic {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--tint-sky);
+  color: var(--on-subtle);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.landing .search .f label {
+  position: absolute;
+  top: 11px;
+  left: 62px;
+  right: 36px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.landing .search .f select {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 27px 36px 9px 62px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  appearance: none;
+}
+.landing .search .f select:focus-visible {
+  outline: 2px solid var(--on-subtle);
+  outline-offset: 0;
+}
+.landing .search .f option {
+  color: var(--ink);
+}
+.landing .search .f-chev {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  margin-top: -9px;
+  color: var(--muted);
+  pointer-events: none;
+  transition: transform 200ms var(--ease);
+}
+.landing .search .f:has(select:open) .f-chev {
+  transform: rotate(180deg);
+}
+/* Browsers with customizable selects draw this list; the others keep their own. */
+@supports (appearance: base-select) {
+  .landing .search .f select,
+  .landing .search .f select::picker(select) {
+    appearance: base-select;
+  }
+  .landing .search .f select::picker-icon {
+    display: none;
+  }
+  .landing .search .f select::picker(select) {
+    min-inline-size: max(anchor-size(width), 13.5rem);
+    margin-block: 8px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow:
+      0 24px 48px -20px rgba(15, 31, 52, 0.38),
+      0 2px 6px rgba(15, 31, 52, 0.06);
+    transition:
+      opacity 160ms var(--ease),
+      transform 200ms var(--ease);
+  }
+  @starting-style {
+    .landing .search .f select:open::picker(select) {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .landing .search .f option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .landing .search .f option:hover,
+  .landing .search .f option:focus-visible {
+    background: var(--subtle);
+    outline: 0;
+  }
+  .landing .search .f option:checked {
+    background: var(--tint-sky);
+    color: var(--on-subtle);
+    font-weight: 500;
+  }
+  .landing .search .f option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--on-subtle);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .search .f-chev,
+  .landing .search .f select::picker(select) {
+    transition: none;
+  }
+}
+.landing .search .go {
+  justify-content: center;
+  height: auto;
+  min-height: 60px;
+  padding: 0 28px;
+  border-radius: 16px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.landing .search .go:focus-visible {
+  outline: 2px solid var(--on-subtle);
+  outline-offset: 2px;
+}
+
+/* Tablets and phones: the area on its own line, then budget and who it is for beside the button */
+@media (max-width: 859.98px) {
+  .landing .search .ways {
+    margin-bottom: 8px;
+  }
+  .landing .search .tabs {
+    flex: 1;
+  }
+  .landing .search .way {
+    padding: 0 18px;
+  }
+  .landing .search .way-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .landing .search .tabs label {
+    flex: 1;
+  }
+  .landing .search .tabs label span {
+    padding: 0 6px;
+  }
+  .landing .search .fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 54px;
+    gap: 3px;
+    padding: 6px;
+    border-radius: 22px;
+  }
+  .landing .search .f:first-child:not(:nth-last-child(2)) {
+    grid-column: 1 / -1;
+  }
+  .landing .search .words {
+    grid-template-columns: minmax(0, 1fr) 54px;
+  }
+  .landing .search .f input {
+    height: 54px;
+    padding: 0 12px;
+  }
+  .landing .search .words .f-ic,
+  .landing .search .words .f::after {
+    display: none;
+  }
+  .landing .search .f:nth-child(2)::before {
+    display: none;
+  }
+  .landing .search .f:first-child::after {
+    content: '';
+    position: absolute;
+    inset: auto 12px -2px;
+    height: 1px;
+    background: var(--line);
+  }
+  .landing .search .f-ic {
+    top: 10px;
+    left: 12px;
+    width: auto;
+    height: auto;
+    background: none;
+    translate: none;
+  }
+  .landing .search .f-ic svg {
+    width: 14px;
+    height: 14px;
+  }
+  .landing .search .f label {
+    top: 9px;
+    left: 32px;
+    right: 22px;
+    font-size: 12px;
+  }
+  .landing .search .f select {
+    min-height: 54px;
+    padding: 26px 24px 8px 12px;
+    font-size: 14.5px;
+  }
+  .landing .search .f-chev {
+    right: 8px;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+  }
+  .landing .search .go {
+    min-height: 54px;
+    padding: 0;
+  }
+  .landing .search .go-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Small phones: room for the longest Bangla budget beside its arrow */
+@media (max-width: 379.98px) {
+  .landing .search .fields:not(.words) {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) 54px;
+  }
+}

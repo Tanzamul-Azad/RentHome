@@ -4,6 +4,7 @@ export interface MapBlock {
   center: readonly [number, number];
   /** Short marker text: the lowest monthly total in the block. */
   price: string;
+  href: string;
   /** Full accessible label: block, count and lowest total. */
   label: string;
 }
@@ -12,4 +13,7 @@ export interface MapText {
   label: string;
   approx: string;
   offline: string;
+  failed: string;
+  retry: string;
+  empty: string;
 }

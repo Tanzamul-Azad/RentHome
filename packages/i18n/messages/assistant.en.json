@@ -1,0 +1,134 @@
+{
+  "name": "Ask bharaghor",
+  "about": "Homes, renting and this site",
+  "note": "Automatic answers from our listings and help pages.",
+  "modelNote": "Google’s Gemini words the answers. Leave out names, numbers and addresses.",
+  "modelMore": "Privacy",
+  "close": "Close",
+  "again": "New conversation",
+  "label": "Conversation",
+  "you": "You",
+  "bot": "bharaghor",
+  "input": "Ask or describe a home",
+  "send": "Send",
+  "thinking": "Looking…",
+  "start": "What are you looking for?",
+  "startBody": "Describe a home the way you would to a friend, or ask anything about renting and this site.",
+  "examples": {
+    "seat": "Women’s seat near EWU under 6,000",
+    "cost": "What does a room in Rampura usually cost?",
+    "alert": "Tell me when a flat in Mirpur is vacant",
+    "scam": "An owner wants bKash before I visit. Is that safe?"
+  },
+  "hereExamples": {
+    "advance": "How much advance does this one need?",
+    "fresh": "Is this one still vacant?",
+    "visit": "What should I check when I visit?",
+    "scam": "They want bKash before I visit. Is that safe?"
+  },
+  "next": {
+    "price": "Cheapest first",
+    "wifi": "With Wi-Fi",
+    "anywhere": "Any area"
+  },
+  "found": {
+    "none": "Nothing vacant matches this right now: {search}. I can tell you the moment something does.",
+    "one": "One home matches: {search}.",
+    "many": "{n} homes match: {search}.",
+    "all": "{n} homes are vacant now.",
+    "unused": "There is no filter for “{words}” yet, so ask the owner."
+  },
+  "seeAll": "See all {n}",
+  "seeSearch": "Open this search",
+  "watch": {
+    "title": "Tell me when one is vacant",
+    "offer": "I can watch for this: {search}. You get a message as soon as one is vacant."
+  },
+  "news": {
+    "one": "A home you were waiting for is vacant",
+    "many": "{n} homes you were waiting for are vacant",
+    "badgeOne": "1 new home",
+    "badge": "{n} new homes",
+    "see": "See them"
+  },
+  "guide": {
+    "area": "{things} in {area} mostly cost {low} to {high} a month, everything included. The middle is {middle}, from {n} homes listed now.",
+    "all": "Across Dhaka, {things} mostly cost {low} to {high} a month, everything included. The middle is {middle}, from {n} homes listed now.",
+    "things": {
+      "seat": "seats",
+      "room": "rooms",
+      "mess": "mess seats",
+      "flat": "flats"
+    }
+  },
+  "here": {
+    "advanceOne": "The owner asks for one month in advance. With the first month, that is {amount} on the day you move in.",
+    "advance": "The owner asks for {n} months in advance. With the first month, that is {amount} on the day you move in.",
+    "advanceUnknown": "The owner has not told us the advance yet. Ask before you visit.",
+    "fresh": "The owner confirmed it is vacant {ago}.",
+    "total": "It comes to {amount} a month with every bill the owner told us about.",
+    "totalPartial": "It comes to at least {amount} a month. The owner has not told us every bill yet, so ask about the rest."
+  },
+  "pages": {
+    "search": "Search homes",
+    "saved": "Saved homes",
+    "messages": "Messages",
+    "account": "My account",
+    "host": "My places",
+    "post": "List a home",
+    "help": "Help",
+    "write": "Write to us",
+    "report": "Report a problem",
+    "safety": "How we check homes",
+    "about": "About us",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "signin": "Sign in",
+    "signup": "Create an account"
+  },
+  "failed": {
+    "offline": "You’re offline. Reconnect and try again.",
+    "busy": "Too many questions in a row. Wait a minute and try again.",
+    "other": "That did not go through. Try again.",
+    "retry": "Try again"
+  },
+  "topics": {
+    "hello": "Hello! Tell me what kind of home you need: the area, your budget, and who it is for.",
+    "thanks": "You’re welcome. I’m here if you need anything else.",
+    "abilities": "I can find vacant homes from your own words, tell you what rent usually costs in an area, watch for a home and tell you when it is vacant, open any page here, and answer questions about renting safely.",
+    "fees": "Nothing. Searching, messaging and listing are free, and there is no broker or commission. You pay rent straight to the owner, only after seeing the home.",
+    "total": "The monthly total is rent plus service charge, gas, electricity and water. If the owner has not told us a part, it says unknown and the total says “from”.",
+    "advance": "Often one month for a seat or mess and two for a room, but owners differ. Each home shows its exact advance. Pay it only after you have seen the home, and take a written receipt.",
+    "visit": "Always see a home before you pay. Message the owner to agree on a time, go in daylight, take someone along, and check the water, the gas and the lock. Ask for a receipt for any money.",
+    "scam": "Don’t send it. Never pay an advance or booking money before you have seen the home and met the owner, however urgent they say it is. Report it and someone from our team will look into it.",
+    "report": "Tell us what happened and pick a reason. You get a reference number, and a person on our team reads every report.",
+    "checks": "Someone from our team visits the home, checks the owner’s permission and takes the photos. Each check shows its name and date. It is what we saw that day, not a guarantee.",
+    "fresh": "“Confirmed 2 h ago” is when the owner last said the home is vacant. We ask every week, and a home not confirmed for 14 days leaves the search.",
+    "taken": "Sorry about the wasted trip. Report that home so nobody else goes for nothing, and we will check it.",
+    "address": "We show the block, not the full address, to protect the people living there. The owner gives you the house number once you agree on a visit.",
+    "number": "Nobody sees your number unless you share it. An owner’s number shows only if the owner allows it, and only to signed-in people who ask for it.",
+    "women": "“Women only” shows when the owner says so and our visit agrees. Gate times and guest rules are on each home’s page. Take someone along on the first visit, and report anything that feels wrong.",
+    "areas": "We cover Dhaka city for now. Tell me an area and I will show what is vacant there.",
+    "post": "It takes about ten minutes: the home, the monthly cost, then photos and contact. It is free, and we visit before it goes live.",
+    "vacant": "Open My places. You can say a home is still vacant, mark it rented, or take it down there.",
+    "photos": "Take them in daylight, with the whole room in view, and without people, papers or the house number. Our team can also take them on the visit.",
+    "alerts": "Search for what you need and turn on the alert. When a home like that becomes vacant you get a message, at once or once a day. Tell me what you want and I will set it up with you.",
+    "save": "Tap the heart on a home to save it. All of them are on your Saved homes page.",
+    "compare": "Save two homes, then pick both on the Saved homes page to see them side by side.",
+    "message": "Open a home and tap Message. The owner’s replies come to your Messages page.",
+    "signin": "The code comes by SMS or email and works for 5 minutes. Check your spam folder, or ask for a new one after a minute. You can also sign in with Google or a password. If it still fails, write to us.",
+    "account": "Your name, language, alerts and what you look for are all on your account page.",
+    "erase": "You can delete your account at the bottom of your account page. It goes at once and cannot be undone.",
+    "language": "Switch between Bangla and English at the top of every page.",
+    "phone_app": "There is nothing to install. Open this site in your phone’s browser and choose “Add to home screen” to keep it like an app.",
+    "broken": "Sorry about that. Reload the page first. If it still does not work, write to us with what you were doing and someone will answer.",
+    "person": "Write to us and someone from our team will answer you.",
+    "papers": "We never ask renters for an NID. An owner may ask for a copy for the police tenant form. Give it only after you have seen the home and agreed to rent it.",
+    "privacy": "I’m an automatic helper, not a person. We don’t keep this conversation: it stays in this browser tab.",
+    "rent_guide": "There are too few of those listed right now to say what is usual.",
+    "place": "This is the one.",
+    "gone": "That home is not vacant any more.",
+    "opening": "Opening it for you.",
+    "unclear": "I did not get that. Try the kind of home, an area and a budget, or write to us and a person will answer."
+  }
+}

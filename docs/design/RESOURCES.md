@@ -84,7 +84,9 @@
 | Need | Approach |
 |---|---|
 | Listing photos | **Real only.** Owner or field-staff phone photos with a guided shot list; EXIF stripped. Never AI-generated or AI-"enhanced" beyond exposure and crop. |
-| Brand / landing photography | A small **real shoot** in the pilot area: streets, mess rooms, students, owners (signed consent). This is the most valuable trust asset. |
+| Brand / landing photography | A small **real shoot** around Dhaka: streets, mess rooms, students, owners (signed consent). This is the most valuable trust asset. |
 | Illustrations / abstract scenes | AI image tools allowed for **non-listing** brand art, clearly not depicting a specific property. Check each tool's commercial terms. |
 | Motion | Rive for interactive pieces; short MP4/WebM loops (≤ 1.5 MB mobile, poster first) for ambient video |
 | To-Let lettering | Commission a Dhaka sign painter or Bangla letterer for the logo/wordmark and the To-Let motif. Authentic, ownable, and press-worthy. |
+
+The landing uses a portrait and two landscape WebP sizes of the existing Dhaka sunset poster. Source and licence are recorded in [the media notices](../../THIRD_PARTY_NOTICES.md).

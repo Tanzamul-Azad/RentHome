@@ -4,7 +4,7 @@ Condensed from `MASTER_PLAN.md` (§2, §3.3, §5.4, §13, §14) and the design s
 
 ## 1. Product
 
-**bharaghor (Rent-a-Home):** verified, currently vacant seats, rooms and mess for students and young workers, starting in Rampura and Banasree, Dhaka. Family flats come next, then apartment rent and sale.
+**bharaghor (Rent-a-Home):** verified, currently vacant seats, rooms and mess for students and young workers, across Dhaka (ADR 0015). Family flats come next, then apartment rent and sale.
 
 **Promise:** what you see is real and current.
 
@@ -16,7 +16,7 @@ Condensed from `MASTER_PLAN.md` (§2, §3.3, §5.4, §13, §14) and the design s
 ## 2. MVP scope (closed pilot)
 
 **Must**
-1. Bilingual responsive PWA, Bangla default, English.
+1. Bilingual responsive PWA, English default, Bangla one tap away (ADR 0006).
 2. Sign-in by phone OTP (primary), Google, or email; one identity, two workspaces (renter and lister).
 3. Guided listing wizard with save and resume; assisted mode for field staff.
 4. Authority grants: owner self-declaration, or representative consent by OTP to the owner's phone.
@@ -40,6 +40,13 @@ Condensed from `MASTER_PLAN.md` (§2, §3.3, §5.4, §13, §14) and the design s
 - Dhaka-reality filters
 - share card
 - To-Let QR board
+- renter checks: dated "Phone checked" and "ID checked" chips that owners see when a renter messages (ADR 0008)
+
+**Later (Phase 5, ADR 0008):** Owner Pro, shown now as "Coming soon" with no price. It includes:
+- Boost, always labelled Sponsored;
+- a premium QR board;
+- a fair-rent guide;
+- tools for several places.
 
 **Could:**
 - reviews

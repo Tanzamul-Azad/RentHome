@@ -1,0 +1,49 @@
+import type { MetadataRoute } from 'next';
+import { cacheLife } from 'next/cache';
+import { SearchResult, areaIds, categories } from '@renthome/contracts';
+import { locales } from '@renthome/i18n/locales';
+import { serverGet } from '@/lib/server-api';
+import { siteUrl } from '@/lib/site-url';
+
+const PAGE = 100;
+
+async function listedIds(): Promise<{ id: string; confirmedAt: string }[]> {
+  const found: { id: string; confirmedAt: string }[] = [];
+  for (let offset = 0; ; offset += PAGE) {
+    const page = await serverGet(`/v1/listings?limit=${PAGE}&offset=${offset}`, SearchResult);
+    found.push(...page.results.map(({ id, confirmedAt }) => ({ id, confirmedAt })));
+    if (offset + PAGE >= page.total) return found;
+  }
+}
+
+/** Every public page in both languages, and every place search shows now. Kept for an hour. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  'use cache';
+  cacheLife('hours');
+  const base = siteUrl();
+  const fixed = ['', '/search', '/safety', '/about', '/help', '/terms', '/privacy', '/list'];
+  const searches = [
+    ...areaIds.map((area) => `/search?area=${area}`),
+    ...categories.map((type) => `/search?type=${type}`),
+  ];
+  const pages = [...fixed, ...searches].flatMap((path) =>
+    locales.map((lang) => ({
+      url: `${base}/${lang}${path}`,
+      alternates: {
+        languages: Object.fromEntries(locales.map((other) => [other, `${base}/${other}${path}`])),
+      },
+    })),
+  );
+  const listings = (await listedIds()).flatMap(({ id, confirmedAt }) =>
+    locales.map((lang) => ({
+      url: `${base}/${lang}/listing/${id}`,
+      lastModified: confirmedAt,
+      alternates: {
+        languages: Object.fromEntries(
+          locales.map((other) => [other, `${base}/${other}/listing/${id}`]),
+        ),
+      },
+    })),
+  );
+  return [...pages, ...listings];
+}

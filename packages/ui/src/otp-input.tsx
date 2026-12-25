@@ -68,8 +68,11 @@ function Slot({ char, isActive, hasFakeCaret, invalid }: SlotProps & { invalid: 
       className={cn(
         // 48 px boxes that give way on narrow phones (360 px), so six never push past the card.
         'relative grid h-14 max-w-12 min-w-0 flex-1 place-items-center rounded-sm border bg-surface text-2xl tabular-nums sm:max-w-13',
-        invalid ? 'border-accent' : 'border-line-strong',
-        isActive && 'border-navy outline-2 outline-offset-1 outline-navy',
+        isActive
+          ? 'border-navy outline-2 outline-offset-1 outline-navy'
+          : invalid
+            ? 'border-accent'
+            : 'border-line-strong',
       )}
     >
       {char}

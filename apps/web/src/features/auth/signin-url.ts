@@ -21,7 +21,11 @@ const subscribe = (listener: () => void) => {
 
 /** The page's query string; null while prerendering and hydrating (render the first step then). */
 export function useSignInQuery(): string | null {
-  return useSyncExternalStore(subscribe, () => window.location.search, () => null);
+  return useSyncExternalStore(
+    subscribe,
+    () => window.location.search,
+    () => null,
+  );
 }
 
 /** Moves between steps with no server round trip. Next's router follows native history calls. */

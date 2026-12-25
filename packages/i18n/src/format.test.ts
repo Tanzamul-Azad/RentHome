@@ -1,6 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fill, formatAgo, formatClock, formatDay, formatDuration, formatNumber, formatTaka, localDigits, toLatinDigits } from './format.ts';
+import {
+  fill,
+  formatAgo,
+  formatClock,
+  formatDay,
+  formatDhakaTime,
+  formatMonth,
+  formatDuration,
+  formatNumber,
+  formatTaka,
+  localDigits,
+  toLatinDigits,
+} from './format.ts';
 
 test('lakh grouping in both locales', () => {
   assert.equal(formatNumber(120000, 'en'), '1,20,000');
@@ -22,7 +34,8 @@ test('relative time picks minutes, hours, then days', () => {
 
 test('clock times and calendar days', () => {
   assert.equal(formatClock('22:30', 'en'), '10:30 pm');
-  assert.match(formatClock('22:30', 'bn'), /১০:৩০/);
+  assert.equal(formatClock('22:30', 'bn'), 'রাত ১০:৩০');
+  assert.equal(formatClock('08:00', 'bn'), 'সকাল ৮:০০');
   assert.equal(formatDay('2026-12-15', 'en'), '15 Dec');
 });
 
@@ -43,4 +56,15 @@ test('Bangla digits read as Latin', () => {
 test('localDigits shows digits in the page language and leaves other text alone', () => {
   assert.equal(localDigits('017 ••••• 678', 'bn'), '০১৭ ••••• ৬৭৮');
   assert.equal(localDigits('017 ••••• 678', 'en'), '017 ••••• 678');
+});
+
+test('the Dhaka time names the part of the day in Bangla', () => {
+  const evening = new Date('2026-12-12T17:49:00Z');
+  assert.equal(formatDhakaTime(evening, 'en'), '11:49 pm');
+  assert.equal(formatDhakaTime(evening, 'bn'), 'রাত ১১:৪৯');
+});
+
+test('a month reads with its year in both locales', () => {
+  assert.equal(formatMonth('2026-11', 'en'), 'Nov 2026');
+  assert.match(formatMonth('2026-11', 'bn'), /২০২৬/);
 });

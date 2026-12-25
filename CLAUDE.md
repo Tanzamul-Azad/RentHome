@@ -6,7 +6,7 @@ Read it fully before you change anything.
 ## 1. The project in five lines
 
 - **bharaghor (Rent-a-Home):** a Bangladesh rental marketplace for verified, currently vacant seats, rooms and mess, for students and young workers.
-- **Pilot area:** Rampura and Banasree, Dhaka. Family flats come next, then apartment rent and sale.
+- **Area:** all of Dhaka (21 areas, ADR 0015). Family flats come next, then apartment rent and sale.
 - **Promise:** *what you see is real and current.*
 - **Every listing shows:** who checked it and when, how fresh its availability is, and the full monthly cost.
 - **Stack:**
@@ -28,10 +28,10 @@ Read it fully before you change anything.
 
 ```
 apps/web        Next.js PWA: landing, public pages, renter and lister workspaces   (in progress)
-apps/api        Django: REST API, Django Admin, Celery; modules/<15 Django apps>   (later)
+apps/api        Django: REST API, Django Admin, Celery; modules/<15 Django apps>   (in progress)
 packages/       ui · contracts · i18n · config · testing
 services/ml     Python, Phase 3
-infra/          docker (local stack), terraform (environments)
+infra/          local (API on Windows without Docker), docker (local stack), terraform (environments)
 prototype/      static HTML landing: the design reference, not production code
 docs/           plan, requirements, architecture, design, ADRs
 .claude/skills  project skills (rent-a-home-design, premium-landing-craft)
@@ -120,5 +120,7 @@ docs/           plan, requirements, architecture, design, ADRs
 | `pnpm prototype` | Serve the landing prototype at http://localhost:4321/v4-blend.html |
 | `pnpm dev` | Run all apps (once they are scaffolded) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm test` | Checks across the workspace |
+| `pnpm api` | Run the Django API on http://localhost:8000 without Docker, on Windows (first `pnpm api:setup`, see `infra/local/README.md`) |
+| `docker compose -f infra/docker/compose.yaml up -d` | Run PostGIS and the Django API on http://localhost:8000 (see `apps/api/README.md`) |
 
 Node 22 (`.nvmrc`), pnpm 9 (`corepack enable`).

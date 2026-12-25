@@ -31,6 +31,9 @@ export async function getLocale(): Promise<Locale> {
   return value;
 }
 
+/** The strings of a given language, for something shown in both at once (the To-Let board). */
+export const dictionaryFor = (locale: Locale): Promise<Dictionary> => dictionaries[locale]();
+
 export async function getDictionary(): Promise<{ locale: Locale; t: Dictionary }> {
   const locale = await getLocale();
   return { locale, t: await dictionaries[locale]() };

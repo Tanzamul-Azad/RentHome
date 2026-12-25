@@ -3,8 +3,8 @@ import { AreaId } from './areas';
 import { Category } from './listing';
 
 /*
- * Sign-in and sign-up shapes, shared by the web app and (later) the Django API's OpenAPI tests.
- * A new account is always created through a verified phone, a verified email or a social provider.
+ * Sign-in and sign-up shapes, the same as the Django API's identity serializers.
+ * A new account is always created through a verified phone, a verified email or Google.
  */
 
 export const OtpChannel = z.enum(['sms', 'email']);
@@ -31,9 +31,14 @@ export type OtpVerify = z.infer<typeof OtpVerify>;
 export const PasswordLogin = z.object({ email: z.email(), password: z.string().min(1).max(200) });
 export type PasswordLogin = z.infer<typeof PasswordLogin>;
 
-export const socialProviders = ['google', 'facebook'] as const;
-export const SocialProvider = z.enum(socialProviders);
-export type SocialProvider = z.infer<typeof SocialProvider>;
+/** The ways in that this server has set up, in the order to offer them. */
+export const signInMethods = ['sms', 'google', 'email'] as const;
+export const SignInMethod = z.enum(signInMethods);
+export type SignInMethod = z.infer<typeof SignInMethod>;
+export const SignInMethods = z.object({ methods: z.array(SignInMethod) });
+
+/** Google's page to open, where the person chooses an account. */
+export const SocialStarted = z.object({ url: z.url() });
 
 export const intents = ['find', 'list', 'both'] as const;
 export const Intent = z.enum(intents);
@@ -74,20 +79,69 @@ export const PreferencesInput = z.object({
   areas: z.array(AreaId),
   maxBudget: z.number().int().positive().nullable(),
   moveIn: MoveIn.nullable(),
-  smsAlerts: z.boolean(),
-  emailAlerts: z.boolean(),
 });
 export type PreferencesInput = z.infer<typeof PreferencesInput>;
+
+/** What a person told us about themselves; only they can read it (their account page). */
+export const AccountDetails = z.object({
+  firstName: z.string(),
+  lastName: z.string(),
+  intent: Intent.nullable(),
+  gender: Gender.nullable(),
+  occupation: Occupation.nullable(),
+  institution: z.string(),
+  /** The language of messages we send them. */
+  language: z.enum(['bn', 'en']),
+  phoneMasked: z.string().nullable(),
+  email: z.string().nullable(),
+  /** Signs in with a Google account. */
+  google: z.boolean(),
+  since: z.iso.datetime({ offset: true }),
+  version: z.number().int().positive(),
+  preferences: PreferencesInput,
+  /** The search those answers describe, encoded; empty when they gave none. */
+  search: z.string(),
+});
+export type AccountDetails = z.infer<typeof AccountDetails>;
+
+/** A change to those details. The version it was read at must still be the current one. */
+export const AccountEdit = ProfileInput.omit({ adult: true, terms: true }).extend({
+  language: AccountDetails.shape.language,
+  version: z.number().int().positive(),
+});
+export type AccountEdit = z.infer<typeof AccountEdit>;
+
+export const staffSections = [
+  'overview',
+  'places',
+  'reports',
+  'questions',
+  'stories',
+  'people',
+  'money',
+  'log',
+] as const;
+export const StaffSection = z.enum(staffSections);
+export type StaffSection = z.infer<typeof StaffSection>;
 
 export const SessionUser = z.object({
   id: z.string(),
   firstName: z.string().nullable(),
+  /** Optional public thumbnail supplied by the account holder. */
+  avatarPath: z
+    .string()
+    .regex(/^\/media\/avatars\/[a-z0-9_-]+\.(?:webp|avif|jpe?g|png)$/i)
+    .nullish(),
   /** Masked for display ("017•••••678"); the full number never comes back to the browser. */
   phoneMasked: z.string().nullable(),
   email: z.string().nullable(),
   intent: Intent.nullable(),
   /** False until "About you" is saved: the app sends the person back there. */
   profileComplete: z.boolean(),
+  /** Their own search, encoded (see AccountDetails): where "Find a place" opens for them. */
+  search: z.string(),
+  /** The console sections they may open; every staff call checks the permission again. */
+  staff: z.array(StaffSection),
 });
 export type SessionUser = z.infer<typeof SessionUser>;
 
@@ -113,7 +167,9 @@ export const authErrorCodes = [
   'TOO_MANY_ATTEMPTS',
   'RATE_LIMITED',
   'INVALID_CREDENTIALS',
+  'ACCOUNT_SUSPENDED',
   'PROVIDER_CANCELLED',
   'PROVIDER_FAILED',
+  'EMAIL_NOT_VOUCHED',
 ] as const;
 export type AuthErrorCode = (typeof authErrorCodes)[number];

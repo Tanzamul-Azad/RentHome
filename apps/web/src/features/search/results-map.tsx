@@ -31,6 +31,8 @@ const BASEMAP_PAINT: readonly [layer: string, property: string, token: string][]
   ['highway_motorway_inner', 'line-color', 'road-major'],
   ['building', 'fill-color', 'building'],
 ];
+/** Prices closer than this, in pixels, would cover each other. */
+const PRICE_ROOM = { x: 6, y: 36 };
 const LIST_SELECTOR = '[data-results] [data-block]';
 
 function setLinked(blockId: string | null) {
@@ -47,41 +49,85 @@ interface ResultsMapProps {
    * here, and the list then jumps to the card instead of scrolling the whole way.
    */
   onSelect?: () => void;
-  className?: string;
+  /** Fills the screen edge to edge, without its own border. */
+  full?: boolean;
+  areaOnly?: boolean;
 }
 
-export default function ResultsMap({ blocks, text, onSelect, className }: ResultsMapProps) {
+export default function ResultsMap(props: ResultsMapProps) {
+  const [attempt, retry] = useState(0);
+  return <MapCanvas key={attempt} {...props} retry={() => retry((n) => n + 1)} />;
+}
+
+function MapCanvas({
+  blocks,
+  text,
+  onSelect,
+  full = false,
+  areaOnly,
+  retry,
+}: ResultsMapProps & { retry: () => void }) {
   const container = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
   const [offline, setOffline] = useState(false);
   const select = useEffectEvent((blockId: string, reduceMotion: boolean) => {
     onSelect?.();
+    const card = document.querySelector<HTMLElement>(`${LIST_SELECTOR}[data-block="${blockId}"]`);
+    if (!card) {
+      const target = blocks.find((item) => item.id === blockId);
+      if (target) location.assign(target.href);
+      return;
+    }
     setLinked(blockId);
-    document.querySelector(`${LIST_SELECTOR}[data-block="${blockId}"]`)?.scrollIntoView({
+    card.querySelector<HTMLElement>('h2 a')?.focus({ preventScroll: true });
+    card.scrollIntoView({
       behavior: reduceMotion || onSelect ? 'auto' : 'smooth',
       block: 'center',
     });
   });
 
   useEffect(() => {
-    if (!container.current || blocks.length === 0) return;
+    if (failed || !container.current || blocks.length === 0) return;
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tokens = getComputedStyle(document.documentElement);
     const color = (name: string) => tokens.getPropertyValue(`--color-${name}`).trim();
     const navy = color('navy');
-    const map = new maplibregl.Map({
-      container: container.current,
-      style: STYLE_URL,
-      bounds: boundsOf(blocks),
-      fitBoundsOptions: { padding: 64, maxZoom: 14.5 },
-      attributionControl: { compact: true },
-      dragRotate: false,
-      pitchWithRotate: false,
-      fadeDuration: reduceMotion ? 0 : 300,
-    });
+    const fail = () => {
+      setOffline(!navigator.onLine);
+      setFailed(true);
+    };
+    if (!navigator.onLine) {
+      queueMicrotask(fail);
+      return;
+    }
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: container.current,
+        style: STYLE_URL,
+        bounds: boundsOf(blocks),
+        // The note at the top must not cover a price.
+        fitBoundsOptions: {
+          padding: { top: 108, right: 72, bottom: 64, left: 64 },
+          maxZoom: 14.5,
+        },
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+        fadeDuration: reduceMotion ? 0 : 300,
+      });
+    } catch {
+      queueMicrotask(fail);
+      return;
+    }
+    // On the left: the assistant's button is in the right corner.
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+    const timer = window.setTimeout(fail, 12000);
+    window.addEventListener('offline', fail);
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('error', () => {
-      if (!navigator.onLine) setOffline(true);
+      if (!map.isStyleLoaded() || !navigator.onLine) fail();
     });
 
     const markers = new Map<string, HTMLButtonElement>();
@@ -98,7 +144,8 @@ export default function ResultsMap({ blocks, text, onSelect, className }: Result
       }
     });
 
-    map.on('load', () => {
+    map.once('load', () => {
+      window.clearTimeout(timer);
       map.addSource('blocks', {
         type: 'geojson',
         data: {
@@ -136,7 +183,7 @@ export default function ResultsMap({ blocks, text, onSelect, className }: Result
       });
     });
 
-    for (const block of blocks) {
+    for (const block of areaOnly ? [] : blocks) {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = styles.price ?? '';
@@ -151,32 +198,100 @@ export default function ResultsMap({ blocks, text, onSelect, className }: Result
         .addTo(map);
     }
 
+    // Zoomed out over the whole city, prices that would cover an earlier one shrink to a dot.
+    const widths = new Map([...markers].map(([id, el]) => [id, el.offsetWidth]));
+    const makeRoom = () => {
+      const kept: { x: number; y: number; half: number }[] = [];
+      for (const block of blocks) {
+        const el = markers.get(block.id);
+        if (!el) continue;
+        const { x, y } = map.project([block.center[0], block.center[1]]);
+        const half = (widths.get(block.id) ?? 0) / 2;
+        const covered = kept.some(
+          (other) =>
+            Math.abs(other.x - x) < other.half + half + PRICE_ROOM.x &&
+            Math.abs(other.y - y) < PRICE_ROOM.y,
+        );
+        el.dataset.small = String(covered);
+        if (!covered) kept.push({ x, y, half });
+      }
+    };
+    makeRoom();
+    map.on('zoom', makeRoom);
+    map.on('resize', makeRoom);
+
     const onPointer = (event: Event) => {
       const card = (event.target as Element | null)?.closest<HTMLElement>(LIST_SELECTOR);
       highlight(event.type === 'pointerover' && card ? (card.dataset.block ?? null) : null);
     };
-    const list = document.querySelector('[data-results]');
+    const list = areaOnly ? null : document.querySelector('[data-results]');
     list?.addEventListener('pointerover', onPointer);
     list?.addEventListener('pointerleave', onPointer);
 
     return () => {
       list?.removeEventListener('pointerover', onPointer);
       list?.removeEventListener('pointerleave', onPointer);
-      setLinked(null);
+      window.clearTimeout(timer);
+      window.removeEventListener('offline', fail);
+      if (!areaOnly) setLinked(null);
       map.remove();
     };
-  }, [blocks]);
+  }, [blocks, failed, areaOnly]);
+
+  if (failed)
+    return (
+      <div
+        className={cn(
+          'flex h-full flex-col items-start gap-3 overflow-auto bg-tint-sky px-5 pt-5 text-navy md:px-7 md:pt-7',
+          full ? 'pb-40' : 'rounded-lg pb-5 md:pb-7',
+        )}
+      >
+        <h3 className="text-xl">{text.label}</h3>
+        <p role="status" className="text-sm">
+          {offline ? text.offline : text.failed}
+        </p>
+        <button
+          type="button"
+          onClick={retry}
+          className="min-h-11 shrink-0 rounded-sm bg-navy px-4 text-sm text-canvas"
+        >
+          {text.retry}
+        </button>
+        <ul className="w-full divide-y divide-line-strong">
+          {blocks.map((block) => (
+            <li key={block.id}>
+              <a
+                href={block.href}
+                className="inline-flex min-h-12 w-full items-center py-2 text-sm underline underline-offset-4"
+                onClick={(e) => {
+                  const target = document.querySelector<HTMLElement>(
+                    `${LIST_SELECTOR}[data-block="${block.id}"] h2 a`,
+                  );
+                  if (areaOnly || !target) return;
+                  e.preventDefault();
+                  onSelect?.();
+                  target.focus({ preventScroll: true });
+                  target.scrollIntoView({ block: 'center' });
+                }}
+              >
+                {block.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
 
   return (
     <figure
       className={cn(
-        'relative h-full overflow-hidden rounded-lg border border-line bg-tint-sky',
+        'relative h-full overflow-hidden bg-tint-sky',
+        !full && 'rounded-lg border border-line',
         styles.map,
-        className,
       )}
     >
       <div ref={container} role="region" aria-label={text.label} className="h-full w-full" />
-      <figcaption className="pointer-events-none absolute top-3 left-3 rounded-full bg-surface/90 px-3 py-1.5 text-xs text-muted">
+      <figcaption className="pointer-events-none absolute top-3 left-3 z-10 rounded-full bg-surface/90 px-3 py-1.5 text-xs text-muted">
         {offline ? text.offline : text.approx}
       </figcaption>
     </figure>

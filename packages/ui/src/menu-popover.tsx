@@ -26,7 +26,11 @@ export function MenuPopover({ trigger, label, children }: MenuPopoverProps) {
           collisionPadding={12}
           className="z-50 min-w-56 animate-fade-in rounded-md border border-line bg-surface p-1.5 shadow-float"
         >
-          {label && <DropdownMenu.Label className="truncate px-3 py-2 text-[13px] text-muted">{label}</DropdownMenu.Label>}
+          {label && (
+            <DropdownMenu.Label className="truncate px-3 py-2 text-[13px] text-muted">
+              {label}
+            </DropdownMenu.Label>
+          )}
           {children}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

@@ -98,7 +98,12 @@ export function CodeStep({
           values={{
             // A masked number stays on one line; a long email may break anywhere rather than overflow.
             to: (
-              <span className={cn('font-medium text-ink tabular-nums', sms ? 'whitespace-nowrap' : 'wrap-anywhere')}>
+              <span
+                className={cn(
+                  'font-medium text-ink tabular-nums',
+                  sms ? 'whitespace-nowrap' : 'wrap-anywhere',
+                )}
+              >
                 {target}
               </span>
             ),
@@ -156,7 +161,13 @@ export function CodeStep({
             {fill(c.resendIn, { time: formatDuration(resendIn ?? 0, locale) })}
           </p>
         )}
-        <CodeHelp t={t} target={target} sms={sms} onChangeTarget={onChangeTarget} onUseEmail={onUseEmail} />
+        <CodeHelp
+          t={t}
+          target={target}
+          sms={sms}
+          onChangeTarget={onChangeTarget}
+          onUseEmail={onUseEmail}
+        />
       </div>
     </>
   );
@@ -206,7 +217,11 @@ function CodeHelp({ t, target, sms, onChangeTarget, onUseEmail }: CodeHelpProps)
         <ul className="flex flex-col gap-3 text-[15px]">
           {points.map((point) => (
             <li key={point} className="flex gap-3">
-              <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-navy" strokeWidth={1.5} />
+              <Info
+                aria-hidden="true"
+                className="mt-0.5 size-5 shrink-0 text-navy"
+                strokeWidth={1.5}
+              />
               {point}
             </li>
           ))}

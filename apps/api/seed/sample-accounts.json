@@ -1,0 +1,730 @@
+{
+  "note": "Synthetic people for development, demos and browser tests: common Bangladeshi names, example.com addresses, never real people. Staff accounts are made only with DEBUG on.",
+  "password": "bharaghor-test-only",
+  "renters": [
+    {
+      "id": "u-sample-nadia",
+      "firstName": "Nadia",
+      "firstNameBn": "নাদিয়া",
+      "lastName": "Rahman",
+      "gender": "woman",
+      "occupation": "student",
+      "institution": "East West University",
+      "language": "en",
+      "phone": "01711111111",
+      "email": "returning@example.com",
+      "preferences": {
+        "categories": [
+          "seat",
+          "room"
+        ],
+        "areas": [
+          "rampura",
+          "aftabnagar"
+        ],
+        "maxBudget": 7000,
+        "moveIn": "now"
+      },
+      "saved": [
+        "s-101",
+        "s-104",
+        "s-110"
+      ],
+      "alerts": [
+        {
+          "query": "type=seat&area=aftabnagar&max=7000&women=1",
+          "sms": true,
+          "email": false,
+          "frequency": "instant"
+        }
+      ]
+    },
+    {
+      "id": "u-sample-tahmid",
+      "firstName": "Tahmid",
+      "firstNameBn": "তাহমিদ",
+      "lastName": "Hasan",
+      "gender": "man",
+      "occupation": "student",
+      "institution": "BRAC University",
+      "language": "bn",
+      "phone": null,
+      "email": "tahmid.hasan@example.com",
+      "preferences": {
+        "categories": [
+          "seat",
+          "mess"
+        ],
+        "areas": [
+          "rampura"
+        ],
+        "maxBudget": 5500,
+        "moveIn": "next-month"
+      },
+      "saved": [
+        "s-103",
+        "s-111"
+      ],
+      "alerts": [
+        {
+          "query": "type=mess&area=rampura&max=5500&men=1",
+          "sms": false,
+          "email": true,
+          "frequency": "daily"
+        }
+      ]
+    },
+    {
+      "id": "u-sample-sumaiya",
+      "firstName": "Sumaiya",
+      "firstNameBn": "সুমাইয়া",
+      "lastName": "Akter",
+      "gender": "woman",
+      "occupation": "student",
+      "institution": "United International University",
+      "language": "bn",
+      "phone": null,
+      "email": "sumaiya.akter@example.com",
+      "preferences": {
+        "categories": [
+          "room"
+        ],
+        "areas": [
+          "banasree"
+        ],
+        "maxBudget": 9000,
+        "moveIn": "now"
+      },
+      "saved": [
+        "s-106",
+        "s-116",
+        "s-124"
+      ],
+      "alerts": []
+    },
+    {
+      "id": "u-sample-arif",
+      "firstName": "Arif",
+      "firstNameBn": "আরিফ",
+      "lastName": "Hossain",
+      "gender": "man",
+      "occupation": "job",
+      "institution": "Software firm, Banasree",
+      "language": "en",
+      "phone": null,
+      "email": "arif.hossain@example.com",
+      "preferences": {
+        "categories": [
+          "room",
+          "flat"
+        ],
+        "areas": [
+          "banasree",
+          "rampura"
+        ],
+        "maxBudget": 15000,
+        "moveIn": "next-month"
+      },
+      "saved": [
+        "s-108",
+        "s-125"
+      ],
+      "alerts": [
+        {
+          "query": "type=room&area=banasree&max=15000",
+          "sms": false,
+          "email": true,
+          "frequency": "daily"
+        }
+      ]
+    },
+    {
+      "id": "u-sample-mim",
+      "firstName": "Mim",
+      "firstNameBn": "মিম",
+      "lastName": "Chowdhury",
+      "gender": "woman",
+      "occupation": "student",
+      "institution": "Independent University, Bangladesh",
+      "language": "bn",
+      "phone": null,
+      "email": "mim.chowdhury@example.com",
+      "preferences": {
+        "categories": [
+          "seat"
+        ],
+        "areas": [
+          "aftabnagar"
+        ],
+        "maxBudget": 6000,
+        "moveIn": "later"
+      },
+      "saved": [
+        "s-120"
+      ],
+      "alerts": []
+    },
+    {
+      "id": "u-sample-rakib",
+      "firstName": "Rakib",
+      "firstNameBn": "রাকিব",
+      "lastName": "Uddin",
+      "gender": "man",
+      "occupation": "job",
+      "institution": "Bank branch, Motijheel",
+      "language": "bn",
+      "phone": null,
+      "email": "rakib.uddin@example.com",
+      "preferences": {
+        "categories": [
+          "room"
+        ],
+        "areas": [
+          "rampura"
+        ],
+        "maxBudget": 10000,
+        "moveIn": "now"
+      },
+      "saved": [
+        "s-105",
+        "s-133",
+        "s-143"
+      ],
+      "alerts": [
+        {
+          "query": "type=room&area=rampura&max=10000&men=1",
+          "sms": false,
+          "email": true,
+          "frequency": "instant"
+        }
+      ]
+    },
+    {
+      "id": "u-sample-farzana",
+      "firstName": "Farzana",
+      "firstNameBn": "ফারজানা",
+      "lastName": "Islam",
+      "gender": "woman",
+      "occupation": "job",
+      "institution": "Hospital, Malibagh",
+      "language": "bn",
+      "phone": null,
+      "email": "farzana.islam@example.com",
+      "preferences": {
+        "categories": [
+          "seat",
+          "room"
+        ],
+        "areas": [
+          "rampura",
+          "banasree"
+        ],
+        "maxBudget": 8000,
+        "moveIn": "now"
+      },
+      "saved": [
+        "s-122",
+        "s-130"
+      ],
+      "alerts": []
+    },
+    {
+      "id": "u-sample-shakil",
+      "firstName": "Shakil",
+      "firstNameBn": "শাকিল",
+      "lastName": "Ahmed",
+      "gender": "man",
+      "occupation": "student",
+      "institution": "University of Dhaka",
+      "language": "bn",
+      "phone": null,
+      "email": "shakil.ahmed@example.com",
+      "preferences": {
+        "categories": [
+          "mess"
+        ],
+        "areas": [
+          "rampura",
+          "aftabnagar"
+        ],
+        "maxBudget": 4500,
+        "moveIn": "next-month"
+      },
+      "saved": [
+        "s-109",
+        "s-127",
+        "s-135"
+      ],
+      "alerts": []
+    },
+    {
+      "id": "u-sample-jannat",
+      "firstName": "Jannatul",
+      "firstNameBn": "জান্নাতুল",
+      "lastName": "Ferdous",
+      "gender": "woman",
+      "occupation": "student",
+      "institution": "United International University",
+      "language": "en",
+      "phone": null,
+      "email": "jannatul.ferdous@example.com",
+      "preferences": {
+        "categories": [
+          "seat"
+        ],
+        "areas": [
+          "banasree"
+        ],
+        "maxBudget": 6500,
+        "moveIn": "now"
+      },
+      "saved": [
+        "s-114",
+        "s-138"
+      ],
+      "alerts": [
+        {
+          "query": "type=seat&area=banasree&max=6500&women=1",
+          "sms": false,
+          "email": true,
+          "frequency": "daily"
+        }
+      ]
+    },
+    {
+      "id": "u-sample-imran",
+      "firstName": "Imran",
+      "firstNameBn": "ইমরান",
+      "lastName": "Kabir",
+      "gender": "man",
+      "occupation": "job",
+      "institution": "Call centre, Banasree",
+      "language": "bn",
+      "phone": null,
+      "email": "imran.kabir@example.com",
+      "preferences": {
+        "categories": [
+          "seat",
+          "mess"
+        ],
+        "areas": [
+          "banasree"
+        ],
+        "maxBudget": 5000,
+        "moveIn": "now"
+      },
+      "saved": [
+        "s-117"
+      ],
+      "alerts": []
+    },
+    {
+      "id": "u-sample-tasnim",
+      "firstName": "Tasnim",
+      "firstNameBn": "তাসনিম",
+      "lastName": "Jahan",
+      "gender": "unsaid",
+      "occupation": "other",
+      "institution": "",
+      "language": "en",
+      "phone": null,
+      "email": "tasnim.jahan@example.com",
+      "preferences": {
+        "categories": [
+          "flat"
+        ],
+        "areas": [
+          "aftabnagar"
+        ],
+        "maxBudget": 25000,
+        "moveIn": "later"
+      },
+      "saved": [
+        "s-126"
+      ],
+      "alerts": []
+    },
+    {
+      "id": "u-sample-sabbir",
+      "firstName": "Sabbir",
+      "firstNameBn": "সাব্বির",
+      "lastName": "Mollah",
+      "gender": "man",
+      "occupation": "student",
+      "institution": "East West University",
+      "language": "bn",
+      "phone": null,
+      "email": "sabbir.mollah@example.com",
+      "preferences": {
+        "categories": [
+          "seat"
+        ],
+        "areas": [
+          "aftabnagar",
+          "rampura"
+        ],
+        "maxBudget": 5000,
+        "moveIn": "next-month"
+      },
+      "saved": [
+        "s-102",
+        "s-119"
+      ],
+      "alerts": [
+        {
+          "query": "type=seat&area=aftabnagar&max=5000&men=1",
+          "sms": false,
+          "email": true,
+          "frequency": "instant"
+        }
+      ]
+    }
+  ],
+  "listers": {
+    "Rashida/owner": {
+      "id": "u-lister-rashida-owner",
+      "lastName": "Khatun",
+      "gender": "woman",
+      "email": "rashida.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Tanvir/manager": {
+      "id": "u-lister-tanvir-manager",
+      "lastName": "Ahmed",
+      "gender": "man",
+      "email": "tanvir.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Jashim/manager": {
+      "id": "u-lister-jashim-manager",
+      "lastName": "Uddin",
+      "gender": "man",
+      "email": "jashim.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Nasrin/owner": {
+      "id": "u-lister-nasrin-owner",
+      "lastName": "Begum",
+      "gender": "woman",
+      "email": "nasrin.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Mahmud/owner": {
+      "id": "u-lister-mahmud-owner",
+      "lastName": "Hossain",
+      "gender": "man",
+      "email": "mahmud.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Sabrina/manager": {
+      "id": "u-lister-sabrina-manager",
+      "lastName": "Sultana",
+      "gender": "woman",
+      "email": "sabrina.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Farhana/tenant": {
+      "id": "u-lister-farhana-tenant",
+      "lastName": "Yasmin",
+      "gender": "woman",
+      "email": "farhana.tenant@example.com",
+      "intent": "both",
+      "language": "bn"
+    },
+    "Kamrul/owner": {
+      "id": "u-lister-kamrul-owner",
+      "lastName": "Hasan",
+      "gender": "man",
+      "email": "kamrul.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Robiul/manager": {
+      "id": "u-lister-robiul-manager",
+      "lastName": "Awal",
+      "gender": "man",
+      "email": "robiul.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Ayesha/manager": {
+      "id": "u-lister-ayesha-manager",
+      "lastName": "Siddika",
+      "gender": "woman",
+      "email": "ayesha.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Rafiq/tenant": {
+      "id": "u-lister-rafiq-tenant",
+      "lastName": "Sheikh",
+      "gender": "man",
+      "email": "rafiq.tenant@example.com",
+      "intent": "both",
+      "language": "bn"
+    },
+    "Shahana/manager": {
+      "id": "u-lister-shahana-manager",
+      "lastName": "Parvin",
+      "gender": "woman",
+      "email": "shahana.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Mizan/manager": {
+      "id": "u-lister-mizan-manager",
+      "lastName": "Rahman",
+      "gender": "man",
+      "email": "mizan.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Nusrat/manager": {
+      "id": "u-lister-nusrat-manager",
+      "lastName": "Jahan",
+      "gender": "woman",
+      "email": "nusrat.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Habib/owner": {
+      "id": "u-lister-habib-owner",
+      "lastName": "Rahman",
+      "gender": "man",
+      "email": "habib.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Taslima/owner": {
+      "id": "u-lister-taslima-owner",
+      "lastName": "Begum",
+      "gender": "woman",
+      "email": "taslima.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Sohel/tenant": {
+      "id": "u-lister-sohel-tenant",
+      "lastName": "Khan",
+      "gender": "man",
+      "email": "sohel.tenant@example.com",
+      "intent": "both",
+      "language": "bn"
+    },
+    "Rafiq/manager": {
+      "id": "u-lister-rafiq-manager",
+      "lastName": "Islam",
+      "gender": "man",
+      "email": "rafiq.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Shahana/tenant": {
+      "id": "u-lister-shahana-tenant",
+      "lastName": "Nahar",
+      "gender": "woman",
+      "email": "shahana.tenant@example.com",
+      "intent": "both",
+      "language": "bn"
+    },
+    "Mizan/tenant": {
+      "id": "u-lister-mizan-tenant",
+      "lastName": "Sarkar",
+      "gender": "man",
+      "email": "mizan.tenant@example.com",
+      "intent": "both",
+      "language": "bn"
+    },
+    "Nusrat/tenant": {
+      "id": "u-lister-nusrat-tenant",
+      "lastName": "Sharmin",
+      "gender": "woman",
+      "email": "nusrat.tenant@example.com",
+      "intent": "both",
+      "language": "bn"
+    },
+    "Sohel/owner": {
+      "id": "u-lister-sohel-owner",
+      "lastName": "Mahmud",
+      "gender": "man",
+      "email": "sohel.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Ayesha/owner": {
+      "id": "u-lister-ayesha-owner",
+      "lastName": "Chowdhury",
+      "gender": "woman",
+      "email": "ayesha.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Nusrat/owner": {
+      "id": "u-lister-nusrat-owner",
+      "lastName": "Karim",
+      "gender": "woman",
+      "email": "nusrat.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Habib/tenant": {
+      "id": "u-lister-habib-tenant",
+      "lastName": "Mia",
+      "gender": "man",
+      "email": "habib.tenant@example.com",
+      "intent": "both",
+      "language": "bn"
+    },
+    "Taslima/tenant": {
+      "id": "u-lister-taslima-tenant",
+      "lastName": "Nasrin",
+      "gender": "woman",
+      "email": "taslima.tenant@example.com",
+      "intent": "both",
+      "language": "bn"
+    },
+    "Sohel/manager": {
+      "id": "u-lister-sohel-manager",
+      "lastName": "Rana",
+      "gender": "man",
+      "email": "sohel.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Ayesha/tenant": {
+      "id": "u-lister-ayesha-tenant",
+      "lastName": "Mim",
+      "gender": "woman",
+      "email": "ayesha.tenant@example.com",
+      "intent": "both",
+      "language": "bn"
+    },
+    "Shahana/owner": {
+      "id": "u-lister-shahana-owner",
+      "lastName": "Haque",
+      "gender": "woman",
+      "email": "shahana.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Rafiq/owner": {
+      "id": "u-lister-rafiq-owner",
+      "lastName": "Talukder",
+      "gender": "man",
+      "email": "rafiq.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Taslima/manager": {
+      "id": "u-lister-taslima-manager",
+      "lastName": "Akter",
+      "gender": "woman",
+      "email": "taslima.manager@example.com",
+      "intent": "list",
+      "language": "bn"
+    },
+    "Mizan/owner": {
+      "id": "u-lister-mizan-owner",
+      "lastName": "Rahman",
+      "gender": "man",
+      "email": "mizan.owner@example.com",
+      "intent": "list",
+      "language": "bn"
+    }
+  },
+  "staff": [
+    {
+      "id": "u-staff-reviewer",
+      "firstName": "Mahfuz",
+      "firstNameBn": "মাহফুজ",
+      "lastName": "Alam",
+      "gender": "man",
+      "email": "reviewer@example.com",
+      "role": "Reviewer"
+    },
+    {
+      "id": "u-staff-support",
+      "firstName": "Shirin",
+      "firstNameBn": "শিরিন",
+      "lastName": "Sultana",
+      "gender": "woman",
+      "email": "support@example.com",
+      "role": "Support"
+    },
+    {
+      "id": "u-staff-admin",
+      "firstName": "Kamal",
+      "firstNameBn": "কামাল",
+      "lastName": "Uddin",
+      "gender": "man",
+      "email": "admin@example.com",
+      "role": "admin"
+    }
+  ],
+  "reports": [
+    {
+      "listing": "s-111",
+      "reason": "taken",
+      "details": "Called on Friday evening. The tenant said the seat was given to someone from his office last week.",
+      "status": "open",
+      "decisionNote": ""
+    },
+    {
+      "listing": "s-129",
+      "reason": "incorrect",
+      "details": "মেসের খাবারের খরচ মাসে ৩,০০০ টাকা বলেছে, লিস্টিংয়ে ২,৫০০ লেখা।",
+      "status": "open",
+      "decisionNote": ""
+    },
+    {
+      "listing": "s-145",
+      "reason": "scam",
+      "details": "Asked for an advance by bKash before showing the room.",
+      "status": "actioned",
+      "decisionNote": "Manager could not show the room on a visit. Listing paused until a reviewer visits again."
+    },
+    {
+      "listing": "s-152",
+      "reason": "other",
+      "details": "Photo of the washroom looks older than the rest.",
+      "status": "dismissed",
+      "decisionNote": "Reviewer visited on the date shown on the check. The washroom matches the photo."
+    }
+  ],
+  "stories": [
+    {
+      "account": "u-sample-nadia",
+      "role": "renter",
+      "area": "aftabnagar",
+      "language": "en",
+      "text": "I saw the full monthly cost before I left home, so I only visited two places. The second one is where I live now."
+    },
+    {
+      "account": "u-sample-arif",
+      "role": "renter",
+      "area": "banasree",
+      "language": "bn",
+      "text": "আগে ফোন দিলেই শুনতাম ভাড়া হয়ে গেছে। এখানে কবে খালি আছে জানানো হয়েছে, সেই তারিখটা দেখেই ফোন দিয়েছি।"
+    },
+    {
+      "account": "u-lister-rashida-owner",
+      "role": "owner",
+      "area": "rampura",
+      "language": "bn",
+      "text": "ঘর ভাড়া হয়ে গেলে একটা ট্যাপেই লিস্টিং নামিয়ে দিই। সারাদিন আর ফোন ধরতে হয় না।"
+    },
+    {
+      "account": "u-sample-tasnim",
+      "role": "renter",
+      "area": "aftabnagar",
+      "language": "en",
+      "text": "The women-only filter saved me weeks. I messaged three owners from my phone and moved in with one of them."
+    }
+  ]
+}

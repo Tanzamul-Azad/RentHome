@@ -10,7 +10,6 @@ Route: `/[lang]/signin?next=…`, one page whose card changes step. Each step is
 |---|---|---|
 | Mobile number + SMS code | Most renters live on their phone; no password to forget | `POST /v1/auth/otp/request`, `/verify`; SMS gateway; Turnstile before sending |
 | Google | Common on Android; one tap | OAuth via django-allauth headless |
-| Facebook | Most Dhaka renters already use Facebook groups to hunt | OAuth via django-allauth headless |
 | Email + code | For people who keep their number private | Same OTP endpoints with `channel: email` |
 | Email + password | For returning users who set one in Settings | allauth login; "Forgot password" sends a code |
 
@@ -20,7 +19,7 @@ New accounts are always created through a verified phone or email (code) or a so
 
 | # | Step | User question | What is on it |
 |---|---|---|---|
-| 1 | Start | "How do I get in?" | Title, phone field (+880 fixed, typed as `01X XXXX XXXX`, Bangla digits OK), Continue; "or" divider; Continue with Google, Facebook, email; terms line with links; privacy line |
+| 1 | Start | "How do I get in?" | Title, phone field (+880 fixed, typed as `01X XXXX XXXX`, Bangla digits OK), Continue; "or" divider; Continue with Google or email; terms line with links; privacy line |
 | 2a | Phone code | "Did it work? What if the SMS doesn't come?" | Masked number with "Change"; 6-box code field with SMS autofill and paste; auto-submit on the 6th digit; resend countdown (60 s); "Didn't get the code?" opens a help dialog |
 | 2b | Email | "Code or password?" | Email field; Send me a code (primary); "Use my password instead" reveals the password field with show/hide and "Forgot password?" |
 | 2c | Email code | same as 2a | Masked email, code field, resend countdown, help dialog |
@@ -56,3 +55,13 @@ Airbnb (identifier-first "Continue with phone", then social buttons), Pathao and
 ## Review
 
 To fill after build: widths 390 / 768 / 1024 / 1440, bn and en, keyboard path, axe, the Playwright flow.
+
+## Demo disclosures
+
+Sign-in and profile forms open the demo terms and privacy notes in place. Closing either keeps the entered fields and restores focus. The launch version still requires approved, versioned policies.
+
+## Typography and motion
+
+The form sits directly on the warm canvas. Keep the street illustration on the midnight panel. The heading and lead enter separately for each sign-in and sign-up step. Only the heading and lead remount for their entrance. The form keeps its focus behaviour. Never split Bangla characters or conjuncts to animate a heading.
+
+The account chip and lister name accept a first-party avatar thumbnail only when the service provides one. Samples use initials. A missing image leaves that fallback visible. An account without a name keeps the neutral person icon.

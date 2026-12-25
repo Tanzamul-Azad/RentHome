@@ -1,0 +1,139 @@
+/* The To-Let board: one A4 sheet. Sizes are parts of its width, so the preview is the print. */
+.board {
+  container-type: inline-size;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  max-width: 794px;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-float);
+}
+.board-head {
+  padding: 3cqw 7cqw 4cqw;
+  background: var(--color-midnight);
+  color: #fff;
+  text-align: center;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.board-title {
+  font-size: 18cqw;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.board-title-en {
+  font-size: 8.5cqw;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.board-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 1.5cqw 7cqw;
+  text-align: center;
+}
+.board-kind {
+  font-size: 8cqw;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.board-price {
+  font-size: 13.5cqw;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.board-per,
+.board-free {
+  font-size: 4.6cqw;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.board-en {
+  color: var(--color-muted);
+  font-size: 3.3cqw;
+  line-height: 1.45;
+}
+/* Room to write a number by hand; the site never prints one. */
+.board-phone {
+  display: none;
+  padding: 0 0 1cqw;
+  border-bottom: 0.35cqw solid var(--color-ink);
+  font-size: 4cqw;
+  text-align: left;
+}
+.board-page:has([name='phone']:checked) .board-phone {
+  display: block;
+}
+.board-foot {
+  display: grid;
+  grid-template-columns: 27cqw 1fr;
+  gap: 1.5cqw 5cqw;
+  align-items: center;
+  margin: 0 7cqw;
+  padding: 2cqw 0 4cqw;
+}
+.board-code {
+  width: 100%;
+  color: #000;
+}
+.board-scan {
+  font-size: 4.2cqw;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.board-name {
+  margin-top: 1cqw;
+  font-size: 5cqw;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.board-note {
+  grid-column: 1 / -1;
+  color: var(--color-muted);
+  font-size: 2.1cqw;
+  line-height: 1.5;
+}
+
+/* For a photocopy shop: no solid ground, everything in black. */
+.board-page:has([value='black']:checked) .board {
+  color: #000;
+}
+.board-page:has([value='black']:checked) .board-head {
+  margin: 5cqw 7cqw 0;
+  padding: 0 4cqw 2.4cqw;
+  border: 1.4cqw solid #000;
+  background: #fff;
+  color: #000;
+}
+.board-page:has([value='black']:checked) :is(.board-en, .board-note, .board-name, .board-name i) {
+  color: #000;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  .board-page {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+  .board {
+    width: 210mm;
+    max-width: none;
+    height: 296.5mm;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

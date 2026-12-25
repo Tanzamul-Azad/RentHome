@@ -1,5 +1,7 @@
 import type { ListingDetail } from '../detail';
 import type { ListingCard } from '../listing';
+import { generateListings } from './generated';
+import { sampleCommutes } from './travel';
 
 /**
  * Synthetic listings for building the UI before the API exists.
@@ -12,12 +14,12 @@ const DAY = 24 * HOUR;
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=1200&q=80&auto=format&fit=crop`;
 
-type Seed = Omit<ListingCard, 'confirmedAt' | 'checks'> & {
+export type Seed = Omit<ListingCard, 'confirmedAt' | 'checks' | 'photoCount'> & {
   confirmedAgo: number;
   checks: { kind: ListingCard['checks'][number]['kind']; ago: number }[];
 };
 
-const seeds: Seed[] = [
+const curated: Omit<Seed, 'commute'>[] = [
   {
     id: 's-101',
     category: 'seat',
@@ -27,7 +29,6 @@ const seeds: Seed[] = [
     serviceCharge: 500,
     utilitiesEstimate: 600,
     advanceMonths: 2,
-    commute: { minutes: 12, to: 'ewu' },
     features: ['gas_line', 'wifi'],
     photoUrl: photo('1725779333925-1df900a8e1bb'),
     confirmedAgo: 2 * HOUR,
@@ -39,13 +40,12 @@ const seeds: Seed[] = [
   {
     id: 's-102',
     category: 'room',
-    block: 'west-rampura',
+    block: 'dhanmondi',
     gender: 'any',
     rent: 8500,
     serviceCharge: 800,
     utilitiesEstimate: 1200,
     advanceMonths: 2,
-    commute: { minutes: 25, to: 'gulshan1' },
     features: ['ips', 'lift', 'gas_line'],
     photoUrl: photo('1697899131342-2f311347f1c5'),
     confirmedAgo: 5 * HOUR,
@@ -57,13 +57,12 @@ const seeds: Seed[] = [
   {
     id: 's-103',
     category: 'mess',
-    block: 'ulon',
+    block: 'mirpur-10',
     gender: 'male',
     rent: 4300,
     serviceCharge: 0,
     utilitiesEstimate: 400,
     advanceMonths: 1,
-    commute: { minutes: 18, to: 'ewu' },
     features: ['meals', 'gas_line'],
     photoUrl: photo('1784886330082-a628b99fae8a'),
     confirmedAgo: 9 * HOUR,
@@ -78,9 +77,8 @@ const seeds: Seed[] = [
     serviceCharge: 500,
     utilitiesEstimate: null,
     advanceMonths: 2,
-    commute: { minutes: 15, to: 'ewu' },
     features: ['ips', 'wifi'],
-    photoUrl: photo('1787784543094-38d1ad52db3a'),
+    photoUrl: photo('1722607760671-0b3555fe53eb'),
     confirmedAgo: 20 * HOUR,
     checks: [
       { kind: 'owner_permission', ago: 5 * DAY },
@@ -90,13 +88,12 @@ const seeds: Seed[] = [
   {
     id: 's-105',
     category: 'room',
-    block: 'banasree-f',
+    block: 'bashundhara',
     gender: 'any',
     rent: 9200,
     serviceCharge: 1000,
     utilitiesEstimate: 1500,
     advanceMonths: null,
-    commute: { minutes: 35, to: 'motijheel' },
     features: ['lift', 'ips', 'gas_line'],
     photoUrl: photo('1622751050423-603a73f1d0bf'),
     confirmedAgo: 30 * HOUR,
@@ -111,9 +108,8 @@ const seeds: Seed[] = [
     serviceCharge: 0,
     utilitiesEstimate: 500,
     advanceMonths: 1,
-    commute: { minutes: 6, to: 'ewu' },
     features: ['meals', 'wifi'],
-    photoUrl: photo('1732347211762-7dcb2f1a5fc8'),
+    photoUrl: photo('1787784543094-38d1ad52db3a'),
     confirmedAgo: 1 * HOUR,
     checks: [
       { kind: 'site_visit', ago: 1 * DAY },
@@ -123,13 +119,12 @@ const seeds: Seed[] = [
   {
     id: 's-107',
     category: 'mess',
-    block: 'east-rampura',
+    block: 'farmgate',
     gender: 'female',
     rent: 4800,
     serviceCharge: 300,
     utilitiesEstimate: 350,
     advanceMonths: 1,
-    commute: { minutes: 14, to: 'ewu' },
     features: ['meals', 'gas_line'],
     photoUrl: photo('1722607760671-0b3555fe53eb'),
     confirmedAgo: 2 * DAY,
@@ -138,13 +133,12 @@ const seeds: Seed[] = [
   {
     id: 's-108',
     category: 'flat',
-    block: 'banasree-c',
+    block: 'mohammadpur',
     gender: 'any',
     rent: 18000,
     serviceCharge: 2000,
     utilitiesEstimate: 2500,
     advanceMonths: 2,
-    commute: { minutes: 40, to: 'motijheel' },
     features: ['lift', 'gas_line', 'ips'],
     photoUrl: photo('1697899131342-2f311347f1c5'),
     confirmedAgo: 2 * DAY + 10 * HOUR,
@@ -156,15 +150,14 @@ const seeds: Seed[] = [
   {
     id: 's-109',
     category: 'room',
-    block: 'aftabnagar',
+    block: 'uttara-7',
     gender: 'male',
     rent: 7800,
     serviceCharge: 500,
     utilitiesEstimate: 900,
     advanceMonths: 2,
-    commute: { minutes: 8, to: 'ewu' },
     features: ['ips', 'wifi'],
-    photoUrl: photo('1725779333925-1df900a8e1bb'),
+    photoUrl: photo('1622751050423-603a73f1d0bf'),
     confirmedAgo: 12 * HOUR,
     checks: [
       { kind: 'photos_on_site', ago: 3 * DAY },
@@ -173,16 +166,27 @@ const seeds: Seed[] = [
   },
 ];
 
+const covers = [...new Set(curated.map((seed) => seed.photoUrl))];
+const generated = generateListings(covers);
+const seeds: Seed[] = [
+  ...curated.map((seed) => {
+    const [nearest] = sampleCommutes(seed.block);
+    return { ...seed, commute: { minutes: nearest!.minutes, to: nearest!.to } };
+  }),
+  ...generated.seeds,
+];
+
 export function sampleListings(now: Date): ListingCard[] {
   const at = (ago: number) => new Date(now.getTime() - ago).toISOString();
   return seeds.map(({ confirmedAgo, checks, ...rest }) => ({
     ...rest,
+    photoCount: 1 + (extras[rest.id]?.more.length ?? 0),
     confirmedAt: at(confirmedAgo),
     checks: checks.map(({ kind, ago }) => ({ kind, at: at(ago) })),
   }));
 }
 
-type Extra = Omit<ListingDetail, keyof ListingCard | 'photos' | 'availableFrom'> & {
+export type Extra = Omit<ListingDetail, keyof ListingCard | 'photos' | 'availableFrom'> & {
   /** Extra photos after the cover, from the gallery pool. */
   more: (keyof typeof pool)[];
   availableInDays: number;
@@ -207,6 +211,7 @@ const poolKind: Record<keyof typeof pool, ListingDetail['photos'][number]['kind'
 const name = (bn: string, en: string) => ({ bn, en });
 
 const extras: Record<string, Extra> = {
+  ...generated.extras,
   's-101': {
     floor: 4,
     floors: 6,
@@ -216,16 +221,16 @@ const extras: Record<string, Extra> = {
     minStayMonths: 6,
     gateClosesAt: '22:30',
     rules: ['no_smoking', 'guests_daytime', 'cooking_allowed'],
+    suits: [],
+    amenities: [],
+    calls: false,
     lister: {
       kind: 'owner',
       firstName: name('রাশিদা', 'Rashida'),
       sinceYear: 2026,
       repliesWithinHours: 3,
     },
-    commutes: [
-      { to: 'ewu', minutes: 12, mode: 'rickshaw' },
-      { to: 'gulshan1', minutes: 30, mode: 'bus' },
-    ],
+    commutes: sampleCommutes('east-rampura'),
     more: ['building', 'laundry', 'view'],
     availableInDays: 0,
   },
@@ -238,16 +243,16 @@ const extras: Record<string, Extra> = {
     minStayMonths: 6,
     gateClosesAt: '23:00',
     rules: ['no_smoking', 'cooking_allowed'],
+    suits: [],
+    amenities: [],
+    calls: false,
     lister: {
       kind: 'manager',
       firstName: name('তানভীর', 'Tanvir'),
       sinceYear: 2026,
       repliesWithinHours: 6,
     },
-    commutes: [
-      { to: 'gulshan1', minutes: 25, mode: 'bus' },
-      { to: 'ewu', minutes: 14, mode: 'rickshaw' },
-    ],
+    commutes: sampleCommutes('dhanmondi'),
     more: ['view', 'building', 'windows'],
     availableInDays: 5,
   },
@@ -260,16 +265,16 @@ const extras: Record<string, Extra> = {
     minStayMonths: 3,
     gateClosesAt: '23:00',
     rules: ['no_smoking', 'quiet_hours'],
+    suits: [],
+    amenities: [],
+    calls: false,
     lister: {
       kind: 'manager',
       firstName: name('জসিম', 'Jashim'),
       sinceYear: 2026,
       repliesWithinHours: 2,
     },
-    commutes: [
-      { to: 'ewu', minutes: 18, mode: 'walk' },
-      { to: 'motijheel', minutes: 40, mode: 'bus' },
-    ],
+    commutes: sampleCommutes('mirpur-10'),
     more: ['building', 'roof'],
     availableInDays: 0,
   },
@@ -282,13 +287,16 @@ const extras: Record<string, Extra> = {
     minStayMonths: 6,
     gateClosesAt: '22:00',
     rules: ['no_smoking', 'guests_daytime', 'no_pets'],
+    suits: [],
+    amenities: [],
+    calls: false,
     lister: {
       kind: 'owner',
       firstName: name('নাসরিন', 'Nasrin'),
       sinceYear: 2026,
       repliesWithinHours: 4,
     },
-    commutes: [{ to: 'ewu', minutes: 15, mode: 'rickshaw' }],
+    commutes: sampleCommutes('banasree-c'),
     more: ['windows', 'laundry'],
     availableInDays: 10,
   },
@@ -301,16 +309,16 @@ const extras: Record<string, Extra> = {
     minStayMonths: 12,
     gateClosesAt: null,
     rules: ['no_smoking', 'cooking_allowed'],
+    suits: [],
+    amenities: [],
+    calls: false,
     lister: {
       kind: 'owner',
       firstName: name('মাহমুদ', 'Mahmud'),
       sinceYear: 2026,
       repliesWithinHours: null,
     },
-    commutes: [
-      { to: 'motijheel', minutes: 35, mode: 'bus' },
-      { to: 'ewu', minutes: 20, mode: 'rickshaw' },
-    ],
+    commutes: sampleCommutes('bashundhara'),
     more: ['view', 'building'],
     availableInDays: 3,
   },
@@ -323,16 +331,16 @@ const extras: Record<string, Extra> = {
     minStayMonths: 6,
     gateClosesAt: '22:30',
     rules: ['no_smoking', 'guests_daytime', 'quiet_hours'],
+    suits: [],
+    amenities: [],
+    calls: false,
     lister: {
       kind: 'manager',
       firstName: name('সাবরিনা', 'Sabrina'),
       sinceYear: 2026,
       repliesWithinHours: 1,
     },
-    commutes: [
-      { to: 'ewu', minutes: 6, mode: 'walk' },
-      { to: 'gulshan1', minutes: 35, mode: 'bus' },
-    ],
+    commutes: sampleCommutes('aftabnagar'),
     more: ['roof', 'laundry', 'building'],
     availableInDays: 0,
   },
@@ -345,13 +353,16 @@ const extras: Record<string, Extra> = {
     minStayMonths: 3,
     gateClosesAt: '22:00',
     rules: ['no_smoking', 'guests_daytime'],
+    suits: [],
+    amenities: [],
+    calls: false,
     lister: {
       kind: 'tenant',
       firstName: name('ফারহানা', 'Farhana'),
       sinceYear: 2026,
       repliesWithinHours: 5,
     },
-    commutes: [{ to: 'ewu', minutes: 14, mode: 'rickshaw' }],
+    commutes: sampleCommutes('farmgate'),
     more: ['laundry', 'windows'],
     availableInDays: 7,
   },
@@ -364,16 +375,16 @@ const extras: Record<string, Extra> = {
     minStayMonths: 12,
     gateClosesAt: null,
     rules: ['no_smoking', 'no_pets', 'cooking_allowed'],
+    suits: [],
+    amenities: [],
+    calls: false,
     lister: {
       kind: 'owner',
       firstName: name('কামরুল', 'Kamrul'),
       sinceYear: 2026,
       repliesWithinHours: 8,
     },
-    commutes: [
-      { to: 'motijheel', minutes: 40, mode: 'bus' },
-      { to: 'gulshan1', minutes: 30, mode: 'bus' },
-    ],
+    commutes: sampleCommutes('mohammadpur'),
     more: ['building', 'view', 'roof'],
     availableInDays: 20,
   },
@@ -386,17 +397,28 @@ const extras: Record<string, Extra> = {
     minStayMonths: 6,
     gateClosesAt: '23:30',
     rules: ['no_smoking', 'cooking_allowed'],
+    suits: [],
+    amenities: [],
+    calls: false,
     lister: {
       kind: 'manager',
       firstName: name('রবিউল', 'Robiul'),
       sinceYear: 2026,
       repliesWithinHours: 3,
     },
-    commutes: [{ to: 'ewu', minutes: 8, mode: 'walk' }],
+    commutes: sampleCommutes('uttara-7'),
     more: ['windows', 'building'],
     availableInDays: 2,
   },
 };
+
+// Match the Dhaka calendar used by the listing and the saved comparison, including after local midnight.
+export function sampleAvailableFrom(id: string, now: Date) {
+  const days = extras[id]?.availableInDays;
+  return days === undefined
+    ? null
+    : new Date(now.getTime() + 6 * HOUR + days * DAY).toISOString().slice(0, 10);
+}
 
 /** One sample listing with its detail, or null when the id is unknown. */
 export function sampleListing(id: string, now: Date): ListingDetail | null {
@@ -404,7 +426,8 @@ export function sampleListing(id: string, now: Date): ListingDetail | null {
   const extra = extras[id];
   if (!card || !extra) return null;
   const { more, availableInDays, ...rest } = extra;
-  const available = new Date(now.getTime() + availableInDays * DAY);
+  const available = sampleAvailableFrom(id, now);
+  if (!available) return null;
   return {
     ...card,
     ...rest,
@@ -412,7 +435,7 @@ export function sampleListing(id: string, now: Date): ListingDetail | null {
       { url: card.photoUrl, kind: 'room' },
       ...more.map((key) => ({ url: pool[key], kind: poolKind[key] })),
     ],
-    availableFrom: available.toISOString().slice(0, 10),
+    availableFrom: available,
   };
 }
 

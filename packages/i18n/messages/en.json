@@ -4,16 +4,20 @@
     "home": "bharaghor home",
     "switchLanguage": "বাংলা",
     "switchLanguageLabel": "Switch to Bangla",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "ask": {
+      "open": "Ask bharaghor",
+      "news": "{n} new"
+    }
   },
   "search": {
-    "metaTitle": "Vacant seats, rooms and mess in Rampura and Banasree · bharaghor",
+    "metaTitle": "Vacant seats, rooms and mess across Dhaka · bharaghor",
     "metaDescription": "Seats, rooms and mess that are vacant now, each with who checked it, when it was last confirmed, and the full monthly cost.",
     "headingMany": "{n} places vacant now",
     "headingOne": "1 place vacant now",
-    "withinDays": "Every place here was confirmed by its lister within the last {n} days.",
-    "withinDay": "Every place here was confirmed by its lister within the last day.",
-    "sample": "These are sample listings for design review. Real listings appear once the API is connected.",
+    "withinDays": "Availability confirmed in the past {n} days.",
+    "withinDay": "Availability confirmed in the past 24 hours.",
+    "sample": "Sample places, with stock photos.",
     "resultsLabel": "Search results",
     "filtersLabel": "Filters",
     "filtersActive": "{n} on",
@@ -21,19 +25,39 @@
       "close": "Close filters",
       "features": "Must have",
       "clear": "Clear all",
+      "show": "Show places",
       "showOne": "Show 1 place",
       "showMany": "Show {n} places"
     },
-    "type": { "all": "All", "seat": "Seat", "room": "Room", "mess": "Mess", "flat": "Flat" },
-    "area": { "label": "Area", "all": "All areas" },
-    "budget": { "label": "Budget", "any": "Any budget", "upTo": "Up to {amount}" },
-    "womenOnly": "Women only",
-    "sort": { "label": "Sort", "fresh": "Freshest first", "price": "Lowest total" },
+    "type": {
+      "all": "All",
+      "seat": "Seat",
+      "room": "Room",
+      "mess": "Mess",
+      "flat": "Flat"
+    },
+    "area": {
+      "label": "Area",
+      "all": "All areas",
+      "add": "Add another area"
+    },
+    "budget": {
+      "label": "Budget",
+      "any": "Any budget",
+      "upTo": "Up to {amount}"
+    },
+    "sort": {
+      "label": "Sort",
+      "fresh": "Freshest first",
+      "price": "Lowest total"
+    },
     "empty": {
       "title": "No place matches all of these filters.",
       "relax": "{n} would show without “{filter}”.",
       "relaxLink": "Remove it",
-      "clear": "Clear all filters"
+      "clear": "Clear all filters",
+      "closest": "Closest to what you asked for",
+      "closestIn": "Vacant in {area} now"
     },
     "map": {
       "label": "Map of the areas these places are in",
@@ -42,11 +66,136 @@
       "block": "{block}: {count} places, from {amount}",
       "blockOne": "{block}: 1 place, {amount}",
       "open": "Map",
-      "close": "Close map"
+      "close": "Close map",
+      "failed": "Map unavailable. You can still browse by block.",
+      "retry": "Retry map",
+      "empty": "No matches to show on the map."
+    },
+    "alert": {
+      "button": "Tell me when one like this is vacant",
+      "on": "Alert on",
+      "onDetail": "{frequency}, by {channels}",
+      "change": "Change",
+      "title": "Hear when a home like this is vacant",
+      "body": "We message you when a home that matches this search becomes vacant:",
+      "channels": "How to reach you",
+      "sms": "SMS to {phone}",
+      "email": "Email to {email}",
+      "smsShort": "SMS",
+      "emailShort": "email",
+      "noChannel": "Choose at least one way to reach you.",
+      "frequency": "How often",
+      "instant": "As soon as one is vacant",
+      "instantHint": "A message the moment a home that matches is vacant.",
+      "daily": "Once a day",
+      "dailyHint": "One message a day with every new match.",
+      "submit": "Turn on alert",
+      "submitting": "Turning on…",
+      "done": "Alert on. We’ll tell you when a home like this is vacant.",
+      "failed": "Couldn’t turn the alert on. Your choices are kept; try again.",
+      "close": "Close",
+      "things": {
+        "all": "Places",
+        "seat": "Seats",
+        "room": "Rooms",
+        "mess": "Mess seats",
+        "flat": "Flats"
+      },
+      "inArea": "in {area}",
+      "anyArea": "across Dhaka",
+      "upTo": "up to {amount} a month",
+      "by": "vacant by {date}",
+      "with": "with {features}",
+      "errorPrefix": "Error:",
+      "sentence": "{things} {where}",
+      "audiences": {
+        "female-open": "open to women",
+        "female": "women only",
+        "male-open": "open to men",
+        "male": "men only"
+      }
+    },
+    "save": {
+      "label": "Save {place}",
+      "saved": "Saved",
+      "removed": "Removed from saved",
+      "undo": "Undo",
+      "failed": "Couldn’t save that. Check your connection and try again.",
+      "removeFailed": "Couldn’t remove that. Try again."
+    },
+    "prompt": {
+      "saveTitle": "Sign in to save places",
+      "saveBody": "Saved places stay with your account, on this phone and any other. It takes a minute: your number and a code.",
+      "alertTitle": "Sign in to get alerts",
+      "alertBody": "We need your number or email to tell you about new places. It takes a minute.",
+      "continue": "Sign in or create an account",
+      "notNow": "Not now",
+      "close": "Close"
+    },
+    "why": {
+      "label": "Why it matches",
+      "under": "{amount} under your budget",
+      "atBudget": "Within your budget",
+      "mayFit": "May fit your budget: a cost is unknown",
+      "women": "Women only",
+      "men": "Men only",
+      "openWomen": "Open to women",
+      "openMen": "Open to men",
+      "over": "{amount} over your budget"
+    },
+    "more": {
+      "showing": "Showing {shown} of {total}",
+      "button": "Show {n} more",
+      "loading": "Showing more…",
+      "added": "{n} more places shown",
+      "end": "That’s every place that matches."
+    },
+    "unknown": {
+      "hiddenOne": "1 more place might fit, but one of its monthly costs is unknown.",
+      "hiddenMany": "{n} more places might fit, but a monthly cost is unknown.",
+      "show": "Show them",
+      "shown": "Including places with an unknown monthly cost; their totals are a lower bound.",
+      "hide": "Hide them"
+    },
+    "audience": "Who can stay",
+    "allPeople": "No preference",
+    "availableBy": "Move in by",
+    "byDate": "Available by {date}",
+    "applied": "Filters on",
+    "removeFilter": "Remove {filter}",
+    "near": {
+      "label": "Within 30 minutes of",
+      "any": "Anywhere",
+      "within": "Within 30 min of {place}",
+      "sentence": "within 30 min of {place}"
+    },
+    "words": {
+      "label": "Say what you need in your own words",
+      "example": "Try: women’s seat near EWU, under 6,000, with Wi-Fi",
+      "submit": "Search",
+      "unused": "Searched without “{words}”. There is no filter for that yet, so ask the owner.",
+      "nothing": "We could not tell what to look for in “{words}”. Here is everything vacant."
+    },
+    "audiences": {
+      "female-open": "Open to women",
+      "female": "Women only",
+      "male-open": "Open to men",
+      "male": "Men only"
+    },
+    "own": {
+      "here": "These are the answers you gave us.",
+      "change": "Change them",
+      "away": "You told us what you are looking for.",
+      "open": "Show my places"
     }
   },
   "listing": {
-    "category": { "seat": "Seat", "room": "Room", "mess": "Mess seat", "flat": "Flat" },
+    "category": {
+      "seat": "Seat",
+      "room": "Room",
+      "mess": "Mess seat",
+      "flat": "Flat"
+    },
     "categoryIn": "{category} in {block}",
     "confirmed": "Confirmed {ago}",
     "perMonth": "a month, all in",
@@ -56,9 +205,11 @@
     "service": "service {amount}",
     "noService": "no service charge",
     "utilities": "utilities about {amount}",
+    "photoUnavailable": "Photo unavailable",
+    "serviceUnknown": "service charge unknown",
     "utilitiesUnknown": "utilities unknown",
     "moveIn": "To move in: {amount}",
-    "moveInAdvance": "{n} months advance",
+    "moveInAdvance": "{n} months’ advance",
     "moveInUnknown": "To move in: advance not stated yet",
     "commute": "{min} min to {place}",
     "photoAlt": "Photo of the {category} in {block}",
@@ -68,7 +219,10 @@
       "photos_on_site": "Photos on site · {date}",
       "phone": "Phone verified · {date}"
     },
-    "gender": { "female": "Women only", "male": "Men only" },
+    "gender": {
+      "female": "Women only",
+      "male": "Men only"
+    },
     "features": {
       "gas_line": "Gas line",
       "ips": "IPS backup",
@@ -76,6 +230,21 @@
       "meals": "Meals included",
       "wifi": "Wi-Fi"
     },
-    "places": { "ewu": "EWU", "gulshan1": "Gulshan 1", "motijheel": "Motijheel" }
+    "places": {
+      "du": "Dhaka University",
+      "buet": "BUET",
+      "jnu": "Jagannath University",
+      "nsu": "NSU",
+      "ewu": "EWU",
+      "bracu": "BRAC University",
+      "farmgate": "Farmgate",
+      "motijheel": "Motijheel",
+      "gulshan1": "Gulshan 1",
+      "banani": "Banani",
+      "mirpur10": "Mirpur 10",
+      "uttara": "Uttara House Building"
+    },
+    "moveInAdvanceOne": "1 month’s advance",
+    "photoCount": "{n} photos"
   }
 }

@@ -28,7 +28,7 @@ This skill is the house standard. Where it conflicts with a general design skill
 ## 1. Brand essentials
 
 - Promise: **"what you see is real and current."** Premium craft applied to everyday Dhaka: architecture-studio layering, atmosphere and type, but the subject is ordinary buildings, rooftops, mess rooms and real students. Never luxury imagery. Landing pages are cinematic; app screens are calm and fast, with depth.
-- Canvas is cool off-white; primary is navy/blue (from the colour option locked in DESIGN_DIRECTION §4.1; until locked, use **Option E "Midnight & Off-white"** tokens: off-white canvas, navy `#1A3358` primary, midnight `#0F1F34` ink, maroon `#6B1428` accent); one warm accent used rarely. App surfaces stay light; midnight "studio" sections are for the landing page.
+- The page is white on every screen, as on the landing; the palette is locked (ADR 0007): navy `#1A3358` primary, midnight `#0F1F34` ink and studio panels, maroon `#6B1428` as the one accent. Hierarchy comes from grouping: each kind of information sits on its own ground (a tint, a midnight panel or a bordered white card), never as plain text on one ground.
 - Signatures: the **To-Let tag** (freshness/status), the **freshness pulse** (only for < 24 h confirmations, ≤ 3 cycles), **big Bangla type**, **custom Dhaka icons**, real Dhaka photography.
 - English is the default language (ADR 0006); Bangla is a full second language, one tap away. Every string has `bn` and `en` versions, and Bangla typography rules still apply. Never hard-code UI text.
 
@@ -48,27 +48,28 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
 
 - **Gather references first, per page.** Before designing or restyling a page, collect 4–6 references for that page type from Dribbble, Pinterest, Mobbin and benchmark sites, focusing on layout patterns and colour themes. Note them in the page's design note in `docs/design/pages/`. Borrow patterns, never copy a design, its art or its copy.
 - **Ground:**
-  - The page sits on the warm off-white canvas, never pure white; cards are white on it.
-  - Each section gets a ground of its own: a tint (`tint-sky`, `tint-warm`, `tint-mint`, `tint-plaster`), a midnight studio band, or a real photo.
+  - The page is white (ADR 0007); cards are white with a hairline border, and colour comes from section grounds and panels.
+  - Each section gets a ground of its own: a tint (`tint-sky`, `tint-mist`, `tint-mint`; never cream or beige), a midnight studio band, or a real photo.
   - Alternate them so neighbouring sections differ.
 - **Every section has a visual device**, not only text, chosen from:
   - a real photo (atmosphere only on non-listing pages);
-  - our own Dhaka line drawings (`components/dhaka-street.tsx`: six-storey blocks, grilled balconies, black water tanks, the To-Let tag, a rickshaw), never generic clip-art or stock vectors;
+  - a person in a Dhaka scene (`components/person-hero.tsx`), taken as **one picture**: person and place share the same light. Never paste a cut-out person on a photo or a flat colour; the one exception is the landing's closing advert, the founder's approved storyboard (25 Dec 2026), where big words stand between the man and a street printed in the same navy ink. Say that it is made with AI, and never use one near a listing;
   - a product component shown working (evidence chips, cost receipt, SMS check, area circle);
   - a numbered bento of tinted cards;
   - an annotated photo.
 - **Heroes:**
-  - Content pages (about, safety, help, list intro, sign-in, 404) open with a hero panel: a tinted or midnight ground, the title with one accent word, a lead, and a photo or drawing.
+  - Content pages (about, safety, help, list intro, sign-in, 404) open with a hero panel: a tinted or midnight ground, the title in plain type (no accent word, no highlight box), a lead, and a photo or a working component. Vary the art from page to page.
   - App pages (search, listing, list steps) keep a compact header but still sit on the tinted canvas with colour in their components.
 - **Motion:**
   - Content pages may reveal sections as they scroll into view, using CSS `animation-timeline: view()` on opacity and transform, as a progressive enhancement that is off under reduced motion.
   - Every page keeps one designed moment.
 - **Colour combination:** midnight (#0F1F34) and navy for weight, the four tints for rhythm, maroon (#6B1428 / accent-soft) for the one accent, and freshness green only for freshness. No purple, neon or gradient text.
 - **Blended washes (founder preference):**
-  - Grounds on content pages are soft blends of two neighbouring palette colours across the whole surface, for example sky→mint, warm→plaster, warm→accent-soft, or midnight→midnight-2.
+  - Grounds on content pages are soft blends of two neighbouring palette colours across the whole surface, for example sky→mint, sky→white, or midnight→midnight-2.
   - Use linear blends at about 135° (midnight about 160°), with Tailwind `bg-linear-135 from-… to-…`.
   - Never a one-sided glow, radial light blob, spotlight or neon edge, which read as generic AI.
   - This overrides the "one gradient per screen" limit in §3 for content pages and bands only. App surfaces (results, listing, forms) stay flat.
+- **Brand moments are adverts, not listing cards** (the landing's hunt chapter): one idea per poster, a big word behind the person, two inks, real things from the street (a To-Let paper, a "Rented" stamp, group replies). Graphic design leads, because a plain realistic picture alone reads as AI-made.
 - **Still true:** trust rules (§2) win over decoration; no invented metrics, testimonials or logos; listing photos are real; app surfaces carry no decorative gradients (a photo scrim is fine).
 
 ## 3. Anti-"AI-look" rules
@@ -77,7 +78,7 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
 - Group with whitespace, alignment and hairlines first; use a card only for one tappable object. **No card inside a card.** Max two levels of containers.
 - Use the radius tokens by meaning: `xs 6` inputs/tags · `sm 10` buttons · `md 14` cards · `lg 20` sheets/modals · `xl 28` hero/CTA panels · `full` search pill, chips, avatars, dot. Nested radius = outer − padding (min 4).
 - Vary sizes and rhythm: bento grids and collages with 2–3 cell sizes, not uniform grids of identical boxes.
-- **Use the depth devices in DESIGN_DIRECTION §4.6** on purpose: straddle (search card across the hero edge, cards over a colour band), bleed (cut-out building off the edge), fade mask (photo base into the page), float (real UI on real photos), annotated photo (leader lines), highlight word (To-Let tag in a headline), hatched bar segment. At most one straddle per viewport.
+- **Use the depth devices in DESIGN_DIRECTION §4.6** on purpose: straddle (search card across the hero edge, cards over a colour band), bleed (cut-out building off the edge), fade mask (photo base into the page), float (real UI on real photos), annotated photo (leader lines), hatched bar segment. At most one straddle per viewport.
 - Hero: **image-led** (real Dhaka building cut-out on a sky fade) with the headline left and the search card straddling the bottom edge. No centred-template hero with an eyebrow + 3 feature cards, no gradient blobs.
 - Elevation has three levels: 0 resting (hairline), 1 floating (things over other things), 2 lifted (landing showcase only). Shadows are navy-tinted and diffuse.
 - Dribbble-style outer "presentation frames" around the whole UI are not product. Don't ship them.
@@ -93,7 +94,7 @@ The founder's standard: **no page is plain, mostly white or empty.** "Full white
 **Type**
 - Approved faces only (DESIGN_DIRECTION §4.2). Weights 400/500, 600 rarely; no 700–900 display weights by default.
 - Sentence case. **No tracked ALL-CAPS eyebrows**, no small-caps labels, no middle-dot meta strings as decoration.
-- Landing headlines may use **one** expressive device per section: a word in the To-Let tag highlight, or one serif-italic Latin phrase on English pages. Never both, and never in app screens.
+- Headlines are plain: no serif-italic accent words and no highlight boxes (founder decision, 14 Dec 2026; they read as AI-generic when repeated). The serif appears only in the wordmark and the hero motto line.
 - KPI and price numbers: large and light (40–60 px, weight 300–400), tabular.
 - Bangla line-height 1.6–1.75; Latin 1.45–1.55; measure ≤ ~70 characters. Tabular figures for prices.
 - Bangla numerals and lakh grouping in `bn` (৳১,২০,০০০); lakh grouping in `en` too (BDT 1,20,000).

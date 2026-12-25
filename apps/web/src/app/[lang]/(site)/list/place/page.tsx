@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { PageMain } from '@/components/page-main';
 import { listProps } from '@/features/list/list-props';
-import { PlaceStep } from '@/features/list/list-steps';
+import { PlaceStep } from '@/features/list/place-step';
 import { getDictionary } from '@/i18n/dictionary';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +13,7 @@ export default async function ListPlacePage() {
   const { locale, t } = await getDictionary();
   return (
     <PageMain>
-      <div className="mx-auto max-w-4xl py-10 md:py-16">
+      <div className="mx-auto max-w-[72rem] py-8 md:py-12">
         <PlaceStep locale={locale} {...listProps(locale, t)} />
       </div>
     </PageMain>

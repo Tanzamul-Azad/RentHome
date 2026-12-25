@@ -1,0 +1,95 @@
+# Local stack: `docker compose -f infra/docker/compose.yaml up` (API on http://localhost:8000).
+# Every value here is for local development with synthetic data only; none is a real secret.
+name: renthome
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_USER: renthome
+      POSTGRES_PASSWORD: renthome
+      POSTGRES_DB: renthome
+    ports: ['5432:5432']
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U renthome -d renthome']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    # Cache and job queue only: nothing here needs to survive a restart.
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports: ['6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../../apps/api
+      target: dev
+    # Keys for real services (Google sign-in, an email sender), when there are any.
+    env_file: [{ path: ../../apps/api/.env, required: false }]
+    environment: &api-env
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DJANGO_SECRET_KEY: local-development-only
+      DATABASE_URL: postgis://renthome:renthome@db:5432/renthome
+      # Sign-in codes are written to the worker's log; every code is 123456 for browser tests.
+      SMS_BACKEND: console
+      AUTH_TEST_CODE: '123456'
+      # The browser tests sign in many times from one address, and sign in again to the accounts
+      # they just made, so locally there is no wait between codes (the API tests cover the wait).
+      AUTH_RATE: 600/min
+      ASSISTANT_RATE: 600/min
+      AUTH_CODE_RESEND: '0'
+      AUTH_CODES_PER_HOUR: '100'
+      REDIS_URL: redis://redis:6379/0
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports: ['8000:8000']
+    volumes:
+      - ../../apps/api:/app
+      # Seen from /app this is ../../packages: a test compares the web app's areas with the API's.
+      - ../../packages/contracts/src:/packages/contracts/src:ro
+    depends_on: &api-deps
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/health')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Background jobs: SMS, email and alerts. Sign-in codes appear in this container's log.
+  worker:
+    build:
+      context: ../../apps/api
+      target: dev
+    environment: *api-env
+    command: celery -A config worker --loglevel=INFO --concurrency=2
+    volumes: [../../apps/api:/app]
+    depends_on: *api-deps
+
+  # The schedule (CELERY_BEAT_SCHEDULE): alerts every 10 minutes, nightly clean-up.
+  beat:
+    build:
+      context: ../../apps/api
+      target: dev
+    environment: *api-env
+    command: celery -A config beat --loglevel=INFO --schedule=/tmp/celerybeat-schedule
+    volumes: [../../apps/api:/app]
+    depends_on: *api-deps
+
+volumes:
+  db-data:

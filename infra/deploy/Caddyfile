@@ -1,0 +1,35 @@
+# HTTPS certificates are issued and renewed automatically for SITE_DOMAIN.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# Django's own static files (admin styles).
+	handle_path /static/* {
+		root * /srv/static
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	# Photos listers uploaded and consented avatars.
+	handle_path /media/* {
+		root * /srv/media
+		header Cache-Control "public, max-age=86400"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+	# The staff console goes straight to Django.
+	handle /{$ADMIN_PATH}* {
+		reverse_proxy api:8000
+	}
+	# Everything else is the Next.js site, which reaches the API on /api itself.
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+# The same photos for the web server, which makes a smaller copy for each screen. This port is not
+# published: only the other containers reach it.
+:8080 {
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+}

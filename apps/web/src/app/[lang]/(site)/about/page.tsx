@@ -1,15 +1,14 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
-import { formatNumber, formatTaka } from '@renthome/i18n/format';
-import { EvidenceChip } from '@renthome/ui/evidence-chip';
-import { FreshChip } from '@renthome/ui/fresh-chip';
-import { CtaBand } from '@/components/cta-band';
-import { DhakaStreet } from '@/components/dhaka-street';
-import { PageHero } from '@/components/page-hero';
 import { PageMain } from '@/components/page-main';
-import { galleryPhotos, unsplash } from '@/features/landing/landing-media';
+import { PersonHero, PlaceScrim } from '@/components/person-hero';
+import { ExampleReceipt, ReceiptSkeleton } from '@/features/listing/example-receipt';
+import { areaOptions } from '@/lib/area-options';
 import { getDictionary } from '@/i18n/dictionary';
+import walk from '@/images/scenes/walk.webp';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary();
@@ -20,160 +19,111 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** An example of how a cost is shown, labelled as such: amounts in taka. */
-const exampleCost = { rent: 4500, service: 500, utilities: 800 };
-
 export default async function AboutPage() {
   const { locale, t } = await getDictionary();
   const a = t.about;
-  const total = exampleCost.rent + exampleCost.service + exampleCost.utilities;
 
   return (
     <PageMain>
-      <PageHero
-        ground="midnight"
-        title={a.title}
-        lead={a.lead}
-        art={<DhakaStreet tone="midnight" label={t.art.street} toLet={t.art.toLet} />}
-      />
+      <PersonHero title={a.title} lead={a.lead} scene={walk} note={t.art.person} />
 
-      <section aria-labelledby="promise-heading" className="mt-16 md:mt-24">
-        <h2 id="promise-heading" className="text-[1.75rem] tracking-[-0.02em] md:text-[2.25rem]">
-          {a.principlesTitle}
-        </h2>
-        <ol className="mt-8 grid gap-4 md:grid-cols-6">
-          <PromiseCard
-            n={formatNumber(1, locale)}
-            text={a.p1}
-            className="bg-linear-135 from-tint-mint to-tint-sky md:col-span-3"
-          >
-            <FreshChip label={a.freshExample} pulse />
-          </PromiseCard>
-          <PromiseCard
-            n={formatNumber(2, locale)}
-            text={a.p2}
-            className="bg-linear-135 from-tint-sky to-tint-mint md:col-span-3"
-          >
-            <div className="flex flex-wrap gap-2">
-              {Object.values(t.safetyPage.names).map((name) => (
-                <EvidenceChip key={name} label={name} />
-              ))}
-            </div>
-          </PromiseCard>
-          <PromiseCard
-            n={formatNumber(3, locale)}
-            text={a.p3}
-            className="bg-surface md:col-span-3 lg:col-span-4"
-          >
-            <dl className="w-full max-w-sm rounded-md border border-line bg-canvas p-4 text-[15px]">
-              <p className="text-[13px] text-muted">{a.receipt.label}</p>
-              {(['rent', 'service', 'utilities'] as const).map((part) => (
-                <div key={part} className="mt-2 flex justify-between gap-4">
-                  <dt className="text-muted">{a.receipt[part]}</dt>
-                  <dd className="tabular-nums">{formatTaka(exampleCost[part], locale)}</dd>
-                </div>
-              ))}
-              <div className="mt-3 flex justify-between gap-4 border-t border-dashed border-line-strong pt-3 font-medium">
-                <dt>{a.receipt.total}</dt>
-                <dd className="tabular-nums">{formatTaka(total, locale)}</dd>
-              </div>
-            </dl>
-          </PromiseCard>
-          <PromiseCard
-            n={formatNumber(4, locale)}
-            text={a.p4}
-            className="bg-linear-135 from-tint-warm to-accent-soft md:col-span-3 lg:col-span-2"
-          >
-            <p>
-              <span className="block text-[3.5rem] leading-none font-light tracking-[-0.04em] text-accent tabular-nums">
-                {formatTaka(0, locale)}
-              </span>
-              <span className="mt-2 block text-sm text-muted">{a.freeNote}</span>
-            </p>
-          </PromiseCard>
-        </ol>
+      <section className="relative isolate mt-2 grid items-end gap-8 overflow-hidden rounded-xl bg-midnight p-4 text-canvas sm:p-8 md:p-12 lg:min-h-[36rem] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:p-16">
+        <Image
+          src="/sample/photo-1784886330082-a628b99fae8a.webp"
+          fill
+          sizes="100vw"
+          alt=""
+          className="-z-20 object-cover object-center"
+        />
+        <PlaceScrim />
+        <div className="px-1 pt-6 sm:px-0 lg:self-end">
+          <h2 className="max-w-[14ch] text-[1.9rem] leading-[1.12] tracking-[-0.025em] md:text-[3rem] [&:lang(bn)]:leading-[1.3]">
+            {a.p3}
+          </h2>
+          <p className="mt-4 max-w-[36ch] text-[17px] md:text-lg">{a.p4}</p>
+        </div>
+        <div className="w-full max-w-sm rounded-lg bg-surface p-6 text-ink shadow-float md:p-8 lg:justify-self-end">
+          <h3 className="text-xl">{a.receipt.label}</h3>
+          <Suspense fallback={<ReceiptSkeleton />}>
+            <ExampleReceipt locale={locale} t={t} />
+          </Suspense>
+        </div>
       </section>
 
       <section
-        aria-labelledby="pilot-heading"
-        className="reveal mt-16 grid overflow-hidden rounded-xl bg-linear-135 from-tint-plaster to-tint-warm md:mt-24 lg:grid-cols-2"
+        aria-labelledby="behind-heading"
+        className="mt-2 rounded-xl bg-tint-sky px-5 py-10 sm:px-6 md:px-12 md:py-16 lg:px-16 lg:py-20"
       >
-        <div className="p-5 sm:p-6 md:p-12">
-          <h2 id="pilot-heading" className="text-[1.75rem] tracking-[-0.02em] md:text-[2.25rem]">
+        <div className="grid gap-5 lg:grid-cols-2 lg:gap-12">
+          <h2
+            id="behind-heading"
+            className="text-[1.9rem] leading-[1.15] tracking-[-0.025em] md:text-[2.75rem]"
+          >
+            {a.behind.title}
+          </h2>
+          <div>
+            <p className="max-w-[52ch] text-lg text-navy">{a.behind.body}</p>
+            <div className="mt-3 flex flex-wrap gap-x-8">
+              {(
+                [
+                  ['safety', t.nav.safety],
+                  ['help', a.behind.contact],
+                ] as const
+              ).map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={`/${locale}/${href}`}
+                  className="inline-flex min-h-11 items-center gap-2 text-navy underline underline-offset-4"
+                >
+                  {label}
+                  <ArrowUpRight aria-hidden="true" size={18} />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+        <ul className="mt-10 grid gap-2 md:mt-14 md:grid-cols-3">
+          {a.behind.roles.map((role) => (
+            <li key={role.title} className="reveal rounded-lg bg-surface p-5 md:p-7">
+              <h3 className="text-2xl tracking-[-0.02em]">{role.title}</h3>
+              <p className="mt-3 text-muted">{role.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section
+        aria-labelledby="pilot-heading"
+        className="mx-auto my-16 grid max-w-6xl gap-8 lg:my-24 lg:grid-cols-2 lg:gap-20"
+      >
+        <div>
+          <h2 className="text-3xl tracking-tight md:text-4xl" id="pilot-heading">
             {a.pilotTitle}
           </h2>
-          <p className="mt-4 max-w-[52ch] text-[17px] text-muted">{a.pilotBody}</p>
-          <ul aria-label={a.areasTitle} className="mt-8 flex flex-wrap gap-3">
-            {a.areaNames.map((area, i) => {
-              const live = i < 2;
-              return (
-                <li
-                  key={area}
-                  className={
-                    live
-                      ? 'inline-flex items-center gap-2 rounded-full bg-navy py-2 pr-4 pl-3 text-[15px] text-canvas'
-                      : 'inline-flex items-center gap-2 rounded-full border border-dashed border-line-strong py-2 pr-4 pl-3 text-[15px]'
-                  }
-                >
-                  <span
-                    aria-hidden="true"
-                    className={
-                      live
-                        ? 'size-2 rounded-full bg-fresh-dot'
-                        : 'size-2 rounded-full bg-line-strong'
-                    }
-                  />
-                  {area}
-                  <span className={live ? 'text-[13px] text-canvas/70' : 'text-[13px] text-muted'}>
-                    {live ? a.areasLive : a.areasNext}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <p className="mt-4 max-w-md text-lg text-muted">{a.pilotBody}</p>
+          <Link
+            className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-6 text-canvas hover:bg-ink"
+            href={`/${locale}/search`}
+          >
+            {a.cta}
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
         </div>
-        <div className="relative min-h-56 sm:min-h-64 lg:min-h-full">
-          <Image
-            src={unsplash(galleryPhotos[6] ?? '', 1200)}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-          />
-        </div>
+        <ul
+          aria-label={a.areasTitle}
+          className="grid grid-cols-2 content-start gap-x-5 border-t border-line-strong sm:gap-x-8"
+        >
+          {areaOptions(locale).map(({ value, label }) => (
+            <li key={value} className="border-b border-line-strong">
+              <Link
+                className="flex min-h-12 items-center text-lg hover:text-accent"
+                href={`/${locale}/search?area=${value}`}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
-
-      <CtaBand
-        title={a.ctaTitle}
-        href={`/${locale}/search`}
-        label={a.cta}
-        art={<DhakaStreet tone="midnight" label={t.art.street} toLet={t.art.toLet} />}
-      />
     </PageMain>
-  );
-}
-
-interface PromiseCardProps {
-  n: string;
-  text: string;
-  className: string;
-  children: ReactNode;
-}
-
-function PromiseCard({ n, text, className, children }: PromiseCardProps) {
-  return (
-    <li
-      className={`reveal flex flex-col justify-between gap-6 rounded-lg border border-line/60 p-5 sm:p-6 md:min-h-64 md:gap-8 md:p-8 ${className}`}
-    >
-      <div className="flex gap-4">
-        <span className="text-[2.25rem] leading-none font-light text-navy/40 tabular-nums md:text-[2.5rem]">
-          {n}
-        </span>
-        <p className="max-w-[28ch] pt-1 text-[1.15rem] tracking-[-0.01em] sm:text-xl md:text-2xl">
-          {text}
-        </p>
-      </div>
-      <div>{children}</div>
-    </li>
   );
 }

@@ -1,19 +1,19 @@
 'use client';
 
 import { Suspense, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import type { PreferencesInput, SessionUser, SignedIn } from '@renthome/contracts';
+import type { AccountDetails, SessionUser, SignedIn, SignInMethod } from '@renthome/contracts';
 import { fill } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { toast } from '@renthome/ui/toast';
-import { Marked } from '@/components/marked';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ApiError } from '@/lib/api';
 import { AuthAside } from './auth-aside';
 import type { ShownError } from './auth-error';
 import type { AuthText } from './auth-text';
-import { destination, isStep, safeNext, type Step } from './flow';
+import { destination, googleProblem, isStep, safeNext, type Step } from './flow';
 import { usePending, writePending, type Pending } from './pending';
 import { setSessionUser, useSession } from './session';
 import { moveTo, useSignInQuery } from './signin-url';
@@ -24,15 +24,17 @@ import { AboutStep, CodeStep, EmailStep, LookingStep, preloadSteps } from './ste
 export interface AuthFlowProps {
   locale: Locale;
   t: AuthText;
+  /** Says that the person in the picture is made with AI. */
+  person: string;
   types: Dictionary['search']['type'];
-  art: { street: string; toLet: string };
+  /** The ways in that work right now. The rest of the page does not wait for them. */
+  methods: Promise<SignInMethod[]>;
+  /** "join" opens on the sign-up wording at /signup; the steps after it are the same. */
+  mode?: 'signin' | 'join';
 }
 
-const providerName = (value: string | null) =>
-  value === 'facebook' ? 'Facebook' : value === 'google' ? 'Google' : '';
-
-/** Every sign-in and sign-up step. The step, `next` and any provider error come from the address. */
-export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
+/** Every sign-in and sign-up step. The step, `next` and how Google ended come from the address. */
+export function AuthFlow({ locale, t, person, types, methods, mode = 'signin' }: AuthFlowProps) {
   const router = useRouter();
   const query = useSignInQuery();
   const ready = query !== null;
@@ -40,9 +42,11 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
   const requested = params.get('step');
   const step: Step = isStep(requested) ? requested : 'start';
   const next = safeNext(params.get('next'), locale);
-  const providerError = params.get('error');
-  const provider = params.get('provider');
+  const google = params.get('google');
+  const problem = googleProblem(google);
   const user = useSession();
+  // Back from Google and signed in: the account is on its way, so no sign-in form is shown.
+  const arriving = step === 'start' && google === 'done' && user !== null;
   const pending = usePending();
   // Set once the flow hands over to the next page, so the guard below cannot finish twice.
   const leaving = useRef(false);
@@ -64,20 +68,17 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
   const signedIn = Boolean(user);
   useEffect(() => (ready ? preloadSteps(signedIn) : undefined), [ready, signedIn]);
 
-  const href = (to: Step) => {
+  const href = (to: Step, page: 'signin' | 'signup' = mode === 'join' ? 'signup' : 'signin') => {
     const query = new URLSearchParams();
     if (to !== 'start') query.set('step', to);
     if (next) query.set('next', next);
     const text = query.toString();
-    return `/${locale}/signin${text ? `?${text}` : ''}`;
+    return `/${locale}/${page}${text ? `?${text}` : ''}`;
   };
+  const other = mode === 'join' ? href('start', 'signin') : href('start', 'signup');
   const go = (to: Step, mode: 'push' | 'replace' = 'push') => moveTo(href(to), mode);
 
-  const finish = (
-    signedIn: SessionUser,
-    preferences: PreferencesInput | null,
-    returning: boolean,
-  ) => {
+  const finish = (signedIn: SessionUser, details: AccountDetails | null, returning: boolean) => {
     if (leaving.current) return;
     leaving.current = true;
     writePending(null);
@@ -89,7 +90,7 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
           : t.done.welcomeBackPlain
         : fill(t.done.welcome, { name: name ?? '' }),
     );
-    router.replace(destination(locale, next, signedIn, preferences));
+    router.replace(destination(locale, next, signedIn, details));
   };
 
   const onSignedIn = ({ user: signedIn }: SignedIn) => {
@@ -116,19 +117,16 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
     go('code');
   };
 
-  const initialError: ShownError | null =
-    providerError && step === 'start'
-      ? {
-          error: new ApiError(
-            0,
-            providerError === 'cancelled' ? 'PROVIDER_CANCELLED' : 'PROVIDER_FAILED',
-          ),
-          at: 0,
-        }
-      : null;
+  const initialError: ShownError | null = problem
+    ? { error: new ApiError(0, problem), at: 0 }
+    : null;
 
   const copy = {
-    start: { title: t.start.title, body: t.start.body },
+    start: arriving
+      ? { title: t.start.arriving, body: null }
+      : mode === 'join'
+        ? { title: t.start.joinTitle, body: t.start.joinBody }
+        : { title: t.start.title, body: t.start.body },
     email: { title: t.email.title, body: null },
     code: { title: t.code.title, body: null },
     about: { title: t.about.title, body: t.about.body },
@@ -147,7 +145,7 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
       data-bottom-bar="none"
       className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:mt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]"
     >
-      <section className="rounded-xl bg-surface p-5 shadow-rest sm:p-8 md:p-12 lg:p-14">
+      <section className="px-1 py-5 sm:p-8 md:p-12 lg:py-14 lg:pr-16 lg:pl-7">
         <div className="max-w-xl">
           {back && (
             <button
@@ -173,30 +171,34 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
             </div>
           )}
           <h1
+            key={`heading-${step}`}
             ref={heading}
             tabIndex={-1}
-            className="text-[2rem] leading-tight tracking-[-0.03em] outline-none sm:text-[2.25rem] md:text-[2.5rem]"
+            className="title-reveal text-[2.125rem] leading-tight font-medium tracking-[-0.035em] text-balance outline-none sm:text-[2.4rem] md:text-[2.875rem]"
           >
-            <Marked text={copy.title} />
+            {copy.title}
           </h1>
-          {copy.body && <p className="mt-3 text-muted">{copy.body}</p>}
-
-          {step === 'start' && (
-            <StartStep
-              key={providerError ?? 'start'}
-              t={t}
-              locale={locale}
-              callbackUrl={
-                typeof window === 'undefined' ? '' : `${window.location.origin}${href('start')}`
-              }
-              initialError={initialError}
-              initialProvider={providerName(provider)}
-              onCodeSent={codeSent}
-              onEmail={() => go('email')}
-              onSignedIn={onSignedIn}
-            />
+          {copy.body && (
+            <p key={copy.title} className="lead-reveal mt-3 text-muted">
+              {copy.body}
+            </p>
           )}
+
           <Suspense fallback={<StepSkeleton />}>
+            {arriving && <StepSkeleton />}
+            {step === 'start' && !arriving && (
+              <StartStep
+                key={problem ?? 'start'}
+                t={t}
+                locale={locale}
+                methods={methods}
+                next={next ?? ''}
+                initialError={initialError}
+                onCodeSent={codeSent}
+                emailHref={href('email')}
+                onEmail={() => go('email')}
+              />
+            )}
             {step === 'email' && (
               <EmailStep
                 t={t}
@@ -224,6 +226,7 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
               <AboutStep
                 t={t}
                 locale={locale}
+                name={user.firstName ?? ''}
                 onSaved={(saved) => {
                   setSessionUser(saved);
                   if (saved.intent === 'list') finish(saved, null, false);
@@ -236,18 +239,39 @@ export function AuthFlow({ locale, t, types, art }: AuthFlowProps) {
                 t={t}
                 types={types}
                 locale={locale}
+                methods={methods}
                 channels={{ sms: user.phoneMasked !== null, email: user.email !== null }}
-                onDone={(preferences) => finish(user, preferences, false)}
+                known={user.search}
+                onDone={(details) => {
+                  if (details) setSessionUser({ ...user, search: details.search });
+                  finish(user, details, false);
+                }}
               />
             )}
           </Suspense>
 
-          {step === 'start' && (
-            <p className="mt-8 border-t border-line pt-6 text-sm text-muted">{t.start.privacy}</p>
+          {step === 'start' && !arriving && (
+            <>
+              <p className="mt-6 text-[15px]">
+                {mode === 'join' ? t.start.haveAccount : t.start.newHere}{' '}
+                <Link
+                  href={other}
+                  className="inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4 hover:text-ink"
+                >
+                  {mode === 'join' ? t.start.signInLink : t.start.joinLink}
+                </Link>
+              </p>
+              <p className="mt-4 border-t border-line pt-6 text-sm text-muted">{t.start.privacy}</p>
+            </>
           )}
         </div>
       </section>
-      <AuthAside step={step} t={t.panel} art={art} />
+      <AuthAside
+        step={step}
+        lister={!!next && /^\/..\/(list|host)/.test(next)}
+        note={person}
+        t={t.panel}
+      />
     </div>
   );
 }

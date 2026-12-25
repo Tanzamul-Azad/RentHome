@@ -14,10 +14,15 @@ storybook-static/
 playwright-report/
 test-results/
 
-# python (services/ml)
+# python (apps/api, services/ml)
 __pycache__/
 *.py[cod]
 .venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+apps/api/staticfiles/
+apps/api/media/
 
 # env and secrets: commit only *.example files
 .env

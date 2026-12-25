@@ -96,15 +96,6 @@
   }
 }
 
-/* Content pages: a quiet dot texture for hero and band grounds. */
-@utility dots {
-  background-image: radial-gradient(
-    color-mix(in oklab, currentColor 14%, transparent) 1px,
-    transparent 1.2px
-  );
-  background-size: 18px 18px;
-}
-
 /* Sections rise in as they scroll into view. CSS only, opacity and transform, off for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -140,5 +131,120 @@
   from {
     opacity: 0;
     transform: translateX(-90px);
+  }
+}
+
+/* Short, local feedback. The state is always usable before the animation ends. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-dialog[open] {
+    animation: panel-in 200ms var(--ease-soft);
+  }
+  .motion-dialog[open]::backdrop {
+    animation: fade-in 160ms var(--ease-soft);
+  }
+  .motion-menu[open] > ul {
+    transform-origin: top left;
+    animation: menu-in 160ms var(--ease-soft);
+  }
+  .motion-menu[open] > ul.right-0 {
+    transform-origin: top right;
+  }
+  .motion-menu > summary svg:last-child,
+  .motion-press {
+    transition: transform 150ms var(--ease-soft);
+  }
+  .motion-press:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  .motion-reveal[open] > :not(summary),
+  .motion-feedback {
+    animation: feedback-in 180ms var(--ease-soft);
+  }
+  .motion-photo {
+    animation: photo-in 200ms var(--ease-soft);
+  }
+  .motion-value {
+    transform-origin: left center;
+    animation: value-in 180ms var(--ease-soft);
+  }
+  .motion-check {
+    animation: check-in 210ms var(--ease-soft);
+  }
+  .motion-count {
+    animation: value-in 180ms var(--ease-soft);
+    transform-origin: center;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.97);
+  }
+}
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes photo-in {
+  from {
+    opacity: 0.45;
+    transform: scale(0.985);
+  }
+}
+@keyframes value-in {
+  from {
+    opacity: 0.78;
+    transform: translateY(2px) scale(0.985);
+  }
+  58% {
+    transform: scale(1.015);
+  }
+}
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.68);
+  }
+  65% {
+    transform: scale(1.1);
+  }
+}
+html:has(dialog[open].motion-dialog, dialog[open].photo-viewer) {
+  overflow: hidden;
+}
+
+/* Keep whole words and Bangla conjuncts intact when a heading enters. */
+:is(.title-reveal, .rental-row h2, .rental-row .tabular-nums):lang(bn) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+.rental-row:is(:hover, [data-linked='true'], :focus-within) {
+  border-color: var(--color-navy);
+}
+.rental-row:is(:hover, [data-linked='true'], :focus-within) h2 a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .title-reveal {
+    animation: heading-in 390ms var(--ease-soft) both;
+  }
+  .lead-reveal {
+    animation: feedback-in 300ms var(--ease-soft) 70ms both;
+  }
+}
+@keyframes heading-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.32em);
   }
 }

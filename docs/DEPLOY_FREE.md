@@ -1,0 +1,96 @@
+# Hosting the pilot for 0 taka
+
+Decided 14 Dec 2026: the founder wants no hosting or deploy cost. This is the plan, with the
+trade-offs, and the steps a teammate follows. Free tiers change: check each provider's page on the
+day you sign up (sources at the end, checked 14 Dec 2026).
+
+## The choice
+
+**Plan A (recommended): one Oracle Cloud "Always Free" ARM server runs everything.**
+The whole stack is already in Docker (`infra/deploy/compose.prod.yaml`): Caddy (automatic HTTPS),
+the Next.js site, the Django API, Celery worker and beat, PostGIS and Redis. One server means no
+cold starts, background jobs work, and the database is ours.
+
+| Piece | Free service | Limit to know |
+|---|---|---|
+| Server | Oracle Cloud Always Free, Ampere A1 (ARM) | Reported 2026 cap of 2 OCPU / 12 GB RAM (was 4 / 24): plenty for the pilot. A card is asked for identity; Always Free resources are not charged. Idle instances (A1: memory under 10% for 7 days) can be reclaimed; a live site is not idle. |
+| HTTPS | Caddy + Let's Encrypt | Free, automatic renewal. |
+| Address | DuckDNS subdomain (`bharaghor.duckdns.org`) | Free. A real domain is the only thing that costs money (about USD 10 a year for .com); buy it when ready, nothing else changes. |
+| DNS, CDN, bot check | Cloudflare Free (with a real domain), Turnstile | Free. |
+| Photos and backups | Cloudflare R2 | 10 GB storage, free egress. Nightly database dump goes here too. |
+| Email (sign-in codes, alerts) | Brevo free SMTP | 300 emails a day. |
+| SMS | none is free | Keep `SMS_BACKEND=disabled`: people sign in by email until a paid gateway is chosen. |
+| CI | GitHub Actions | Free for public repositories; a private one gets a monthly minute allowance. |
+
+**Plan B, if Oracle has no ARM capacity or refuses the sign-up:** Google Cloud's free e2-micro
+(1 GB RAM, US regions only) is too small for the whole stack. Split it instead: the API on the
+e2-micro with Celery off, the database on Neon Free (PostGIS is available, 100 compute-hours a
+month, 0.5 to 1 GB), Redis on a free Upstash database. Slower for Bangladesh (US region) and
+alerts by email would need a scheduled job instead of Celery beat.
+
+**Not recommended:**
+- Vercel Hobby for the site: its terms allow personal, non-commercial use only.
+- Render free: the API sleeps after 15 minutes (about a minute to wake), and the free Postgres is
+  deleted 30 days after it is made.
+- Cloudflare Workers for the Next.js site: 100,000 requests a day and 10 ms CPU on the free plan,
+  and the Next.js adapter does not yet cover everything this app uses.
+
+## Steps (Plan A)
+
+Only the founder signs up for accounts and enters card or identity details. Secrets go into the
+server's `infra/deploy/.env` or GitHub's secret settings, never into chat, issues or commits.
+
+1. **Oracle account:** sign up at oracle.com/cloud/free, home region **Singapore** (closest to
+   Dhaka; it cannot be changed later).
+2. **Server:** Compute → Instances → Create. Image: Ubuntu 24.04. Shape: Ampere `VM.Standard.A1.Flex`,
+   2 OCPU, 12 GB. Add your SSH public key. In the subnet's security list, open TCP 80 and 443
+   (and 443 UDP).
+3. **Address:** make a free DuckDNS subdomain and point it at the server's public IP.
+4. **On the server** (as the `ubuntu` user):
+   ```sh
+   sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 git
+   sudo usermod -aG docker ubuntu   # then log out and in
+   sudo iptables -I INPUT 6 -p tcp -m multiport --dports 80,443 -j ACCEPT && sudo netfilter-persistent save
+   git clone https://github.com/Tanzamul-Azad/RentHome.git ~/RentHome
+   cd ~/RentHome && cp infra/deploy/.env.example infra/deploy/.env && nano infra/deploy/.env
+   docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env up -d --build
+   ```
+   To make yourself the admin, sign in on the site once (Google, or an email code), then run this
+   with the same email. The console is at `/en/admin`; give other people their role there.
+   ```sh
+   docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env exec api python manage.py make_admin you@example.com
+   ```
+   The first build takes 10 to 15 minutes on the ARM server.
+5. **Swap** (the Next.js build needs memory headroom): `sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile`, and add it to `/etc/fstab`.
+6. **Deploys from GitHub:** make a deploy-only SSH key, put its public half in the server's
+   `~/.ssh/authorized_keys`, and add repository secrets `DEPLOY_HOST`, `DEPLOY_USER`,
+   `DEPLOY_SSH_KEY`. Then Actions → Deploy → Run workflow.
+7. **Email:** Brevo account → verify the sender domain (needs the real domain) → SMTP key → set
+   `EMAIL_URL` in `.env` and redeploy.
+8. **Backups:** the `backup` service writes a database dump and a copy of the photos to the
+   `backups` volume every night and keeps 14. They sit on the same server, so also copy them off
+   it (an R2 bucket, or `docker compose … cp backup:/backups .` to a computer now and then).
+   Restore once on a spare machine before launch:
+   `pg_restore --clean --if-exists --dbname=renthome /backups/<day>.dump`.
+
+## What this does not cover yet
+
+- Sample data: never run `seed_sample` in production (it refuses when `DEBUG` is off). Real
+  places are entered through the owner flow and approved in the staff console.
+- Photos and backups on R2: both stay on the server's disk for now.
+- None of the containers have been built on an ARM machine yet: the first `up --build` on the
+  server is that test. `postgis/postgis` has no ARM build, so the database image is built from the
+  official PostgreSQL one (`infra/deploy/postgis.Dockerfile`).
+- Monitoring: add a free uptime check (for example UptimeRobot) on `/api/v1/health`.
+
+## Sources
+
+- Oracle Always Free resources: https://docs.oracle.com/iaas/Content/FreeTier/resourceref.htm
+- Reported 2026 A1 limit change: https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits/
+- Google Cloud free e2-micro: https://cloud.google.com/free/docs/compute-getting-started
+- Neon free plan: https://neon.com/docs/introduction/free-plan
+- Cloudflare R2 pricing: https://developers.cloudflare.com/r2/platform/pricing/
+- Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits
+- Vercel Hobby fair use: https://vercel.com/docs/limits/fair-use-guidelines
+- Render free tier: https://render.com/docs/free
+- Brevo free SMTP: https://www.brevo.com/free-smtp-server/

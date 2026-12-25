@@ -1,6 +1,6 @@
 # bharaghor (Rent-a-Home)
 
-![The bharaghor landing page: a search bar for seats, rooms and mess over a Dhaka sunset](docs/landing.webp)
+![The bharaghor landing page on sample data: "Every To-Let. One place." over city roofs at dusk, with a search bar for seats, rooms, mess and flats](docs/landing.webp)
 
 **Verified, currently vacant seats, rooms and mess for students and young workers in Dhaka.**
 
@@ -8,15 +8,18 @@ Every listing shows who checked it and when, how recently someone confirmed it i
 
 > ঢাকায় শিক্ষার্থী ও তরুণ চাকরিজীবীদের জন্য যাচাই করা, এখন খালি সিট, রুম ও মেস। প্রতিটি লিস্টিংয়ে থাকে কে কবে দেখেছে, কত আগে কনফার্ম হয়েছে, আর মাসের মোট খরচ।
 
-**Status:** the public pages and sign-in are built, in English and Bangla. They run on sample listings until the Django API is ready. The pilot covers Rampura and Banasree. [See what's next](docs/STATUS.md).
+**Status:** the web app and the API are built and work together on sample data, in English and Bangla, for all of Dhaka. Real places, hosting and the outside accounts come next. [See what's next](docs/STATUS.md).
 
 ## What works today
 
 - **Search and listings:** find a seat, room or mess on a map and see its full monthly cost
-- **Post a place:** a step-by-step form that keeps your draft in the browser
-- **Sign in and sign up:** by phone code, email, Google or Facebook, using mock responses for now
+- **Ask bharaghor:** an assistant on every page that searches, explains renting and opens pages, in English, Bangla or Banglish
+- **Vacancy alerts:** a text or email the moment a home that fits is vacant (sending needs an SMS gateway or email sender)
+- **Admin console:** review places, handle complaints and questions, people, roles, a money book and a log
+- **Post a place:** a step-by-step form that keeps your draft in the browser until you send it for review
+- **Sign in and sign up:** by phone code, email or Google, on the project's own API
 - **Trust, help and about pages** in both languages
-- **Accessible and light:** automated accessibility tests cover sign-in, and each page has a JavaScript size budget
+- **Accessible and light:** automated accessibility tests cover the main pages, and each page has a JavaScript size budget
 
 ## Run it locally
 
@@ -29,6 +32,8 @@ corepack enable
 pnpm install
 pnpm dev
 ```
+
+`pnpm dev` starts the web app. It reads its data from the API, so start that too: with Docker (`docker compose -f infra/docker/compose.yaml up -d`) or, on Windows without Docker, with `pnpm api` ([how to set it up](infra/local/README.md)).
 
 Open http://localhost:3000.
 
@@ -46,8 +51,8 @@ Open http://localhost:3000.
 | --- | --- |
 | Web | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | Maps and motion | MapLibre, GSAP, three.js |
-| Tests | Vitest, Playwright, axe, MSW |
-| Backend (planned) | Django REST Framework, PostgreSQL with PostGIS, Celery, Redis |
+| Tests | Vitest, Playwright, axe, pytest |
+| Backend | Django 5, Django REST Framework, PostgreSQL with PostGIS, Celery, Redis |
 | Monorepo | pnpm, Turborepo |
 
 ## Find your way around
@@ -55,7 +60,7 @@ Open http://localhost:3000.
 | Path | What is there |
 | --- | --- |
 | [`apps/web`](apps/web) | The Next.js app |
-| [`apps/api`](apps/api) | The planned Django backend: module outlines only for now |
+| [`apps/api`](apps/api) | The Django backend: REST API, admin and background jobs |
 | [`packages`](packages) | Shared UI, data contracts, translations and config |
 | [`prototype`](prototype) | The first landing page, kept as a design reference |
 | [`docs`](docs) | [Requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [full plan](docs/MASTER_PLAN.md) and [status](docs/STATUS.md) |
@@ -64,4 +69,4 @@ Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-Landing media: video from Pexels, photos from Unsplash and 3D textures from Poly Haven (CC0). Everything third-party is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Landing media: photos from Unsplash and 3D textures from Poly Haven (CC0). The moving skylines and the people on our own pages are made with AI; listing photos never are. Everything third-party is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

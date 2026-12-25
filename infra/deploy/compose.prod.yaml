@@ -1,0 +1,141 @@
+# Production on one small server (docs/DEPLOY_FREE.md): Caddy for HTTPS, the Next.js web, the
+# Django API, Celery worker and beat, PostGIS and Redis. Secrets come from infra/deploy/.env,
+# which is never committed (copy .env.example).
+#   docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env up -d --build
+name: bharaghor
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      ADMIN_PATH: ${ADMIN_PATH}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - static:/srv/static:ro
+      - media:/srv/media:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [web, api]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        SITE_URL: https://${SITE_DOMAIN}
+        # Photos come from Caddy's private port: Django serves none in production.
+        MEDIA_ORIGIN: http://caddy:8080
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8000
+      SITE_URL: https://${SITE_DOMAIN}
+    depends_on: [api]
+
+  api:
+    build: &api-build
+      context: ../../apps/api
+      target: prod
+    restart: unless-stopped
+    environment: &api-env
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: ${SITE_DOMAIN},api
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://${SITE_DOMAIN}
+      DATABASE_URL: postgis://renthome:${POSTGRES_PASSWORD}@db:5432/renthome
+      REDIS_URL: redis://redis:6379/0
+      SITE_URL: https://${SITE_DOMAIN}
+      ADMIN_PATH: ${ADMIN_PATH}
+      # The web server and Caddy sit in front: two proxies set X-Forwarded-For.
+      NUM_PROXIES: '2'
+      # Caddy redirects every visitor to HTTPS; the web server reaches the API over the private
+      # network on plain HTTP.
+      SECURE_SSL_REDIRECT: 'false'
+      SMS_BACKEND: ${SMS_BACKEND:-disabled}
+      EMAIL_URL: ${EMAIL_URL:-consolemail://}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-bharaghor <no-reply@localhost>}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    # Before the API starts: migrations, then the search table (its shape may have changed too);
+    # collected static files are copied for Caddy.
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py rebuild_search &&
+             cp -r /app/staticfiles/. /srv/static/ &&
+             gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 3 --timeout 30 --access-logfile -"
+    volumes:
+      - static:/srv/static
+      - media:/app/media
+    depends_on: &api-deps
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: *api-build
+    restart: unless-stopped
+    environment: *api-env
+    command: celery -A config worker --loglevel=INFO --concurrency=2
+    volumes: [media:/app/media]
+    depends_on: *api-deps
+
+  beat:
+    build: *api-build
+    restart: unless-stopped
+    environment: *api-env
+    command: celery -A config beat --loglevel=INFO
+    depends_on: *api-deps
+
+  db:
+    build: &db-build
+      context: .
+      dockerfile: postgis.Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: renthome
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: renthome
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U renthome -d renthome']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '256mb']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  backup:
+    build: *db-build
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: renthome
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: renthome
+    entrypoint: ['sh', '/backup.sh']
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - media:/media:ro
+      - backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  backups:
+  static:
+  media:
+  caddy-data:
+  caddy-config:
