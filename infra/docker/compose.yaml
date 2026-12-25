@@ -49,7 +49,10 @@ services:
       REDIS_URL: redis://redis:6379/0
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
     ports: ['8000:8000']
-    volumes: [../../apps/api:/app]
+    volumes:
+      - ../../apps/api:/app
+      # Seen from /app this is ../../packages: a test compares the web app's areas with the API's.
+      - ../../packages/contracts/src:/packages/contracts/src:ro
     depends_on: &api-deps
       db:
         condition: service_healthy

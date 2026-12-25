@@ -8,7 +8,7 @@ from django.test import Client
 from modules.geo import services
 
 pytestmark = pytest.mark.django_db
-CONTRACTS = Path(settings.BASE_DIR).parents[1] / "packages/contracts/src"
+CONTRACTS = Path(settings.BASE_DIR) / "../../packages/contracts/src"
 
 
 def test_lists_dhakas_areas_with_approximate_block_centres(client: Client) -> None:
