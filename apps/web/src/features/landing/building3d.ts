@@ -32,6 +32,8 @@ export function mountBuilding(canvas: HTMLCanvasElement, S: Story, options: Scen
     antialias: true,
     alpha: true,
     powerPreference: 'high-performance',
+    // Without a graphics card one picture holds the page for seconds: the photo stands in instead.
+    failIfMajorPerformanceCaveat: true,
   });
   // Asking for errors makes the page wait for the graphics card, once per shader.
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
