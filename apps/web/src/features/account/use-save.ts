@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { AccountDetails } from '@renthome/contracts';
-import { toast } from '@renthome/ui/toast';
+import type { AccountDetails } from '@findspace/contracts';
+import { toast } from '@findspace/ui/toast';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ApiError } from '@/lib/api';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';

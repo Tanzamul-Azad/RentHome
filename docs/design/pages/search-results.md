@@ -80,7 +80,7 @@ Route grows two parameters: `unknown=1` (include places whose monthly total is o
 
 **Intents after sign-in:** `?save=<id>` and `?alert=1` on the return URL; the page finishes the action, then removes the parameter with `router.replace` so Back and refresh do not repeat it.
 
-**Back to results:** the page keeps its URL in session storage (`bharaghor.results`) for the listing page's "Back to results" (page 3).
+**Back to results:** the page keeps its URL in session storage (`findspace.results`) for the listing page's "Back to results" (page 3).
 
 **Endpoints (mocked until the API):** `GET /v1/me/saved`, `PUT /v1/me/saved/{id}`, `DELETE /v1/me/saved/{id}`, `GET /v1/me/alerts`, `POST /v1/me/alerts` (Idempotency-Key on the writes).
 

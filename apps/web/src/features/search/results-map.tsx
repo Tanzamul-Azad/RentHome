@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import maplibregl, { type ExpressionSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 import type { MapBlock, MapText } from './map-types';
 import styles from './results-map.module.css';
 

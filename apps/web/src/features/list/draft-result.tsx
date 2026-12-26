@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { buttonStyles } from '@renthome/ui/button';
+import { buttonStyles } from '@findspace/ui/button';
 import { PersonHero } from '@/components/person-hero';
 import owner from '@/images/scenes/owner.webp';
 import { isStarted, useDraft, useMemoryOnlyDraft } from './draft';

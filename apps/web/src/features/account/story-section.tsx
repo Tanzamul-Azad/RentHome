@@ -10,13 +10,13 @@ import {
   storyRoles,
   type OwnStory,
   type StoryInput,
-} from '@renthome/contracts';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import { Button } from '@renthome/ui/button';
-import { ChoiceChips } from '@renthome/ui/choice';
-import { Field, FieldSet } from '@renthome/ui/field';
-import { Skeleton } from '@renthome/ui/skeleton';
-import { toast } from '@renthome/ui/toast';
+} from '@findspace/contracts';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import { Button } from '@findspace/ui/button';
+import { ChoiceChips } from '@findspace/ui/choice';
+import { Field, FieldSet } from '@findspace/ui/field';
+import { Skeleton } from '@findspace/ui/skeleton';
+import { toast } from '@findspace/ui/toast';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { fetchStory, removeStory, saveStory } from './account-api';
 import type { AccountProps } from './account-workspace';

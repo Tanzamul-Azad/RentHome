@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 
 const grounds = {
   white: 'border border-line-strong bg-surface shadow-rest',

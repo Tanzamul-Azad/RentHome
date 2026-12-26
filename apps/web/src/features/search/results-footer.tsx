@@ -3,8 +3,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import Link, { useLinkStatus } from 'next/link';
 import { ChevronDown } from 'lucide-react';
-import { buttonStyles } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
+import { buttonStyles } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
 
 interface ResultsFooterProps {
   /** "Showing 20 of 57". */

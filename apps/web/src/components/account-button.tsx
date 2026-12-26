@@ -2,7 +2,7 @@
 
 import { lazy, Suspense } from 'react';
 import Link from 'next/link';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import { useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { pill } from './pill';

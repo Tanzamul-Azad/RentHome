@@ -149,8 +149,12 @@ test('a question from the landing page opens the sheet, and closing it keeps the
   page,
 }) => {
   await page.goto('/en');
-  await page.locator('.landing').getByRole('button', { name: 'Ask FindSpace' }).click();
   const line = page.locator('.landing .words input');
+  // The button answers once React has taken the page over.
+  await expect(async () => {
+    await page.locator('.landing').getByRole('button', { name: 'Ask FindSpace' }).click();
+    await expect(line).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await line.fill('room in Rampura under 15000');
   await line.press('Enter');
   await expect(panel(page).getByRole('log')).toContainText('Rooms in Rampura');

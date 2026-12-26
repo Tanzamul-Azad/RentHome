@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import type { AssistantReply } from '@renthome/contracts';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import type { AssistantReply } from '@findspace/contracts';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { AlertButton } from '@/features/saved/alert-button';
 import { alertQuery } from '@/features/search/search-sentence';
 import { pageHref } from './pages';

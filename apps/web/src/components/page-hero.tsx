@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 
 const grounds = {
   midnight: 'bg-midnight text-on-midnight',

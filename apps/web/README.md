@@ -3,11 +3,11 @@
 Renters search here and contact listers; listers add and manage their places. Public pages are server-rendered for SEO and speed.
 
 ```bash
-pnpm --filter @renthome/web dev         # http://localhost:3000 → /en (landing). Every page reads the
+pnpm --filter @findspace/web dev         # http://localhost:3000 → /en (landing). Every page reads the
                                         # Django API: copy .env.example to .env.local, start
                                         # infra/docker and run `manage.py seed_sample` once
-pnpm --filter @renthome/web typecheck   # next typegen + tsc
-pnpm --filter @renthome/web lint
+pnpm --filter @findspace/web typecheck   # next typegen + tsc
+pnpm --filter @findspace/web lint
 ```
 
 ## Next.js 16 notes (read before writing code)
@@ -47,7 +47,7 @@ src/
 
 **The API.** The Next server reads public data from `API_URL` (`src/lib/server-api.ts`); the browser calls `/api/…`, which Next forwards to the same API so the session and CSRF cookies stay first-party (`src/lib/api.ts`). The production build reads the API too (the landing's area counts and the help page are cached for minutes), so `API_URL` must be reachable when building.
 
-**Browser tests** (`pnpm --filter @renthome/web e2e`) run against the local API with its sample data. In development every sign-in code is `123456` (`AUTH_TEST_CODE` in `infra/docker/compose.yaml`; the API refuses it with `DEBUG` off). `e2e/accounts.ts` signs tests in as new synthetic accounts. Run them against `pnpm api:test` rather than `pnpm api`: it starts the API on a new database each time, so test people and places never reach the one you work in.
+**Browser tests** (`pnpm --filter @findspace/web e2e`) run against the local API with its sample data. In development every sign-in code is `123456` (`AUTH_TEST_CODE` in `infra/docker/compose.yaml`; the API refuses it with `DEBUG` off). `e2e/accounts.ts` signs tests in as new synthetic accounts. Run them against `pnpm api:test` rather than `pnpm api`: it starts the API on a new database each time, so test people and places never reach the one you work in.
 
 Each page has a design note in `docs/design/pages/`.
 

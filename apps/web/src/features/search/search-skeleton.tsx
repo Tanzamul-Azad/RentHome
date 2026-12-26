@@ -1,4 +1,4 @@
-import { Skeleton } from '@renthome/ui/skeleton';
+import { Skeleton } from '@findspace/ui/skeleton';
 import type { Dictionary } from '@/i18n/dictionary';
 import { SearchLayout } from './search-layout';
 

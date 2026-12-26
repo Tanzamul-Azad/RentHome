@@ -1,4 +1,3 @@
-import { Wordmark } from '@/components/wordmark';
 import type { Dictionary } from '@/i18n/dictionary';
 
 /** What an owner does after a place is live: the weekly message, as it looks on their phone. */
@@ -24,9 +23,7 @@ export function WeeklyReminder({ intro }: { intro: Dictionary['list']['intro'] }
       >
         <div className="rounded-t-[1.6rem] bg-surface px-4 pt-5 pb-8">
           <div className="mx-auto h-1.5 w-16 rounded-full bg-line" />
-          <p className="mt-5 text-center text-[13px] font-medium">
-            <Wordmark name={intro.smsFrom} />
-          </p>
+          <p className="mt-5 text-center text-[13px] font-medium">{intro.smsFrom}</p>
           <p className="text-center text-[12px] text-muted">{intro.smsWhen}</p>
           <p className="mt-5 max-w-[85%] rounded-2xl rounded-bl-xs bg-subtle px-4 py-3 text-[14px]">
             {intro.reminder}

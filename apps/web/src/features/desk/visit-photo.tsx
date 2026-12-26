@@ -1,10 +1,10 @@
 'use client';
 
 import { useId, useState } from 'react';
-import type { PhotoKind, StaffPlace } from '@renthome/contracts';
+import type { PhotoKind, StaffPlace } from '@findspace/contracts';
 import { Camera } from 'lucide-react';
-import { ChoiceChips } from '@renthome/ui/choice';
-import { cn } from '@renthome/ui/cn';
+import { ChoiceChips } from '@findspace/ui/choice';
+import { cn } from '@findspace/ui/cn';
 import { photoFormats, preparePhoto } from '@/features/list/prepare-photo';
 import { ApiError } from '@/lib/api';
 import { addVisitPhoto } from './desk-api';

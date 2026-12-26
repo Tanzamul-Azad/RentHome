@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { buttonStyles } from '@renthome/ui/button';
+import { buttonStyles } from '@findspace/ui/button';
 import { PageMain } from '@/components/page-main';
 import { FreshListings } from '@/features/listing/listing-live';
 import { getDictionary } from '@/i18n/dictionary';

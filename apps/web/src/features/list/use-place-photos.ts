@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { PhotoKind } from '@renthome/contracts';
+import type { PhotoKind } from '@findspace/contracts';
 import { newIdempotencyKey } from '@/lib/api';
 import {
   photoGeneration,

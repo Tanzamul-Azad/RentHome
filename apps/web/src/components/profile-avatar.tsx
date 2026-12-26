@@ -1,5 +1,5 @@
 import { UserRound } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 import { AvatarImage } from './avatar-image';
 
 const grounds = [

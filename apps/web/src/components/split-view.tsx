@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 import { rememberPanel, type PanelName } from '@/lib/panels';
 import { smoothly } from '@/lib/smoothly';
 

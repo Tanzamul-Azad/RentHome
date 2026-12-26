@@ -25,7 +25,7 @@ Answer = Callable[..., None]
 def _configured(settings: Any) -> None:
     settings.GOOGLE_CLIENT_ID = CLIENT_ID
     settings.GOOGLE_CLIENT_SECRET = "test-only"
-    settings.SITE_URL = "https://bharaghor.test"
+    settings.SITE_URL = "https://findspace.test"
 
 
 @pytest.fixture
@@ -84,7 +84,7 @@ def test_first_sign_in_makes_an_account_and_the_next_finds_it(
 ) -> None:
     says, asked = google_says
     sent = start(api, "/en/listing/s-104")
-    assert sent["redirect_uri"] == "https://bharaghor.test/api/v1/auth/social/google/callback"
+    assert sent["redirect_uri"] == "https://findspace.test/api/v1/auth/social/google/callback"
     assert sent["code_challenge_method"] == "S256"
     assert "test-only" not in json.dumps(sent)
     says(sent["nonce"])

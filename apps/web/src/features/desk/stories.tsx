@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { areas, storyStatuses, type StaffStory, type StoryStatus } from '@renthome/contracts';
+import { areas, storyStatuses, type StaffStory, type StoryStatus } from '@findspace/contracts';
 import { Quote } from 'lucide-react';
-import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatAgo, formatNumber } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { primary, secondary, Segmented, WorkspaceHead } from '@/features/workspace/shared';
 import { ApiError } from '@/lib/api';
 import { decideStory, fetchStories } from './desk-api';

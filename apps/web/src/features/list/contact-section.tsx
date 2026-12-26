@@ -1,8 +1,8 @@
 'use client';
 
 import { useId } from 'react';
-import { CheckRow } from '@renthome/ui/choice';
-import { cn } from '@renthome/ui/cn';
+import { CheckRow } from '@findspace/ui/choice';
+import { cn } from '@findspace/ui/cn';
 import { saveDraft, useDraft } from './draft';
 import { input, NumberField } from './step-parts';
 import type { ListText } from './step-types';

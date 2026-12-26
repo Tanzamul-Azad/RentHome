@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { toast, Toaster } from '@renthome/ui/toast';
+import { toast, Toaster } from '@findspace/ui/toast';
 
 // The toast library loads on demand; a toast sent before it arrives must still be shown.
 test('a toast sent before the toast library has loaded is shown once it has', async () => {

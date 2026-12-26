@@ -10,7 +10,7 @@ import {
   type Ref,
 } from 'react';
 import { CircleAlert, Eye, EyeOff } from 'lucide-react';
-import { toLatinDigits } from '@renthome/i18n/format';
+import { toLatinDigits } from '@findspace/i18n/format';
 import { cn } from './cn';
 
 export interface FieldIds {

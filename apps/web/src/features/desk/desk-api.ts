@@ -27,7 +27,7 @@ import {
   type StaffRole,
   type StaffStory,
   type StoryStatus,
-} from '@renthome/contracts';
+} from '@findspace/contracts';
 import { api as request, ApiError, type Schema } from '@/lib/api';
 
 /** The admin console's calls (/v1/staff/…). The API checks the permission on every one. */

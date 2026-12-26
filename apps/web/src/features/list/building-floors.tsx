@@ -1,4 +1,4 @@
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 
 const windows = [0, 1, 2];
 /** Taller buildings are drawn up to here; the lit floor keeps its place within it. */

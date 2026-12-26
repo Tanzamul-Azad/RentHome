@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { fill } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button } from '@renthome/ui/button';
-import { ChoiceChips } from '@renthome/ui/choice';
-import { Field, FieldSet, TextInput } from '@renthome/ui/field';
+import { fill } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button } from '@findspace/ui/button';
+import { ChoiceChips } from '@findspace/ui/choice';
+import { Field, FieldSet, TextInput } from '@findspace/ui/field';
 import type { Dictionary } from '@/i18n/dictionary';
 import { api, ApiError } from '@/lib/api';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';

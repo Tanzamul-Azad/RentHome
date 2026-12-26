@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { fill, formatDay, formatNumber } from '@renthome/i18n/format';
+import { fill, formatDay, formatNumber } from '@findspace/i18n/format';
 import type { DeskProps } from './desk-props';
 
 /** One count: the last seven days against the seven before, and a bar a day to point at. */

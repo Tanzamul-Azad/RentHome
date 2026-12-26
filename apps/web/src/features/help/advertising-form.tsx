@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import type { AdvertisingProposal } from '@renthome/contracts';
-import { fill } from '@renthome/i18n/format';
-import { Button } from '@renthome/ui/button';
-import { Field, TextInput } from '@renthome/ui/field';
+import type { AdvertisingProposal } from '@findspace/contracts';
+import { fill } from '@findspace/i18n/format';
+import { Button } from '@findspace/ui/button';
+import { Field, TextInput } from '@findspace/ui/field';
 import { useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { api, ApiError } from '@/lib/api';

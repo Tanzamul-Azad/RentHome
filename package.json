@@ -1,7 +1,7 @@
 {
-  "name": "renthome",
+  "name": "findspace",
   "private": true,
-  "description": "bharaghor (Rent-a-Home): verified, currently vacant seats, rooms and mess in Dhaka.",
+  "description": "FindSpace: verified, currently vacant seats, rooms and mess in Dhaka.",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=22"

@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import type { Locale } from '@renthome/i18n/locales';
-import { buttonStyles } from '@renthome/ui/button';
-import { Dialog, DialogClose, DialogContent } from '@renthome/ui/dialog';
+import type { Locale } from '@findspace/i18n/locales';
+import { buttonStyles } from '@findspace/ui/button';
+import { Dialog, DialogClose, DialogContent } from '@findspace/ui/dialog';
 import type { Dictionary } from '@/i18n/dictionary';
 import { closeSignInPrompt, signInHref, type PromptRequest } from './sign-in-prompt';
 

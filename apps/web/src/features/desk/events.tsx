@@ -1,6 +1,6 @@
-import type { AccountEvent } from '@renthome/contracts';
-import { fill, formatDhakaTime, formatShortDate } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import type { AccountEvent } from '@findspace/contracts';
+import { fill, formatDhakaTime, formatShortDate } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import type { ConsoleData } from './desk-props';
 import { address } from './route';
 

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
-import en from '@renthome/i18n/messages/en';
-import landing from '@renthome/i18n/messages/landing.en';
+import en from '@findspace/i18n/messages/en';
+import landing from '@findspace/i18n/messages/landing.en';
 
 /** Install details for phones ("Add to home screen"). English is the default language (ADR 0006). */
 export default function manifest(): MetadataRoute.Manifest {

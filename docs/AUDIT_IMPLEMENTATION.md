@@ -32,4 +32,4 @@ The preview can continue. Launch remains gated by provider tests, recovery and o
 
 ## Market experiments
 
-Start with the difference between confirmed availability and a recently published listing. Review independently sampled stale homes, useful replies and second-week returns before expanding. Link travel observations and field cost to the same cohort. Keep the receipt, campus corridor, caretaker QR and willingness-to-pay trials in the [original pilot plan](AUDIT_2026-12-26.md#where-bharaghor-can-stand-out) until there is consented field data. No commercial payments or outreach were initiated.
+Start with the difference between confirmed availability and a recently published listing. Review independently sampled stale homes, useful replies and second-week returns before expanding. Link travel observations and field cost to the same cohort. Keep the receipt, campus corridor, caretaker QR and willingness-to-pay trials in the [original pilot plan](AUDIT_2026-12-26.md#where-FindSpace-can-stand-out) until there is consented field data. No commercial payments or outreach were initiated.

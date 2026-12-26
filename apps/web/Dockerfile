@@ -5,7 +5,7 @@ ENV PNPM_HOME=/pnpm PATH="/pnpm:$PATH" NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable
 WORKDIR /repo
 COPY . .
-RUN pnpm install --frozen-lockfile --filter @renthome/web...
+RUN pnpm install --frozen-lockfile --filter @findspace/web...
 # Read at build time for the rewrites and the sitemap; compose.prod.yaml passes API_URL and
 # SITE_URL again at run time.
 ARG SITE_STAGE=preview
@@ -14,7 +14,7 @@ ARG API_URL=http://api:8000
 ARG SITE_URL
 ARG MEDIA_ORIGIN
 ENV API_URL=$API_URL SITE_URL=$SITE_URL MEDIA_ORIGIN=$MEDIA_ORIGIN
-RUN pnpm --filter @renthome/web build
+RUN pnpm --filter @findspace/web build
 
 FROM node:22-slim
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PNPM_HOME=/pnpm PATH="/pnpm:$PATH"

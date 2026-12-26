@@ -1,6 +1,6 @@
 # Landing
 
-**Job:** in one scroll, show a renter that bharaghor lists real, currently vacant places with their full cost, and get them into search (or an owner into the list flow).
+**Job:** in one scroll, show a renter that FindSpace lists real, currently vacant places with their full cost, and get them into search (or an owner into the list flow).
 
 **Users:** students and young job holders across Dhaka; owners with a free room.
 

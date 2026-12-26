@@ -1,9 +1,9 @@
 ---
-name: rent-a-home-design
-description: Project design and frontend rules for the Rent-a-Home Bangladesh rental marketplace. Use for ANY UI work in this repo (designing or building pages, components, landing page, dashboards, admin console, emails, empty states, copy), for reviewing or auditing UI, and before choosing colours, fonts, icons, animations or third-party components. Enforces the brand, Bangla-first typography, trust rules and anti-"AI-look" standards.
+name: findspace-design
+description: Project design and frontend rules for the FindSpace Bangladesh rental marketplace. Use for ANY UI work in this repo (designing or building pages, components, landing page, dashboards, admin console, emails, empty states, copy), for reviewing or auditing UI, and before choosing colours, fonts, icons, animations or third-party components. Enforces the brand, Bangla-first typography, trust rules and anti-"AI-look" standards.
 ---
 
-# Rent-a-Home design skill
+# FindSpace design skill
 
 This skill is the house standard. Where it conflicts with a general design skill, **this skill wins**. Source documents (read the relevant one before starting):
 

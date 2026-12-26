@@ -9,10 +9,10 @@ import {
   searchQueryToParams,
   type SearchQuery,
   type SearchSummary,
-} from '@renthome/contracts';
-import { fill, formatNumber, formatTaka, listFormat } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+} from '@findspace/contracts';
+import { fill, formatNumber, formatTaka, listFormat } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import { isPreview } from '@/lib/site';
 import { readPanel } from '@/lib/panels-server';
 import { AlertButton } from '@/features/saved/alert-button';

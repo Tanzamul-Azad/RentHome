@@ -14,10 +14,10 @@ import {
   features,
   freeBy,
   type SearchQuery,
-} from '@renthome/contracts';
-import { fill, formatDay, formatNumber, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+} from '@findspace/contracts';
+import { fill, formatDay, formatNumber, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import { HomeIcon } from '@/components/home-icons';
 import type { Dictionary } from '@/i18n/dictionary';
 import { areaOptions } from '@/lib/area-options';

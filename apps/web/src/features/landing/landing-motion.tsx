@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { byDistance, listed, type AreaRow, type Zone } from './landing-areas';
 import type { Campus, LandingMap, MapText, Selection } from './landing-map';

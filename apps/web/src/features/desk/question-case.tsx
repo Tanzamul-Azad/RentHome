@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { StaffQuestion } from '@renthome/contracts';
-import { fill, formatAgo } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
-import { Field } from '@renthome/ui/field';
+import type { StaffQuestion } from '@findspace/contracts';
+import { fill, formatAgo } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
+import { Field } from '@findspace/ui/field';
 import { primary } from '@/features/workspace/shared';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { answerQuestion } from './desk-api';

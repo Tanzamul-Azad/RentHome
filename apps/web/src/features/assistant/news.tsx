@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { BellRing } from 'lucide-react';
-import type { Alert } from '@renthome/contracts';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Alert } from '@findspace/contracts';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { markAlertSeen } from '@/features/saved/alerts-store';
 import { sentenceOf } from './say';
 import type { AssistantText } from './text';

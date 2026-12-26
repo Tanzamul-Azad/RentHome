@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { checkKinds, costOf, placeName, type ListingCard } from '@renthome/contracts';
-import { fill, formatAgo, formatShortDate, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { FreshChip } from '@renthome/ui/fresh-chip';
+import { checkKinds, costOf, placeName, type ListingCard } from '@findspace/contracts';
+import { fill, formatAgo, formatShortDate, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { FreshChip } from '@findspace/ui/fresh-chip';
 import type { Dictionary } from '@/i18n/dictionary';
 import { examplePlace } from './example-place';
 import { samplePhoto } from './sample-photo';

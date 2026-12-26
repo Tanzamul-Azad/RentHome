@@ -1,6 +1,6 @@
-import { costOf, placeName, type ListingCard } from '@renthome/contracts';
-import { fill, formatAgo, formatNumber, formatShortDate } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { costOf, placeName, type ListingCard } from '@findspace/contracts';
+import { fill, formatAgo, formatNumber, formatShortDate } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { samplePhoto } from '@/features/listing/sample-photo';
 import { formatTotal } from '../listing/format-total';

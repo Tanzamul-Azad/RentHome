@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import type { AssistantQuestion, AssistantReply } from '@renthome/contracts/assistant';
+import type { AssistantQuestion, AssistantReply } from '@findspace/contracts/assistant';
 import { ApiError } from '@/lib/api';
 
 /*

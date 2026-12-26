@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { Conversation, ListerPlace } from '@renthome/contracts';
+import type { Conversation, ListerPlace } from '@findspace/contracts';
 import { ArrowUpRight, Check, Printer } from 'lucide-react';
-import { fill, listFormat } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, listFormat } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import type { PlaceState } from './place-state';
 import { Cover, type Unit } from './shared';
 import { ListingFee } from './listing-fee';

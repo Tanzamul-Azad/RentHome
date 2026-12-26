@@ -1,9 +1,9 @@
 'use client';
 
-import { dayCounts, queueNames, type Overview, type QueueName } from '@renthome/contracts';
+import { dayCounts, queueNames, type Overview, type QueueName } from '@findspace/contracts';
 import { ArrowRight, Check } from 'lucide-react';
-import { fill, formatAgo, formatDay, formatNumber } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatAgo, formatDay, formatNumber } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { WorkspaceHead } from '@/features/workspace/shared';
 import { DayBars } from './day-bars';
 import { fetchPilot } from './desk-api';

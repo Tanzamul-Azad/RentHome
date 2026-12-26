@@ -7,12 +7,12 @@ import {
   categories,
   moveIns,
   type PreferencesInput,
-} from '@renthome/contracts';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { ChoiceChips } from '@renthome/ui/choice';
-import { cn } from '@renthome/ui/cn';
-import { FieldSet } from '@renthome/ui/field';
+} from '@findspace/contracts';
+import { fill, formatNumber, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { ChoiceChips } from '@findspace/ui/choice';
+import { cn } from '@findspace/ui/cn';
+import { FieldSet } from '@findspace/ui/field';
 import type { Dictionary } from '@/i18n/dictionary';
 import type { AuthText } from './auth-text';
 

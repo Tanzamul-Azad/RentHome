@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 import { lang } from 'next/root-params';
-import { isLocale, type Locale } from '@renthome/i18n/locales';
-import type en from '@renthome/i18n/messages/en';
-import type landingEn from '@renthome/i18n/messages/landing.en';
-import type siteEn from '@renthome/i18n/messages/site.en';
+import { isLocale, type Locale } from '@findspace/i18n/locales';
+import type en from '@findspace/i18n/messages/en';
+import type landingEn from '@findspace/i18n/messages/landing.en';
+import type siteEn from '@findspace/i18n/messages/site.en';
 
 /** Search strings (`en.json`) plus every other page (`site.en.json`), typed from English. */
 export type Dictionary = typeof en & typeof siteEn;
@@ -14,13 +14,13 @@ export type LandingDictionary = Dictionary & typeof landingEn;
 const dictionaries: Record<Locale, () => Promise<Dictionary>> = {
   bn: () =>
     Promise.all([
-      import('@renthome/i18n/messages/bn'),
-      import('@renthome/i18n/messages/site.bn'),
+      import('@findspace/i18n/messages/bn'),
+      import('@findspace/i18n/messages/site.bn'),
     ]).then(([core, site]) => ({ ...core.default, ...site.default })),
   en: () =>
     Promise.all([
-      import('@renthome/i18n/messages/en'),
-      import('@renthome/i18n/messages/site.en'),
+      import('@findspace/i18n/messages/en'),
+      import('@findspace/i18n/messages/site.en'),
     ]).then(([core, site]) => ({ ...core.default, ...site.default })),
 };
 
@@ -40,8 +40,8 @@ export async function getDictionary(): Promise<{ locale: Locale; t: Dictionary }
 }
 
 const landingStrings: Record<Locale, () => Promise<typeof landingEn>> = {
-  bn: () => import('@renthome/i18n/messages/landing.bn').then((module) => module.default),
-  en: () => import('@renthome/i18n/messages/landing.en').then((module) => module.default),
+  bn: () => import('@findspace/i18n/messages/landing.bn').then((module) => module.default),
+  en: () => import('@findspace/i18n/messages/landing.en').then((module) => module.default),
 };
 
 export async function getLandingDictionary(): Promise<{ locale: Locale; t: LandingDictionary }> {

@@ -1,11 +1,11 @@
 ---
 name: premium-landing-craft
-description: The working method for designing and building premium, cinematic, non-generic landing pages and marketing scroll stories. It covers gathering ideas from references (sites, reels, galleries) and turning them into our own techniques, mapping sections to the questions visitors ask, building 2–3 competing directions, vetting photos and video, a "cinematic but steady" motion system (3D, pinned chapters, reveals), per-device fold checks and a verification loop. Use it whenever someone asks for a landing page, home page, hero section, scroll story, marketing site, "make it premium / cinematic / rich / not generic / award-level", wants inspiration or references explored ("look at this site / reel / video"), wants several design versions to choose from, or asks why a page looks templated. Use it even when they never say "landing page", for example "make the first impression better" or "add 3D like this reel". For Rent-a-Home, also load rent-a-home-design: its house rules win.
+description: The working method for designing and building premium, cinematic, non-generic landing pages and marketing scroll stories. It covers gathering ideas from references (sites, reels, galleries) and turning them into our own techniques, mapping sections to the questions visitors ask, building 2–3 competing directions, vetting photos and video, a "cinematic but steady" motion system (3D, pinned chapters, reveals), per-device fold checks and a verification loop. Use it whenever someone asks for a landing page, home page, hero section, scroll story, marketing site, "make it premium / cinematic / rich / not generic / award-level", wants inspiration or references explored ("look at this site / reel / video"), wants several design versions to choose from, or asks why a page looks templated. Use it even when they never say "landing page", for example "make the first impression better" or "add 3D like this reel". For FindSpace, also load findspace-design: its house rules win.
 ---
 
 # Premium landing craft
 
-How we get from "make it premium" to a page that feels designed, true to the product and stable on every device. The house rules for this project live in the `rent-a-home-design` skill and `docs/design/DESIGN_DIRECTION.md` (§4.5.1 is the landing motion exception). This skill is the *method*; those files are the *law*. When they disagree, the law wins and you tell the user.
+How we get from "make it premium" to a page that feels designed, true to the product and stable on every device. The house rules for this project live in the `findspace-design` skill and `docs/design/DESIGN_DIRECTION.md` (§4.5.1 is the landing motion exception). This skill is the *method*; those files are the *law*. When they disagree, the law wins and you tell the user.
 
 ## The loop at a glance
 
@@ -23,7 +23,7 @@ Do not skip 1 and 9. A beautiful page that answers the wrong questions, or a rep
 
 ## 1. Frame: questions before pixels
 
-Write a short table: user type → their questions, most urgent first (see `docs/design/LANDING_IA.md` for the Rent-a-Home version). Then order the sections so each one answers the next question a visitor has. Typical order for a marketplace:
+Write a short table: user type → their questions, most urgent first (see `docs/design/LANDING_IA.md` for the FindSpace version). Then order the sections so each one answers the next question a visitor has. Typical order for a marketplace:
 
 > find (search) → what is available now → why trust it → how it works → what it is like inside → where/how far → total cost → honesty of media → supply side (owners) → remaining doubts → footer
 

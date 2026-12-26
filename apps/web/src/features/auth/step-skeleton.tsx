@@ -1,4 +1,4 @@
-import { Skeleton } from '@renthome/ui/skeleton';
+import { Skeleton } from '@findspace/ui/skeleton';
 
 /** Stands in for a step's form while its code loads (normally already fetched in the background). */
 export function StepSkeleton() {

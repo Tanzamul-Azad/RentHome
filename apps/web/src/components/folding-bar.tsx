@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 
 interface FoldingBarProps {
   /** What the folded bar says: the search as a sentence. */

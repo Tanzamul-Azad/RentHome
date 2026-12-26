@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 import { SplitView } from '@/components/split-view';
 import { secondary } from '@/features/workspace/shared';
 import type { DeskProps } from './desk-props';

@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { connection } from 'next/server';
-import { categories, costOf, SearchResult, type ListingCard } from '@renthome/contracts';
+import { categories, costOf, SearchResult, type ListingCard } from '@findspace/contracts';
 import { serverGet } from '@/lib/server-api';
 
 /** The freshest places of each type and how many there are, as search shows them; null when the API is down. */

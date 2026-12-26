@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { staffActions, type StaffAction, type StaffLog } from '@renthome/contracts';
+import { staffActions, type StaffAction, type StaffLog } from '@findspace/contracts';
 import { History } from 'lucide-react';
-import { fill, formatTaka } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatTaka } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { Segmented, WorkspaceHead } from '@/features/workspace/shared';
 import { fetchLog, fetchSignIns } from './desk-api';
 import type { ConsoleData, SectionProps } from './desk-props';

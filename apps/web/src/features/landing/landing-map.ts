@@ -1,8 +1,8 @@
 import type { gsap as GsapType } from 'gsap';
 import type * as MapLibre from 'maplibre-gl';
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { AreaRow, CampusId, Zone } from './landing-areas';
 
 export interface MapText {

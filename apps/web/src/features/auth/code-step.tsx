@@ -2,15 +2,15 @@
 
 import { useState, type FormEvent } from 'react';
 import { Info } from 'lucide-react';
-import type { SignedIn } from '@renthome/contracts';
-import { fill, formatDuration, localDigits } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@renthome/ui/dialog';
-import { FieldMessage } from '@renthome/ui/field';
-import { OtpInput } from '@renthome/ui/otp-input';
-import { toast } from '@renthome/ui/toast';
+import type { SignedIn } from '@findspace/contracts';
+import { fill, formatDuration, localDigits } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@findspace/ui/dialog';
+import { FieldMessage } from '@findspace/ui/field';
+import { OtpInput } from '@findspace/ui/otp-input';
+import { toast } from '@findspace/ui/toast';
 import { FillNodes } from '@/components/fill-nodes';
 import { ApiError, newIdempotencyKey } from '@/lib/api';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';

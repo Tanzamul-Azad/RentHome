@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Skeleton } from '@renthome/ui/skeleton';
+import { Skeleton } from '@findspace/ui/skeleton';
 
 /** What a workspace shows before it can open: a skeleton, or why not and the one thing to do. */
 export function Gate({

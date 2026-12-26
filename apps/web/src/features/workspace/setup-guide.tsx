@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import type { WorkspaceProps } from './workspace-page';
 
 export interface Step {

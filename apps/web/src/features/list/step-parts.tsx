@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useId, useSyncExternalStore, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { buttonStyles } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { buttonStyles } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
 import { isStarted, parseAmount, saveDraft, useDraft, useMemoryOnlyDraft } from './draft';
 import { steps, type ListText, type Step } from './step-types';
 

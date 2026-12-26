@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, LogOut, Mail, Smartphone } from 'lucide-react';
-import type { AccountDetails, SessionUser } from '@renthome/contracts';
-import { fill } from '@renthome/i18n/format';
-import { buttonStyles } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
-import { toast } from '@renthome/ui/toast';
+import type { AccountDetails, SessionUser } from '@findspace/contracts';
+import { fill } from '@findspace/i18n/format';
+import { buttonStyles } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
+import { toast } from '@findspace/ui/toast';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { GoogleMark } from '@/features/auth/google-mark';
 import { signOut } from '@/features/auth/session';

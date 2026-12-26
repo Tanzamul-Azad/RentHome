@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
-import { placeStates, type DirectoryPlace, type PlaceState } from '@renthome/contracts';
+import { placeStates, type DirectoryPlace, type PlaceState } from '@findspace/contracts';
 import { House } from 'lucide-react';
-import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatAgo, formatNumber } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { monthlyAmount } from '@/features/workspace/unit';
 import { searchPlaces } from './desk-api';
 import type { ConsoleData, SectionProps } from './desk-props';

@@ -1,13 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { SessionUser } from '@renthome/contracts';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button } from '@renthome/ui/button';
-import { CheckRow } from '@renthome/ui/choice';
-import { ErrorSummary, type SummaryItem } from '@renthome/ui/error-summary';
-import { FieldMessage } from '@renthome/ui/field';
+import type { SessionUser } from '@findspace/contracts';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button } from '@findspace/ui/button';
+import { CheckRow } from '@findspace/ui/choice';
+import { ErrorSummary, type SummaryItem } from '@findspace/ui/error-summary';
+import { FieldMessage } from '@findspace/ui/field';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { AboutFields, aboutErrors, aboutProfile, type AboutAnswers } from './about-fields';
 import { saveProfile } from './auth-api';

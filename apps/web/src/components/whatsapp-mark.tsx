@@ -1,4 +1,4 @@
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 
 /** WhatsApp's own mark, only beside a way to write there. The words next to it name it. */
 export function WhatsAppMark({ className }: { className?: string }) {

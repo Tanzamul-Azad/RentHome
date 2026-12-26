@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { LandingPage } from '@/features/landing/landing-page';
-import { locales } from '@renthome/i18n/locales';
+import { locales } from '@findspace/i18n/locales';
 import { SiteHeader, switchClass } from '@/components/site-header';
 import { SkipLink } from '@/components/skip-link';
 import { TabBar } from '@/components/tab-bar';

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { ArrowRight, X } from 'lucide-react';
-import { fill } from '@renthome/i18n/format';
-import { buttonStyles } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
+import { fill } from '@findspace/i18n/format';
+import { buttonStyles } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ListingPhoto } from '../listing/listing-photo';
 import type { SavedPlace } from './saved-content';

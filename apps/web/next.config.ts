@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
-  transpilePackages: ['@renthome/ui', '@renthome/i18n', '@renthome/contracts'],
+  transpilePackages: ['@findspace/ui', '@findspace/i18n', '@findspace/contracts'],
   images: {
     // AVIF first (about a third smaller than WebP on photos), WebP for browsers without it.
     formats: ['image/avif', 'image/webp'],

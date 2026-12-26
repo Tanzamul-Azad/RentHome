@@ -15,7 +15,7 @@ cold starts, background jobs work, and the database is ours.
 | ----------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Server                        | Oracle Cloud Always Free, Ampere A1 (ARM)       | Reported 2026 cap of 2 OCPU / 12 GB RAM (was 4 / 24): plenty for the pilot. A card is asked for identity (one that needs no PIN), with a small temporary hold; it is not charged unless the account is upgraded. The server must be in the home region. An idle one (for 7 days: processor, network and, on A1, memory all under 20%) can be reclaimed. |
 | HTTPS                         | Caddy + Let's Encrypt                           | Free, automatic renewal.                                                                                                                                                                                                                                                                                                                                |
-| Address                       | DuckDNS subdomain (`bharaghor.duckdns.org`)     | Free. A real domain is the only thing that costs money (about USD 10 a year for .com); buy it when ready, nothing else changes.                                                                                                                                                                                                                         |
+| Address                       | DuckDNS subdomain (`findspace.duckdns.org`)     | Free. A real domain is the only thing that costs money (about USD 10 a year for .com); buy it when ready, nothing else changes.                                                                                                                                                                                                                         |
 | DNS, CDN, bot check           | Cloudflare Free (with a real domain), Turnstile | Free.                                                                                                                                                                                                                                                                                                                                                   |
 | Photos and backups            | Cloudflare R2                                   | 10 GB storage, free egress. Nightly database dump goes here too.                                                                                                                                                                                                                                                                                        |
 | Email (sign-in codes, alerts) | Brevo free SMTP                                 | 300 emails a day.                                                                                                                                                                                                                                                                                                                                       |
@@ -67,12 +67,12 @@ server's `infra/deploy/.env` or GitHub's secret settings, never into chat, issue
 3. **Address:** make a free DuckDNS subdomain and point it at the server's public IP.
 4. **On the server** (as the `ubuntu` user): Docker, swap for the build, the firewall and the code.
    ```sh
-   curl -fsSL https://raw.githubusercontent.com/Tanzamul-Azad/RentHome/main/infra/deploy/prepare-server.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/Tanzamul-Azad/FindSpace/main/infra/deploy/prepare-server.sh | bash
    ```
    Log out and in again, then start the site. The first build takes 10 to 15 minutes. It writes
    `infra/deploy/.env` with new random secrets; `--sample` loads the example places for a preview.
    ```sh
-   ~/RentHome/infra/deploy/start.sh bharaghor.duckdns.org --sample
+   ~/FindSpace/infra/deploy/start.sh findspace.duckdns.org --sample
    ```
 5. **Sign-in and the assistant:** put `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and
    `GEMINI_API_KEY` in the server's `infra/deploy/.env` (`nano`), run `start.sh` again, and add
@@ -80,7 +80,7 @@ server's `infra/deploy/.env` or GitHub's secret settings, never into chat, issue
    Then sign in on the site once and make yourself the admin with the same email. The console is at
    `/en/admin`; it asks for an authenticator app the first time (ADR 0020).
    ```sh
-   cd ~/RentHome/infra/deploy && docker compose -f compose.prod.yaml exec api python manage.py make_admin you@example.com
+   cd ~/FindSpace/infra/deploy && docker compose -f compose.prod.yaml exec api python manage.py make_admin you@example.com
    ```
 6. **Deploys from GitHub:** make a deploy-only SSH key, put its public half in the server's
    `~/.ssh/authorized_keys`, and add repository secrets `DEPLOY_HOST`, `DEPLOY_USER`,

@@ -14,7 +14,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    // Shared UI components are tested here too, through @renthome/ui, where the test tools live.
+    // Shared UI components are tested here too, through @findspace/ui, where the test tools live.
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./vitest.setup.ts'],
   },

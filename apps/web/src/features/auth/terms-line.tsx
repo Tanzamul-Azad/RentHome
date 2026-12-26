@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import { FillNodes } from '@/components/fill-nodes';
 import type { AuthText } from './auth-text';
 

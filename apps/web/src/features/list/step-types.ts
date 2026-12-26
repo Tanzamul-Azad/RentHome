@@ -1,5 +1,5 @@
-import type { AreaId, BlockId, Category, Feature } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
+import type { AreaId, BlockId, Category, Feature } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 import type { ExtraOption } from './draft';
 

@@ -1,7 +1,7 @@
 # Design direction
 
 > Status: **v0.2 proposal** (v0.2 revised after the founder's reference board, INSPIRATION_NOTES §5: v0.1 was too flat and cautious). To be validated with a moodboard review and a 5-person preference test before anything is locked.
-> Companion docs: [INSPIRATION_NOTES.md](INSPIRATION_NOTES.md) (competitor and reference teardown) · [RESOURCES.md](RESOURCES.md) (tools, libraries, licences) · project skill `.claude/skills/rent-a-home-design/`.
+> Companion docs: [INSPIRATION_NOTES.md](INSPIRATION_NOTES.md) (competitor and reference teardown) · [RESOURCES.md](RESOURCES.md) (tools, libraries, licences) · project skill `.claude/skills/findspace-design/`.
 
 ---
 

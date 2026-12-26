@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
-import { Skeleton } from '@renthome/ui/skeleton';
+import { cn } from '@findspace/ui/cn';
+import { Skeleton } from '@findspace/ui/skeleton';
 import { secondary } from '@/features/workspace/shared';
 import type { DeskProps } from './desk-props';
 import type { Fetched } from './use-fetched';

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { blockIds, ListingCard, ListingDetail } from '@renthome/contracts';
+import { blockIds, ListingCard, ListingDetail } from '@findspace/contracts';
 import seed from '../../../../api/seed/sample-listings.json';
 import { samplePhoto } from '../listing/sample-photo';
 

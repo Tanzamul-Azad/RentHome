@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ListingDetails, type ListingDetail } from '@renthome/contracts';
+import { ListingDetails, type ListingDetail } from '@findspace/contracts';
 import { api } from '@/lib/api';
 
 /** The API answers at most this many ids per request. */

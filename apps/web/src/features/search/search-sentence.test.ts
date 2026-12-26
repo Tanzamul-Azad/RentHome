@@ -4,12 +4,12 @@ import {
   parseSearchQuery,
   type SearchQuery,
   type SearchSummary,
-} from '@renthome/contracts';
-import bn from '@renthome/i18n/messages/bn';
-import en from '@renthome/i18n/messages/en';
+} from '@findspace/contracts';
+import bn from '@findspace/i18n/messages/bn';
+import en from '@findspace/i18n/messages/en';
 import seed from '../../../../api/seed/sample-listings.json';
-import siteBn from '@renthome/i18n/messages/site.bn';
-import siteEn from '@renthome/i18n/messages/site.en';
+import siteBn from '@findspace/i18n/messages/site.bn';
+import siteEn from '@findspace/i18n/messages/site.en';
 import type { Dictionary } from '@/i18n/dictionary';
 import { alertQuery, searchSentence } from './search-sentence';
 import { mapBlocks } from './map-blocks';

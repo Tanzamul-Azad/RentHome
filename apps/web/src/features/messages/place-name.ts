@@ -1,6 +1,6 @@
-import { blocks, type Conversation } from '@renthome/contracts';
-import { fill } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { blocks, type Conversation } from '@findspace/contracts';
+import { fill } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 
 export type PlaceWords = Pick<Dictionary['listing'], 'categoryIn' | 'category'>;

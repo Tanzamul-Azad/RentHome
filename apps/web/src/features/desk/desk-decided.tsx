@@ -1,9 +1,9 @@
 'use client';
 
-import type { Reviewed, StaffReport } from '@renthome/contracts';
+import type { Reviewed, StaffReport } from '@findspace/contracts';
 import { History } from 'lucide-react';
-import { formatAgo } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { formatAgo } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import type { DeskProps } from './desk-props';
 import { glimpseName } from './glimpse-name';
 import { Nothing } from './loaded';

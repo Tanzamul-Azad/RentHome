@@ -1,6 +1,6 @@
-import { blocks, PAGE_SIZE, type SearchQuery, type SearchSummary } from '@renthome/contracts';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { blocks, PAGE_SIZE, type SearchQuery, type SearchSummary } from '@findspace/contracts';
+import { fill, formatNumber, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 import { searchHref } from './href';
 import type { MapBlock } from './map-types';

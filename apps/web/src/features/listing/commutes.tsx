@@ -1,6 +1,6 @@
-import type { ListingDetail } from '@renthome/contracts';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import type { ListingDetail } from '@findspace/contracts';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { HomeIcon } from '@/components/home-icons';
 import type { Dictionary } from '@/i18n/dictionary';
 

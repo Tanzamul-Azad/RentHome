@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { Copy, Check } from 'lucide-react';
-import { Button } from '@renthome/ui/button';
+import { Button } from '@findspace/ui/button';
 import type { ShareProps } from './share-listing';
 
 export default function ShareActions({ t, title, url }: ShareProps & { url: string }) {

@@ -8,8 +8,8 @@ import type {
   ListingCard,
   Suit,
   TravelMode,
-} from '@renthome/contracts';
-import { cn } from '@renthome/ui/cn';
+} from '@findspace/contracts';
+import { cn } from '@findspace/ui/cn';
 
 /*
  * Our own drawings of what a home here has: a gas burner, an IPS battery, a bunk bed in a mess.

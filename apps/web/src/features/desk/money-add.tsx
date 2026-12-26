@@ -9,12 +9,12 @@ import {
   type MoneyEntry,
   type MoneyKind,
   type MoneyMethod,
-} from '@renthome/contracts';
-import { toLatinDigits } from '@renthome/i18n/format';
-import { Button } from '@renthome/ui/button';
-import { ChoiceChips } from '@renthome/ui/choice';
-import { Dialog, DialogContent } from '@renthome/ui/dialog';
-import { Field, FieldSet, TextInput } from '@renthome/ui/field';
+} from '@findspace/contracts';
+import { toLatinDigits } from '@findspace/i18n/format';
+import { Button } from '@findspace/ui/button';
+import { ChoiceChips } from '@findspace/ui/choice';
+import { Dialog, DialogContent } from '@findspace/ui/dialog';
+import { Field, FieldSet, TextInput } from '@findspace/ui/field';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { recordMoney } from './desk-api';
 import type { ConsoleData } from './desk-props';

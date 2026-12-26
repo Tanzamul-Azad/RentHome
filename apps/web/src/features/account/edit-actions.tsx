@@ -1,4 +1,4 @@
-import { Button } from '@renthome/ui/button';
+import { Button } from '@findspace/ui/button';
 import type { Dictionary } from '@/i18n/dictionary';
 
 /** The end of a form on the account page: what went wrong, save, and leave it as it was. */

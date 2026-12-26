@@ -1,6 +1,6 @@
-import { costOf } from '@renthome/contracts';
-import { fill, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { costOf } from '@findspace/contracts';
+import { fill, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { examplePlace } from '../listing/example-place';
 import { toPlace } from './landing-places';

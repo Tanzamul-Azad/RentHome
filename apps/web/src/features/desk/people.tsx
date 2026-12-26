@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { personGroups, type Person, type PersonGroup } from '@renthome/contracts';
+import { personGroups, type Person, type PersonGroup } from '@findspace/contracts';
 import { ChevronRight, Users } from 'lucide-react';
-import { fill, formatNumber, formatShortDate } from '@renthome/i18n/format';
+import { fill, formatNumber, formatShortDate } from '@findspace/i18n/format';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { Segmented, WorkspaceHead } from '@/features/workspace/shared';
 import { searchPeople } from './desk-api';

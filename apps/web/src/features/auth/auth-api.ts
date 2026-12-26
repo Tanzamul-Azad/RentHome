@@ -7,7 +7,7 @@ import {
   type OtpChannel,
   type PreferencesInput,
   type ProfileInput,
-} from '@renthome/contracts';
+} from '@findspace/contracts';
 import { api } from '@/lib/api';
 
 /** The sign-in endpoints (PAGES_PLAN §2.4). Each write takes the caller's Idempotency-Key. */

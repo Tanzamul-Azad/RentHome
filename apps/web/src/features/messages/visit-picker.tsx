@@ -2,10 +2,10 @@
 
 import { useId, useState } from 'react';
 import { X } from 'lucide-react';
-import { fill, formatDhakaTime, formatShortDate, formatWeekday } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatDhakaTime, formatShortDate, formatWeekday } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
 import { visitTime } from './visit-words';
 

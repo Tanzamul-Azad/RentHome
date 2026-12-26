@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { ProfileAvatar } from './profile-avatar';
-import type { SessionUser } from '@renthome/contracts';
+import type { SessionUser } from '@findspace/contracts';
 import type { Dictionary } from '@/i18n/dictionary';
 import { pill } from './pill';
 

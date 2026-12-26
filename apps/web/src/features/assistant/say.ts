@@ -4,9 +4,9 @@ import {
   parseSearchQuery,
   type AssistantReply,
   type ListingCard,
-} from '@renthome/contracts';
-import { fill, formatAgo, formatNumber, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+} from '@findspace/contracts';
+import { fill, formatAgo, formatNumber, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { searchSentence } from '@/features/search/search-sentence';
 import type { AssistantText } from './text';
 

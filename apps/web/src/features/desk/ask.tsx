@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Button } from '@renthome/ui/button';
-import { Dialog, DialogContent } from '@renthome/ui/dialog';
-import { Field } from '@renthome/ui/field';
+import { Button } from '@findspace/ui/button';
+import { Dialog, DialogContent } from '@findspace/ui/dialog';
+import { Field } from '@findspace/ui/field';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import type { DeskProps } from './desk-props';
 import { noteStyles } from './send-back';

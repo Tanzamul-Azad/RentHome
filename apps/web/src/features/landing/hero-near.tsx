@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { Suspense, use, useEffect, useRef, useState } from 'react';
 import { LocateFixed } from 'lucide-react';
-import { fill, formatAgo, formatKm, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { fill, formatAgo, formatKm, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { vacantAround, vacantIn, type BlockTable, type Point, type VacantBlock } from './near';
 import { useVacantBlocks } from './use-vacant-blocks';
@@ -17,7 +17,7 @@ type Spot = { area: string } | { at: Point; tapped: boolean };
 /** A position vaguer than this could be anywhere in the city, so it is not used. */
 const ROUGH_METRES = 4000;
 /** Set once the browser has asked on arrival, so a dismissed question is never repeated. */
-const ASKED = 'bharaghor.near.asked';
+const ASKED = 'findspace.near.asked';
 /** Long enough to see what the page is before the browser asks. */
 const ASK_AFTER = 2500;
 

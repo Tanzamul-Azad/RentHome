@@ -1,4 +1,4 @@
-import { ListerPlace, ListerPlaces, type AvailabilityAction } from '@renthome/contracts';
+import { ListerPlace, ListerPlaces, type AvailabilityAction } from '@findspace/contracts';
 import { api } from '@/lib/api';
 
 /** The signed-in lister's own places (GET /v1/me/places) and their availability changes. */

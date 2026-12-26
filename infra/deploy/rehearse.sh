@@ -7,7 +7,7 @@ umask 077
 unset PGHOST PGPORT PGUSER PGDATABASE PGPASSWORD PGSERVICE
 work=$(mktemp -d)
 chown postgres:postgres "$work"
-export PGHOST="$work" PGUSER=renthome PGDATABASE=renthome
+export PGHOST="$work" PGUSER=findspace PGDATABASE=findspace
 pg() { gosu postgres "$@"; }
 query() { pg psql -X -Atq -v ON_ERROR_STOP=1 -c "$1"; }
 start() {
@@ -18,10 +18,10 @@ begin=$(date +%s)
 if [[ ${1:-} = --sample ]]; then
   # Simulate loss of the primary after a write beyond the base and before a later deletion.
   pg mkdir "$work/wal"
-  pg initdb -U renthome -D "$work/source" >/dev/null
+  pg initdb -U findspace -D "$work/source" >/dev/null
   start "$work/source" on
-  pg createdb renthome
-  pg pg_restore --exit-on-error -d renthome < /input/sample.dump
+  pg createdb findspace
+  pg pg_restore --exit-on-error -d findspace < /input/sample.dump
   [[ $(query 'SELECT count(*) FROM discoverable_units') = 105 ]]
   pg pg_basebackup -D "$work/base" -X stream --checkpoint=fast
   pg pg_verifybackup "$work/base"

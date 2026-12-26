@@ -37,11 +37,11 @@ jobs:
           docker compose -f infra/docker/compose.yaml up -d --wait
           docker compose -f infra/docker/compose.yaml exec -T api python manage.py seed_sample
       - name: Build for the browser tests
-        run: pnpm --filter @renthome/web build
+        run: pnpm --filter @findspace/web build
         env:
           API_URL: http://localhost:8000
-      - run: pnpm --filter @renthome/web exec playwright install --with-deps chromium
-      - run: pnpm --filter @renthome/web e2e
+      - run: pnpm --filter @findspace/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @findspace/web e2e
         env:
           API_URL: http://localhost:8000
       - name: API and worker logs

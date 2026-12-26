@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react';
 import { Heart } from 'lucide-react';
-import { fill } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { sessionKnown, useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { savedPlaces } from './saved-store';

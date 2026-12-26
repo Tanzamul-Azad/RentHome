@@ -1,4 +1,4 @@
-import type { CommutePlace, Cost, ListingDetail } from '@renthome/contracts';
+import type { CommutePlace, Cost, ListingDetail } from '@findspace/contracts';
 
 /** What sets two places apart, in the order it matters; `better` is the place it speaks for. */
 export type Difference =

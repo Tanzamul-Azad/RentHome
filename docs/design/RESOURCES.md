@@ -19,7 +19,7 @@
 | **Playwright CLI** (microsoft/playwright-cli, Apache-2.0) | Token-efficient browser automation with agent skills | Yes (Node 20+) | **Adopt** | Screenshot every page at 390/768/1024/1440 for visual review and slop checks |
 | **shadcn MCP** | Lets the agent browse/install from shadcn-compatible registries (shadcn, React Bits, Aceternity, Magic UI) | Yes (npx) | **Adopt** | Pull components into `packages/ui` through one channel |
 
-**Recommended stack (small, non-conflicting):** Anthropic `frontend-design` + **our project skill** (`.claude/skills/rent-a-home-design`) + Impeccable detector + Playwright CLI + shadcn MCP. Several skills that each claim top priority and install their own hooks will fight each other, so read the others but don't install them all.
+**Recommended stack (small, non-conflicting):** Anthropic `frontend-design` + **our project skill** (`.claude/skills/findspace-design`) + Impeccable detector + Playwright CLI + shadcn MCP. Several skills that each claim top priority and install their own hooks will fight each other, so read the others but don't install them all.
 
 ---
 

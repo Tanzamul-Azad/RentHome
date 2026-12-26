@@ -1,7 +1,7 @@
-import { areas, freeBy, type CommutePlace, type SearchQuery } from '@renthome/contracts';
-import { audienceOf, searchQueryToParams } from '@renthome/contracts/search-params';
-import { fill, formatTaka, listFormat } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { areas, freeBy, type CommutePlace, type SearchQuery } from '@findspace/contracts';
+import { audienceOf, searchQueryToParams } from '@findspace/contracts/search-params';
+import { fill, formatTaka, listFormat } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 
 /** The strings the sentence needs, so a page in the browser can carry only these. */

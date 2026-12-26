@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { formatDay } from '@renthome/i18n/format';
+import { formatDay } from '@findspace/i18n/format';
 import type { ConsoleData } from './desk-props';
 import { dhakaDay } from './months';
 

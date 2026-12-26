@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { HeroNear } from './hero-near';
 import { HeroScenes } from './hero-scenes';

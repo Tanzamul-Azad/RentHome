@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { lazy, Suspense } from 'react';
-import type { Locale } from '@renthome/i18n/locales';
-import { buttonStyles } from '@renthome/ui/button';
-import { Skeleton } from '@renthome/ui/skeleton';
+import type { Locale } from '@findspace/i18n/locales';
+import { buttonStyles } from '@findspace/ui/button';
+import { Skeleton } from '@findspace/ui/skeleton';
 import { PersonHero } from '@/components/person-hero';
 import { useSession } from '@/features/auth/session';
 import type { SentenceText } from '@/features/search/search-sentence';

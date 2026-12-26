@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import type { StaffPlace } from '@renthome/contracts';
-import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
+import type { StaffPlace } from '@findspace/contracts';
+import { fill, formatAgo, formatNumber } from '@findspace/i18n/format';
 import { Segmented, WorkspaceHead } from '@/features/workspace/shared';
 import { toUnit } from '@/features/workspace/unit';
 import { Cases, type Case } from './cases';

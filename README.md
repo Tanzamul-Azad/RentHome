@@ -1,6 +1,6 @@
-# bharaghor (Rent-a-Home)
+# FindSpace
 
-![The bharaghor landing page on sample data: "Every To-Let. One place." over city roofs at dusk, with a search bar for seats, rooms, mess and flats](docs/landing.webp)
+![The FindSpace landing page on sample data: "Every To-Let. One place." over city roofs at dusk, with a search bar for seats, rooms, mess and flats](docs/landing.webp)
 
 **Verified, currently vacant seats, rooms and mess for students and young workers in Dhaka.**
 
@@ -13,7 +13,7 @@ Every listing shows who checked it and when, how recently someone confirmed it i
 ## What works today
 
 - **Search and listings:** find a seat, room or mess on a map and see its full monthly cost
-- **Ask bharaghor:** an assistant on every page that searches, explains renting and opens pages, in English, Bangla or Banglish
+- **Ask FindSpace:** an assistant on every page that searches, explains renting and opens pages, in English, Bangla or Banglish
 - **Vacancy alerts:** a text or email the moment a home that fits is vacant (sending needs an SMS gateway or email sender)
 - **Admin console:** review places, handle complaints and questions, people, roles, a money book and a log
 - **Post a place:** a step-by-step form that keeps your draft in the browser until you send it for review
@@ -26,8 +26,8 @@ Every listing shows who checked it and when, how recently someone confirmed it i
 You need Node.js 22 or newer.
 
 ```sh
-git clone https://github.com/Tanzamul-Azad/RentHome.git
-cd RentHome
+git clone https://github.com/Tanzamul-Azad/FindSpace.git
+cd FindSpace
 corepack enable
 pnpm install
 pnpm dev
@@ -44,7 +44,7 @@ On Windows, once the API is set up, `python run.py` starts the database, the API
 | `pnpm lint` | Lint every package |
 | `pnpm typecheck` | Check types |
 | `pnpm test` | Run unit tests |
-| `pnpm --filter @renthome/web e2e` | Run browser and accessibility tests with Playwright |
+| `pnpm --filter @findspace/web e2e` | Run browser and accessibility tests with Playwright |
 | `pnpm prototype` | Serve the original landing prototype at http://localhost:4321/v4-blend.html |
 
 ## Built with

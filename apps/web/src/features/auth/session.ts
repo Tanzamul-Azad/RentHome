@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
-import type { SessionUser } from '@renthome/contracts';
+import type { SessionUser } from '@findspace/contracts';
 import { clearLocalDrafts } from '../list/draft';
 import { clearAssistant } from '../assistant/store';
 import { fetchSession, signOutRequest } from './session-api';
@@ -18,7 +18,7 @@ let state: State;
 let epoch = 0;
 const channel =
   typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined'
-    ? new BroadcastChannel('bharaghor-account')
+    ? new BroadcastChannel('findspace-account')
     : null;
 if (channel)
   channel.onmessage = (event) => {

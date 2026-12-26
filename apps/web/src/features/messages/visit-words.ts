@@ -1,6 +1,6 @@
-import type { Message } from '@renthome/contracts';
-import { fill, formatDhakaTime, formatShortDate, formatWeekday } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Message } from '@findspace/contracts';
+import { fill, formatDhakaTime, formatShortDate, formatWeekday } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 
 type Words = Pick<Dictionary['messages'], 'visit' | 'you'>;

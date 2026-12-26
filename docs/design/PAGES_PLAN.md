@@ -2,7 +2,7 @@
 
 Written 11 Dec 2026. This is the index for every page that is not built yet, and for the shared details (buttons, forms, pagination, back and forth, retry) that the built pages still need. Each page still gets its own note in `docs/design/pages/` before it is built (see `docs/SKILLS.md`); this file decides *what* and *in what order*, the page note decides the exact layout.
 
-Sources: `MASTER_PLAN.md` §3, §6.4, §9–§15; `REQUIREMENTS.md`; `DESIGN_DIRECTION.md`; `RESOURCES.md`; the design skill (`.claude/skills/rent-a-home-design/`). Where they disagree, the master plan wins, except the default language (English, ADR 0006).
+Sources: `MASTER_PLAN.md` §3, §6.4, §9–§15; `REQUIREMENTS.md`; `DESIGN_DIRECTION.md`; `RESOURCES.md`; the design skill (`.claude/skills/findspace-design/`). Where they disagree, the master plan wins, except the default language (English, ADR 0006).
 
 **Contents**
 
@@ -416,7 +416,7 @@ Eight short steps (master plan §14.4), each its own URL, autosaved:
 
 #### 6.4.4 QR To-Let board, `/host/units/[id]/board`
 
-- Preview of the A4 and A3 sign in Bangla (and English option), with area, type, total monthly, the QR to the listing and accurate wording ("Checked by bharaghor on 7 Dec"). Download PDF, print tips. The PDF is generated on the server (Django) so phones don't need a PDF library.
+- Preview of the A4 and A3 sign in Bangla (and English option), with area, type, total monthly, the QR to the listing and accurate wording ("Checked by FindSpace on 7 Dec"). Download PDF, print tips. The PDF is generated on the server (Django) so phones don't need a PDF library.
 
 #### 6.4.5 Enquiries, `/host/enquiries`
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { messageMax } from '@renthome/contracts';
+import { messageMax } from '@findspace/contracts';
 import { CalendarPlus, SendHorizontal } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionary';
 

@@ -69,7 +69,7 @@ describe('qrMatrix', () => {
 
   it('draws finder patterns in three corners', () => {
     const finder = ['#######', '#.....#', '#.###.#', '#.###.#', '#.###.#', '#.....#', '#######'];
-    const art = rows(qrMatrix('https://bharaghor.example/en/listing/p-0a1b2c3d4e5f'));
+    const art = rows(qrMatrix('https://findspace.example/en/listing/p-0a1b2c3d4e5f'));
     const far = art.length - 7;
     for (const [r, c] of [
       [0, 0],

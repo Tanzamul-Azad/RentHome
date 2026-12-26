@@ -1,7 +1,7 @@
 import 'server-only';
 import { connection } from 'next/server';
-import { areas, blocks, SearchSummary } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
+import { areas, blocks, SearchSummary } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
 import { serverGet } from '@/lib/server-api';
 import type { BlockTable, VacantBlock } from './near';
 

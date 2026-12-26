@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import type { ListerPlace } from '@renthome/contracts';
+import type { ListerPlace } from '@findspace/contracts';
 import { signedIn, signedInAsAdmin, signedInAsReviewer } from './accounts';
 
 const picture = (name: string) => join(__dirname, '../public/sample', name);

@@ -2,9 +2,9 @@
 
 import { lazy, Suspense, type ComponentType } from 'react';
 import { usePathname } from 'next/navigation';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import { useSession } from '@/features/auth/session';
 import { savedAlerts } from '@/features/saved/alerts-store';
 import { useUserResource } from '@/features/saved/user-resource';

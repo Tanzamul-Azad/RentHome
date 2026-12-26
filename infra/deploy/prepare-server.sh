@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Once, on a new Ubuntu 24.04 server (docs/DEPLOY_FREE.md), as the ubuntu user: Docker, room in
 # memory for the build, the firewall opened for the web, and the code. Safe to run again.
-#   curl -fsSL https://raw.githubusercontent.com/Tanzamul-Azad/RentHome/main/infra/deploy/prepare-server.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Tanzamul-Azad/FindSpace/main/infra/deploy/prepare-server.sh | bash
 set -euo pipefail
 
 sudo apt-get update -q
@@ -24,5 +24,5 @@ for rule in "tcp 80" "tcp 443" "udp 443"; do
 done
 sudo netfilter-persistent save
 
-[ -d ~/RentHome ] || git clone https://github.com/Tanzamul-Azad/RentHome.git ~/RentHome
-echo "Ready. Log out, log in again, then run: ~/RentHome/infra/deploy/start.sh <address> --sample"
+[ -d ~/FindSpace ] || git clone https://github.com/Tanzamul-Azad/FindSpace.git ~/FindSpace
+echo "Ready. Log out, log in again, then run: ~/FindSpace/infra/deploy/start.sh <address> --sample"

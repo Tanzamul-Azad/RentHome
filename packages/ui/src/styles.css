@@ -1,5 +1,5 @@
 /*
- * Find Space design tokens (Option E: midnight and navy, maroon accent, white page), taken from the landing prototype.
+ * FindSpace design tokens (Option E: midnight and navy, maroon accent, white page), taken from the landing prototype.
  * Components use these names only, never literal colours. Import after `@import "tailwindcss"`.
  */
 @theme static {
@@ -13,7 +13,7 @@
   --color-line: #e3e6ec;
   --color-line-strong: #c9cdd6;
   --color-navy: #1a3358;
-  /* Find Space lettering on light and dark grounds. */
+  /* FindSpace lettering on light and dark grounds. */
   --color-wordmark-ink: #0c0f14;
   --color-wordmark-blue: #0765e7;
   --color-wordmark-sky: #80c3ff;

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { Thread } from '@renthome/contracts';
+import type { Thread } from '@findspace/contracts';
 import { ArrowUpRight, Check } from 'lucide-react';
-import { fill, formatYear } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { fill, formatYear } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { HomeIcon } from '@/components/home-icons';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { ListingPhoto } from '@/features/listing/listing-photo';

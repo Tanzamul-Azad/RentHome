@@ -4,7 +4,7 @@ Condensed from `MASTER_PLAN.md` (§2, §3.3, §5.4, §13, §14) and the design s
 
 ## 1. Product
 
-**bharaghor (Rent-a-Home):** verified, currently vacant seats, rooms and mess for students and young workers, across Dhaka (ADR 0015). Family flats come next, then apartment rent and sale.
+**FindSpace:** verified, currently vacant seats, rooms and mess for students and young workers, across Dhaka (ADR 0015). Family flats come next, then apartment rent and sale.
 
 **Promise:** what you see is real and current.
 

@@ -2,7 +2,7 @@
 # Django API, Celery worker and beat, PostGIS and Redis. Secrets come from infra/deploy/.env,
 # which is never committed (copy .env.example).
 #   docker compose -f infra/deploy/compose.prod.yaml --env-file infra/deploy/.env up -d --build
-name: bharaghor
+name: findspace
 
 services:
   caddy:
@@ -57,7 +57,7 @@ services:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
       DJANGO_ALLOWED_HOSTS: ${SITE_DOMAIN},api
       DJANGO_CSRF_TRUSTED_ORIGINS: https://${SITE_DOMAIN}
-      DATABASE_URL: postgis://renthome:${POSTGRES_PASSWORD}@db:5432/renthome
+      DATABASE_URL: postgis://findspace:${POSTGRES_PASSWORD}@db:5432/findspace
       REDIS_URL: redis://redis:6379/0
       SITE_URL: https://${SITE_DOMAIN}
       ADMIN_PATH: ${ADMIN_PATH}
@@ -129,12 +129,12 @@ services:
       dockerfile: postgis.Dockerfile
     restart: unless-stopped
     environment:
-      POSTGRES_USER: renthome
+      POSTGRES_USER: findspace
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: renthome
+      POSTGRES_DB: findspace
     volumes: [db-data:/var/lib/postgresql/data]
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U renthome -d renthome']
+      test: ['CMD-SHELL', 'pg_isready -U findspace -d findspace']
       interval: 5s
       timeout: 3s
       retries: 30
@@ -156,9 +156,9 @@ services:
     environment:
       SITE_STAGE: ${SITE_STAGE:-preview}
       PGHOST: db
-      PGUSER: renthome
+      PGUSER: findspace
       PGPASSWORD: ${POSTGRES_PASSWORD}
-      PGDATABASE: renthome
+      PGDATABASE: findspace
     entrypoint: ['sh', '/backup.sh']
     healthcheck:
       test: ['CMD-SHELL', 'test -s /backups/latest && test "$$(($$(date +%s) - $$(cat /backups/latest)))" -lt 900']

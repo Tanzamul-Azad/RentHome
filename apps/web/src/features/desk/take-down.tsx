@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { sentBackReasons, type DirectoryPlace, type SentBackReason } from '@renthome/contracts';
-import { fill } from '@renthome/i18n/format';
-import { ChoiceChips } from '@renthome/ui/choice';
-import { FieldSet } from '@renthome/ui/field';
+import { sentBackReasons, type DirectoryPlace, type SentBackReason } from '@findspace/contracts';
+import { fill } from '@findspace/i18n/format';
+import { ChoiceChips } from '@findspace/ui/choice';
+import { FieldSet } from '@findspace/ui/field';
 import { Ask } from './ask';
 import { takeDown } from './desk-api';
 import type { DeskProps } from './desk-props';

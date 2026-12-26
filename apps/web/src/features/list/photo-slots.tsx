@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from 'react';
 import { Camera, Plus, Star, X } from 'lucide-react';
-import type { PhotoKind } from '@renthome/contracts';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+import type { PhotoKind } from '@findspace/contracts';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import { photoFormats } from './prepare-photo';
 import type { ListText } from './step-types';
 import { maxPhotos, type PlacePhoto, type usePlacePhotos } from './use-place-photos';

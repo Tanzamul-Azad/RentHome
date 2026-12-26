@@ -2,11 +2,11 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Bell, BellRing } from 'lucide-react';
-import type { Alert } from '@renthome/contracts';
-import { fill, listFormat } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
+import type { Alert } from '@findspace/contracts';
+import { fill, listFormat } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
 import { sessionKnown, useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { useUserResource } from './user-resource';

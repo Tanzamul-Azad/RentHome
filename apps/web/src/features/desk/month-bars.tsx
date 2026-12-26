@@ -1,6 +1,6 @@
-import type { MonthTotal } from '@renthome/contracts';
-import { formatMonth, formatTaka } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import type { MonthTotal } from '@findspace/contracts';
+import { formatMonth, formatTaka } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import type { ConsoleData } from './desk-props';
 import { address } from './route';
 

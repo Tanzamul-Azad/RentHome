@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { costOf, placeName } from '@renthome/contracts';
-import { fill, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Skeleton } from '@renthome/ui/skeleton';
+import { costOf, placeName } from '@findspace/contracts';
+import { fill, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Skeleton } from '@findspace/ui/skeleton';
 import type { Dictionary } from '@/i18n/dictionary';
 import { examplePlace } from './example-place';
 

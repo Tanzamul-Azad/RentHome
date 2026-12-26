@@ -11,7 +11,7 @@ function subscribe(refresh: () => void) {
 }
 
 export function usePreview<T>(role: 'host' | 'admin', valid: (value: unknown) => value is T) {
-  const key = `bharaghor.preview.${role}.v1`;
+  const key = `findspace.preview.${role}.v1`;
   const [fallback, setFallback] = useState<T[]>();
   const raw = useSyncExternalStore(
     subscribe,

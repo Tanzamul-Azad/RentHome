@@ -1,4 +1,4 @@
-# Rent-a-Home — Master Plan
+# FindSpace — Master Plan
 
 > Working name: **Bangladesh Rental Marketplace** (brand still open).
 > Source: *Bangladesh Rental Marketplace — Software Investor Proposal* (56 pp., 9 Dec 2026), which itself condenses the founder's Product Blueprint v1.0 and Strategy Blueprint v2.0.
@@ -688,7 +688,7 @@ Each card shows "why this matches" (e.g., "within budget · 18 min to campus · 
 
 ## 14. UI/UX plan
 
-> **Detailed design docs (supersede §14.3 where they differ):** [design/DESIGN_DIRECTION.md](design/DESIGN_DIRECTION.md) (brand, colour options A–D, type, shape, motion, mobile/web patterns, landing story) · [design/INSPIRATION_NOTES.md](design/INSPIRATION_NOTES.md) (competitor and reference teardown) · [design/RESOURCES.md](design/RESOURCES.md) (skills, libraries, icons, licences). Agents must follow the project skill `.claude/skills/rent-a-home-design/`.
+> **Detailed design docs (supersede §14.3 where they differ):** [design/DESIGN_DIRECTION.md](design/DESIGN_DIRECTION.md) (brand, colour options A–D, type, shape, motion, mobile/web patterns, landing story) · [design/INSPIRATION_NOTES.md](design/INSPIRATION_NOTES.md) (competitor and reference teardown) · [design/RESOURCES.md](design/RESOURCES.md) (skills, libraries, icons, licences). Agents must follow the project skill `.claude/skills/findspace-design/`.
 
 ### 14.1 Process
 
@@ -780,7 +780,7 @@ WCAG 2.2 AA: keyboard paths, focus order, labels in both languages, screen-reade
 ### 16.1 Repository layout
 
 ```
-rent-a-home/
+findspace/
   apps/
     web/          Next.js PWA (public + tenant + lister)
     admin/        Next.js staff console

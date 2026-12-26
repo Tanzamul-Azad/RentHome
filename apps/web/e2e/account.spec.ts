@@ -14,22 +14,22 @@ test('sign-out failures leave a retry and confirmed logout clears this tab', asy
   await expect(signout).toBeVisible();
   await page.evaluate(() => {
     sessionStorage.setItem('assistant', 'private');
-    localStorage.setItem('bharaghor.list-draft.v1', JSON.stringify({ rent: 6777 }));
-    localStorage.setItem('bharaghor.list-draft.parked', JSON.stringify({ rent: 6888 }));
+    localStorage.setItem('findspace.list-draft.v1', JSON.stringify({ rent: 6777 }));
+    localStorage.setItem('findspace.list-draft.parked', JSON.stringify({ rent: 6888 }));
   });
   await page.route('**/api/v1/auth/signout', (route) => route.abort());
   await signout.click();
   await expect(page.getByText(/may still be signed in/)).toBeVisible();
   await expect(page).toHaveURL('/en/me');
-  expect(await page.evaluate(() => localStorage.getItem('bharaghor.list-draft.v1'))).toContain(
+  expect(await page.evaluate(() => localStorage.getItem('findspace.list-draft.v1'))).toContain(
     '6777',
   );
   await page.unroute('**/api/v1/auth/signout');
   await signout.click();
   await expect(page).toHaveURL('/en');
   expect(await page.evaluate(() => sessionStorage.getItem('assistant'))).toBeNull();
-  expect(await page.evaluate(() => localStorage.getItem('bharaghor.list-draft.v1'))).toBeNull();
-  expect(await page.evaluate(() => localStorage.getItem('bharaghor.list-draft.parked'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('findspace.list-draft.v1'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('findspace.list-draft.parked'))).toBeNull();
 });
 
 test('signed out, the account page offers the way in and back', async ({ page }) => {

@@ -1,8 +1,8 @@
-import type { Message } from '@renthome/contracts';
+import type { Message } from '@findspace/contracts';
 import { CalendarCheck, CalendarClock, CalendarX } from 'lucide-react';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
 import { visitLine, visitTime } from './visit-words';
 

@@ -5,9 +5,9 @@ import {
   type Category,
   type CheckKind,
   type PhotoKind,
-} from '@renthome/contracts';
-import { fill, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+} from '@findspace/contracts';
+import { fill, formatNumber, formatShortDate, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { formatTotal } from '@/features/listing/format-total';
 import { samplePhoto } from '@/features/listing/sample-photo';
 

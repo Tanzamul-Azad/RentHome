@@ -1,4 +1,4 @@
-# Handover: picking up bharaghor
+# Handover: picking up FindSpace
 
 Updated 25 Dec 2026 (written 14 Dec) for the teammate who continues the work. Read `CLAUDE.md` first (house rules),
 then `docs/STATUS.md` (where things stand). This page is the short path in.
@@ -13,7 +13,7 @@ pnpm install
 docker compose -f infra/docker/compose.yaml up -d          # PostGIS, Redis, API on :8000, worker, beat
 docker compose -f infra/docker/compose.yaml exec api python manage.py seed_sample   # synthetic places and people
 cp apps/web/.env.example apps/web/.env.local
-pnpm --filter @renthome/web dev                             # http://localhost:3000
+pnpm --filter @findspace/web dev                             # http://localhost:3000
 ```
 
 Sign-in codes in development are always the test code in `infra/docker/compose.yaml`
@@ -33,9 +33,9 @@ preview line off the footer.
 
 | Where | Command |
 |---|---|
-| Web | `pnpm --filter @renthome/web lint`, `typecheck`, `test` (Vitest), `e2e` (Playwright, needs the Docker stack and the dev server) |
+| Web | `pnpm --filter @findspace/web lint`, `typecheck`, `test` (Vitest), `e2e` (Playwright, needs the Docker stack and the dev server) |
 | API | `docker compose -f infra/docker/compose.yaml run --rm -T api sh -c "ruff format . && ruff check . && mypy . && python manage.py makemigrations --check --dry-run && python manage.py spectacular --validate --fail-on-warn --file /tmp/o.json && pytest"` |
-| Budget | `pnpm --filter @renthome/web build`: initial JS on public pages stays at or under 170 KB gzip |
+| Budget | `pnpm --filter @findspace/web build`: initial JS on public pages stays at or under 170 KB gzip |
 
 CI (`.github/workflows/ci.yml`) runs the same on every pull request.
 

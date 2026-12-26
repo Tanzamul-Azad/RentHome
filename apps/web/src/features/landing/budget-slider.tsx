@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { fill, formatNumber, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { TwoTone } from './two-tone';
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { AccountDetails, SessionUser } from '@renthome/contracts';
-import { Button } from '@renthome/ui/button';
+import type { AccountDetails, SessionUser } from '@findspace/contracts';
+import { Button } from '@findspace/ui/button';
 import { AboutSection } from './about-section';
 import { fetchAccount } from './account-api';
 import { AccountCard } from './account-card';

@@ -3,7 +3,7 @@
 import Image, { getImageProps } from 'next/image';
 import { useState } from 'react';
 import { ImageOff } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 
 interface ListingPhotoProps {
   src: string;

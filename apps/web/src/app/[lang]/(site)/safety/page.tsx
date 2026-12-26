@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Suspense, type ReactNode } from 'react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 import { CtaBand } from '@/components/cta-band';
 import { PageMain } from '@/components/page-main';
 import {

@@ -1,6 +1,6 @@
 import Image from 'next/image';
-import type { PhotoKind } from '@renthome/contracts';
-import { cn } from '@renthome/ui/cn';
+import type { PhotoKind } from '@findspace/contracts';
+import { cn } from '@findspace/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
 import { unsplash } from '../landing/landing-media';
 

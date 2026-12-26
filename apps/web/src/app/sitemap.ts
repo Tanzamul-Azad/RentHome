@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { cacheLife } from 'next/cache';
 import { connection } from 'next/server';
-import { SearchResult, areaIds, categories } from '@renthome/contracts';
-import { locales } from '@renthome/i18n/locales';
+import { SearchResult, areaIds, categories } from '@findspace/contracts';
+import { locales } from '@findspace/i18n/locales';
 import { serverGet } from '@/lib/server-api';
 import { siteUrl, isPreview } from '@/lib/site';
 

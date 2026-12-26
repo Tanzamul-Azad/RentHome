@@ -8,10 +8,10 @@ import {
 } from 'lucide-react';
 import Form from 'next/form';
 import type { ReactNode } from 'react';
-import { budgetSteps, categories, parseSearchQuery } from '@renthome/contracts';
-import { fill, formatTaka } from '@renthome/i18n/format';
+import { budgetSteps, categories, parseSearchQuery } from '@findspace/contracts';
+import { fill, formatTaka } from '@findspace/i18n/format';
 import { areaOptions } from '@/lib/area-options';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { AssistantMark } from '@/features/assistant/mark';
 import { SearchWays } from './search-ways';

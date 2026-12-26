@@ -16,7 +16,7 @@ days to approve.
 
 ## 1. Domain (start first: everything else needs it)
 
-1. Choose the name, for example `bharaghor.com` (a `.com.bd` from BTCL needs a trade licence and
+1. Choose the name, for example `findspace.com` (a `.com.bd` from BTCL needs a trade licence and
    takes longer; it can come later and point to the same site).
 2. Buy it at a registrar. Cloudflare Registrar is the simplest, because step 2 uses Cloudflare
    anyway; Namecheap also works.
@@ -27,7 +27,7 @@ days to approve.
 1. Create a free account at cloudflare.com and add the domain (if you bought it elsewhere, change
    the nameservers at the registrar to the two Cloudflare gives you).
 2. **Turnstile (bot check on sign-in and reports):** Dashboard → Turnstile → Add widget → name
-   "bharaghor", add the domain and `localhost`, mode "Managed". Copy the two keys:
+   "FindSpace", add the domain and `localhost`, mode "Managed". Copy the two keys:
    - `TURNSTILE_SITE_KEY` (public; can go in chat);
    - `TURNSTILE_SECRET_KEY` → `apps/api/.env`.
 3. **R2 is not needed yet.** Owners' photos and the nightly backup stay on the server's own disk
@@ -40,7 +40,7 @@ days to approve.
    record) into Cloudflare DNS. Wait until the provider says "verified".
 3. Create SMTP credentials and put one line in `apps/api/.env`:
    `EMAIL_URL=smtp+tls://USER:PASSWORD@HOST:587` and
-   `DEFAULT_FROM_EMAIL=bharaghor <no-reply@your-domain>`.
+   `DEFAULT_FROM_EMAIL=FindSpace <no-reply@your-domain>`.
 
 ## 4. SMS gateway (phone codes, weekly "still vacant?" texts)
 
@@ -48,7 +48,7 @@ days to approve.
    Infobip. Ask them for: price per SMS (Bangla SMS uses more parts), delivery reports, and API
    documentation.
 2. Open an account. They usually ask for a trade licence or NID.
-3. **Sender name:** a "masking" name (the SMS shows "bharaghor") needs BTRC approval through the
+3. **Sender name:** a "masking" name (the SMS shows "FindSpace") needs BTRC approval through the
    gateway and can take weeks; start that request now. A non-masking number works meanwhile.
 4. Send Claude the gateway's name and a link to its API documentation (not secret). Put the key in
    `apps/api/.env` as `SMS_API_KEY` (and `SMS_SENDER_ID` once approved). Claude then writes the
