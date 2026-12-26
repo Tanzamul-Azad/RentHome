@@ -1,154 +1,58 @@
+/* The transparent 1936 × 576 artwork has its baseline at y=460. */
 .wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32em;
-  vertical-align: middle;
-}
-
-.name {
-  --roof-color: var(--color-wordmark-blue);
-  display: inline-block;
-  padding-block: 0.3em 0.07em;
-  color: var(--color-wordmark-ink);
-  font-family: var(--font-latin), sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  word-spacing: 0.04em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* On narrow screens a wrapped heading needs room for the roof below the previous line. */
-:global(h1) .name,
-:global(h2) .name:not([data-inverse]) {
-  padding-top: 0.52em;
-}
-
-.find {
   position: relative;
   display: inline-block;
-}
-
-.space,
-.roof {
-  color: var(--roof-color);
-}
-
-.roof {
-  position: absolute;
-  bottom: 88.4%;
-  left: -6%;
-  width: 113%;
-  max-width: none;
-  height: auto;
-  pointer-events: none;
-}
-
-:global(header[data-over]) .name,
-.name[data-inverse] {
-  --roof-color: var(--color-wordmark-sky);
-  color: var(--color-surface);
-}
-
-.mark {
-  display: block;
+  width: 4.84em;
+  height: 1.44em;
+  vertical-align: -0.29em;
+  line-height: 1;
   flex: none;
-  width: 1.92em;
-  height: auto;
+  white-space: nowrap;
+  background: url('/icons/findspace.png') center / contain no-repeat;
+  print-color-adjust: exact;
 }
 
-.wordmark[data-inverse] .mark {
-  width: 1.23em;
+.label {
+  position: absolute;
+  inset: 0;
+  font-size: 0;
 }
 
-/* The building and the blue details share one source and the same dimensions. */
-@supports (mask-image: url('/icons/find-space.png')) {
-  :global(header[data-over]) .wordmark,
-  .wordmark[data-inverse] {
-    position: relative;
-  }
-
-  :global(header[data-over]) .wordmark::before,
-  .wordmark[data-inverse]::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    width: 1.92em;
-    aspect-ratio: 228 / 190;
-    pointer-events: none;
-    mask: url('/icons/find-space.png') center / contain no-repeat;
-    background-color: var(--color-surface);
-  }
-
-  .wordmark[data-inverse]::before {
-    width: 1.23em;
-    mask-image: url('/icons/find-space-large.png');
-  }
-
-  :global(header[data-over]) .mark,
-  .wordmark[data-inverse] .mark {
-    position: relative;
-    filter: url('#brand-blue');
-  }
-}
-
-@supports not (mask-image: url('/icons/find-space.png')) {
-  :global(header[data-over]) .mark,
-  .wordmark[data-inverse] .mark {
-    filter: invert(1) hue-rotate(180deg);
-  }
+/* Switch the entire artwork with the bar. Only the bar blurs the scene. */
+:global(header[data-over]) .wordmark,
+.wordmark[data-inverse] {
+  background-image: url('/icons/findspace-inverse.png');
 }
 
 .glass {
   view-transition-name: site-header;
 }
 
-.glass .wordmark {
-  gap: 0.46em;
+/* Centre the lettering, not the roof, without moving the link's hit area. */
+.home .wordmark {
+  top: -0.09em;
 }
 
-/* Software WebKit accepts the syntax but cannot composite a filtered mask.
-   Keep the white mark on navy there and when transparency is reduced. */
-@supports (backdrop-filter: invert(1)) and (mask-image: url('/icons/find-space.png')) {
-  @media (-webkit-transform-3d) and (not (prefers-reduced-transparency: reduce)),
-    (prefers-reduced-transparency: no-preference) {
-    :global(header[data-over]) .glass {
-      --fade-end: 3.4rem;
-      /* A named transition or a blur here isolates the logo from the scene. */
-      view-transition-name: none;
-      position: relative;
-      isolation: isolate;
-      background-color: transparent;
-      backdrop-filter: none;
-    }
+@media (min-width: 64rem) and (forced-colors: none) {
+  .home:lang(bn) .wordmark {
+    top: -0.12em;
+  }
+}
 
-    :global(header[data-over]) .glass::before {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      backdrop-filter: blur(16px);
-      background: linear-gradient(
-        to right,
-        color-mix(in srgb, var(--color-midnight) 14%, transparent),
-        color-mix(in srgb, var(--color-midnight) 28%, transparent) calc(var(--fade-end) * 0.56),
-        color-mix(in srgb, var(--color-midnight) 82%, transparent) var(--fade-end)
-      );
-    }
+@media (forced-colors: active) {
+  .wordmark {
+    width: auto;
+    height: auto;
+    vertical-align: baseline;
+    background: none !important;
+  }
 
-    @media (min-width: 48rem) {
-      :global(header[data-over]) .glass {
-        --fade-end: 4.2rem;
-      }
-    }
+  .home .wordmark {
+    top: auto;
+  }
 
-    /* Average roughly a full mark's width first. A window or a bright edge in
-       the moving scene should not turn just one side of the building black. */
-    :global(header[data-over]) .glass .wordmark::before {
-      background-color: transparent;
-      backdrop-filter: blur(1.92em) grayscale(1) contrast(55) invert(1);
-    }
+  .label {
+    position: static;
+    font-size: inherit;
   }
 }

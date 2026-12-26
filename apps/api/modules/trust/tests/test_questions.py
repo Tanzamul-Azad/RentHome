@@ -18,6 +18,41 @@ pytestmark = pytest.mark.django_db(transaction=True)
 BODY = {"topic": "privacy", "text": "What do you keep about me?", "replyTo": "Rafi@Example.com "}
 
 
+PROPOSAL = {
+    "organization": "Sample Homes",
+    "name": "Rafi",
+    "area": "Dhaka",
+    "email": "rafi@example.com",
+    "proposal": "Sponsor a local area guide.",
+}
+ADS = "/v1/advertising-proposals"
+
+
+def test_proposal_retries_share_one_receipt_and_one_email(api: Api, settings: Any) -> None:
+    settings.ADVERTISING_INBOX = "ads@example.com"
+    body = {**PROPOSAL, "budget": "BDT 2500", "to": "other@example.com"}
+    sent = api.call("POST", ADS, body, key="proposal-1")
+    assert sent.status_code == 201
+    assert api.call("POST", ADS, body, key="proposal-1").json() == sent.json()
+    question = Question.objects.get()
+    assert question.reference == sent.json()["reference"]
+    assert len(question.text) <= 1000
+    assert len(mail.outbox) == 1
+    message = mail.outbox[0]
+    assert message.to == ["ads@example.com"]
+    assert message.reply_to == [PROPOSAL["email"]]
+    assert question.reference in message.subject
+    assert all(value in message.body for value in [*PROPOSAL.values(), body["budget"]])
+
+
+def test_proposal_needs_email_and_works_without_forwarding(api: Api, settings: Any) -> None:
+    settings.ADVERTISING_INBOX = ""
+    assert api.call("POST", ADS, {**PROPOSAL, "email": "01712345678"}).status_code == 400
+    assert api.call("POST", ADS, PROPOSAL).status_code == 201
+    assert Question.objects.get().reply_to == PROPOSAL["email"]
+    assert not mail.outbox
+
+
 def test_anyone_can_write_and_gets_a_reference(api: Api) -> None:
     first = api.call("POST", "/v1/questions", BODY, key="question-1")
     assert first.status_code == 201

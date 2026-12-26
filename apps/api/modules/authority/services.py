@@ -46,7 +46,7 @@ def invite(
     )
     notifications.send_sms(
         recipient,
-        f"Find Space: {listing} বাসা ভাড়া দেওয়ার অনুমতি চাওয়া হয়েছে। "
+        f"FindSpace: {listing} বাসা ভাড়া দেওয়ার অনুমতি চাওয়া হয়েছে। "
         "৪৮ ঘণ্টার মধ্যে ফোন দিয়ে সাইন ইন করুন। কোড কাউকে দেবেন না। "
         f"{settings.SITE_URL.rstrip('/')}/bn/host",
         "owner_request",

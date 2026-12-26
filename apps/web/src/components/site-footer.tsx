@@ -57,7 +57,7 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
         <div className="col-span-full max-w-sm lg:col-span-1">
           <Link
             href={`/${locale}`}
-            className="inline-flex h-11 items-center text-xl"
+            className="inline-flex h-11 items-center text-[28px] md:h-12 md:text-[32px]"
           >
             <Wordmark name={t.common.brand} />
           </Link>

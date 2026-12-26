@@ -1,5 +1,5 @@
 {
-  "name": "Ask Find Space",
+  "name": "Ask FindSpace",
   "about": "Homes, renting and this site",
   "note": "Automatic answers from our listings and help pages.",
   "modelNote": "An outside service helps word the answers. Please leave out names, numbers and addresses.",
@@ -8,7 +8,7 @@
   "again": "New conversation",
   "label": "Conversation",
   "you": "You",
-  "bot": "Find Space",
+  "bot": "FindSpace",
   "input": "Ask or describe a home",
   "send": "Send",
   "thinking": "Looking…",

@@ -86,6 +86,36 @@ class QuestionView(APIView):
         return Response({"reference": reference}, status=201)
 
 
+class AdvertisingProposalSerializer(serializers.Serializer[dict[str, str]]):
+    organization = serializers.CharField(max_length=100)
+    name = serializers.CharField(max_length=80)
+    email = serializers.EmailField(max_length=254)
+    area = serializers.CharField(max_length=80)
+    budget = serializers.CharField(max_length=50, allow_blank=True, default="")
+    proposal = serializers.CharField(min_length=10, max_length=600)
+
+
+class AdvertisingProposalView(APIView):
+    """Keep a sponsorship proposal in the staff queue and notify the configured inbox."""
+
+    permission_classes = [AllowAny, CsrfProtected]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    @extend_schema(request=AdvertisingProposalSerializer, responses={201: ReceiptSerializer})
+    @idempotent
+    def post(self, request: Request) -> Response:
+        data = AdvertisingProposalSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        reference = services.advertising_proposal(
+            data.validated_data,
+            identity.account_id(request.user),
+            request_lang(request),
+            timezone.now(),
+        )
+        return Response({"reference": reference}, status=201)
+
+
 class StaffReportSerializer(serializers.Serializer[dict[str, Any]]):
     reference = serializers.CharField()
     listing = serializers.CharField()

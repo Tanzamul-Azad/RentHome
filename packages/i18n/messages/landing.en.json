@@ -1,6 +1,6 @@
 {
   "landing": {
-    "metaTitle": "Find Space · To-Lets in one place: seats, rooms, mess and flats in Dhaka",
+    "metaTitle": "FindSpace · To-Lets in one place: seats, rooms, mess and flats in Dhaka",
     "metaDescription": "Seats, rooms, mess and flats across Dhaka in one search. See the full monthly cost, who checked the place, and when the owner last said it's vacant. No broker.",
     "nav": {
       "label": "Landing page",
@@ -8,13 +8,13 @@
       "how": "How we check",
       "areas": "Areas",
       "owners": "For owners",
-      "home": "Find Space home"
+      "home": "FindSpace home"
     },
     "hero": {
       "kind": "What are you looking for?",
       "for": "For",
       "search": "Search",
-      "widget": "Live from Find Space",
+      "widget": "Live from FindSpace",
       "live": {
         "locate": "Near me",
         "locating": "Finding you…",
@@ -49,7 +49,7 @@
           }
         }
       },
-      "write": "Ask Find Space",
+      "write": "Ask FindSpace",
       "pick": "Pick from lists",
       "ask": "Ask"
     },
@@ -146,7 +146,7 @@
       "inbox": "New for you",
       "match": "Vacant now, like you asked",
       "cta": "Message the owner",
-      "screen": "The Find Space app on a phone: places for rent, each with its photo, its full monthly cost and when the owner last confirmed it."
+      "screen": "The FindSpace app on a phone: places for rent, each with its photo, its full monthly cost and when the owner last confirmed it."
     },
     "owners": {
       "title": "Got a vacant room? Let the right person find it.",
@@ -213,8 +213,8 @@
       "customBody": "Choose a listing, the neighbourhoods you want to reach, the campaign length and your budget cap. Review the estimated reach and cost before starting."
       },
       "sponsor": {
-        "title": "Advertise with Find Space",
-        "body": "Local service providers, businesses and property developers can apply for advertising or sponsorship. Tell us about your broadband offer, moving service, furnishings or housing project.",
+        "title": "Advertise with FindSpace",
+        "body": "Reach people moving into your area. Promote a local service, sponsor a neighbourhood guide or introduce a new housing project.",
         "cta": "Send a proposal"
       }
     },

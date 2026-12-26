@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 from typing import Any
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Case, Count, Value, When
 
@@ -148,6 +149,29 @@ def ask(
         created_at=now,
     )
     return created.reference
+
+
+def advertising_proposal(
+    data: dict[str, str], account: str | None, lang: identity.Lang, now: datetime
+) -> str:
+    text = (
+        f"[Sponsorship]\nOrganization: {data['organization']}\nContact: {data['name']}\n"
+        f"Area: {data['area']}\nBudget: {data['budget'] or 'Unspecified'}\n\n{data['proposal']}"
+    )
+    email = data["email"]
+    reference = ask("other", text, email, account, lang, now)
+    # Do not print contact details or campaign budgets to the development console.
+    if settings.ADVERTISING_INBOX and str(settings.EMAIL_BACKEND).endswith(
+        ("smtp.EmailBackend", "locmem.EmailBackend")
+    ):
+        notifications.send_email(
+            settings.ADVERTISING_INBOX,
+            f"FindSpace | Sponsorship proposal {reference}",
+            f"Reference: {reference}\nEmail: {email}\n\n{text}",
+            "advertising_proposal",
+            reply_to=email,
+        )
+    return reference
 
 
 def answer(question: Question, by: str, now: datetime) -> bool:

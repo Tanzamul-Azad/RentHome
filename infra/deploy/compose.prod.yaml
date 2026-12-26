@@ -74,7 +74,8 @@ services:
       CHECKOUT_ORIGIN: ${CHECKOUT_ORIGIN:-}
       SMS_BACKEND: ${SMS_BACKEND:-disabled}
       EMAIL_URL: ${EMAIL_URL:-consolemail://}
-      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-bharaghor <no-reply@localhost>}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-FindSpace <no-reply@localhost>}
+      ADVERTISING_INBOX: ${ADVERTISING_INBOX:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}

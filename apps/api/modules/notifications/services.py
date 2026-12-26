@@ -20,7 +20,7 @@ from uuid import uuid4
 
 from celery import current_task
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 
 from common.jobs import run_later
 from common.problems import ApiProblem
@@ -76,10 +76,15 @@ def send_sms(to: str, text: str, template: str) -> None:
     run_later(tasks.deliver_sms, to, text, template)
 
 
-def send_email(to: str, subject: str, text: str, template: str) -> None:
+def send_email(
+    to: str, subject: str, text: str, template: str, *, reply_to: str | None = None
+) -> None:
     from . import tasks
 
-    run_later(tasks.deliver_email, to, subject, text, template)
+    if reply_to:
+        run_later(tasks.deliver_email, to, subject, text, template, reply_to)
+    else:
+        run_later(tasks.deliver_email, to, subject, text, template)
 
 
 def deliver_sms(to: str, text: str, template: str) -> None:
@@ -108,9 +113,12 @@ def deliver_sms(to: str, text: str, template: str) -> None:
     Delivery.objects.create(channel=Channel.SMS, to_masked=mask(to), template=template)
 
 
-def deliver_email(to: str, subject: str, text: str, template: str) -> None:
+def deliver_email(
+    to: str, subject: str, text: str, template: str, reply_to: str | None = None
+) -> None:
     """Hand one email to the mail server. Called by the background job."""
-    if not email_available() or send_mail(subject, text, None, [to]) != 1:
+    message = EmailMessage(subject, text, to=[to], reply_to=[reply_to] if reply_to else [])
+    if not email_available() or message.send() != 1:
         raise OSError("Email unavailable")
     Delivery.objects.create(channel=Channel.EMAIL, to_masked=mask(to), template=template)
 

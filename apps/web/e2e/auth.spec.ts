@@ -13,7 +13,7 @@ test('a new renter signs up with a phone number and lands on their first search'
   page,
 }) => {
   await page.goto('/en/signin');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sign in to Find Space');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sign in to FindSpace');
   await expectNoAxeViolations(page);
 
   // Nothing typed: the field says what is wrong and takes focus.
@@ -68,7 +68,7 @@ test('a new renter signs up with a phone number and lands on their first search'
     .click();
 
   await expect(page).toHaveURL(/\/en\/search\?.*type=seat/);
-  await expect(page.getByText('Welcome to Find Space, Rafi')).toBeVisible();
+  await expect(page.getByText('Welcome to FindSpace, Rafi')).toBeVisible();
 });
 
 test('what a new renter asks for is what every visit shows', async ({ page }) => {
@@ -235,7 +235,7 @@ test('Back and Forward move between steps', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Use your email instead');
   await page.goBack();
   await expect(page).toHaveURL(/\/en\/signin$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sign in to Find Space');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sign in to FindSpace');
   await page.goForward();
   await expect(page).toHaveURL(/step=email/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Use your email instead');

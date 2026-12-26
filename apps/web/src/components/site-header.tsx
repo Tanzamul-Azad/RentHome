@@ -43,14 +43,14 @@ export function SiteHeader({ locale, t, variant = 'bar', languageSwitch }: SiteH
       <div
         className={
           float
-            ? `${styles.glass} mx-auto flex h-14 w-full max-w-[1280px] items-center gap-1.5 min-[390px]:gap-3 md:gap-4 xl:gap-6 rounded-full border border-line bg-surface/95 pr-1.5 pl-3 md:pl-5 shadow-float backdrop-blur-xl transition-colors duration-300 group-data-over/header:border-canvas/25 group-data-over/header:bg-midnight/82 group-data-over/header:text-canvas motion-reduce:transition-none md:h-16 md:pr-2.5`
+            ? `${styles.glass} mx-auto flex h-14 w-full max-w-[1280px] items-center gap-1.5 min-[390px]:gap-3 md:gap-4 xl:gap-6 rounded-full border border-line bg-surface/95 pr-1.5 pl-3 md:pl-5 shadow-float backdrop-blur-lg transition-colors duration-300 group-data-over/header:border-canvas/25 group-data-over/header:bg-midnight/82 group-data-over/header:text-canvas motion-reduce:transition-none md:h-16 md:pr-2.5`
             : 'page-width mx-auto flex h-14 items-center gap-4 md:h-16 xl:gap-6'
         }
       >
         <Link
           href={`/${locale}`}
           aria-label={t.common.home}
-          className="inline-flex h-11 shrink-0 items-center text-base min-[370px]:text-lg md:text-xl"
+          className={`${styles.home} inline-flex h-11 shrink-0 items-center text-[22px] min-[360px]:text-[26px] min-[390px]:text-[28px] md:h-12 md:text-[32px]`}
         >
           <Wordmark name={t.common.brand} />
         </Link>

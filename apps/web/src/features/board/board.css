@@ -119,11 +119,6 @@
 }
 
 .board-page:has([value='black']:checked) .board-name {
-  --color-wordmark-ink: currentColor;
-  --color-wordmark-blue: currentColor;
-}
-
-.board-page:has([value='black']:checked) .board-name img {
   filter: brightness(0);
 }
 

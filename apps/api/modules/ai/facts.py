@@ -5,13 +5,13 @@ from django.conf import settings
 
 _PREVIEW = "It is a preview until launch. Homes shown in preview are examples."
 FACTS = f"""\
-Find Space is a website for finding and listing vacant seats, rooms, mess places and flats in Dhaka.
+FindSpace is a website for finding and listing vacant seats, rooms, mess places and flats in Dhaka.
 {_PREVIEW if settings.SITE_STAGE == "preview" else ""}
 
 Money: renters pay nothing. Owners pay 299 taka once for each place, which then stays up until it is
 rented; until launch listing is free and no payment is taken. No broker, commission or monthly fee.
 Owner Pro, for several places, will cost 999 taka a month; it is not open yet.
-Find Space never collects rent, advance or deposits. Pay the owner directly, after seeing the home,
+FindSpace never collects rent, advance or deposits. Pay the owner directly, after seeing the home,
 and ask for a written receipt. Never pay to "book" or "hold" a home you have not seen.
 Monthly total: rent, service charge, gas, electricity, water; meals too in some mess places. A part
 the owner has not told us is marked unknown, and the total then says "from".
