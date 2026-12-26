@@ -71,16 +71,17 @@
   font-weight: 500;
 }
 
-/* The name: its feet stand on the footer, which is the same white */
+/* Keep the base of the mark and the descender of Space clear of the footer. */
 .landing .app-name {
   position: relative;
   z-index: 2;
   margin: clamp(20px, 2.2vw, 44px) 0 0;
   color: var(--surface);
   font-family: var(--display);
-  font-size: 22vw;
+  font-size: min(14vw, 210px);
+  padding-bottom: 0.32em;
   font-weight: 600;
-  line-height: 0.76;
+  line-height: 1;
   letter-spacing: -0.055em;
   text-align: center;
   white-space: nowrap;
@@ -297,6 +298,9 @@
   }
 }
 @media (max-width: 639.98px) {
+  .landing .app-name {
+    margin-top: 54px;
+  }
   .landing .app-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 44px;

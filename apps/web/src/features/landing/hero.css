@@ -587,12 +587,17 @@
 /* Short phones: one compact line for the count, and the search clear of the tab bar */
 @media (max-width: 599.98px) and (max-height: 740px) {
   .landing .hero {
-    min-height: 560px;
+    min-height: 500px;
   }
   .landing .near-count b {
     font-size: 40px;
   }
   .landing .hero-body {
     display: none;
+  }
+}
+@media (max-width: 599.98px) and (max-height: 620px) {
+  .landing .hero-h {
+    bottom: max(210px, calc(100cqh - var(--skyline) - var(--dip)));
   }
 }

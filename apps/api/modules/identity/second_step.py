@@ -24,7 +24,7 @@ from . import security
 from .models import Account, SecondStep
 from .security import Client
 
-_ISSUER = "bharaghor"
+_ISSUER = "Find Space"
 _PERIOD = 30
 _DIGITS = 6
 _METHOD = "app"
@@ -64,7 +64,8 @@ def setup(user: User, passed: bool) -> dict[str, Any]:
         return {"passed": False, "ready": True, "key": None, "link": None}
     key = base64.b32encode(_secret(step)).decode()
     label = quote(f"{_ISSUER}:{user.email or step.account.public_id}")
-    link = f"otpauth://totp/{label}?{urlencode({'secret': key, 'issuer': _ISSUER})}"
+    query = urlencode({"secret": key, "issuer": _ISSUER}, quote_via=quote)
+    link = f"otpauth://totp/{label}?{query}"
     return {"passed": False, "ready": False, "key": key, "link": link}
 
 

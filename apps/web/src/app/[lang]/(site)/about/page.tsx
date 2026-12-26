@@ -5,6 +5,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import { PageMain } from '@/components/page-main';
 import { PersonHero, PlaceScrim } from '@/components/person-hero';
+import { BrandText } from '@/components/wordmark';
 import { ExampleReceipt, ReceiptSkeleton } from '@/features/listing/example-receipt';
 import { areaOptions } from '@/lib/area-options';
 import { getDictionary } from '@/i18n/dictionary';
@@ -60,7 +61,7 @@ export default async function AboutPage() {
             id="behind-heading"
             className="text-[1.9rem] leading-[1.15] tracking-[-0.025em] md:text-[2.75rem]"
           >
-            {a.behind.title}
+            <BrandText name={t.common.brand} text={a.behind.title} />
           </h2>
           <div>
             <p className="max-w-[52ch] text-lg text-navy">{a.behind.body}</p>

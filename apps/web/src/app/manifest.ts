@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next';
+import en from '@renthome/i18n/messages/en';
 import landing from '@renthome/i18n/messages/landing.en';
 
 /** Install details for phones ("Add to home screen"). English is the default language (ADR 0006). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: landing.landing.metaTitle,
-    short_name: 'bharaghor',
+    name: en.common.brand,
+    short_name: en.common.brand,
     description: landing.landing.metaDescription,
     start_url: '/en',
     display: 'standalone',

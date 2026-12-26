@@ -43,7 +43,7 @@ export function HeaderFrame({ float, desk, children }: HeaderFrameProps) {
           ? 'fixed inset-x-0 top-3 z-50 px-3 md:top-5 md:px-6'
           : desk
             ? 'sticky top-0 z-40 bg-navy text-canvas [--page:100%]'
-            : 'sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-md',
+            : 'sticky top-0 z-40 border-b border-line bg-canvas/98 backdrop-blur-md',
       )}
     >
       {children}

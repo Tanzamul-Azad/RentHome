@@ -1,6 +1,6 @@
 {
   "landing": {
-    "metaTitle": "bharaghor · To-Lets in one place: seats, rooms, mess and flats in Dhaka",
+    "metaTitle": "Find Space · To-Lets in one place: seats, rooms, mess and flats in Dhaka",
     "metaDescription": "Seats, rooms, mess and flats across Dhaka in one search. See the full monthly cost, who checked the place, and when the owner last said it's vacant. No broker.",
     "nav": {
       "label": "Landing page",
@@ -8,13 +8,13 @@
       "how": "How we check",
       "areas": "Areas",
       "owners": "For owners",
-      "home": "bharaghor home"
+      "home": "Find Space home"
     },
     "hero": {
       "kind": "What are you looking for?",
       "for": "For",
       "search": "Search",
-      "widget": "Live from bharaghor",
+      "widget": "Live from Find Space",
       "live": {
         "locate": "Near me",
         "locating": "Finding you…",
@@ -49,7 +49,7 @@
           }
         }
       },
-      "write": "Ask bharaghor",
+      "write": "Ask Find Space",
       "pick": "Pick from lists",
       "ask": "Ask"
     },
@@ -146,7 +146,7 @@
       "inbox": "New for you",
       "match": "Vacant now, like you asked",
       "cta": "Message the owner",
-      "screen": "The bharaghor app on a phone: places for rent, each with its photo, its full monthly cost and when the owner last confirmed it."
+      "screen": "The Find Space app on a phone: places for rent, each with its photo, its full monthly cost and when the owner last confirmed it."
     },
     "owners": {
       "title": "Got a vacant room? Let the right person find it.",
@@ -182,56 +182,41 @@
       "companyLinks": ["About", "Help and FAQ", "Sign in", "Terms of use", "Privacy policy"]
     },
     "pricing": {
-      "title": "Renters pay nothing. Owners pay once.",
-      "lede": "No commission, no monthly fee, no broker. One payment keeps your place up until it is rented.",
-      "free": "Free",
-      "soon": "Coming soon",
-      "once": "once, for each place",
-      "monthly": "a month",
-      "untilLaunch": "Free until launch",
+      "title": "Free for renters and owners",
+      "lede": "Browse homes, contact owners or publish a standard listing for free.",
       "renter": {
-        "who": "Looking for a place",
-        "tagline": "Free today, free later",
-        "cta": "Make a free account",
-        "lead": "What you get",
+        "who": "For renters",
+        "cta": "Find a home",
         "perks": [
-          "Every checked place, with its full monthly cost",
-          "Save places and compare them side by side",
-          "A heads-up when a new place fits your budget",
-          "Owners see your phone and ID are checked"
+          "Browse by area and budget",
+          "Save the listings you like",
+          "Contact owners directly"
         ]
       },
       "owner": {
-        "who": "One place to rent out",
-        "tagline": "Up until it is rented, however long that takes",
-        "cta": "List your place",
-        "lead": "What you get",
+        "who": "For property owners",
+        "cta": "List for free",
         "perks": [
-          "We visit, take the photos and note your permission",
-          "Your place in search and on the map, with every cost added up",
-          "Renters write to you here; your number stays yours",
-          "A weekly check you answer with one tap"
+          "Create a free account and publish a standard listing",
+          "Update the price, photos and availability",
+          "Hear directly from interested renters"
         ]
       },
-      "pro": {
-        "who": "Several places, or a mess",
-        "tagline": "For owners who always have a seat to fill",
-        "cta": "Tell me when it opens",
-        "lead": "Everything above, for all your places, plus",
-        "perks": [
-          "A spot at the top of your area",
-          "A printed To-Let board, and we hang it",
-          "All your places and seats on one page"
-        ],
-        "note": "A place at the top is always marked Sponsored, and its owner still confirms it every week."
+      "boost": {
+        "title": "Boost a listing when you choose",
+        "body": "Owners will be able to choose a listing and give it extra visibility for a set period.",
+        "note": "Proposed launch rates · one payment per boosted listing",
+        "rates": "Proposed Boost packages",
+        "short": "3 days",
+      "week": "7 days",
+      "customTitle": "Customize your Boost",
+      "customBody": "Choose a listing, the neighbourhoods you want to reach, the campaign length and your budget cap. Review the estimated reach and cost before starting."
       },
-      "includesTitle": "Every plan includes",
-      "includes": [
-        "No broker, no commission",
-        "The full monthly cost on every place",
-        "Who checked it, and on which day",
-        "Your number hidden until you share it"
-      ]
+      "sponsor": {
+        "title": "Advertise with Find Space",
+        "body": "Local service providers, businesses and property developers can apply for advertising or sponsorship. Tell us about your broadband offer, moving service, furnishings or housing project.",
+        "cta": "Send a proposal"
+      }
     },
     "voices": {
       "title": "They found it here. This is how it went.",

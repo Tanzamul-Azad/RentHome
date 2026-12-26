@@ -4,7 +4,7 @@ from django.apps import AppConfig
 class ReputationConfig(AppConfig):
     name = "modules.reputation"
     label = "reputation"
-    verbose_name = "Stories from people who used bharaghor"
+    verbose_name = "Stories from people who used Find Space"
 
     def ready(self) -> None:
         from common import events

@@ -100,14 +100,21 @@ export function useClip(scene: string, wanted: boolean) {
     if (!wanted || !film || !front.current) return;
     const buildings = drawFront(film, front.current);
     if (!buildings) return;
-    const tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
+    const portrait = matchMedia('(max-aspect-ratio: 1/1)');
     const ready = () => {
       buildings.draw();
       setMoves(true);
     };
-    film.addEventListener('canplaythrough', ready, { once: true });
-    film.src = `/landing/hero/${scene}-${tall ? 'tall' : 'wide'}.mp4`;
+    // Match the <picture> fallback again after a phone rotates or a window is resized.
+    const load = () => {
+      setMoves(false);
+      film.addEventListener('canplaythrough', ready, { once: true });
+      film.src = `/landing/hero/${scene}-${portrait.matches ? 'tall' : 'wide'}.mp4`;
+    };
+    load();
+    portrait.addEventListener('change', load);
     return () => {
+      portrait.removeEventListener('change', load);
       buildings.stop();
       film.removeEventListener('canplaythrough', ready);
       film.removeAttribute('src');

@@ -5,7 +5,7 @@ import { expectNoAxeViolations } from './axe';
 // The API's side (real codes, locks, used codes) is tested in modules/identity/tests. Here it is
 // played, because every test shares the sample staff and a real code works only once.
 const key = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-const link = `otpauth://totp/bharaghor%3Aadmin?secret=${key}&issuer=bharaghor`;
+const link = `otpauth://totp/Find%20Space%3Aadmin?secret=${key}&issuer=Find%20Space`;
 
 test('staff set the app up, and the console opens with a code', async ({ page }) => {
   await signedInAsAdmin(page);

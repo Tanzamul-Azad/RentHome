@@ -28,8 +28,8 @@ _HOME = word("place", "home", "house", "flat", "room", "seat", "basa", "basha", 
              "সিট", "ফ্ল্যাট", "ঘর")  # fmt: skip
 _MONEY = word("money", "fee", "fees", "charge", "cost", "taka", "free", "pay", "payment", "price",
               "commission", "টাকা", "ফি$", "ফ্রি", "খরচ", "চার্জ", "কমিশন")  # fmt: skip
-_SITE = word("site", "website", "app", "bharaghor", "you", "apnara", "apnader", "ekhane",
-             "সাইট", "অ্যাপ", "আপনারা", "আপনাদের", "এখানে")  # fmt: skip
+_SITE = word("site", "website", "app", "find ?space", "you", "apnara", "apnader", "ekhane",
+             "ফাইন্ড ?স্পেস", "সাইট", "অ্যাপ", "আপনারা", "আপনাদের", "এখানে")  # fmt: skip
 _CHANGE = word("change", "edit", "update", "bodla", "bodlate", "বদলা", "পরিবর্তন", "এডিট")
 _NUMBER = word("number", "phone", "contact", "nambar", "নম্বর", "নাম্বার", "ফোন")
 

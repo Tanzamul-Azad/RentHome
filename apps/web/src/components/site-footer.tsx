@@ -4,6 +4,7 @@ import type { Dictionary } from '@/i18n/dictionary';
 import { FooterLegal } from './footer-legal';
 import { FindLink } from './find-link';
 import { LanguageLink } from './language-link';
+import { BrandText, Wordmark } from './wordmark';
 import styles from './site-footer.module.css';
 
 interface SiteFooterProps {
@@ -56,15 +57,17 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
         <div className="col-span-full max-w-sm lg:col-span-1">
           <Link
             href={`/${locale}`}
-            className="inline-flex h-11 items-center text-lg font-semibold tracking-[-0.03em]"
+            className="inline-flex h-11 items-center text-xl"
           >
-            bhara<i className="font-serif text-[1.2em] font-normal text-accent">ghor</i>
+            <Wordmark name={t.common.brand} />
           </Link>
           <p className="mt-2 text-[15px] text-muted">{t.footer.tagline}</p>
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
-            <h2 className="text-sm font-medium">{column.title}</h2>
+            <h2 className="text-sm font-medium">
+              <BrandText name={t.common.brand} text={column.title} />
+            </h2>
             <ul className="mt-2">
               {column.find && (
                 <li>

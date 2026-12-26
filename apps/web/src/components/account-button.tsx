@@ -72,10 +72,10 @@ export function AccountButton({
       fallback={
         <span
           aria-hidden="true"
-          className={`${pill} gap-2 border border-line-strong bg-surface pl-1.5 text-ink lg:pl-1.5`}
+          className={`${pill} min-w-0 gap-2 border border-line-strong bg-surface pl-1.5 text-ink lg:pl-1.5`}
         >
           <span className="size-8 shrink-0 rounded-full bg-subtle" />
-          <span className="max-w-28 truncate">{user.firstName ?? t.open}</span>
+          <span className="max-w-28 truncate max-[380px]:sr-only">{user.firstName ?? t.open}</span>
           <span className="size-4" />
         </span>
       }

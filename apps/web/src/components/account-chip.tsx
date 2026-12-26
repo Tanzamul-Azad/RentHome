@@ -17,7 +17,7 @@ export function AccountChip({ user, t, waiting, className, ...props }: AccountCh
   return (
     <button
       type="button"
-      className={`${pill} gap-2 border border-line-strong bg-surface pl-1.5 text-ink hover:border-ink data-[state=open]:border-ink lg:pl-1.5 ${className ?? ''}`}
+      className={`${pill} min-w-0 gap-2 border border-line-strong bg-surface pl-1.5 text-ink hover:border-ink data-[state=open]:border-ink lg:pl-1.5 ${className ?? ''}`}
       {...props}
     >
       <span className="relative size-8 shrink-0 text-sm">
@@ -30,11 +30,11 @@ export function AccountChip({ user, t, waiting, className, ...props }: AccountCh
           </span>
         )}
       </span>
-      <span className="max-w-28 truncate">
+      <span className="max-w-28 truncate max-[380px]:sr-only">
         {user.firstName && <span className="sr-only">{t.menu}: </span>}
         {user.firstName ?? t.open}
       </span>
-      <ChevronDown aria-hidden="true" className="size-4 text-muted" strokeWidth={1.75} />
+      <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted" strokeWidth={1.75} />
     </button>
   );
 }

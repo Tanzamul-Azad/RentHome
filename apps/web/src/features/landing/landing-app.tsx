@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Bell, Check, Smartphone } from 'lucide-react';
+import { Check, Smartphone } from 'lucide-react';
 import { blocks, costOf, placeName, type ListingCard } from '@renthome/contracts';
 import { fill, formatAgo } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
@@ -49,7 +49,7 @@ export function LandingApp({ locale, t }: { locale: Locale; t: LandingDictionary
         </Suspense>
       </div>
       <p className="app-name" aria-hidden="true">
-        <Wordmark tone="dark" />
+        <Wordmark name={t.common.brand} inverse />
       </p>
     </section>
   );
@@ -120,8 +120,7 @@ async function Phone({ locale, t }: { locale: Locale; t: LandingDictionary }) {
       </div>
       <div className="app-alert" aria-hidden="true">
         <p>
-          <Bell size={16} strokeWidth={2} />
-          bharaghor
+          <Wordmark name={t.common.brand} />
         </p>
         <b>{title(first)}</b>
         <span className="num">

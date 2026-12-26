@@ -170,6 +170,6 @@ class ExportView(APIView):
     def get(self, request: Request) -> HttpResponse:
         month = _month(request)
         file = HttpResponse(services.as_csv(month), content_type="text/csv; charset=utf-8")
-        file["Content-Disposition"] = f'attachment; filename="bharaghor-money-{month:%Y-%m}.csv"'
+        file["Content-Disposition"] = f'attachment; filename="find-space-money-{month:%Y-%m}.csv"'
         file["Cache-Control"] = "no-store"
         return file
