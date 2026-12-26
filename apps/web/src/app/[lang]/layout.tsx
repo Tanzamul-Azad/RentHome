@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, Noto_Sans_Bengali } from 'next/font/google';
 import localFont from 'next/font/local';
+import en from '@renthome/i18n/messages/en';
 import { locales } from '@renthome/i18n/locales';
 import { Toaster } from '@renthome/ui/toast';
+import { BrandInkFilter } from '@/components/wordmark';
 import { getDictionary } from '@/i18n/dictionary';
 import { developer } from '@/lib/site';
 import '../globals.css';
@@ -31,7 +33,8 @@ const latin = localFont({
 });
 
 export const metadata: Metadata = {
-  applicationName: 'bharaghor',
+  applicationName: en.common.brand,
+  title: en.common.brand,
   authors: [developer],
   creator: developer.name,
 };
@@ -57,6 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
         <script src="/preloader-gate.js" async blocking="render" />
       </head>
       <body className="min-h-dvh">
+        <BrandInkFilter />
         {children}
         <Toaster regionLabel={t.common.notifications} />
       </body>

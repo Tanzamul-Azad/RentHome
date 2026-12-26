@@ -15,6 +15,7 @@ export default async function SignUpPage() {
   return (
     <PageMain>
       <AuthFlow
+        brand={t.common.brand}
         locale={locale}
         t={t.auth}
         types={t.search.type}

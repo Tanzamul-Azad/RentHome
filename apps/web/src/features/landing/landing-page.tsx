@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { fill, formatNumber } from '@renthome/i18n/format';
 import { locales, type Locale } from '@renthome/i18n/locales';
+import { BrandMark, BrandText, Wordmark } from '@/components/wordmark';
 import { FooterLegal } from '@/components/footer-legal';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { Hero } from './hero';
@@ -35,7 +36,7 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
 
   return (
     <div className="landing" data-motion="steady" lang={locale}>
-      <PreloaderGate />
+      <PreloaderGate name={t.common.brand} />
       <div className="tints" aria-hidden="true">
         {(['white', 'sky', 'mint', 'mist'] as const).map((tint) => (
           <i
@@ -169,9 +170,10 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
             </div>
             <div className="sms" id="sms" role="img" aria-label={l.owners.sms}>
               <header>
-                <i>b</i>
+                <BrandMark />
                 <div>
-                  bharaghor<small>{l.owners.smsTitle}</small>
+                  <BrandText name={t.common.brand} />
+                  <small>{l.owners.smsTitle}</small>
                 </div>
               </header>
               <p className="msg in">{l.owners.messages[0]}</p>
@@ -234,7 +236,7 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
           <div className="foot-grid">
             <div className="foot-brand">
               <a className="brand" href="#top">
-                bhara<i>ghor</i>
+                <Wordmark name={t.common.brand} />
               </a>
               <p>{l.footer.brand}</p>
               <div className="lang" role="group" aria-label={l.footer.language}>
@@ -287,6 +289,7 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
               />
               <FootCol
                 title={l.footer.company}
+                brand={t.common.brand}
                 links={[
                   [l.footer.companyLinks[0], href('/about')],
                   [l.footer.companyLinks[1], href('/help')],
@@ -308,14 +311,16 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
 
 function FootCol({
   title,
+  brand,
   links,
 }: {
   title: string;
+  brand?: string;
   links: [string | undefined, string, (string | undefined)?][];
 }) {
   return (
     <nav className="foot-col" aria-label={title}>
-      <h3>{title}</h3>
+      <h3>{brand ? <BrandText name={brand} text={title} /> : title}</h3>
       <ul>
         {links.map(([label, to, note]) => (
           <li key={to + label}>

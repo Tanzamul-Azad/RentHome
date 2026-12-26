@@ -8,6 +8,7 @@ import { assistantLimits, type AssistantReply } from '@renthome/contracts';
 import type { Locale } from '@renthome/i18n/locales';
 import { cn } from '@renthome/ui/cn';
 import { SidePanel, SidePanelClose, SidePanelTitle } from '@renthome/ui/side-panel';
+import { BrandText } from '@/components/wordmark';
 import { useMediaQuery } from '@/features/search/use-media-query';
 import { Conversation } from './conversation';
 import { AssistantMark } from './mark';
@@ -101,7 +102,7 @@ export function Panel({ locale, text }: PanelProps) {
         <AssistantMark className="size-8 shrink-0" />
         <div className="min-w-0 flex-1">
           <SidePanelTitle className="truncate text-[17px] leading-6 font-medium">
-            {a.name}
+            <BrandText name={a.bot} text={a.name} inverse />
           </SidePanelTitle>
           <p
             className={cn(

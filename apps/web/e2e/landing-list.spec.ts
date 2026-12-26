@@ -167,7 +167,7 @@ test('the live count follows the area chosen in the search, and opens the same p
   page,
 }) => {
   await page.goto('/en');
-  const live = page.getByRole('group', { name: 'Live from bharaghor' });
+  const live = page.getByRole('group', { name: 'Live from Find Space' });
   await expect(live.getByRole('link')).toContainText('listings across Dhaka');
   await page.locator('#hero-area').selectOption('dhanmondi');
   const link = live.getByRole('link', { name: /listings in Dhanmondi/ });

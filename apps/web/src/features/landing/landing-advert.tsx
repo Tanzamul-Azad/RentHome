@@ -72,7 +72,7 @@ export function LandingAdvert({ locale, t }: { locale: Locale; t: LandingDiction
         <div className="wrap">
           <div className="advert-say">
             <p className="advert-brand">
-              <Wordmark />
+              <Wordmark name={t.common.brand} />
             </p>
             <h2 id="advert-title">
               <span className="sr-only">{l.hunt.join(' ')} </span>

@@ -1,17 +1,17 @@
 {
   "common": {
-    "brand": "bharaghor",
-    "home": "bharaghor home",
+    "brand": "Find Space",
+    "home": "Find Space home",
     "switchLanguage": "বাংলা",
     "switchLanguageLabel": "Switch to Bangla",
     "notifications": "Notifications",
     "ask": {
-      "open": "Ask bharaghor",
+      "open": "Ask Find Space",
       "news": "{n} new"
     }
   },
   "search": {
-    "metaTitle": "Vacant seats, rooms and mess across Dhaka · bharaghor",
+    "metaTitle": "Vacant seats, rooms and mess across Dhaka · Find Space",
     "metaDescription": "Seats, rooms and mess with move-in dates, each with who checked it, when it was last confirmed, and the full monthly cost.",
     "demo": "Preview · Sample listings for exploring the site. No bookings or payments.",
     "availability": "{today} today · {week} in the next 7 days · {later} later",

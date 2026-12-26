@@ -83,7 +83,7 @@ export function HeaderNavView({
         </nav>
       )}
 
-      <div className="ml-auto flex items-center gap-1 md:gap-2 lg:gap-1 xl:gap-2">
+      <div className="ml-auto flex min-w-0 items-center gap-1 md:gap-2 lg:gap-1 xl:gap-2">
         {languageSwitch}
         {links && (
           <Link

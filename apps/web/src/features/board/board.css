@@ -114,8 +114,17 @@
   background: #fff;
   color: #000;
 }
-.board-page:has([value='black']:checked) :is(.board-en, .board-note, .board-name, .board-name i) {
+.board-page:has([value='black']:checked) :is(.board-en, .board-note, .board-name) {
   color: #000;
+}
+
+.board-page:has([value='black']:checked) .board-name {
+  --color-wordmark-ink: currentColor;
+  --color-wordmark-blue: currentColor;
+}
+
+.board-page:has([value='black']:checked) .board-name img {
+  filter: brightness(0);
 }
 
 @media print {

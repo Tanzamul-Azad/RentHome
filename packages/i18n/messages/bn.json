@@ -1,7 +1,7 @@
 {
   "common": {
-    "brand": "bharaghor",
-    "home": "bharaghor হোম",
+    "brand": "Find Space",
+    "home": "Find Space হোম",
     "switchLanguage": "English",
     "switchLanguageLabel": "ইংরেজিতে দেখুন",
     "notifications": "বার্তা",
@@ -11,7 +11,7 @@
     }
   },
   "search": {
-    "metaTitle": "ঢাকাজুড়ে খালি সিট, রুম ও মেস · bharaghor",
+    "metaTitle": "ঢাকাজুড়ে খালি সিট, রুম ও মেস · Find Space",
     "metaDescription": "ভাড়ার সিট, রুম ও মেস। কে যাচাই করেছেন, মালিক শেষ কবে কনফার্ম করেছেন আর মাসে মোট কত পড়বে, সব লেখা থাকে।",
     "demo": "প্রিভিউ · সাইট দেখার জন্য নমুনা বাসা। বুকিং বা লেনদেন চালু নেই।",
     "availability": "আজ {today}টি · আগামী ৭ দিনে {week}টি · পরে {later}টি",

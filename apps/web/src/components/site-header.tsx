@@ -6,6 +6,7 @@ import { HeaderFrame } from './header-frame';
 import { HeaderNav, HeaderNavView } from './header-nav';
 import { LanguageLink } from './language-link';
 import { Wordmark } from './wordmark';
+import styles from './wordmark.module.css';
 
 interface SiteHeaderProps {
   locale: Locale;
@@ -20,7 +21,7 @@ interface SiteHeaderProps {
 }
 
 export const switchClass =
-  'inline-flex h-11 items-center rounded-full px-3 text-sm font-medium hover:bg-subtle group-data-over/header:hover:bg-canvas/15';
+  'inline-flex h-11 items-center rounded-full px-2 min-[360px]:px-3 text-sm font-medium hover:bg-subtle group-data-over/header:hover:bg-canvas/15';
 
 /**
  * The one header on every page: landing, app pages and both workspaces. It stays at the top while
@@ -40,19 +41,18 @@ export function SiteHeader({ locale, t, variant = 'bar', languageSwitch }: SiteH
   return (
     <HeaderFrame float={float} desk={variant === 'desk'}>
       <div
-        style={float ? { viewTransitionName: 'site-header' } : undefined}
         className={
           float
-            ? 'mx-auto flex h-14 w-full max-w-[1280px] items-center gap-4 xl:gap-6 rounded-full border border-line bg-surface/85 pr-1.5 pl-5 shadow-float backdrop-blur-xl transition-colors duration-300 group-data-over/header:border-canvas/25 group-data-over/header:bg-midnight/55 group-data-over/header:text-canvas motion-reduce:transition-none md:h-16 md:pr-2.5'
+            ? `${styles.glass} mx-auto flex h-14 w-full max-w-[1280px] items-center gap-1.5 min-[390px]:gap-3 md:gap-4 xl:gap-6 rounded-full border border-line bg-surface/95 pr-1.5 pl-3 md:pl-5 shadow-float backdrop-blur-xl transition-colors duration-300 group-data-over/header:border-canvas/25 group-data-over/header:bg-midnight/82 group-data-over/header:text-canvas motion-reduce:transition-none md:h-16 md:pr-2.5`
             : 'page-width mx-auto flex h-14 items-center gap-4 md:h-16 xl:gap-6'
         }
       >
         <Link
           href={`/${locale}`}
           aria-label={t.common.home}
-          className="inline-flex h-11 items-center text-lg font-semibold tracking-[-0.03em]"
+          className="inline-flex h-11 shrink-0 items-center text-base min-[370px]:text-lg md:text-xl"
         >
-          <Wordmark />
+          <Wordmark name={t.common.brand} />
         </Link>
         <Suspense fallback={<HeaderNavView {...nav} pathname={null} />}>
           <HeaderNav {...nav} />

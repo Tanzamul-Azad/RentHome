@@ -4,7 +4,7 @@ import { expectNoAxeViolations } from './axe';
 
 /** The assistant on phones: a sheet over the page, opened from the bottom bar. */
 
-const panel = (page: Page, name = 'Ask bharaghor') => page.getByRole('dialog', { name });
+const panel = (page: Page, name = 'Ask Find Space') => page.getByRole('dialog', { name });
 const tab = (page: Page) =>
   page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Ask/ });
 
@@ -70,7 +70,7 @@ test('it keeps its writing line above the on-screen keyboard', async ({ page }) 
 
 test('it is in the bottom bar of a home, and a page it opens is not under it', async ({ page }) => {
   await page.goto('/en/listing/s-101');
-  await page.getByRole('button', { name: 'Ask bharaghor' }).click();
+  await page.getByRole('button', { name: 'Ask Find Space' }).click();
   await panel(page).getByRole('button', { name: 'How much advance does this one need?' }).tap();
   await expect(panel(page).getByRole('log')).toContainText('advance');
   await ask(page, 'seat for women');
@@ -149,7 +149,7 @@ test('a question from the landing page opens the sheet, and closing it keeps the
   page,
 }) => {
   await page.goto('/en');
-  await page.locator('.landing').getByRole('button', { name: 'Ask bharaghor' }).click();
+  await page.locator('.landing').getByRole('button', { name: 'Ask Find Space' }).click();
   const line = page.locator('.landing .words input');
   await line.fill('room in Rampura under 15000');
   await line.press('Enter');

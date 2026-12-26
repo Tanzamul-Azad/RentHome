@@ -3,7 +3,7 @@ import { getDictionary } from '@/i18n/dictionary';
 
 export async function generateMetadata() {
   const { t } = await getDictionary();
-  return { title: `${t.saved.compareTitle} · bharaghor`, robots: { index: false } };
+  return { title: `${t.saved.compareTitle} · ${t.common.brand}`, robots: { index: false } };
 }
 
 export default function Page() {

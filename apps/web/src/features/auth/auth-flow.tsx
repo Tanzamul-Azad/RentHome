@@ -8,6 +8,7 @@ import type { AccountDetails, SessionUser, SignedIn, SignInMethod } from '@renth
 import { fill } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import { toast } from '@renthome/ui/toast';
+import { BrandText } from '@/components/wordmark';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ApiError } from '@/lib/api';
 import { AuthAside } from './auth-aside';
@@ -22,6 +23,7 @@ import { StepSkeleton } from './step-skeleton';
 import { AboutStep, CodeStep, EmailStep, LookingStep, preloadSteps } from './steps';
 
 export interface AuthFlowProps {
+  brand: string;
   locale: Locale;
   t: AuthText;
   types: Dictionary['search']['type'];
@@ -32,7 +34,7 @@ export interface AuthFlowProps {
 }
 
 /** Every sign-in and sign-up step. The step, `next` and how Google ended come from the address. */
-export function AuthFlow({ locale, t, types, methods, mode = 'signin' }: AuthFlowProps) {
+export function AuthFlow({ brand, locale, t, types, methods, mode = 'signin' }: AuthFlowProps) {
   const router = useRouter();
   const query = useSignInQuery();
   const ready = query !== null;
@@ -174,7 +176,7 @@ export function AuthFlow({ locale, t, types, methods, mode = 'signin' }: AuthFlo
             tabIndex={-1}
             className="title-reveal text-[2.125rem] leading-tight font-medium tracking-[-0.035em] text-balance outline-none sm:text-[2.4rem] md:text-[2.875rem]"
           >
-            {copy.title}
+            <BrandText name={brand} text={copy.title} />
           </h1>
           {copy.body && (
             <p key={copy.title} className="lead-reveal mt-3 text-muted">

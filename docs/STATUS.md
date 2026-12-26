@@ -2,6 +2,28 @@
 
 Last updated: 26 Dec 2026. Update this file at the end of every working session.
 
+## Landing deck, pricing and sponsorship · 26 December 2026
+
+- Restored the original scroll-driven listing deck at the owner's request.
+- The home and listing entry pages show free standard listings. Optional single-listing Boost is presented with proposed 3-day and 7-day rates pending checkout and delivery. The legacy fee references in Terms, Help and the assistant still need policy alignment before launch.
+- The advertising page accepts proposals from local service providers, businesses and developers through the existing staff questions queue.
+
+## Adaptive landing mark and phone video · 26 December 2026
+
+- The floating header uses the rendered backdrop under the building to adapt its ink across moving frames, still pictures and CSS backgrounds. The blue panes and roof tip come from the original PNG. The static white mark on navy remains available when compositing is unavailable or reduced transparency is requested.
+- Portrait and landscape clips now follow the same media query as their still images after rotation. Short phones have room for the search controls above the fixed tabs.
+- Tested the landing in English and Bangla at 320, 360, 390, 430, 768, 1024 and 1440 px in Chrome and WebKit. Checked a changing video stream, the WebKit fallback and the production preview in Chrome mobile emulation through two rotations. Header axe checks, lint, production build with TypeScript and 90 web unit tests passed. No physical handset test.
+
+## Find Space roof wordmark · 26 December 2026
+
+- Applied option 03 to the shared wordmark, with a blue roof over Find and blue lettering for Space. The version for dark surfaces uses white and light blue. The monochrome To-Let board keeps both words and the roof black. Sign-in and About headings use the lettering without repeating the building icon.
+- Checked the bilingual header and sign-in layout in WebKit from 320 to 1440 px, including long account names. Verified both print colours, the assistant panel, app promotion, footer and message examples. Header and branding checks in axe passed in both languages. TypeScript, ESLint and 90 web unit tests passed.
+
+## Find Space branding · 26 December 2026
+
+- English and Bangla pages, sign-in messages, assistant, To-Let boards, printed material and install icons use Find Space. The supplied transparent building mark adapts to dark headers. Existing session, draft and database identifiers remain compatible.
+- Verified the header and sign-in views in both languages at 320, 360, 390, 768, 1024 and 1440 px. Tested the account header with a long sample name. Brand checks in axe passed on both languages. Web lint, TypeScript, web and translation unit tests and 89 focused API tests passed. Lighthouse on the local development homepage measured accessibility 100, performance 46 and CLS 0. Production performance remains unmeasured.
+
 ## Draft photo isolation · 26 December 2026
 
 - PR 3 merged to main at 7643571. Its ARM job verified a sample base backup, recovered the expected write at a named WAL point and extracted synthetic media in an isolated container. A clean-host recovery with the actual encrypted archive remains a launch check.

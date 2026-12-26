@@ -78,7 +78,7 @@ export async function Board({ listing, now }: { listing: ListingDetail; now: Dat
             {en.board.scan}
           </p>
           <p className="board-name" lang="en">
-            <Wordmark />
+            <Wordmark name={en.common.brand} />
           </p>
         </div>
         <p className="board-note">{fill(bn.board.printed, { date: formatDay(today, 'bn') })}</p>

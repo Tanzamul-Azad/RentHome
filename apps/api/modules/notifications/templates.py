@@ -3,13 +3,13 @@
 from common.lang import Lang
 
 SIGN_IN_CODE: dict[Lang, str] = {
-    "en": "{code} is your bharaghor code. It works for 5 minutes. Never share it with anyone.",
-    "bn": "আপনার bharaghor কোড {code}। ৫ মিনিট চলবে। কাউকে বলবেন না।",
+    "en": "{code} is your Find Space code. It works for 5 minutes. Never share it with anyone.",
+    "bn": "আপনার Find Space কোড {code}। ৫ মিনিট চলবে। কাউকে বলবেন না।",
 }
 
 SIGN_IN_SUBJECT: dict[Lang, str] = {
-    "en": "Your bharaghor code",
-    "bn": "আপনার bharaghor কোড",
+    "en": "Your Find Space code",
+    "bn": "আপনার Find Space কোড",
 }
 
 # The message itself stays on the site: an inbox preview should not show someone's words.
@@ -19,8 +19,8 @@ MESSAGE_SUBJECT: dict[Lang, str] = {
 }
 
 MESSAGE_TEXT: dict[Lang, str] = {
-    "en": "{name} wrote to you on bharaghor. Read it and reply here: {link}",
-    "bn": "bharaghor-এ {name} আপনাকে লিখেছেন। এখানে পড়ে উত্তর দিন: {link}",
+    "en": "{name} wrote to you on Find Space. Read it and reply here: {link}",
+    "bn": "Find Space-এ {name} আপনাকে লিখেছেন। এখানে পড়ে উত্তর দিন: {link}",
 }
 
 CATEGORY: dict[Lang, dict[str, str]] = {
