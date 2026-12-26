@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { fill, formatNumber } from '@findspace/i18n/format';
 import type { Locale } from '@findspace/i18n/locales';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { hasGraphicsCard } from './graphics';
 import { byDistance, listed, type AreaRow, type Zone } from './landing-areas';
 import type { Campus, LandingMap, MapText, Selection } from './landing-map';
 import { streetPhoto, unsplash } from './landing-media';
@@ -376,6 +377,7 @@ export function LandingMotion({ locale, text, rows, zones, campuses }: LandingMo
         },
       };
       await pace.turn(isClose);
+      if (!hasGraphicsCard()) throw new Error('No graphics card to draw the street with.');
       const { mountBuilding } = await import('./building3d');
       await pace.turn(isClose);
       const street = mountBuilding(canvas, S, options);
