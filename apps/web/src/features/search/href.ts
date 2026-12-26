@@ -1,6 +1,6 @@
-import type { SearchQuery } from '@renthome/contracts';
-import { searchQueryToParams } from '@renthome/contracts/search-params';
-import type { Locale } from '@renthome/i18n/locales';
+import type { SearchQuery } from '@findspace/contracts';
+import { searchQueryToParams } from '@findspace/contracts/search-params';
+import type { Locale } from '@findspace/i18n/locales';
 
 /**
  * A search URL for `locale`, with `patch` applied on top of the current query. A changed search

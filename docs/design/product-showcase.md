@@ -1,15 +1,15 @@
-# bharaghor product showcase
+# FindSpace product showcase
 
 26 December 2026 · Campaign previews for students and young workers looking for a place in Dhaka.
 
 | Use | 1280 × 720 thumbnail | 1920 × 1080 master |
 | --- | --- | --- |
-| Bangla campaign | [Mobile search and detail](bharaghor-mobile.jpg) | [Full-size PNG](bharaghor-studio.png) |
-| Website launch or portfolio | [Laptop and phones](bharaghor-thumbnail.jpg) | [Full-size PNG](bharaghor-product.png) |
+| Bangla campaign | [Mobile search and detail](findspace-mobile.jpg) | [Full-size PNG](findspace-studio.png) |
+| Website launch or portfolio | [Laptop and phones](findspace-thumbnail.jpg) | [Full-size PNG](findspace-product.png) |
 
-![Bangla product showcase](bharaghor-mobile.jpg)
+![Bangla product showcase](findspace-mobile.jpg)
 
-![Responsive website showcase](bharaghor-thumbnail.jpg)
+![Responsive website showcase](findspace-thumbnail.jpg)
 
 The midnight campaign asks “ঢাকায় ঘর খুঁজছেন?” The house-shaped opening echoes the app icon. The phones show how to go from a room search to an itemised cost. The sky-blue version gives the desktop landing page the most space and keeps the mobile journey alongside it.
 

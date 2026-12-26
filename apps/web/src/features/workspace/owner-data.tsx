@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { AvailabilityAction, ListerPlace } from '@renthome/contracts';
-import { Button, buttonStyles } from '@renthome/ui/button';
+import type { AvailabilityAction, ListerPlace } from '@findspace/contracts';
+import { Button, buttonStyles } from '@findspace/ui/button';
 import { useSession } from '@/features/auth/session';
 import { userResource, useUserResource } from '@/features/saved/user-resource';
 import { inbox } from '@/features/messages/messages-api';

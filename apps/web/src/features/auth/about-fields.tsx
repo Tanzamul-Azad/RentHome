@@ -9,9 +9,9 @@ import {
   type Gender,
   type Intent,
   type Occupation,
-} from '@renthome/contracts';
-import { ChoiceCards, ChoiceChips } from '@renthome/ui/choice';
-import { Field, FieldSet, TextInput } from '@renthome/ui/field';
+} from '@findspace/contracts';
+import { ChoiceCards, ChoiceChips } from '@findspace/ui/choice';
+import { Field, FieldSet, TextInput } from '@findspace/ui/field';
 import type { AuthText } from './auth-text';
 
 export interface AboutAnswers {

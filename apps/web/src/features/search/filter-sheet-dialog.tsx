@@ -11,8 +11,8 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, ChevronDown, X } from 'lucide-react';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { chipBase, chipState } from './chip';
 import type { FilterSheetProps, SheetOption } from './filter-sheet';
 import styles from './modal.module.css';

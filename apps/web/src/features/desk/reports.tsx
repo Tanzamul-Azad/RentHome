@@ -1,7 +1,7 @@
 'use client';
 
-import type { StaffReport } from '@renthome/contracts';
-import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
+import type { StaffReport } from '@findspace/contracts';
+import { fill, formatAgo, formatNumber } from '@findspace/i18n/format';
 import { Segmented, WorkspaceHead } from '@/features/workspace/shared';
 import { Cases, type Case } from './cases';
 import { fetchClosedReports, fetchOpenReports } from './desk-api';

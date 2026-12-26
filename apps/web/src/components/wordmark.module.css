@@ -1,15 +1,24 @@
-/* The transparent 1936 × 576 artwork has its baseline at y=460. */
+/* The artwork is 473 × 125 and drawn at 100 units to the em, with its baseline 20 units up. */
 .wordmark {
   position: relative;
   display: inline-block;
-  width: 4.84em;
-  height: 1.44em;
-  vertical-align: -0.29em;
+  width: 4.73em;
+  height: 1.25em;
+  vertical-align: -0.2em;
   line-height: 1;
   flex: none;
   white-space: nowrap;
-  background: url('/icons/findspace.png') center / contain no-repeat;
+  background: url('/icons/findspace.svg') center / contain no-repeat;
   print-color-adjust: exact;
+}
+
+.phrase {
+  white-space: nowrap;
+}
+
+/* Headings are set tight, and the artwork has no side bearing of its own. */
+.phrase[data-after] {
+  margin-inline-start: 0.08em;
 }
 
 .label {
@@ -21,7 +30,7 @@
 /* Switch the entire artwork with the bar. Only the bar blurs the scene. */
 :global(header[data-over]) .wordmark,
 .wordmark[data-inverse] {
-  background-image: url('/icons/findspace-inverse.png');
+  background-image: url('/icons/findspace-inverse.svg');
 }
 
 .glass {
@@ -30,13 +39,7 @@
 
 /* Centre the lettering, not the roof, without moving the link's hit area. */
 .home .wordmark {
-  top: -0.09em;
-}
-
-@media (min-width: 64rem) and (forced-colors: none) {
-  .home:lang(bn) .wordmark {
-    top: -0.12em;
-  }
+  top: -0.06em;
 }
 
 @media (forced-colors: active) {

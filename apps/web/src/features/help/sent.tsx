@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Button } from '@renthome/ui/button';
+import { Button } from '@findspace/ui/button';
 
 /** What replaces a form once it is sent: the number to quote, and the way to send another. */
 export function Sent({

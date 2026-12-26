@@ -1,6 +1,6 @@
-import { costOf, type ListingCard, type SearchQuery } from '@renthome/contracts';
-import { fill, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { costOf, type ListingCard, type SearchQuery } from '@findspace/contracts';
+import { fill, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 
 /**

@@ -6,12 +6,12 @@ import {
   type AccountDetails,
   type PreferencesInput,
   type SignInMethod,
-} from '@renthome/contracts';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button } from '@renthome/ui/button';
-import { CheckRow } from '@renthome/ui/choice';
-import { FieldSet } from '@renthome/ui/field';
+} from '@findspace/contracts';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button } from '@findspace/ui/button';
+import { CheckRow } from '@findspace/ui/choice';
+import { FieldSet } from '@findspace/ui/field';
 import { fetchAccount } from '@/features/account/account-api';
 import { keepAlert } from '@/features/saved/alerts-store';
 import { createAlert } from '@/features/saved/me-api';

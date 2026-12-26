@@ -1,4 +1,4 @@
-import type { Category, Overview, SentBackReason, StaffSection } from '@renthome/contracts';
+import type { Category, Overview, SentBackReason, StaffSection } from '@findspace/contracts';
 import type { Dictionary } from '@/i18n/dictionary';
 import type { WorkspaceProps } from '@/features/workspace/workspace-page';
 import type { Fetched } from './use-fetched';

@@ -15,7 +15,12 @@ test('client navigation across languages does not render a React script element'
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/about');
   const documentStart = await page.evaluate(() => performance.timeOrigin);
-  await page.getByRole('banner').locator('a[hreflang="bn"]').click();
+  const bangla = page.getByRole('banner').locator('a[hreflang="bn"]');
+  // Before React has taken the link over, a click is an ordinary page load.
+  await expect
+    .poll(() => bangla.evaluate((el) => Object.keys(el).some((key) => key.startsWith('__react'))))
+    .toBe(true);
+  await bangla.click();
   await expect(page).toHaveURL('/bn/about');
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentStart);

@@ -6,7 +6,7 @@
 
 - [ ] Lint, typecheck and tests pass
 - [ ] UI: checked at 390, 768, 1024 and 1440 wide, in bn and en
-- [ ] UI: review checklist in `.claude/skills/rent-a-home-design/references/review-checklist.md`
+- [ ] UI: review checklist in `.claude/skills/findspace-design/references/review-checklist.md`
 
 ## Trust, security and privacy
 

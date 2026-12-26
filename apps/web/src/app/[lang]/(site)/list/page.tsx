@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { categories } from '@renthome/contracts';
+import { categories } from '@findspace/contracts';
 import { PageMain } from '@/components/page-main';
 import { PersonHero } from '@/components/person-hero';
 import { FirstQuestion } from '@/features/list/first-question';

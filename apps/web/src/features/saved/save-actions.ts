@@ -1,6 +1,6 @@
 'use client';
 
-import { toast } from '@renthome/ui/toast';
+import { toast } from '@findspace/ui/toast';
 import { setSessionUser } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ApiError, newIdempotencyKey } from '@/lib/api';

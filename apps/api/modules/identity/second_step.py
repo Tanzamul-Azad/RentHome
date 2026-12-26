@@ -24,7 +24,7 @@ from . import security
 from .models import Account, SecondStep
 from .security import Client
 
-_ISSUER = "Find Space"
+_ISSUER = "FindSpace"
 _PERIOD = 30
 _DIGITS = 6
 _METHOD = "app"

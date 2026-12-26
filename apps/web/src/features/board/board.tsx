@@ -1,6 +1,6 @@
-import { blocks, costOf, type ListingDetail } from '@renthome/contracts';
-import { fill, formatDay, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { blocks, costOf, type ListingDetail } from '@findspace/contracts';
+import { fill, formatDay, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { Wordmark } from '@/components/wordmark';
 import { dictionaryFor, type Dictionary } from '@/i18n/dictionary';
 import { qrMatrix, qrPath } from '@/lib/qr';

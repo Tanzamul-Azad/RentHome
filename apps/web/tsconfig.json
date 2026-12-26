@@ -1,5 +1,5 @@
 {
-  "extends": "@renthome/config/tsconfig/base.json",
+  "extends": "@findspace/config/tsconfig/base.json",
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["dom", "dom.iterable", "esnext"],

@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { Category, Feature } from '@renthome/contracts';
-import { cn } from '@renthome/ui/cn';
+import type { Category, Feature } from '@findspace/contracts';
+import { cn } from '@findspace/ui/cn';
 import { BuildingFloors } from './building-floors';
 import { comfortOptions, ruleOptions, saveDraft, suitOptions, useDraft } from './draft';
 import { PlacePreview } from './place-preview';

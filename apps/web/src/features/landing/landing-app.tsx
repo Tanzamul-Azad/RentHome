@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 import { Check, Smartphone } from 'lucide-react';
-import { blocks, costOf, placeName, type ListingCard } from '@renthome/contracts';
-import { fill, formatAgo } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { blocks, costOf, placeName, type ListingCard } from '@findspace/contracts';
+import { fill, formatAgo } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { Wordmark } from '@/components/wordmark';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { qrMatrix, qrPath } from '@/lib/qr';
@@ -119,9 +119,7 @@ async function Phone({ locale, t }: { locale: Locale; t: LandingDictionary }) {
         </div>
       </div>
       <div className="app-alert" aria-hidden="true">
-        <p>
-          <Wordmark name={t.common.brand} />
-        </p>
+        <p>{t.common.brand}</p>
         <b>{title(first)}</b>
         <span className="num">
           {price(first)} {l.perMonth}

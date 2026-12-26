@@ -10,7 +10,7 @@ import {
   PanelLeftOpen,
   type LucideIcon,
 } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import { rememberPanel } from '@/lib/panels';
 import { smoothly } from '@/lib/smoothly';

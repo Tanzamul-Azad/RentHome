@@ -17,13 +17,13 @@ importers:
 
   apps/web:
     dependencies:
-      '@renthome/contracts':
+      '@findspace/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@renthome/i18n':
+      '@findspace/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@renthome/ui':
+      '@findspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       clsx:
@@ -57,12 +57,12 @@ importers:
       '@axe-core/playwright':
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.66.0)
+      '@findspace/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@playwright/test':
         specifier: ^1.66.0
         version: 1.66.0
-      '@renthome/config':
-        specifier: workspace:*
-        version: link:../../packages/config
       '@tailwindcss/turbopack':
         specifier: 4.3.3
         version: 4.3.3
@@ -120,7 +120,7 @@ importers:
         specifier: ^4.1.0
         version: 4.6.7
     devDependencies:
-      '@renthome/config':
+      '@findspace/config':
         specifier: workspace:*
         version: link:../config
       typescript:
@@ -129,7 +129,7 @@ importers:
 
   packages/i18n:
     devDependencies:
-      '@renthome/config':
+      '@findspace/config':
         specifier: workspace:*
         version: link:../config
       '@types/node':
@@ -141,7 +141,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@renthome/i18n':
+      '@findspace/i18n':
         specifier: workspace:*
         version: link:../i18n
       clsx:
@@ -163,7 +163,7 @@ importers:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
-      '@renthome/config':
+      '@findspace/config':
         specifier: workspace:*
         version: link:../config
       '@types/react':

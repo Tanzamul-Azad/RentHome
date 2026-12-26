@@ -10,7 +10,8 @@ export function Wordmark({ name, inverse = false }: { name: string; inverse?: bo
   );
 }
 
-/** Preserve the words on either side of the brand in both languages. */
+/** Preserve the words on either side of the brand in both languages. An ending joined to the name,
+ * as in "FindSpace-এ", stays on its line. */
 export function BrandText({
   name,
   text = name,
@@ -22,11 +23,16 @@ export function BrandText({
 }) {
   const start = text.indexOf(name);
   if (start < 0) return text;
+  const rest = text.slice(start + name.length);
+  const ending = rest.match(/^\S*/)?.[0] ?? '';
   return (
     <>
       {text.slice(0, start)}
-      <Wordmark name={name} inverse={inverse} />
-      {text.slice(start + name.length)}
+      <span className={styles.phrase} data-after={start > 0 || undefined}>
+        <Wordmark name={name} inverse={inverse} />
+        {ending}
+      </span>
+      {rest.slice(ending.length)}
     </>
   );
 }

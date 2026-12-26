@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import type { MoneyBook, MoneyEntry, MoneyKind } from '@renthome/contracts';
+import type { MoneyBook, MoneyEntry, MoneyKind } from '@findspace/contracts';
 import { ChevronLeft, ChevronRight, Download, HandCoins, Plus } from 'lucide-react';
-import { fill, formatDay, formatMonth, formatTaka } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatDay, formatMonth, formatTaka } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { primary, secondary, WorkspaceHead } from '@/features/workspace/shared';
 import { Ask } from './ask';
 import { fetchMoney, moneyFile, reverseMoney } from './desk-api';

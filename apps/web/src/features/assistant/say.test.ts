@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { AssistantReply, ListingCard } from '@renthome/contracts';
+import type { AssistantReply, ListingCard } from '@findspace/contracts';
 import { say } from './say';
 import { loadText, type AssistantText } from './text';
 

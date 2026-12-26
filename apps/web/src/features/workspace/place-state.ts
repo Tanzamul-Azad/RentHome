@@ -1,4 +1,4 @@
-import type { ListerPlace } from '@renthome/contracts';
+import type { ListerPlace } from '@findspace/contracts';
 
 /** A place leaves search this long after its last confirmation (API LISTING_CONFIRM_WINDOW_DAYS). */
 export const windowDays = 14;

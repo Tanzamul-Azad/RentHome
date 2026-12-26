@@ -1,4 +1,4 @@
-import { audienceQuery, type Audience } from '@renthome/contracts/search-params';
+import { audienceQuery, type Audience } from '@findspace/contracts/search-params';
 
 /** The choices held in the sheet. An empty string means "no filter". */
 export interface SheetChoice {

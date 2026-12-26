@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import type { Category } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Category } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
 import { isStarted, saveDraft, useDraft } from './draft';
 
 interface FirstQuestionProps {

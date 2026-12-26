@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
-import { groupPhone, normalisePhone, PhoneInput } from '@renthome/ui/field';
+import { groupPhone, normalisePhone, PhoneInput } from '@findspace/ui/field';
 
 describe('normalisePhone', () => {
   test.each([

@@ -6,12 +6,12 @@ import {
   type PersonContact,
   type PersonDetail,
   type StaffRole,
-} from '@renthome/contracts';
-import { fill, formatNumber, formatShortDate } from '@renthome/i18n/format';
+} from '@findspace/contracts';
+import { fill, formatNumber, formatShortDate } from '@findspace/i18n/format';
 import { ArrowLeft } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
-import { Button } from '@renthome/ui/button';
-import { Field } from '@renthome/ui/field';
+import { cn } from '@findspace/ui/cn';
+import { Button } from '@findspace/ui/button';
+import { Field } from '@findspace/ui/field';
 import { useSession } from '@/features/auth/session';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { primary, secondary } from '@/features/workspace/shared';

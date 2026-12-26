@@ -1,7 +1,7 @@
 [project]
-name = "renthome-api"
+name = "findspace-api"
 version = "0.1.0"
-description = "Find Space API: Django REST API, staff console (Django Admin) and background jobs."
+description = "FindSpace API: Django REST API, staff console (Django Admin) and background jobs."
 requires-python = ">=3.13,<3.14"
 dependencies = [
   # 5.2 is the long-term-support release (security fixes to April 2028), per ADR 0005.

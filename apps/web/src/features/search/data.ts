@@ -6,7 +6,7 @@ import {
   searchQueryToParams,
   type ListingCard,
   type SearchQuery,
-} from '@renthome/contracts';
+} from '@findspace/contracts';
 import { serverGet } from '@/lib/server-api';
 
 /**

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { sentBackReasons, type SentBackReason } from '@renthome/contracts';
-import { ChoiceChips } from '@renthome/ui/choice';
-import { cn } from '@renthome/ui/cn';
-import { Field, FieldSet } from '@renthome/ui/field';
+import { sentBackReasons, type SentBackReason } from '@findspace/contracts';
+import { ChoiceChips } from '@findspace/ui/choice';
+import { cn } from '@findspace/ui/cn';
+import { Field, FieldSet } from '@findspace/ui/field';
 import { primary, secondary } from '@/features/workspace/shared';
 import type { DeskProps } from './desk-props';
 

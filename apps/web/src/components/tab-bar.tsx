@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { Heart, House, HousePlus, Search, type LucideIcon } from 'lucide-react';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import { AskButton } from '@/features/assistant/ask-button';
 import { TabLink } from './tab-link';
 import styles from './tab-bar.module.css';

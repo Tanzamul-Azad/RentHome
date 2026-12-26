@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { StaffSection } from '@renthome/contracts';
-import { buttonStyles } from '@renthome/ui/button';
+import type { StaffSection } from '@findspace/contracts';
+import { buttonStyles } from '@findspace/ui/button';
 import { useSession } from '@/features/auth/session';
 import { Gate } from '@/features/workspace/gate';
 import { Console } from './console';

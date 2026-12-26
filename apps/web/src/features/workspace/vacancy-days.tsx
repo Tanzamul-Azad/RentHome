@@ -1,6 +1,6 @@
-import { fill, formatNumber, formatShortDate } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatNumber, formatShortDate } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import { hoursLeft, leavesSearch, windowDays } from './place-state';
 import type { WorkspaceProps } from './workspace-page';
 

@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { CheckKind, StaffPlace } from '@renthome/contracts';
+import type { CheckKind, StaffPlace } from '@findspace/contracts';
 import { Check, Phone, TriangleAlert } from 'lucide-react';
-import { fill, formatNumber, formatShortDate, formatTaka } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatNumber, formatShortDate, formatTaka } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { Gallery } from '@/features/listing/gallery';
 import { primary, secondary } from '@/features/workspace/shared';
 import { toUnit } from '@/features/workspace/unit';

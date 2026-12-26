@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useRef, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { parseSearchQuery } from '@renthome/contracts';
-import { fill } from '@renthome/i18n/format';
-import { Button, buttonStyles } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
+import { parseSearchQuery } from '@findspace/contracts';
+import { fill } from '@findspace/i18n/format';
+import { Button, buttonStyles } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
 import { savePreferences } from '@/features/auth/auth-api';
 import { LookingFields } from '@/features/auth/looking-fields';
 import { searchHref } from '@/features/search/href';

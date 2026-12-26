@@ -3,7 +3,7 @@ import {
   assistantLimits,
   AssistantReply,
   type AssistantQuestion,
-} from '@renthome/contracts';
+} from '@findspace/contracts';
 import { api } from '@/lib/api';
 
 /** Loaded on demand: it brings Zod. */

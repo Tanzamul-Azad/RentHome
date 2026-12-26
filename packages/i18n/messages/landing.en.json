@@ -208,9 +208,9 @@
         "note": "Proposed launch rates · one payment per boosted listing",
         "rates": "Proposed Boost packages",
         "short": "3 days",
-      "week": "7 days",
-      "customTitle": "Customize your Boost",
-      "customBody": "Choose a listing, the neighbourhoods you want to reach, the campaign length and your budget cap. Review the estimated reach and cost before starting."
+        "week": "7 days",
+        "customTitle": "Customize your Boost",
+        "customBody": "Choose a listing, the neighbourhoods you want to reach, the campaign length and your budget cap. Review the estimated reach and cost before starting."
       },
       "sponsor": {
         "title": "Advertise with FindSpace",

@@ -9,11 +9,11 @@ import {
   UserRound,
   UserRoundPen,
 } from 'lucide-react';
-import type { SessionUser } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
-import { MenuAction, MenuLink, MenuPopover, MenuSeparator } from '@renthome/ui/menu-popover';
-import { toast } from '@renthome/ui/toast';
-import { fill, formatNumber } from '@renthome/i18n/format';
+import type { SessionUser } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
+import { MenuAction, MenuLink, MenuPopover, MenuSeparator } from '@findspace/ui/menu-popover';
+import { toast } from '@findspace/ui/toast';
+import { fill, formatNumber } from '@findspace/i18n/format';
 import { signOut } from '@/features/auth/session';
 import { useUnread } from '@/features/messages/unread';
 import type { Dictionary } from '@/i18n/dictionary';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { TravelMode } from '@renthome/contracts';
+import type { TravelMode } from '@findspace/contracts';
 import { differences } from './compare-facts';
 
 const place = (monthly: number, moveIn: number | null, minutes: number, partial = false) => ({

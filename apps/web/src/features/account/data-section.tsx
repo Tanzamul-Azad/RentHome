@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Button, buttonStyles } from '@renthome/ui/button';
-import { CheckRow } from '@renthome/ui/choice';
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@renthome/ui/dialog';
-import { FieldMessage } from '@renthome/ui/field';
-import { toast } from '@renthome/ui/toast';
+import { Button, buttonStyles } from '@findspace/ui/button';
+import { CheckRow } from '@findspace/ui/choice';
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@findspace/ui/dialog';
+import { FieldMessage } from '@findspace/ui/field';
+import { toast } from '@findspace/ui/toast';
 import { setSessionUser } from '@/features/auth/session';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { deleteAccount } from './account-api';

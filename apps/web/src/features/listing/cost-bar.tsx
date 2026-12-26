@@ -1,5 +1,5 @@
-import type { ListingCard } from '@renthome/contracts';
-import { cn } from '@renthome/ui/cn';
+import type { ListingCard } from '@findspace/contracts';
+import { cn } from '@findspace/ui/cn';
 
 type Costs = Pick<ListingCard, 'rent' | 'serviceCharge' | 'utilitiesEstimate'>;
 

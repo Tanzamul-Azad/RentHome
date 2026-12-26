@@ -1,4 +1,4 @@
-import { Skeleton } from '@renthome/ui/skeleton';
+import { Skeleton } from '@findspace/ui/skeleton';
 
 /** Same grid as the listing page, so the page does not jump when it arrives. */
 export function ListingSkeleton() {

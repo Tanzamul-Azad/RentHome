@@ -6,7 +6,7 @@ Job: get people to the right home, answer or page by asking. · Users: renters w
 
 | Place                                                                                          | Why                                                                                         |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Hero of the landing: the "Ask bharaghor" pill swaps the search for one line                    | People arrive with a sentence in mind                                                       |
+| Hero of the landing: the "Ask FindSpace" pill swaps the search for one line                    | People arrive with a sentence in mind                                                       |
 | Wide screens: a midnight pill at the bottom right of every page; on the landing after the hero | Help is expected there ([LogRocket](https://blog.logrocket.com/ux-design/ai-ui-placement/)) |
 | Phones: in the tab bar                                                                         | The corner belongs to the thumb and the tab bar                                             |
 

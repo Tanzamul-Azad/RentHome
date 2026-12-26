@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { CheckoutResult, type ListerPlace } from '@renthome/contracts';
-import { formatTaka } from '@renthome/i18n/format';
+import { CheckoutResult, type ListerPlace } from '@findspace/contracts';
+import { formatTaka } from '@findspace/i18n/format';
 import { api } from '@/lib/api';
 import { primary, secondary } from './shared';
 import type { WorkspaceProps } from './workspace-page';

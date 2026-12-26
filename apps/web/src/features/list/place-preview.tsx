@@ -1,7 +1,7 @@
 import { Camera } from 'lucide-react';
-import { costOf } from '@renthome/contracts/cost';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { costOf } from '@findspace/contracts/cost';
+import { fill, formatNumber, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { useDraft } from './draft';
 import { PlacePhotoImage } from './photo-slots';
 import type { BlockOption, ListText } from './step-types';

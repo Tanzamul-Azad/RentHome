@@ -1,5 +1,5 @@
-import type { SitePage } from '@renthome/contracts/assistant';
-import type { Locale } from '@renthome/i18n/locales';
+import type { SitePage } from '@findspace/contracts/assistant';
+import type { Locale } from '@findspace/i18n/locales';
 
 const paths: Record<SitePage, string> = {
   search: '/search',

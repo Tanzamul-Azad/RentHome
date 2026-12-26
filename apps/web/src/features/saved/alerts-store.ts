@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import type { Alert } from '@renthome/contracts';
+import type { Alert } from '@findspace/contracts';
 import { userResource } from './user-resource';
 
 export const savedAlerts = userResource<readonly Alert[]>(

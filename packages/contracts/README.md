@@ -8,7 +8,7 @@ Data shapes for the frontend, kept in sync with the Django API.
 | `src/areas.ts` | Areas and blocks with approximate centroids. A block is the most precise location the public UI shows. |
 | `src/search.ts` | `SearchQuery` (URL filters, lenient parsing), `parseSearchQuery` and `searchQueryToParams`. |
 | `src/cost.ts` | `costOf`: true monthly total, whether it is partial, and the cash needed to move in. |
-| `src/search-params.ts` | `searchQueryToParams`: a search query as URL parameters. Import it from `@renthome/contracts/search-params` in code that every page loads: the package root brings in Zod and every schema (about 30 KB gzip, measured on sign-in). |
+| `src/search-params.ts` | `searchQueryToParams`: a search query as URL parameters. Import it from `@findspace/contracts/search-params` in code that every page loads: the package root brings in Zod and every schema (about 30 KB gzip, measured on sign-in). |
 
 Later, the TypeScript types and client will be generated from the Django API's OpenAPI 3.1 document (drf-spectacular) and checked in CI.
 

@@ -5,7 +5,7 @@ named below before starting that kind of work.
 
 | Skill | Use it for |
 |---|---|
-| `rent-a-home-design` | **Any UI work:** pages, components, copy, reviews. It holds the brand, trust rules, anti-"AI look" rules and the review checklist (`references/review-checklist.md`). It wins over general design advice. |
+| `findspace-design` | **Any UI work:** pages, components, copy, reviews. It holds the brand, trust rules, anti-"AI look" rules and the review checklist (`references/review-checklist.md`). It wins over general design advice. |
 | `premium-landing-craft` | Landing and marketing pages: gathering references, cinematic motion, media vetting (`scripts/contact_sheet.py`), layout audit (`scripts/layout-audit.js`). |
 
 ## Working rules for agents

@@ -45,7 +45,7 @@ def test_staff_set_the_app_up_once_and_the_console_opens(api: Api) -> None:
     assert asked["Cache-Control"] == "no-store"
     key = asked.json()["key"]
     assert key in asked.json()["link"]
-    assert "issuer=Find%20Space" in asked.json()["link"]
+    assert "issuer=FindSpace" in asked.json()["link"]
     assert SecondStep.objects.get().salt not in asked.content.decode()
 
     now = timezone.now()

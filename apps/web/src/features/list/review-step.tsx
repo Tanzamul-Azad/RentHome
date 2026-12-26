@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { fill, formatClock, formatNumber, formatTaka } from '@renthome/i18n/format';
+import { fill, formatClock, formatNumber, formatTaka } from '@findspace/i18n/format';
 import { sessionKnown, useSession } from '@/features/auth/session';
 import { ApiError } from '@/lib/api';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';

@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
-import { checkKinds, type ListingCard as Card } from '@renthome/contracts';
-import { fill, formatAgo, formatDay, formatNumber, formatShortDate } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
-import { FreshChip } from '@renthome/ui/fresh-chip';
-import { Skeleton } from '@renthome/ui/skeleton';
+import { checkKinds, type ListingCard as Card } from '@findspace/contracts';
+import { fill, formatAgo, formatDay, formatNumber, formatShortDate } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
+import { FreshChip } from '@findspace/ui/fresh-chip';
+import { Skeleton } from '@findspace/ui/skeleton';
 import { HomeIcon } from '@/components/home-icons';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ListingCard } from '../search/listing-card';

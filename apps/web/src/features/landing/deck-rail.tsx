@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState, ViewTransition } from 'react';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import { PlaceFacts, PlacePhoto, type Place } from './place-card';
 
 interface Group {

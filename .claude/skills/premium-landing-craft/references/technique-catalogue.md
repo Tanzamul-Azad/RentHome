@@ -13,7 +13,7 @@ Signature moments we have built and tested, with the mechanism and the numbers. 
 
 - GSAP 3 + ScrollTrigger + SplitText (mask, autoSplit) + Lenis (`lerp: 0.09`), all from the jsdelivr CDN for prototypes.
 - Three.js r170 `build/three.module.min.js`, loaded with dynamic `import()`, never at page load.
-- Rent-a-Home prototypes share `prototype/shared/shared.js` / `shared.css`:
+- FindSpace prototypes share `prototype/shared/shared.js` / `shared.css`:
   - `RAH.start(heroTimeline)` sets up smooth scroll and reveals: `[data-reveal="lines|words|chars"]`, `[data-fade]`, `[data-img-reveal]`, `[data-count]`, `[data-stagger]`, `[data-hover-list]`, `[data-rotate]`.
   - Put `data-motion="steady"` on `<html>` to get the landing rule: no tilt, no magnetic pull, no blur, short rises.
 

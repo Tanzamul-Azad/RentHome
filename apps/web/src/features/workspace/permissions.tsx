@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { OwnerGrants, ConsentSaved, blocks } from '@renthome/contracts';
-import { fill, formatShortDate, formatNumber, formatTaka } from '@renthome/i18n/format';
+import { OwnerGrants, ConsentSaved, blocks } from '@findspace/contracts';
+import { fill, formatShortDate, formatNumber, formatTaka } from '@findspace/i18n/format';
 import { useSession } from '@/features/auth/session';
 import { userResource, useUserResource } from '@/features/saved/user-resource';
 import { api, ApiError } from '@/lib/api';

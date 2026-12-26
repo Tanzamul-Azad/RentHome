@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import type { Alert, AlertFrequency, SessionUser } from '@renthome/contracts';
-import { fill } from '@renthome/i18n/format';
-import { Button, buttonStyles } from '@renthome/ui/button';
-import { CheckRow, ChoiceCards } from '@renthome/ui/choice';
-import { Dialog, DialogClose, DialogContent } from '@renthome/ui/dialog';
-import { FieldSet } from '@renthome/ui/field';
-import { Notice } from '@renthome/ui/notice';
-import { toast } from '@renthome/ui/toast';
+import type { Alert, AlertFrequency, SessionUser } from '@findspace/contracts';
+import { fill } from '@findspace/i18n/format';
+import { Button, buttonStyles } from '@findspace/ui/button';
+import { CheckRow, ChoiceCards } from '@findspace/ui/choice';
+import { Dialog, DialogClose, DialogContent } from '@findspace/ui/dialog';
+import { FieldSet } from '@findspace/ui/field';
+import { Notice } from '@findspace/ui/notice';
+import { toast } from '@findspace/ui/toast';
 import { setSessionUser } from '@/features/auth/session';
 import { ApiError } from '@/lib/api';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';

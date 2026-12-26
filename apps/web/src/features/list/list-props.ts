@@ -1,6 +1,6 @@
 import 'server-only';
-import { areas, blockIds, blocks } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
+import { areas, blockIds, blocks } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 import type { BlockOption, ListText } from './step-types';
 

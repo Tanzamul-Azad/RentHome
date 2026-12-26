@@ -1,6 +1,6 @@
-import { fill, formatNumber } from '@renthome/i18n/format';
+import { fill, formatNumber } from '@findspace/i18n/format';
 import { ImageOff } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import type { DeskProps } from './desk-props';
 import { SearchBox } from './search-box';

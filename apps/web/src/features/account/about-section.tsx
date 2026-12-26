@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
-import type { AccountDetails } from '@renthome/contracts';
-import { Button } from '@renthome/ui/button';
-import { ChoiceChips } from '@renthome/ui/choice';
-import { FieldSet } from '@renthome/ui/field';
+import type { AccountDetails } from '@findspace/contracts';
+import { Button } from '@findspace/ui/button';
+import { ChoiceChips } from '@findspace/ui/choice';
+import { FieldSet } from '@findspace/ui/field';
 import { setSessionUser, sessionKnown } from '@/features/auth/session';
 import { AboutFields, aboutErrors, aboutProfile } from '@/features/auth/about-fields';
 import { editAccount } from './account-api';

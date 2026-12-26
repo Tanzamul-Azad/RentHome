@@ -1,4 +1,4 @@
-import type { PhotoKind } from '@renthome/contracts';
+import type { PhotoKind } from '@findspace/contracts';
 import { api, ApiError, type Schema } from '@/lib/api';
 import { callHours } from '@/lib/call-hours';
 import { saveDraft, type Draft } from './draft';

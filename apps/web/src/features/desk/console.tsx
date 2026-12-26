@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ComponentType } from 'react';
 import dynamic from 'next/dynamic';
-import type { StaffSection } from '@renthome/contracts';
+import type { StaffSection } from '@findspace/contracts';
 import {
   Flag,
   Gauge,
@@ -14,8 +14,8 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
-import { Skeleton } from '@renthome/ui/skeleton';
+import { cn } from '@findspace/ui/cn';
+import { Skeleton } from '@findspace/ui/skeleton';
 import { Shell } from '@/features/workspace/shared';
 import { fetchOverview } from './desk-api';
 import type { ConsoleData, SectionProps } from './desk-props';

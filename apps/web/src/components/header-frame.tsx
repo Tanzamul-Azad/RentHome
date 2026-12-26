@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 
 interface HeaderFrameProps {
   /** Over the landing's photo: clear glass with white text, until the photo has scrolled away. */

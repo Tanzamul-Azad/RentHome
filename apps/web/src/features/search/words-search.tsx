@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { DescribedSearch } from '@renthome/contracts';
+import { DescribedSearch } from '@findspace/contracts';
 import { api, newIdempotencyKey } from '@/lib/api';
 import { Search } from 'lucide-react';
-import { fill } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { buttonStyles } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
+import { fill } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { buttonStyles } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
 
 interface WordsSearchProps {

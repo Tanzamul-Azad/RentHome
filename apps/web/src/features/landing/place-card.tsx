@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import { ListingPhoto } from '../listing/listing-photo';
 
 export interface Place {

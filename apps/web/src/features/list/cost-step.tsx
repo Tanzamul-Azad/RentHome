@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
-import { costOf } from '@renthome/contracts/cost';
-import { cn } from '@renthome/ui/cn';
+import { costOf } from '@findspace/contracts/cost';
+import { cn } from '@findspace/ui/cn';
 import { formatTotal } from '../listing/format-total';
 import { parseAmount, saveDraft, useDraft } from './draft';
 import { placeName, PlacePreview } from './place-preview';

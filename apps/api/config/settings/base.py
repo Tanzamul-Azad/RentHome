@@ -216,7 +216,7 @@ if REDIS_URL:
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",
             "LOCATION": REDIS_URL,
-            "KEY_PREFIX": "bharaghor",
+            "KEY_PREFIX": "findspace",
             "TIMEOUT": 300,
         }
     }

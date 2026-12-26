@@ -2,13 +2,13 @@
 
 import { use, useEffect, useRef, useState } from 'react';
 import { Mail } from 'lucide-react';
-import type { SignInMethod } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button, buttonStyles } from '@renthome/ui/button';
-import { Field, normalisePhone, PhoneInput, phoneDigits } from '@renthome/ui/field';
-import { Notice } from '@renthome/ui/notice';
-import { TextDivider } from '@renthome/ui/text-divider';
-import { toast } from '@renthome/ui/toast';
+import type { SignInMethod } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button, buttonStyles } from '@findspace/ui/button';
+import { Field, normalisePhone, PhoneInput, phoneDigits } from '@findspace/ui/field';
+import { Notice } from '@findspace/ui/notice';
+import { TextDivider } from '@findspace/ui/text-divider';
+import { toast } from '@findspace/ui/toast';
 import { ApiError, newIdempotencyKey } from '@/lib/api';
 import { useIdempotencyKey } from '@/lib/use-idempotency-key';
 import { AuthError, lockedUntil, type ShownError } from './auth-error';

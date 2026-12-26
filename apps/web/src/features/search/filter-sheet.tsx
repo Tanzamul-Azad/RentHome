@@ -2,10 +2,10 @@
 
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import type { Audience } from '@renthome/contracts/search-params';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+import type { Audience } from '@findspace/contracts/search-params';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import { chipBase, chipState } from './chip';
 import type { SheetChoice } from './sheet-choice';
 

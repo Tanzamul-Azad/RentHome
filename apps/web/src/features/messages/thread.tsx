@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Thread as ThreadData } from '@renthome/contracts';
+import type { Thread as ThreadData } from '@findspace/contracts';
 import {
   ArrowLeft,
   Ban,
@@ -14,11 +14,11 @@ import {
   Flag,
   ImageOff,
 } from 'lucide-react';
-import { fill, formatDay, formatYear } from '@renthome/i18n/format';
-import { Button } from '@renthome/ui/button';
-import { MenuAction, MenuLink, MenuPopover } from '@renthome/ui/menu-popover';
-import { Skeleton } from '@renthome/ui/skeleton';
-import { toast } from '@renthome/ui/toast';
+import { fill, formatDay, formatYear } from '@findspace/i18n/format';
+import { Button } from '@findspace/ui/button';
+import { MenuAction, MenuLink, MenuPopover } from '@findspace/ui/menu-popover';
+import { Skeleton } from '@findspace/ui/skeleton';
+import { toast } from '@findspace/ui/toast';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { WhatsAppMark } from '@/components/whatsapp-mark';
 import { ListingPhoto } from '@/features/listing/listing-photo';

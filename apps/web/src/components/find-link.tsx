@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import { useSession } from '@/features/auth/session';
 
 interface FindLinkProps {

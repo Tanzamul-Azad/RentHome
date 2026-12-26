@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGE_SIZE, type SearchQuery, type SearchSummary } from '@renthome/contracts';
+import { PAGE_SIZE, type SearchQuery, type SearchSummary } from '@findspace/contracts';
 import { bestFilterToDrop, openCount } from './data';
 import { searchHref } from './href';
 

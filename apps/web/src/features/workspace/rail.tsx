@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Ellipsis, type LucideIcon } from 'lucide-react';
-import { formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
-import { Dialog, DialogContent, DialogTrigger } from '@renthome/ui/dialog';
+import { formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
+import { Dialog, DialogContent, DialogTrigger } from '@findspace/ui/dialog';
 
 export interface RailSection<K extends string> {
   id: K;

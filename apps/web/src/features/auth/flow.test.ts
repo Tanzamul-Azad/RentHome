@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { AccountDetails, SessionUser } from '@renthome/contracts';
+import type { AccountDetails, SessionUser } from '@findspace/contracts';
 import { destination, maskPhone, safeNext } from './flow';
 
 const user: SessionUser = {

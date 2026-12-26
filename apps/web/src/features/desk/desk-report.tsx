@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import type { StaffReport } from '@renthome/contracts';
+import type { StaffReport } from '@findspace/contracts';
 import { ArrowUpRight } from 'lucide-react';
-import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
-import { Field } from '@renthome/ui/field';
+import { fill, formatAgo, formatNumber } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
+import { Field } from '@findspace/ui/field';
 import { primary, secondary } from '@/features/workspace/shared';
 import { newIdempotencyKey } from '@/lib/api';
 import { decideReport, type ReportVerdict } from './desk-api';

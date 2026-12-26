@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { isPreview } from '@/lib/site';
 import { ArrowRight, Check } from 'lucide-react';
-import { formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { PageHero } from '@/components/page-hero';
 import { PageMain } from '@/components/page-main';
 

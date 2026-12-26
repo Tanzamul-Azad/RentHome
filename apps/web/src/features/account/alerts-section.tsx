@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Bell } from 'lucide-react';
-import type { Alert, SessionUser } from '@renthome/contracts';
-import { parseSearchQuery } from '@renthome/contracts';
-import { fill, formatNumber, listFormat } from '@renthome/i18n/format';
-import { Button } from '@renthome/ui/button';
-import { Skeleton } from '@renthome/ui/skeleton';
-import { toast } from '@renthome/ui/toast';
+import type { Alert, SessionUser } from '@findspace/contracts';
+import { parseSearchQuery } from '@findspace/contracts';
+import { fill, formatNumber, listFormat } from '@findspace/i18n/format';
+import { Button } from '@findspace/ui/button';
+import { Skeleton } from '@findspace/ui/skeleton';
+import { toast } from '@findspace/ui/toast';
 import { savedAlerts } from '@/features/saved/alerts-store';
 import { deleteAlert } from '@/features/saved/me-api';
 import { useUserResource } from '@/features/saved/user-resource';

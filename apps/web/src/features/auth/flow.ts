@@ -1,5 +1,5 @@
-import type { AccountDetails, AuthErrorCode, SessionUser } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
+import type { AccountDetails, AuthErrorCode, SessionUser } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
 
 export const steps = ['start', 'code', 'email', 'about', 'looking'] as const;
 export type Step = (typeof steps)[number];

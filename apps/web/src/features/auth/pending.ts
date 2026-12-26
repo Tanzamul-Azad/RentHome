@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import type { OtpChannel } from '@renthome/contracts';
+import type { OtpChannel } from '@findspace/contracts';
 
 /** Where the code went. Kept in session storage, never in the URL (numbers stay out of logs). */
 export interface Pending {
@@ -11,7 +11,7 @@ export interface Pending {
   resendAt: number;
 }
 
-const KEY = 'bharaghor.signin.pending';
+const KEY = 'findspace.signin.pending';
 
 const listeners = new Set<() => void>();
 let loaded = false;

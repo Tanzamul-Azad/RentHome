@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { ListingDetail } from '@renthome/contracts';
-import { fill, formatClock, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+import type { ListingDetail } from '@findspace/contracts';
+import { fill, formatClock, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import { HomeIcon, type HomeIconName } from '@/components/home-icons';
 import type { Dictionary } from '@/i18n/dictionary';
 import { Commutes } from './commutes';

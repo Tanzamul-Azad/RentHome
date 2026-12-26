@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds and starts the whole site on this machine, the first time and every time after.
-#   infra/deploy/start.sh bharaghor.duckdns.org            the site, with an empty database
-#   infra/deploy/start.sh bharaghor.duckdns.org --sample   and the example places, for a preview
+#   infra/deploy/start.sh findspace.duckdns.org            the site, with an empty database
+#   infra/deploy/start.sh findspace.duckdns.org --sample   and the example places, for a preview
 # The first run writes infra/deploy/.env with new random secrets; later runs keep it.
 set -euo pipefail
 cd "$(dirname "$0")"

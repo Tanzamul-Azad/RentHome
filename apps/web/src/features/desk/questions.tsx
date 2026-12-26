@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback } from 'react';
-import type { StaffQuestion } from '@renthome/contracts';
+import type { StaffQuestion } from '@findspace/contracts';
 import { MessageCircleQuestion } from 'lucide-react';
-import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
+import { fill, formatAgo, formatNumber } from '@findspace/i18n/format';
 import { Segmented, WorkspaceHead } from '@/features/workspace/shared';
 import { Cases, type Case } from './cases';
 import { fetchQuestions } from './desk-api';

@@ -8,8 +8,8 @@ import {
   blocks,
   landmarks,
   SearchSummary,
-} from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
+} from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
 import { serverGet } from '@/lib/server-api';
 import { byDistance, campusIds, type AreaRow, type CampusId, type Zone } from './landing-areas';
 

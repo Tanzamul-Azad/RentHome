@@ -9,9 +9,9 @@ import type {
   Feature,
   ListerPlace,
   Suit,
-} from '@renthome/contracts';
+} from '@findspace/contracts';
 import { clearDraftPhotos } from './draft-photos';
-import { toLatinDigits } from '@renthome/i18n/format';
+import { toLatinDigits } from '@findspace/i18n/format';
 
 /** A lister's unsent listing, kept in this browser until it is sent to their account. */
 
@@ -68,9 +68,9 @@ export interface Draft {
   placeId: string | null;
 }
 
-const KEY = 'bharaghor.list-draft.v1';
+const KEY = 'findspace.list-draft.v1';
 /** An unsent draft set aside while a place already on the account is edited. */
-const PARKED = 'bharaghor.list-draft.parked';
+const PARKED = 'findspace.list-draft.parked';
 
 export const emptyDraft: Draft = {
   resume: 'place',

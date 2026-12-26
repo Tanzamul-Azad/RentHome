@@ -1,4 +1,4 @@
-import { features, type Signal, type StaffPlace } from '@renthome/contracts';
+import { features, type Signal, type StaffPlace } from '@findspace/contracts';
 import {
   fill,
   formatClock,
@@ -6,7 +6,7 @@ import {
   formatShortDate,
   formatTaka,
   listFormat,
-} from '@renthome/i18n/format';
+} from '@findspace/i18n/format';
 import { comfortOptions, ruleOptions, suitOptions } from '@/features/list/draft';
 import type { DeskProps } from './desk-props';
 

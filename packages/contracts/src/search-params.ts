@@ -2,7 +2,7 @@ import type { SearchQuery } from './search';
 
 /*
  * No Zod here: pages that only build search links (the header, sign-in) import this file
- * directly (`@renthome/contracts/search-params`) and stay small.
+ * directly (`@findspace/contracts/search-params`) and stay small.
  */
 
 /** Results per page; "Show more" opens this many again. */

@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import type { Thread } from '@renthome/contracts';
+import type { Thread } from '@findspace/contracts';
 import { ChevronRight } from 'lucide-react';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import { samplePhoto } from '@/features/listing/sample-photo';
 

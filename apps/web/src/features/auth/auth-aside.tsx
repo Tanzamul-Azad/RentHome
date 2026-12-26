@@ -1,6 +1,5 @@
-import { Wordmark } from '@/components/wordmark';
 import Image from 'next/image';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 import owner from '@/images/scenes/owner.webp';
 import room from '@/images/scenes/room.webp';
 import student from '@/images/scenes/student.webp';
@@ -83,9 +82,7 @@ export function AuthAside({ step, lister, t }: AuthAsideProps) {
           <div className="rounded-t-[2.25rem] bg-midnight p-3 pb-0 shadow-float ring-1 ring-on-midnight/10">
             <div className="rounded-t-[1.6rem] bg-surface px-4 pt-5 pb-16 text-ink">
               <div className="mx-auto h-1.5 w-16 rounded-full bg-line" />
-              <p className="mt-5 text-center text-[13px] font-medium">
-                <Wordmark name={t.smsFrom} />
-              </p>
+              <p className="mt-5 text-center text-[13px] font-medium">{t.smsFrom}</p>
               <p className="text-center text-[12px] text-muted">{t.smsWhen}</p>
               <p className="mt-5 max-w-[90%] animate-rise-in rounded-2xl rounded-bl-xs bg-subtle px-4 py-3 text-[14px]">
                 {t.smsText}

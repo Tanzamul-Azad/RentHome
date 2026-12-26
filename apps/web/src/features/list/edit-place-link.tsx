@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { ListerPlace } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
+import type { ListerPlace } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
 import { editPlace } from './draft';
 
 /** Opens a place already on the account in the list flow, with its answers filled in. */

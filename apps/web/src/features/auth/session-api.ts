@@ -1,4 +1,4 @@
-import type { Session, SessionUser } from '@renthome/contracts';
+import type { Session, SessionUser } from '@findspace/contracts';
 import { api, type Schema } from '@/lib/api';
 
 /*

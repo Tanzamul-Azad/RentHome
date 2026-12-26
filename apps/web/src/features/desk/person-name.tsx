@@ -1,5 +1,5 @@
-import type { Person } from '@renthome/contracts';
-import { cn } from '@renthome/ui/cn';
+import type { Person } from '@findspace/contracts';
+import { cn } from '@findspace/ui/cn';
 import type { DeskProps } from './desk-props';
 
 export const personName = (

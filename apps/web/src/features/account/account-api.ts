@@ -4,7 +4,7 @@ import {
   OwnStory,
   type AccountEdit,
   type StoryInput,
-} from '@renthome/contracts';
+} from '@findspace/contracts';
 import { api } from '@/lib/api';
 
 /** The person's own details. Loaded on demand: it brings Zod. */

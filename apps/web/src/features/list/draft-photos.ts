@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import type { PhotoKind } from '@renthome/contracts';
+import type { PhotoKind } from '@findspace/contracts';
 
 /*
  * Photos of a draft that is not on the account yet. They stay in this browser's own database, so
@@ -15,7 +15,7 @@ export interface DraftPhoto {
   data: Blob;
 }
 
-const DATABASE = 'bharaghor';
+const DATABASE = 'findspace';
 const STORE = 'list-photos';
 const keyFor = (place: string | null) => (place ? 'place:' + place : 'local');
 const none: DraftPhoto[] = [];

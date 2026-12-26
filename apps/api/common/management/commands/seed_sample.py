@@ -71,7 +71,7 @@ class Command(BaseCommand):
                         intent="find",
                         language="en",
                         occupation="job",
-                        institution="Find Space",
+                        institution="FindSpace",
                         password=people["password"],
                         role=person["role"],
                     ),

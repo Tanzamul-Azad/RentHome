@@ -1,7 +1,7 @@
 'use client';
 
 import { OTPInput, type SlotProps } from 'input-otp';
-import { toLatinDigits } from '@renthome/i18n/format';
+import { toLatinDigits } from '@findspace/i18n/format';
 import { cn } from './cn';
 
 interface OtpInputProps {

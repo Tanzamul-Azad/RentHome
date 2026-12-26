@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import type { AvailabilityAction, Conversation, ListerPlace } from '@renthome/contracts';
+import type { AvailabilityAction, Conversation, ListerPlace } from '@findspace/contracts';
 import { Building2, MessageCircle, ShieldCheck } from 'lucide-react';
-import { fill, formatNumber, formatShortDate } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatNumber, formatShortDate } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { EditPlaceLink } from '@/features/list/edit-place-link';
 import { StartButton } from '@/features/list/start-button';
 import { ListingPhoto } from '@/features/listing/listing-photo';

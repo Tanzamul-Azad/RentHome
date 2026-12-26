@@ -1,4 +1,4 @@
-import type { Problem } from '@renthome/contracts';
+import type { Problem } from '@findspace/contracts';
 
 /*
  * The one way the browser talks to the Django API. It sends cookies (session) and the CSRF token,

@@ -1,5 +1,5 @@
-import { blocks, type PlaceGlimpse } from '@renthome/contracts';
-import { fill } from '@renthome/i18n/format';
+import { blocks, type PlaceGlimpse } from '@findspace/contracts';
+import { fill } from '@findspace/i18n/format';
 import type { DeskProps } from './desk-props';
 
 /** "Room in Banasree C", or that the place has no name yet. */

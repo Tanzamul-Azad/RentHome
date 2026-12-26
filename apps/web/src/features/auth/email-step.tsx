@@ -1,12 +1,12 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
-import type { SignedIn } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button } from '@renthome/ui/button';
-import { Field, PasswordInput, TextInput } from '@renthome/ui/field';
-import { Notice } from '@renthome/ui/notice';
-import { toast } from '@renthome/ui/toast';
+import type { SignedIn } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button } from '@findspace/ui/button';
+import { Field, PasswordInput, TextInput } from '@findspace/ui/field';
+import { Notice } from '@findspace/ui/notice';
+import { toast } from '@findspace/ui/toast';
 import { newIdempotencyKey } from '@/lib/api';
 import { requestCode, signInWithPassword } from './auth-api';
 import { AuthError, lockedUntil, type ShownError } from './auth-error';

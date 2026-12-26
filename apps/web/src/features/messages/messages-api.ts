@@ -1,4 +1,4 @@
-import { Inbox, NumberShown, Thread, type Conversation } from '@renthome/contracts';
+import { Inbox, NumberShown, Thread, type Conversation } from '@findspace/contracts';
 import { userResource } from '@/features/saved/user-resource';
 import { api, ApiError, type Schema } from '@/lib/api';
 import type { Dictionary } from '@/i18n/dictionary';

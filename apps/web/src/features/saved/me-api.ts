@@ -1,4 +1,4 @@
-import { Alert, Alerts, NoContent, SavedIds, type AlertInput } from '@renthome/contracts';
+import { Alert, Alerts, NoContent, SavedIds, type AlertInput } from '@findspace/contracts';
 import { api } from '@/lib/api';
 
 /** The renter's saved places and alerts (PAGES_PLAN §2.4). Loaded on demand: it brings Zod. */

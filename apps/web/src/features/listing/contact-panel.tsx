@@ -1,10 +1,10 @@
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { formatTotal } from './format-total';
 import { MessageCircle } from 'lucide-react';
-import { costOf, placeName, type ListingDetail } from '@renthome/contracts';
-import { fill, formatNumber, formatTaka, formatYear } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+import { costOf, placeName, type ListingDetail } from '@findspace/contracts';
+import { fill, formatNumber, formatTaka, formatYear } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import { AskButton } from '@/features/assistant/ask-button';
 import type { Dictionary } from '@/i18n/dictionary';
 import { isSample } from '../search/data';

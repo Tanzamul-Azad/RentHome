@@ -1,7 +1,7 @@
-import type { PilotMeasure } from '@renthome/contracts';
+import type { PilotMeasure } from '@findspace/contracts';
 import { Check } from 'lucide-react';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import type { DeskProps } from './desk-props';
 
 /** How the service is doing: the north star first and larger, then each measure and its target. */

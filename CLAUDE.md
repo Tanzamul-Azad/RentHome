@@ -5,7 +5,7 @@ Read it fully before you change anything.
 
 ## 1. The project in five lines
 
-- **bharaghor (Rent-a-Home):** a Bangladesh rental marketplace for verified, currently vacant seats, rooms and mess, for students and young workers.
+- **FindSpace:** a Bangladesh rental marketplace for verified, currently vacant seats, rooms and mess, for students and young workers.
 - **Area:** all of Dhaka (21 areas, ADR 0015). Family flats come next, then apartment rent and sale.
 - **Promise:** *what you see is real and current.*
 - **Every listing shows:** who checked it and when, how fresh its availability is, and the full monthly cost.
@@ -34,7 +34,7 @@ services/ml     Python, Phase 3
 infra/          local (API on Windows without Docker), docker (local stack), terraform (environments)
 prototype/      static HTML landing: the design reference, not production code
 docs/           plan, requirements, architecture, design, ADRs
-.claude/skills  project skills (rent-a-home-design, premium-landing-craft)
+.claude/skills  project skills (findspace-design, premium-landing-craft)
 ```
 
 ## 4. Rules that are never broken
@@ -70,7 +70,7 @@ docs/           plan, requirements, architecture, design, ADRs
   - no TODO without an issue link.
 
 **UI**
-- Load the `rent-a-home-design` skill before any UI work. It wins over general design advice.
+- Load the `findspace-design` skill before any UI work. It wins over general design advice.
 - Use design tokens only:
   - no literal hex colours in components;
   - animate only `opacity` and `transform`;

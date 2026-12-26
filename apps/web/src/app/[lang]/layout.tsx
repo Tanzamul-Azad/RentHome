@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, Noto_Sans_Bengali } from 'next/font/google';
 import localFont from 'next/font/local';
-import en from '@renthome/i18n/messages/en';
-import { locales } from '@renthome/i18n/locales';
-import { Toaster } from '@renthome/ui/toast';
+import en from '@findspace/i18n/messages/en';
+import { locales } from '@findspace/i18n/locales';
+import { Toaster } from '@findspace/ui/toast';
 import { getDictionary } from '@/i18n/dictionary';
 import { developer } from '@/lib/site';
 import '../globals.css';

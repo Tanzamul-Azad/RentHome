@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowUp, RotateCcw, X } from 'lucide-react';
-import { assistantLimits, type AssistantReply } from '@renthome/contracts';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
-import { SidePanel, SidePanelClose, SidePanelTitle } from '@renthome/ui/side-panel';
+import { assistantLimits, type AssistantReply } from '@findspace/contracts';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
+import { SidePanel, SidePanelClose, SidePanelTitle } from '@findspace/ui/side-panel';
 import { BrandText } from '@/components/wordmark';
 import { useMediaQuery } from '@/features/search/use-media-query';
 import { Conversation } from './conversation';

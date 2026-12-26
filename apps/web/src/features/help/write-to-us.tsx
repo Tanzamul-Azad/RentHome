@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { QuestionTopic } from '@renthome/contracts';
-import { fill, toLatinDigits } from '@renthome/i18n/format';
-import { Button } from '@renthome/ui/button';
-import { ChoiceChips } from '@renthome/ui/choice';
-import { Field, FieldSet, TextInput } from '@renthome/ui/field';
+import type { QuestionTopic } from '@findspace/contracts';
+import { fill, toLatinDigits } from '@findspace/i18n/format';
+import { Button } from '@findspace/ui/button';
+import { ChoiceChips } from '@findspace/ui/choice';
+import { Field, FieldSet, TextInput } from '@findspace/ui/field';
 import { useSession } from '@/features/auth/session';
 import type { Dictionary } from '@/i18n/dictionary';
 import { api, ApiError } from '@/lib/api';

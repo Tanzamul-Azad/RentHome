@@ -1,8 +1,8 @@
-import type { Message } from '@renthome/contracts';
+import type { Message } from '@findspace/contracts';
 import { TriangleAlert } from 'lucide-react';
-import { formatDhakaTime } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { cn } from '@renthome/ui/cn';
+import { formatDhakaTime } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { cn } from '@findspace/ui/cn';
 import type { Dictionary } from '@/i18n/dictionary';
 import { VisitCard, type VisitActions } from './visit-card';
 

@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Category } from '@renthome/contracts';
-import { fill, formatNumber, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Category } from '@findspace/contracts';
+import { fill, formatNumber, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { api, type Schema } from '@/lib/api';
 import type { BlockOption, ListText } from './step-types';
 

@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { blocks, costOf, parseSearchQuery, placeName } from '@renthome/contracts';
-import { fill, formatTaka } from '@renthome/i18n/format';
+import { blocks, costOf, parseSearchQuery, placeName } from '@findspace/contracts';
+import { fill, formatTaka } from '@findspace/i18n/format';
 import { PageMain } from '@/components/page-main';
 import { findListingShell } from '@/features/listing/data';
 import { ListingDetailView } from '@/features/listing/listing-detail';
 import { ResultsLink } from '@/features/listing/results-link';
 import { searchHref } from '@/features/search/href';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import { SavedIntents } from '@/features/saved/intents';
 import type { Dictionary } from '@/i18n/dictionary';
 import { ListingSkeleton } from '@/features/listing/listing-skeleton';

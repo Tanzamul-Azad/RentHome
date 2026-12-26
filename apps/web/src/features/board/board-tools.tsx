@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowLeft, Printer } from 'lucide-react';
-import { Button } from '@renthome/ui/button';
+import { Button } from '@findspace/ui/button';
 import type { Dictionary } from '@/i18n/dictionary';
 
 interface BoardToolsProps {

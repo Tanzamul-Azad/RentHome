@@ -1,5 +1,5 @@
-import { fill, formatClock } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { fill, formatClock } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 
 /* When a lister likes to be called. Stored as "HH:MM-HH:MM", so each language can show it its way. */
 

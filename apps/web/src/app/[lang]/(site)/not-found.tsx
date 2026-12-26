@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { buttonStyles } from '@renthome/ui/button';
+import { buttonStyles } from '@findspace/ui/button';
 import { PageMain } from '@/components/page-main';
 import { PersonHero } from '@/components/person-hero';
 import { getDictionary } from '@/i18n/dictionary';

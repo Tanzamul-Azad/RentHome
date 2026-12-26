@@ -42,7 +42,7 @@ jobs:
           printf '%s\n' "$HOST_KEYS" > known_hosts
           ssh -i key -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts "$USER@$HOST" "bash -s -- $GITHUB_SHA" <<'REMOTE'
           set -euo pipefail
-          cd ~/RentHome
+          cd ~/FindSpace
           git fetch --quiet origin main
           test "$(git rev-parse FETCH_HEAD)" = "$1"
           test -z "$(git status --porcelain --untracked-files=no)"

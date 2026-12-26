@@ -1,9 +1,9 @@
-import { areaIds, areas } from '@renthome/contracts';
+import { areaIds, areas } from '@findspace/contracts';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import { locales, type Locale } from '@renthome/i18n/locales';
-import { BrandText, Wordmark } from '@/components/wordmark';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import { locales, type Locale } from '@findspace/i18n/locales';
+import { Wordmark } from '@/components/wordmark';
 import { FooterLegal } from '@/components/footer-legal';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { Hero } from './hero';
@@ -171,7 +171,7 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
             <div className="sms" id="sms" role="img" aria-label={l.owners.sms}>
               <header>
                 <div>
-                  <Wordmark name={t.common.brand} />
+                  {t.common.brand}
                   <small>{l.owners.smsTitle}</small>
                 </div>
               </header>
@@ -288,7 +288,6 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
               />
               <FootCol
                 title={l.footer.company}
-                brand={t.common.brand}
                 links={[
                   [l.footer.companyLinks[0], href('/about')],
                   [l.footer.companyLinks[1], href('/help')],
@@ -310,16 +309,14 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
 
 function FootCol({
   title,
-  brand,
   links,
 }: {
   title: string;
-  brand?: string;
   links: [string | undefined, string, (string | undefined)?][];
 }) {
   return (
     <nav className="foot-col" aria-label={title}>
-      <h3>{brand ? <BrandText name={brand} text={title} /> : title}</h3>
+      <h3>{title}</h3>
       <ul>
         {links.map(([label, to, note]) => (
           <li key={to + label}>

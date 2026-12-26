@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { costOf, placeName, type ListingCard } from '@renthome/contracts';
-import { fill, formatAgo } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { costOf, placeName, type ListingCard } from '@findspace/contracts';
+import { fill, formatAgo } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { formatTotal } from '@/features/listing/format-total';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import { samplePhoto } from '@/features/listing/sample-photo';

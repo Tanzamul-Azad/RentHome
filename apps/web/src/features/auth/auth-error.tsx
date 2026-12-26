@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
-import { fill, formatDuration, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Notice } from '@renthome/ui/notice';
+import { fill, formatDuration, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Notice } from '@findspace/ui/notice';
 import { ApiError } from '@/lib/api';
 import { useCountdown } from '@/lib/use-countdown';
 import type { AuthText } from './auth-text';

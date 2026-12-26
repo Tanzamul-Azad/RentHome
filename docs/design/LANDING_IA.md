@@ -37,7 +37,7 @@ Nav follows the same order: Rooms · How we check · Areas · For owners, with o
 - Office commutes for job holders (Gulshan, Motijheel) beside the campus picker.
 - Bangla version of every string (English is the default, ADR 0006).
 
-## 4. House-rule audit of V4 (rent-a-home-design skill)
+## 4. House-rule audit of V4 (findspace-design skill)
 
 **Fixed in this round**
 - Removed the decorative radial gradient blobs (rule: gradients only from the scene).

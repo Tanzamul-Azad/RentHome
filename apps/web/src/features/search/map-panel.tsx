@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { Map as MapIcon, X } from 'lucide-react';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 import type { MapBlock, MapText } from './map-types';
 import styles from './modal.module.css';
 import { useMediaQuery } from './use-media-query';

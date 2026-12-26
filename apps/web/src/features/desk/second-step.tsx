@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import type { SecondStep } from '@renthome/contracts';
-import { localDigits } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button, buttonStyles } from '@renthome/ui/button';
-import { cn } from '@renthome/ui/cn';
-import { FieldMessage } from '@renthome/ui/field';
-import { OtpInput } from '@renthome/ui/otp-input';
+import type { SecondStep } from '@findspace/contracts';
+import { localDigits } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button, buttonStyles } from '@findspace/ui/button';
+import { cn } from '@findspace/ui/cn';
+import { FieldMessage } from '@findspace/ui/field';
+import { OtpInput } from '@findspace/ui/otp-input';
 import type { Dictionary } from '@/i18n/dictionary';
 import { Gate } from '@/features/workspace/gate';
 import { ApiError } from '@/lib/api';

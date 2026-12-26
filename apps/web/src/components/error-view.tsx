@@ -2,8 +2,8 @@
 
 import { useSyncExternalStore } from 'react';
 import { useParams, usePathname } from 'next/navigation';
-import bn from '@renthome/i18n/messages/error.bn';
-import en from '@renthome/i18n/messages/error.en';
+import bn from '@findspace/i18n/messages/error.bn';
+import en from '@findspace/i18n/messages/error.en';
 
 function subscribe(update: () => void) {
   window.addEventListener('online', update);

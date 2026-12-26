@@ -1,6 +1,6 @@
 import 'server-only';
 import { cacheLife } from 'next/cache';
-import { blocks, ListingDetail, SearchResult, type ListingCard } from '@renthome/contracts';
+import { blocks, ListingDetail, SearchResult, type ListingCard } from '@findspace/contracts';
 import { serverFind, serverGet } from '@/lib/server-api';
 
 /** One listing as search shows it right now, or null when it is not shown (or never existed). */

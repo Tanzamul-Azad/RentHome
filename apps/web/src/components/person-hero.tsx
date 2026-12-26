@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { getImageProps, type StaticImageData } from 'next/image';
-import { cn } from '@renthome/ui/cn';
+import { cn } from '@findspace/ui/cn';
 
 interface PersonHeroProps {
   title: string;

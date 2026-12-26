@@ -1,8 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { fill, formatNumber } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
+import { fill, formatNumber } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
 import { useNewHomes } from './assistant';
 import { AssistantMark } from './mark';
 import { openAssistant } from './store';

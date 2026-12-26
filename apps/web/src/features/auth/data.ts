@@ -1,7 +1,7 @@
 import 'server-only';
 import { cacheLife } from 'next/cache';
 import { connection } from 'next/server';
-import { signInMethods, SignInMethods, type SignInMethod } from '@renthome/contracts';
+import { signInMethods, SignInMethods, type SignInMethod } from '@findspace/contracts';
 import { serverGet } from '@/lib/server-api';
 
 async function read(): Promise<SignInMethod[]> {

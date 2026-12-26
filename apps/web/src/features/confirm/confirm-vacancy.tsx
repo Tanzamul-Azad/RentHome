@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { VacancyPlace, type VacancyAnswer } from '@renthome/contracts';
+import { VacancyPlace, type VacancyAnswer } from '@findspace/contracts';
 import { CircleCheck } from 'lucide-react';
-import { fill, formatAgo, formatTaka } from '@renthome/i18n/format';
-import type { Locale } from '@renthome/i18n/locales';
-import { Button, buttonStyles } from '@renthome/ui/button';
-import { Skeleton } from '@renthome/ui/skeleton';
+import { fill, formatAgo, formatTaka } from '@findspace/i18n/format';
+import type { Locale } from '@findspace/i18n/locales';
+import { Button, buttonStyles } from '@findspace/ui/button';
+import { Skeleton } from '@findspace/ui/skeleton';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import { samplePhoto } from '@/features/listing/sample-photo';
 import { placeName, type PlaceWords } from '@/features/messages/place-name';

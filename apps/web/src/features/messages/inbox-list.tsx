@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import type { Conversation } from '@renthome/contracts';
+import type { Conversation } from '@findspace/contracts';
 import { ImageOff, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { fill, formatAgo, formatNumber } from '@renthome/i18n/format';
-import { cn } from '@renthome/ui/cn';
+import { fill, formatAgo, formatNumber } from '@findspace/i18n/format';
+import { cn } from '@findspace/ui/cn';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { ListingPhoto } from '@/features/listing/listing-photo';
 import { samplePhoto } from '@/features/listing/sample-photo';

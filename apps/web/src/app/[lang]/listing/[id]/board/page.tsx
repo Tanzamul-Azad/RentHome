@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { Skeleton } from '@renthome/ui/skeleton';
+import { Skeleton } from '@findspace/ui/skeleton';
 import { Board } from '@/features/board/board';
 import { BoardTools } from '@/features/board/board-tools';
 import { findListing } from '@/features/listing/data';
