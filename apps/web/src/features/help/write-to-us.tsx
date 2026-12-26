@@ -18,16 +18,9 @@ const topics: QuestionTopic[] = ['account', 'privacy', 'listing', 'other'];
 const contact = /^(?:[^@\s]+@[^@\s]+\.[^@\s]+|(?:\+?88)?01[3-9][\d\s-]{8,11})$/;
 
 /** Anything that is not about one place: a person on the team reads it and answers. */
-export function WriteToUs({
-  t,
-  sponsorship = false,
-}: {
-  t: Dictionary['help']['write'];
-  sponsorship?: boolean;
-}) {
+export function WriteToUs({ t }: { t: Dictionary['help']['write'] }) {
   const user = useSession();
-  const [selectedTopic, setTopic] = useState<QuestionTopic>();
-  const topic = sponsorship ? 'other' : selectedTopic;
+  const [topic, setTopic] = useState<QuestionTopic>();
   const [text, setText] = useState('');
   const [typed, setTyped] = useState<string>();
   const [tried, setTried] = useState(false);
@@ -36,7 +29,6 @@ export function WriteToUs({
   const [reference, setReference] = useState<string>();
   const key = useIdempotencyKey();
   const replyTo = toLatinDigits(typed ?? user?.email ?? '').trim();
-  const prefix = sponsorship ? '[Sponsorship]\n' : '';
   const errors = {
     topic: topic ? null : t.topicEmpty,
     text: text.trim().length >= 5 ? null : t.textEmpty,
@@ -62,7 +54,7 @@ export function WriteToUs({
     try {
       const sent = await api('/v1/questions', {
         method: 'POST',
-        body: { topic, text: prefix + text.trim(), replyTo },
+        body: { topic, text: text.trim(), replyTo },
         schema: receipt,
         idempotencyKey: key.get(),
       });
@@ -95,16 +87,14 @@ export function WriteToUs({
       onSubmit={submit}
       className="flex flex-col gap-6 rounded-lg bg-surface p-5 md:p-8"
     >
-      {!sponsorship && (
-        <FieldSet legend={t.topic} error={tried ? errors.topic : null} errorPrefix={t.errorPrefix}>
-          <ChoiceChips
-            name="topic"
-            value={selectedTopic ? [selectedTopic] : []}
-            onChange={([value]) => change(() => setTopic(value))}
-            options={topics.map((value) => ({ value, label: t.topics[value] }))}
-          />
-        </FieldSet>
-      )}
+      <FieldSet legend={t.topic} error={tried ? errors.topic : null} errorPrefix={t.errorPrefix}>
+        <ChoiceChips
+          name="topic"
+          value={topic ? [topic] : []}
+          onChange={([value]) => change(() => setTopic(value))}
+          options={topics.map((value) => ({ value, label: t.topics[value] }))}
+        />
+      </FieldSet>
       <Field
         label={t.text}
         hint={t.textHint}
@@ -116,7 +106,7 @@ export function WriteToUs({
             {...ids}
             name="text"
             rows={5}
-            maxLength={1000 - prefix.length}
+            maxLength={1000}
             value={text}
             onChange={(event) => change(() => setText(event.target.value))}
             className="ui-input h-auto py-3"

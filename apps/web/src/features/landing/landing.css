@@ -632,7 +632,7 @@ html:has(.landing) body {
   opacity: 1;
 }
 .landing .brand {
-  font-size: 20px;
+  font-size: clamp(28px, 4vw, 32px);
 }
 .landing .foot-brand a.brand {
   display: inline-flex;
@@ -1344,9 +1344,6 @@ html.no-map .landing .areas-grid {
   margin-bottom: 16px;
   font-size: 14px;
   font-weight: 500;
-}
-.landing .sms header img {
-  width: 36px;
 }
 .landing .sms header small {
   display: block;
@@ -2279,7 +2276,7 @@ html.how-story .landing .how-txt {
   box-shadow: 0 30px 60px -30px rgba(15, 31, 52, 0.35);
   pointer-events: auto;
 }
-.landing .deck-animated .card:is(:hover, :focus-within) {
+.landing .deck-animated.deck-open .card:is(:hover, :focus-within) {
   z-index: 2;
 }
 .landing .deck-animated .deck-more {

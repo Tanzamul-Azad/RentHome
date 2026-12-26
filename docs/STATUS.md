@@ -2,11 +2,18 @@
 
 Last updated: 26 Dec 2026. Update this file at the end of every working session.
 
+## FindSpace branding · 26 December 2026
+
+- The dark-background wordmark uses Royal Blue (#649DFF) for Space. The roof, blue window and light-background artwork retain their original colours.
+- The full 12A.3 wordmark with the 12A.2 roof uses transparent 1936 × 576 PNGs in both languages. The entire logo switches with the header background. The floating bar applies one uniform blur, with no local effect behind the building.
+- The logo scales from 106 to 155 px across header widths. The home link centres the lettering against the navigation, accounting for the roof and the different Bengali and English text metrics. Inline logos align to the text baseline.
+- Site metadata, platform icons and localized text use FindSpace. The square icons contain the complete name, which is small at tab size.
+
 ## Landing deck, pricing and sponsorship · 26 December 2026
 
-- Restored the original scroll-driven listing deck at the owner's request.
+- The desktop rental deck keeps the first card visible on approach. One gesture plays a reversible rise and fan. The two phases no longer write the same transforms at once. The animation follows scroll speed and catches up as the deck leaves the viewport. Compact layouts retain native scrolling.
 - The home and listing entry pages show free standard listings. Optional single-listing Boost is presented with proposed 3-day and 7-day rates pending checkout and delivery. The legacy fee references in Terms, Help and the assistant still need policy alignment before launch.
-- The advertising page accepts proposals from local service providers, businesses and developers through the existing staff questions queue.
+- The branded advertising page collects contact details, target area, optional budget and proposal. Staff receive a question with a reference. Set ADVERTISING_INBOX, EMAIL_URL (SMTP) and DEFAULT_FROM_EMAIL on the API to forward a copy with the applicant as Reply-To. Without delivery settings the proposal stays in the staff queue.
 
 ## Adaptive landing mark and phone video · 26 December 2026
 

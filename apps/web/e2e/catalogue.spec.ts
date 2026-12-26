@@ -75,12 +75,23 @@ test('desktop deck stacks and fans out before filtering', async ({ page, isMobil
       Math.abs(list[0]!.getBoundingClientRect().left - list[4]!.getBoundingClientRect().left),
     );
   const top = await deck.evaluate((el) => el.getBoundingClientRect().top + scrollY);
-  const scrollPast = (screens: number) =>
-    page.evaluate(([y, n]) => window.scrollTo(0, y! + innerHeight * n!), [top, screens]);
-  await scrollPast(0.35);
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+  await expect
+    .poll(() => deck.evaluate((el) => Math.abs(el.getBoundingClientRect().top)))
+    .toBeLessThan(2);
   await expect.poll(spread).toBeLessThan(120);
-  // The end of the pinned stretch: open, with the filters still on the screen.
-  await scrollPast(0.68);
+  // One wheel step opens the whole fan, and reversing leaves the first card.
+  await page.mouse.wheel(0, 100);
+  await expect(deck).toHaveClass(/deck-open/);
+  await expect.poll(spread).toBeGreaterThan(850);
+  await page.mouse.wheel(0, -100);
+  await expect
+    .poll(() => cards.last().evaluate((el) => el.getBoundingClientRect().top))
+    .toBeGreaterThan(900);
+  await expect.poll(spread).toBeLessThan(120);
+  await expect(cards.first()).toBeInViewport();
+  await page.mouse.wheel(0, 100);
+  await expect(deck).toHaveClass(/deck-open/);
   await expect.poll(spread).toBeGreaterThan(850);
   await deck.getByRole('link', { name: 'Flat', exact: true }).click();
   await expect(cards.first()).toContainText('Flat in');

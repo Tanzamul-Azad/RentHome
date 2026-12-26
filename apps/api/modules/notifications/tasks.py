@@ -13,8 +13,10 @@ def deliver_sms(to: str, text: str, template: str) -> None:
 
 
 @shared_task(autoretry_for=(OSError,), retry_backoff=True, retry_backoff_max=300, max_retries=6)
-def deliver_email(to: str, subject: str, text: str, template: str) -> None:
-    services.deliver_email(to, subject, text, template)
+def deliver_email(
+    to: str, subject: str, text: str, template: str, reply_to: str | None = None
+) -> None:
+    services.deliver_email(to, subject, text, template, reply_to)
 
 
 @shared_task

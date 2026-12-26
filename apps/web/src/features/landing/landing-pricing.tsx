@@ -3,6 +3,7 @@ import { ArrowUpRight, Check } from 'lucide-react';
 import { formatTaka } from '@renthome/i18n/format';
 import type { Locale } from '@renthome/i18n/locales';
 import type { LandingDictionary } from '@/i18n/dictionary';
+import { BrandText } from '@/components/wordmark';
 import './landing-pricing.css';
 
 const boostOffers = [
@@ -59,11 +60,14 @@ export function LandingPricing({ locale, t }: { locale: Locale; t: LandingDictio
 
         <section className="pricing-sponsor" id="sponsorship" aria-labelledby="sponsorship-title">
           <div>
-            <h3 id="sponsorship-title">{p.sponsor.title}</h3>
+            <h3 id="sponsorship-title">
+              <BrandText name={t.common.brand} text={p.sponsor.title} />
+            </h3>
             <p>{p.sponsor.body}</p>
           </div>
-          <Link className="btn btn--ghost" href={`/${locale}/advertise`}>
-            {p.sponsor.cta}<ArrowUpRight size={17} aria-hidden="true" />
+          <Link className="btn sponsor-cta" href={`/${locale}/advertise`}>
+            {p.sponsor.cta}
+            <ArrowUpRight size={20} strokeWidth={2} aria-hidden="true" />
           </Link>
         </section>
       </div>

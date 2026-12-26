@@ -4,7 +4,7 @@ import { expectNoAxeViolations } from './axe';
 
 /** The assistant beside the page on wide screens. Phones: assistant-phone.spec.ts. */
 
-const panel = (page: Page, name = 'Ask Find Space') => page.getByRole('dialog', { name });
+const panel = (page: Page, name = 'Ask FindSpace') => page.getByRole('dialog', { name });
 
 async function ask(page: Page, question: string) {
   const input = panel(page).getByRole('textbox');
@@ -15,7 +15,7 @@ async function ask(page: Page, question: string) {
 async function askFromLanding(page: Page, question: string) {
   await page.goto('/en');
   await page.locator('.preloader').waitFor({ state: 'hidden' });
-  await page.locator('.landing .search').getByRole('button', { name: 'Ask Find Space' }).click();
+  await page.locator('.landing .search').getByRole('button', { name: 'Ask FindSpace' }).click();
   const line = page.locator('.landing .words').getByRole('textbox');
   await line.fill(question);
   await line.press('Enter');
@@ -42,13 +42,13 @@ test('a question asked on the landing page is answered with homes', async ({ pag
   await expect(answer).toContainText('room in Rampura under 15000');
   await page.reload();
   await expect(panel(page)).toBeHidden();
-  await page.getByRole('button', { name: 'Ask Find Space' }).click();
+  await page.getByRole('button', { name: 'Ask FindSpace' }).click();
   await expect(answer).toContainText('room in Rampura under 15000');
 });
 
 test('the results follow the conversation, one question after another', async ({ page }) => {
   await page.goto('/en/search');
-  const open = page.getByRole('button', { name: 'Ask Find Space' });
+  const open = page.getByRole('button', { name: 'Ask FindSpace' });
   await open.click();
   await expect(panel(page).getByRole('textbox')).toBeFocused();
   await ask(page, 'seat for women');
@@ -63,7 +63,7 @@ test('the results follow the conversation, one question after another', async ({
 
 test('it knows the home that is open, and where things are on the site', async ({ page }) => {
   await page.goto('/en/listing/s-101');
-  await page.getByRole('button', { name: 'Ask Find Space' }).click();
+  await page.getByRole('button', { name: 'Ask FindSpace' }).click();
   await panel(page).getByRole('button', { name: 'How much advance does this one need?' }).click();
   const answer = panel(page).getByRole('log');
   await expect(answer).toContainText('৳17,600');
@@ -118,7 +118,7 @@ test('homes an alert found are news until they are opened', async ({ page }) => 
     return route.fulfill({ status: 204 });
   });
   await page.goto('/en/search');
-  const open = page.getByRole('button', { name: /^Ask Find Space/ });
+  const open = page.getByRole('button', { name: /^Ask FindSpace/ });
   await expect(open).toContainText('1 new');
   await open.click();
   await panel(page).getByRole('link', { name: 'A home you were waiting for is vacant' }).click();

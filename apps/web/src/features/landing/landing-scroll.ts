@@ -167,68 +167,87 @@ export function runLandingScroll(context: ScrollContext): void {
             deck.classList.add('deck-animated');
             rail.scrollLeft = 0;
             const mid = (cards.length - 1) / 2;
+            // Approach moves only the rail. The reversible timeline owns every card
+            // transform, even when a quick upward flick crosses both triggers.
+            gsap.set(cards[0]!, { rotation: -mid * 2.2 });
+            gsap.fromTo(
+              rail,
+              { yPercent: -50, y: 160, rotation: -5 },
+              {
+                yPercent: -50,
+                y: 0,
+                rotation: 0,
+                ease: 'power2.out',
+                scrollTrigger: { trigger: deck, start: 'top 65%', end: 'top top', scrub: true },
+              },
+            );
+            let direction = 0;
+            let edge = 0;
             const fan = gsap.timeline({
+              onComplete: () => deck.classList.add('deck-open'),
               scrollTrigger: {
                 trigger: deck,
                 start: 'top top',
-                end: '+=70%',
+                end: '+=100',
                 pin: true,
-                scrub: 0.5,
+                toggleActions: 'none none none none',
+                onUpdate: (trigger) => {
+                  const { animation, progress, isActive } = trigger;
+                  if (!animation) return;
+                  const turning = direction !== trigger.direction;
+                  // Ignore tiny trackpad rebounds without restarting the animation.
+                  if (direction && turning && isActive && Math.abs(progress - edge) < 0.05) return;
+                  edge = progress;
+                  direction = trigger.direction;
+                  if (direction < 0) deck.classList.remove('deck-open');
+                  if (turning) animation.timeScale(0.85);
+                  animation.reversed(direction < 0).paused(false);
+                },
                 invalidateOnRefresh: true,
               },
             });
-            cards.forEach((card, i) => {
-              if (i === 0) {
-                // The first cover arrives before pinning, so the section is never blank on entry.
-                gsap.fromTo(
-                  card,
-                  { y: 160, rotation: -10 },
-                  {
-                    y: 0,
-                    rotation: -mid * 2.2,
-                    ease: 'power2.out',
-                    scrollTrigger: {
-                      trigger: deck,
-                      start: 'top 65%',
-                      end: 'top top',
-                      scrub: 0.3,
-                    },
-                  },
-                );
-                return;
-              }
-              fan.fromTo(
-                card,
-                {
-                  y: () => innerHeight,
-                  rotation: i % 2 ? 5 : -5,
-                },
-                {
-                  y: -i * 6,
-                  rotation: (i - mid) * 2.2,
-                  duration: 1,
-                  ease: 'power3.out',
-                },
-                (i - 1) * 0.36,
-              );
-            });
-            fan.to(
-              cards,
+            // Let one gesture finish on its own. Faster gestures advance the clock,
+            // but the fan must also finish before the cards scroll out of view.
+            const pace = () => {
+              const trigger = fan.scrollTrigger;
+              if (!trigger || !fan.isActive()) return;
+              const travel = Math.abs(lenis.targetScroll - lenis.animatedScroll);
+              const speed = gsap.utils.clamp(0.85, 4, 0.7 + travel / 260);
+              if (speed > Math.abs(fan.timeScale())) fan.timeScale(direction * speed);
+              const exit = direction > 0 ? trigger.end : trigger.start;
+              const distance = direction * (lenis.animatedScroll - exit);
+              const minimum = gsap.utils.clamp(0, 1, (distance - 30) / (innerHeight * 0.48));
+              const played = direction > 0 ? fan.progress() : 1 - fan.progress();
+              if (minimum > played) fan.progress(direction > 0 ? minimum : 1 - minimum);
+            };
+            lenis.on('scroll', pace);
+            // No overlap: on rewind, a still-running rise would overwrite the fan's
+            // y and rotation for the last cards and jerk them out of the stack.
+            fan.fromTo(
+              cards.slice(1),
+              { y: () => innerHeight, rotation: (i) => (i % 2 ? -5 : 5) },
               {
-                x: (i) => (i - mid) * Math.min(310, innerWidth / (cards.length + 0.65)),
-                y: (i) => Math.abs(i - mid) * 23,
-                rotation: (i) => (i - mid) * 5,
-                duration: 1.6,
-                ease: 'power2.inOut',
+                y: (i) => -(i + 1) * 6,
+                rotation: (i) => (i + 1 - mid) * 2.2,
+                duration: 0.5,
+                stagger: 0.1,
+                ease: 'power2.out',
               },
-              (cards.length - 1) * 0.36 + 0.3,
             );
-            fan.to({}, { duration: 0.75 });
+            fan.to(cards, {
+              x: (i) => (i - mid) * Math.min(310, innerWidth / (cards.length + 0.65)),
+              y: (i) => Math.abs(i - mid) * 23,
+              rotation: (i) => (i - mid) * 5,
+              duration: 0.8,
+              ease: 'power1.inOut',
+            });
             // A keyboard visitor or a direct anchor should reach the open cards.
             const reveal = () => {
               const trigger = fan.scrollTrigger;
-              if (trigger && fan.progress() < 0.83)
-                lenis.scrollTo(trigger.end - 1, { immediate: true });
+              if (trigger && fan.progress() < 1) {
+                if (scrollY < trigger.start) lenis.scrollTo(trigger.start + 1, { immediate: true });
+                fan.play().progress(1);
+              }
             };
             const skip = page.querySelector('a[href="#deck"]');
             const jump = (event: Event) => {
@@ -244,7 +263,8 @@ export function runLandingScroll(context: ScrollContext): void {
               categories?.removeEventListener('click', reveal);
               rail.removeEventListener('focusin', reveal);
               skip?.removeEventListener('click', jump);
-              deck.classList.remove('deck-animated');
+              lenis.off('scroll', pace);
+              deck.classList.remove('deck-animated', 'deck-open');
             };
           },
         );

@@ -6,8 +6,8 @@ from drf_spectacular.views import SpectacularAPIView
 
 from common.health import HealthView, ReadyView
 
-admin.site.site_header = "Find Space"
-admin.site.site_title = "Find Space"
+admin.site.site_header = "FindSpace"
+admin.site.site_title = "FindSpace"
 
 urlpatterns = [
     path("v1/ready", ReadyView.as_view(), name="ready"),

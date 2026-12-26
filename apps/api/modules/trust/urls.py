@@ -7,6 +7,7 @@ from .console_views import (
     TakeDownView,
 )
 from .views import (
+    AdvertisingProposalView,
     QuestionView,
     ReportView,
     StaffDecisionView,
@@ -21,6 +22,7 @@ from .views import (
 PLACE = "staff/places/<slug:public_id>"
 
 urlpatterns = [
+    path("advertising-proposals", AdvertisingProposalView.as_view(), name="advertising-proposals"),
     path("questions", QuestionView.as_view(), name="questions"),
     path("reports", ReportView.as_view(), name="reports"),
     path("staff/reports", StaffReportsView.as_view(), name="staff-reports"),

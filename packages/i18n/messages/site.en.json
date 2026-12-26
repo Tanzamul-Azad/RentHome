@@ -1,10 +1,24 @@
 {
   "advertise": {
-    "title": "Advertising and sponsorship",
-    "body": "Tell us how you’d like to reach people looking for a home. We welcome proposals for local offers, neighbourhood guide sponsorships and housing project campaigns.",
-    "text": "Your proposal",
-    "hint": "Include the organisation name, type of business, service area, campaign idea and approximate budget.",
-    "send": "Send sponsorship proposal"
+    "title": "Advertise with FindSpace",
+    "body": "Reach people choosing a neighbourhood, moving home or looking for local services.",
+    "local": "Local offers for new residents",
+    "guide": "Neighbourhood guide sponsorships",
+    "project": "Housing projects and new developments",
+    "formTitle": "Campaign proposal",
+    "organization": "Business or organisation",
+    "name": "Contact person",
+    "email": "Contact email",
+    "area": "Target area",
+    "budget": "Estimated budget (৳)",
+    "optional": "optional",
+    "proposal": "Your proposal",
+    "hint": "Describe your offer, who you want to reach and when. Use at least 10 characters.",
+    "invalid": "Check your contact details and write at least 10 characters about your campaign.",
+    "send": "Send proposal",
+    "done": "Proposal received · {id}",
+    "next": "We’ll review your proposal and reply to {to}.",
+    "again": "Send another proposal"
   },
   "nav": {
     "label": "Main",
@@ -44,11 +58,11 @@
     "tagline": "Vacant seats, rooms and mess across Dhaka. Checked, current, with the full monthly cost.",
     "renters": "For renters",
     "listers": "For owners",
-    "company": "Find Space",
+    "company": "FindSpace",
     "report": "Report a place",
     "language": "Language",
     "legal": {
-      "rights": "© 2026 Find Space. All rights reserved.",
+      "rights": "© 2026 FindSpace. All rights reserved.",
       "preview": "Preview edition: until launch, the homes, photos and stories are examples.",
       "builtBy": "Designed and built by {name}",
       "developer": "Tanzamul Azad"
@@ -95,7 +109,7 @@
       "checks": "Checks",
       "area": "Area"
     },
-    "metaTitle": "{category} in {block}, {amount} a month · Find Space",
+    "metaTitle": "{category} in {block}, {amount} a month · FindSpace",
     "metaDescription": "{category} in {block}, {amount} a month. See the cost breakdown, any unknown charges and when the place was last confirmed vacant.",
     "back": "Back to results",
     "searchArea": "Find places in this area",
@@ -182,7 +196,7 @@
       "owner": "Owner",
       "manager": "Manager",
       "tenant": "Current tenant",
-      "since": "On Find Space since {year}",
+      "since": "On FindSpace since {year}",
       "replies": "Usually replies within {n} hours",
       "repliesOne": "Usually replies within an hour",
       "repliesUnknown": "Reply time not known yet"
@@ -207,7 +221,7 @@
       "number": "Show phone number",
       "call": "Call {phone}",
       "whatsapp": "WhatsApp",
-      "whatsappText": "Hello, I saw your place on Find Space: {place}. Is it still vacant?",
+      "whatsappText": "Hello, I saw your place on FindSpace: {place}. Is it still vacant?",
       "hours": "Best time to call: {from} to {to}",
       "numberSignIn": "Sign in to see the number"
     },
@@ -257,7 +271,7 @@
     }
   },
   "messages": {
-    "metaTitle": "Messages · Find Space",
+    "metaTitle": "Messages · FindSpace",
     "title": "Messages",
     "none": "No messages yet",
     "noneBody": "Write to an owner from any place page. The answers come here.",
@@ -271,7 +285,7 @@
     "renter": "asked about it",
     "lister": "listed this place",
     "gone": "This account was deleted",
-    "since": "On Find Space since {year}",
+    "since": "On FindSpace since {year}",
     "you": "You: {text}",
     "unread": "{n} new",
     "back": "All messages",
@@ -372,10 +386,10 @@
       ]
     },
     "whatsapp": "Write on WhatsApp",
-    "whatsappText": "Hello, I saw your place on Find Space: {place}. Is it still vacant?"
+    "whatsappText": "Hello, I saw your place on FindSpace: {place}. Is it still vacant?"
   },
   "auth": {
-    "metaTitle": "Sign in · Find Space",
+    "metaTitle": "Sign in · FindSpace",
     "common": {
       "errorPrefix": "Error:",
       "optional": "optional",
@@ -385,7 +399,7 @@
       "time": "{m}:{s}"
     },
     "start": {
-      "title": "Sign in to Find Space",
+      "title": "Sign in to FindSpace",
       "body": "Save places to compare later, or list a room of your own.",
       "phone": "Mobile number",
       "phoneHint": "11 digits, starting with 01. We send a 6-digit code by SMS.",
@@ -403,7 +417,7 @@
       "privacy": "Owners never see your number unless you choose to share it.",
       "joinTitle": "Make a free account",
       "joinBody": "It takes a minute, and there is no password to remember.",
-      "newHere": "New to Find Space?",
+      "newHere": "New to FindSpace?",
       "joinLink": "Make a free account",
       "haveAccount": "Already have an account?",
       "signInLink": "Sign in",
@@ -421,7 +435,7 @@
       "resent": "A new code is on its way.",
       "sent": "Code sent",
       "help": "Didn't get the code?",
-      "neverShare": "Find Space never asks for this code on a call. Do not share it with anyone."
+      "neverShare": "FindSpace never asks for this code on a call. Do not share it with anyone."
     },
     "email": {
       "title": "Use your email instead",
@@ -490,7 +504,7 @@
       "institutionHint": "Helps us pick which areas to add next. Only you see it.",
       "institutionTooLong": "Keep it under 80 letters.",
       "adult": "I'm 18 or older",
-      "adultEmpty": "Find Space is for people aged 18 or older.",
+      "adultEmpty": "FindSpace is for people aged 18 or older.",
       "terms": "I agree to the terms of use and have read the privacy policy.",
       "termsEmpty": "Tick this to continue.",
       "save": "Continue",
@@ -528,7 +542,7 @@
       "none": "Nothing matches all of this today. We will show you the closest places instead."
     },
     "done": {
-      "welcome": "Welcome to Find Space, {name}",
+      "welcome": "Welcome to FindSpace, {name}",
       "welcomeBack": "Welcome back, {name}",
       "welcomeBackPlain": "Welcome back"
     },
@@ -554,7 +568,7 @@
       "PROVIDER_CANCELLED": "You came back before signing in with Google. Try again, or use another way.",
       "PROVIDER_FAILED": "Google couldn't sign you in. Try again, or use another way.",
       "OFFLINE": "You're offline. Your answers are kept; try again once you're connected.",
-      "NETWORK": "We couldn't reach Find Space. Check your connection and try again.",
+      "NETWORK": "We couldn't reach FindSpace. Check your connection and try again.",
       "UNAVAILABLE": "Sign-in isn't working right now. Try again in a few minutes.",
       "generic": "Something went wrong on our side. Try again.",
       "ref": "Reference: {ref}",
@@ -565,8 +579,8 @@
       "startTitle": "No account needed to look around",
       "codeTitle": "One code, no password",
       "codeBody": "A code works for 5 minutes and only once.",
-      "smsFrom": "Find Space",
-      "smsText": "Your Find Space code is ●●●●●●. It works for 5 minutes. Never share it.",
+      "smsFrom": "FindSpace",
+      "smsText": "Your FindSpace code is ●●●●●●. It works for 5 minutes. Never share it.",
       "smsWhen": "now",
       "profileTitle": "Your first search",
       "startLead": "Sign in to save a place, write to its owner or hear about new ones.",
@@ -574,10 +588,10 @@
       "listLead": "৳299 once, and free until launch. You decide whether your number is shown.",
       "profileLead": "We open the search with the areas and budget you choose. Change them whenever you like."
     },
-    "joinMetaTitle": "Make an account · Find Space"
+    "joinMetaTitle": "Make an account · FindSpace"
   },
   "list": {
-    "metaTitle": "List your place · Find Space",
+    "metaTitle": "List your place · FindSpace",
     "photos": {
       "title": "Photos that help renters decide",
       "body": "Use daylight and photograph the actual space. Keep people, documents and house numbers out of frame.",
@@ -611,7 +625,7 @@
       "body": "Publish a standard listing for free. Renters see the details you enter, including the full monthly cost.",
       "weekly": "Every week we ask if it is still vacant. One tap keeps it in search.",
       "resume": "Continue your draft",
-      "smsFrom": "Find Space",
+      "smsFrom": "FindSpace",
       "smsWhen": "Today",
       "reminder": "Is your room in Block C still vacant? Answer with one tap.",
       "reminderYes": "Still vacant",
@@ -753,7 +767,7 @@
     "amountInvalid": "Enter an amount in taka, digits only."
   },
   "safetyPage": {
-    "metaTitle": "How we check places · Find Space",
+    "metaTitle": "How we check places · FindSpace",
     "title": "How we check every place",
     "lead": "A check shows on a place only after it really happened, and always with its date. You will never see a bare “verified” badge.",
     "checksTitle": "How we check a place",
@@ -784,9 +798,9 @@
     "privacyHiddenExample": "House number, road and phone"
   },
   "about": {
-    "metaTitle": "About Find Space",
+    "metaTitle": "About FindSpace",
     "title": "Renting in Dhaka shouldn't feel like a gamble",
-    "lead": "Students and young workers spend weeks walking lanes, calling numbers on To-Let signs and finding the room already taken. Find Space shows move-in dates, checks and monthly costs.",
+    "lead": "Students and young workers spend weeks walking lanes, calling numbers on To-Let signs and finding the room already taken. FindSpace shows move-in dates, checks and monthly costs.",
     "pilotTitle": "All over Dhaka",
     "pilotBody": "You can search and list in every area here. Some have many places, some only a few yet, and the search always says how many.",
     "p3": "The full monthly cost, never “negotiable”.",
@@ -800,8 +814,8 @@
       "total": "Every month"
     },
     "behind": {
-      "title": "Who's behind Find Space",
-      "body": "Find Space is built in Dhaka for people looking for a seat or a room near class or work. Our own team does the checking. No agents, no brokers.",
+      "title": "Who's behind FindSpace",
+      "body": "FindSpace is built in Dhaka for people looking for a seat or a room near class or work. Our own team does the checking. No agents, no brokers.",
       "roles": [
         {
           "title": "We visit",
@@ -822,7 +836,7 @@
     "areasTitle": "Areas in Dhaka"
   },
   "help": {
-    "metaTitle": "Help · Find Space",
+    "metaTitle": "Help · FindSpace",
     "title": "How can we help?",
     "lead": "What people ask before they move in.",
     "topics": {
@@ -851,7 +865,7 @@
       },
       {
         "topic": "money",
-        "q": "Do renters pay Find Space anything?",
+        "q": "Do renters pay FindSpace anything?",
         "a": "No. Searching, saving and messaging owners is free. We never ask you to send money to us, or to an owner before you visit."
       },
       {
@@ -948,7 +962,7 @@
     }
   },
   "notFound": {
-    "metaTitle": "Page not found · Find Space",
+    "metaTitle": "Page not found · FindSpace",
     "title": "This page does not exist.",
     "body": "The link may be old or mistyped.",
     "home": "Go to the home page",
@@ -1093,10 +1107,10 @@
     "board": "Print a To-Let board"
   },
   "terms": {
-    "metaTitle": "Terms of use · Find Space",
-    "metaDescription": "The rules for using Find Space to find or list a seat, room, mess or flat in Dhaka, in plain words.",
+    "metaTitle": "Terms of use · FindSpace",
+    "metaDescription": "The rules for using FindSpace to find or list a seat, room, mess or flat in Dhaka, in plain words.",
     "title": "Terms of use",
-    "lead": "The rules for using Find Space, in plain words. Read them before you make an account or list a place.",
+    "lead": "The rules for using FindSpace, in plain words. Read them before you make an account or list a place.",
     "updated": "Last updated 26 December 2026",
     "shortTitle": "The short version",
     "short": [
@@ -1112,15 +1126,15 @@
         "id": "about",
         "title": "Who we are and what these terms cover",
         "paras": [
-          "Find Space is a website that helps people in Dhaka find vacant seats, rooms, mess and flats, and helps owners list them. These terms cover everyone who uses the website: renters, owners, and people who list on an owner's behalf.",
-          "By making an account or listing a place, you agree to these terms. If you don't agree, please don't use Find Space."
+          "FindSpace is a website that helps people in Dhaka find vacant seats, rooms, mess and flats, and helps owners list them. These terms cover everyone who uses the website: renters, owners, and people who list on an owner's behalf.",
+          "By making an account or listing a place, you agree to these terms. If you don't agree, please don't use FindSpace."
         ]
       },
       {
         "id": "preview",
         "title": "Before launch",
         "paras": [
-          "Find Space is open as a preview. Until launch, the homes, photos and stories you see are examples, so please don't plan a move around them. What you list, save or write is kept as these terms say.",
+          "FindSpace is open as a preview. Until launch, the homes, photos and stories you see are examples, so please don't plan a move around them. What you list, save or write is kept as these terms say.",
           "Features may change while we get ready. We may also pause the service for maintenance."
         ]
       },
@@ -1130,7 +1144,7 @@
         "points": [
           "You must be 18 or older.",
           "One account per person. Use your own name and a phone number or email you control.",
-          "Keep your sign-in codes to yourself. Find Space will never call you and ask for a code.",
+          "Keep your sign-in codes to yourself. FindSpace will never call you and ask for a code.",
           "You are responsible for what happens in your account. If you think someone else got in, tell us through the help page."
         ]
       },
@@ -1141,11 +1155,11 @@
           "Searching, saving places and messaging owners is free. We don't charge renters anything."
         ],
         "points": [
-          "The rental agreement is between you and the owner. Find Space is not a party to it.",
-          "We never collect rent, advance or a deposit. Pay the owner directly, never to anyone who says they are from Find Space.",
+          "The rental agreement is between you and the owner. FindSpace is not a party to it.",
+          "We never collect rent, advance or a deposit. Pay the owner directly, never to anyone who says they are from FindSpace.",
           "See the place in person before you pay anything. Never pay to hold a place you haven't seen.",
           "Ask for a written receipt for any money you pay.",
-          "Message owners only about the place. Don't share their number or details outside Find Space."
+          "Message owners only about the place. Don't share their number or details outside FindSpace."
         ]
       },
       {
@@ -1210,7 +1224,7 @@
         "id": "content",
         "title": "What you write and send us",
         "paras": [
-          "Your words and photos stay yours. By putting them on Find Space you let us show them here, resize them and translate them, for as long as they are up. When you delete them or your account, we stop.",
+          "Your words and photos stay yours. By putting them on FindSpace you let us show them here, resize them and translate them, for as long as they are up. When you delete them or your account, we stop.",
           "Send only what is yours to send. If you see your work here without your permission, write to us from the help page and we will look into it and take it down if you are right."
         ]
       },
@@ -1218,7 +1232,7 @@
         "id": "ours",
         "title": "What belongs to us",
         "paras": [
-          "The Find Space name, design, text, drawings and code are protected by copyright. Please don't copy or sell them without asking. You may share a link to any page, and print the To-Let board for your own place."
+          "The FindSpace name, design, text, drawings and code are protected by copyright. Please don't copy or sell them without asking. You may share a link to any page, and print the To-Let board for your own place."
         ]
       },
       {
@@ -1232,15 +1246,15 @@
         "id": "liability",
         "title": "What we are responsible for",
         "paras": [
-          "We work hard to keep every place real and current, and we fix mistakes when we find them. But we are not responsible for a deal you make with an owner or a renter, or for money paid outside Find Space.",
+          "We work hard to keep every place real and current, and we fix mistakes when we find them. But we are not responsible for a deal you make with an owner or a renter, or for money paid outside FindSpace.",
           "Nothing in these terms takes away rights you have under the laws of Bangladesh."
         ]
       },
       {
         "id": "leaving",
-        "title": "Leaving Find Space",
+        "title": "Leaving FindSpace",
         "paras": [
-          "You can stop using Find Space at any time and delete your account yourself, on your account page. It happens at once. The privacy policy says what little stays behind, without your name."
+          "You can stop using FindSpace at any time and delete your account yourself, on your account page. It happens at once. The privacy policy says what little stays behind, without your name."
         ]
       },
       {
@@ -1662,7 +1676,7 @@
       "expense": "Money out",
       "category": "What for",
       "categories": {
-        "pro": "Find Space Pro",
+        "pro": "FindSpace Pro",
         "boost": "Paid placement",
         "board": "To-Let board",
         "sponsor": "Sponsor",
@@ -1767,7 +1781,7 @@
     }
   },
   "confirm": {
-    "metaTitle": "Is it still vacant? · Find Space",
+    "metaTitle": "Is it still vacant? · FindSpace",
     "loading": "Opening your place",
     "question": "Is it still vacant?",
     "place": "{place}, {rent} a month",
@@ -1808,7 +1822,7 @@
     "now": "Vacant now",
     "from": "Free from {date}",
     "phone": "Phone",
-    "code": "Code that opens this place on Find Space",
+    "code": "Code that opens this place on FindSpace",
     "scan": "Scan for photos, the full cost and whether it is still vacant.",
     "printed": "Printed {date}. The page behind the code is always up to date."
   },
@@ -1818,7 +1832,7 @@
     "loading": "Loading your account",
     "failed": "Your account didn't load.",
     "retry": "Try again",
-    "since": "With Find Space since {date}",
+    "since": "With FindSpace since {date}",
     "ways": "You sign in with",
     "google": "Google",
     "name": "Name",
@@ -1898,8 +1912,8 @@
     }
   },
   "privacy": {
-    "metaTitle": "Privacy policy · Find Space",
-    "metaDescription": "What Find Space keeps about you, why, who sees it, for how long, and how to delete it.",
+    "metaTitle": "Privacy policy · FindSpace",
+    "metaDescription": "What FindSpace keeps about you, why, who sees it, for how long, and how to delete it.",
     "title": "Privacy policy",
     "lead": "What we keep about you, why, who sees it, and how to delete it.",
     "updated": "Last updated 26 December 2026",
@@ -2003,7 +2017,7 @@
         "id": "age",
         "title": "Adults only",
         "paras": [
-          "Find Space is for people aged 18 or older. If we learn that an account belongs to a child, we delete it."
+          "FindSpace is for people aged 18 or older. If we learn that an account belongs to a child, we delete it."
         ]
       },
       {

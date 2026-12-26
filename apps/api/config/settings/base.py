@@ -179,7 +179,8 @@ EMAIL_HOST_USER = _email.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = _email.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = _email.get("EMAIL_USE_TLS", False)
 EMAIL_USE_SSL = _email.get("EMAIL_USE_SSL", False)
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Find Space <no-reply@localhost>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="FindSpace <no-reply@localhost>")
+ADVERTISING_INBOX = env("ADVERTISING_INBOX", default="").strip()
 
 # "Continue with Google" shows only when both are set (docs/FOUNDER_SETUP.md §5).
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
@@ -237,7 +238,7 @@ CELERY_TIMEZONE = TIME_ZONE
 # The schedule (alerts, nightly clean-up) is in config/celery.py.
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Find Space API",
+    "TITLE": "FindSpace API",
     "DESCRIPTION": "Verified, currently vacant seats, rooms, mess and flats in Dhaka.",
     "VERSION": "1",
     "OAS_VERSION": "3.1.0",

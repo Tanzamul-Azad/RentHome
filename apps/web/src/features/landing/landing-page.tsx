@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { fill, formatNumber } from '@renthome/i18n/format';
 import { locales, type Locale } from '@renthome/i18n/locales';
-import { BrandMark, BrandText, Wordmark } from '@/components/wordmark';
+import { BrandText, Wordmark } from '@/components/wordmark';
 import { FooterLegal } from '@/components/footer-legal';
 import type { LandingDictionary } from '@/i18n/dictionary';
 import { Hero } from './hero';
@@ -170,9 +170,8 @@ export function LandingPage({ locale, t, searchParams }: LandingProps) {
             </div>
             <div className="sms" id="sms" role="img" aria-label={l.owners.sms}>
               <header>
-                <BrandMark />
                 <div>
-                  <BrandText name={t.common.brand} />
+                  <Wordmark name={t.common.brand} />
                   <small>{l.owners.smsTitle}</small>
                 </div>
               </header>
