@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 import { HeaderFrame } from './header-frame';
 import { HeaderNav, HeaderNavView } from './header-nav';
@@ -50,7 +50,7 @@ export function SiteHeader({ locale, t, variant = 'bar', languageSwitch }: SiteH
         <Link
           href={`/${locale}`}
           aria-label={t.common.home}
-          className={`${styles.home} inline-flex h-11 shrink-0 items-center text-[22px] min-[360px]:text-[26px] min-[390px]:text-[28px] md:h-12 md:text-[32px]`}
+          className={`${styles.home} inline-flex h-11 shrink-0 items-center text-[21px] min-[360px]:text-[23px] min-[390px]:text-[24px] md:h-12 md:text-[27px]`}
         >
           <Wordmark name={t.common.brand} />
         </Link>

@@ -2,6 +2,14 @@
 
 Last updated: 26 Dec 2026. Update this file at the end of every working session.
 
+## FindSpace everywhere · 26 December 2026
+
+- The repository is https://github.com/Tanzamul-Azad/FindSpace. The packages are `@findspace/*`, and the docs, the design skill (`findspace-design`), the server files, the API and what the browser stores use the new name. A half-filled listing draft kept in a browser under the old name does not carry over.
+- Still under the old name, on purpose: the Google Cloud project (its id cannot change), the database and `bharaghor-local` folder of the local set-ups (renaming them would strand existing data), and the shared sample password. The product showcase pictures in `docs/design/` still show the old logo.
+- Without a graphics card the 3D street held the landing page for up to 5.6 seconds, which failed the deck's browser test on main. The photo now stands in there; the longest pause measured is 0.3 seconds. With a graphics card nothing changes.
+- The logo is now a vector (`public/icons/findspace.svg` and `findspace-inverse.svg`, drawn from the same artwork) in place of the PNGs, so it stays sharp at every size. A broken corner in its p is mended. It is 128 px wide in the desktop header (was 155) and 114 px on a 390 px phone (was 136), with its lettering centred on the links. Below about 100 px, in message samples and footer columns, the name is plain text.
+- Open: the landing page says listing is free, while Terms, Help, the listing form, the assistant and ADR 0019 still say ৳299 once.
+
 ## FindSpace branding · 26 December 2026
 
 - The dark-background wordmark uses Royal Blue (#649DFF) for Space. The roof, blue window and light-background artwork retain their original colours.
@@ -21,14 +29,14 @@ Last updated: 26 Dec 2026. Update this file at the end of every working session.
 - Portrait and landscape clips now follow the same media query as their still images after rotation. Short phones have room for the search controls above the fixed tabs.
 - Tested the landing in English and Bangla at 320, 360, 390, 430, 768, 1024 and 1440 px in Chrome and WebKit. Checked a changing video stream, the WebKit fallback and the production preview in Chrome mobile emulation through two rotations. Header axe checks, lint, production build with TypeScript and 90 web unit tests passed. No physical handset test.
 
-## Find Space roof wordmark · 26 December 2026
+## FindSpace roof wordmark · 26 December 2026
 
 - Applied option 03 to the shared wordmark, with a blue roof over Find and blue lettering for Space. The version for dark surfaces uses white and light blue. The monochrome To-Let board keeps both words and the roof black. Sign-in and About headings use the lettering without repeating the building icon.
 - Checked the bilingual header and sign-in layout in WebKit from 320 to 1440 px, including long account names. Verified both print colours, the assistant panel, app promotion, footer and message examples. Header and branding checks in axe passed in both languages. TypeScript, ESLint and 90 web unit tests passed.
 
-## Find Space branding · 26 December 2026
+## FindSpace branding · 26 December 2026
 
-- English and Bangla pages, sign-in messages, assistant, To-Let boards, printed material and install icons use Find Space. The supplied transparent building mark adapts to dark headers. Existing session, draft and database identifiers remain compatible.
+- English and Bangla pages, sign-in messages, assistant, To-Let boards, printed material and install icons use FindSpace. The supplied transparent building mark adapts to dark headers.
 - Verified the header and sign-in views in both languages at 320, 360, 390, 768, 1024 and 1440 px. Tested the account header with a long sample name. Brand checks in axe passed on both languages. Web lint, TypeScript, web and translation unit tests and 89 focused API tests passed. Lighthouse on the local development homepage measured accessibility 100, performance 46 and CLS 0. Production performance remains unmeasured.
 
 ## Draft photo isolation · 26 December 2026
@@ -40,7 +48,7 @@ Last updated: 26 Dec 2026. Update this file at the end of every working session.
 
 - The release branch includes the [audit changes](AUDIT_IMPLEMENTATION.md), the Windows launcher, bilingual representative approval and withdrawal, an optional hosted checkout with receipts and refund reconciliation, and three further migrations. [ADR 0022](adr/0022-owner-approval-and-fees.md) records the limits. SMS and collection remain off in production.
 - Local verification passed for 358 Django tests, 100 web and translation tests, 174 Chrome tests (20 conditional skips) and 200 responsive route snapshots in English and Bangla. A clean PostGIS database applied all seven migrations. The owner approval and withdrawal journey passed on phone and desktop.
-- [PR 3](https://github.com/Tanzamul-Azad/RentHome/pull/3) caught a production-only worker failure. The Redis transport needs packaging even in a no-dev install. It is now a direct runtime dependency at the already locked version.
+- [PR 3](https://github.com/Tanzamul-Azad/FindSpace/pull/3) caught a production-only worker failure. The Redis transport needs packaging even in a no-dev install. It is now a direct runtime dependency at the already locked version.
 - The [runbook](runbooks/release.md) covers the opt-in public readiness workflow, the worker and backup probe, and the isolated recovery rehearsal in ARM CI. Live monitoring, off-host access, rollback and accepted provider tests still require a real environment. No deployment is requested.
 
 ## Release fixes · 26 December 2026
@@ -53,7 +61,7 @@ Last updated: 26 Dec 2026. Update this file at the end of every working session.
 ## Release audit · 26 December 2026
 
 - [Audit, evidence and pilot plan](AUDIT_2026-12-26.md) covers 41 findings and gaps. Keep the sample preview until six release gates close. They cover future dates counted as vacant today, missing authority and visit requirements, checks surviving material edits, false sign-out confirmation, delivery and account setup, and independent recovery. No product fixes were applied during the audit.
-- PR #2 merged during review. GitHub main at `0244acd` has the same tree as the local tests on `0368e19`. [Main CI](https://github.com/Tanzamul-Azad/RentHome/actions/runs/51842906551) passed Web, API and production-container smoke checks on ARM. A real deployment and external providers remain unverified.
+- PR #2 merged during review. GitHub main at `0244acd` has the same tree as the local tests on `0368e19`. [Main CI](https://github.com/Tanzamul-Azad/FindSpace/actions/runs/51842906551) passed Web, API and production-container smoke checks on ARM. A real deployment and external providers remain unverified.
 - Local checks passed for lint, types, migrations, schema, 331 API tests, 90 web tests, 10 i18n tests and the production build. Chrome passed 170 journeys with 20 conditional skips. A separate signed-out matrix covered 25 routes in both languages at four widths. A synthetic PostgreSQL dump restored into an empty local database.
 - [Product showcase](design/product-showcase.md) includes a Bangla mobile campaign and a desktop and mobile presentation, each as a 1280 × 720 thumbnail and a 1920 × 1080 master. Screens show sample data.
 
@@ -80,9 +88,9 @@ Last updated: 26 Dec 2026. Update this file at the end of every working session.
   - Sign-up for new accounts: "About you" (name, what they are here for, gender with the reason it is asked, occupation and institution, 18+, terms) and, for people looking, "What are you looking for" (types, areas, total budget, move-in, alerts; skippable). It then opens their first search, or returns to `next`.
   - Every state: field errors, an error summary, wrong code with tries left, expired code, lock and rate-limit countdowns, provider cancelled or failed, offline, server down with a reference, "Didn't get the code?" dialog, toasts, and an account menu in the header with sign-out.
   - The API boundary (`apps/web/src/lib/api.ts`, `features/auth/auth-api.ts`) has its final shape: problem+json codes, Idempotency-Key, CSRF header. Since 14 Dec 2026 it talks to the Django identity module (below).
-  - Tests: Vitest unit tests (`pnpm --filter @renthome/web test`) and Playwright journeys with axe at desktop and phone sizes (`pnpm --filter @renthome/web e2e`), all passing. They include a slow-network journey (typing and tapping Continue before the scripts arrive keeps the number and sends it) and Back/Forward between steps.
+  - Tests: Vitest unit tests (`pnpm --filter @findspace/web test`) and Playwright journeys with axe at desktop and phone sizes (`pnpm --filter @findspace/web e2e`), all passing. They include a slow-network journey (typing and tapping Continue before the scripts arrive keeps the number and sends it) and Back/Forward between steps.
   - The page is static: the step is read from the address in the browser, so the first HTML is the real phone form. Later steps, the API client and Zod load on demand and are fetched in the background while the person types.
-  - Measured on the production build (11 Dec 2026), initial JS gzip, `noModule` polyfills excluded: landing 146 KB, sign-in 165, help 153, about 159, safety 153, listing 160, search 167, list 167 (budget 170). Sign-in on a throttled phone (4G, CPU ×4): LCP 1.0–1.2 s, CLS under 0.01. To stay under budget, shared code avoids the `@renthome/contracts` root (Zod), the account menu loads only when signed in, and Sonner loads when idle.
+  - Measured on the production build (11 Dec 2026), initial JS gzip, `noModule` polyfills excluded: landing 146 KB, sign-in 165, help 153, about 159, safety 153, listing 160, search 167, list 167 (budget 170). Sign-in on a throttled phone (4G, CPU ×4): LCP 1.0–1.2 s, CLS under 0.01. To stay under budget, shared code avoids the `@findspace/contracts` root (Zod), the account menu loads only when signed in, and Sonner loads when idle.
 - **Search results (page 2 of PAGES_PLAN Phase A, 11 Dec 2026):** `/[lang]/search`.
   - A tinted results band (count, freshness, sample notice, "Alert me about new places like these"), pages of 20 with a real "Show 20 more" link (`?shown=40`; focus moves to the first new card and the count is read out), and an end-of-list block with the best filter to drop.
   - A budget search leaves out places whose total is only a lower bound and says how many ("9 more places might fit… Show them", `?unknown=1`). Each card says why it matches ("৳1,000 under your budget"), never claiming a place with an unknown cost is within budget.
@@ -259,7 +267,7 @@ Founder review: the site read as AI-made (italic accent words, highlight boxes, 
 - Content pages:
   - sign-in shows a Dhaka photo instead of the drawing;
   - the safety hero card is the check card alone, and its closing band uses the photo;
-  - About has "Who's behind bharaghor", written only from what the product does (no names, team size or story invented).
+  - About has "Who's behind FindSpace", written only from what the product does (no names, team size or story invented).
 - One white footer on every page.
 - Terms of use at `/terms` (bn and en): a short summary, then 13 plain-language sections with a contents list. It is marked as the pilot version and needs a lawyer's review before public launch. The sign-in page links to it, opening in a new tab so typed details are kept; the privacy notes stay a dialog.
 - Headings: no italic anywhere. A two-sentence heading sets its second sentence in a lighter tone of the same upright face (`features/landing/two-tone.tsx`). On phones each sentence takes its own line.
@@ -307,7 +315,7 @@ Founder review: the site read as AI-made (italic accent words, highlight boxes, 
   - a warning beside a message that asks for money before a visit;
   - one-tap reconfirming from a link on days 7, 10 and 13; a place leaves search on day 14;
   - a printable To-Let board with a QR code.
-- **Assistant (ADR 0018, [design note](design/pages/assistant.md)):** "Ask bharaghor" in the hero, in a corner button on wide screens and on phones. It searches, answers about the home that is open, explains renting and the site, opens pages and starts alerts, in English, Bangla and Banglish. It runs on rules; with a key it understands more. Gemini is asked first (its free tier needs no card), then OpenAI ([FOUNDER_SETUP.md](FOUNDER_SETUP.md) §6). A real answer from either has not been seen yet: no Gemini key is set, and the OpenAI account has no credit.
+- **Assistant (ADR 0018, [design note](design/pages/assistant.md)):** "Ask FindSpace" in the hero, in a corner button on wide screens and on phones. It searches, answers about the home that is open, explains renting and the site, opens pages and starts alerts, in English, Bangla and Banglish. It runs on rules; with a key it understands more. Gemini is asked first (its free tier needs no card), then OpenAI ([FOUNDER_SETUP.md](FOUNDER_SETUP.md) §6). A real answer from either has not been seen yet: no Gemini key is set, and the OpenAI account has no credit.
 - **Vacancy alerts:** the moment a place opens, every alert it fits is told by email or SMS, with the place, its full cost and a link, and the site shows it as new until it is opened.
 - **New pages:** messages between renters and owners, account (`/me`), admin console (`/admin`, below), confirm (`/confirm`), privacy.
 - **Lister side:** photo uploads with location data removed, a note with a sent-back place, the 14-day cut-off.

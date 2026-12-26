@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import type { Locale } from '@renthome/i18n/locales';
+import type { Locale } from '@findspace/i18n/locales';
 import type { Dictionary } from '@/i18n/dictionary';
 import { FooterLegal } from './footer-legal';
 import { FindLink } from './find-link';
 import { LanguageLink } from './language-link';
-import { BrandText, Wordmark } from './wordmark';
+import { Wordmark } from './wordmark';
 import styles from './site-footer.module.css';
 
 interface SiteFooterProps {
@@ -57,7 +57,7 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
         <div className="col-span-full max-w-sm lg:col-span-1">
           <Link
             href={`/${locale}`}
-            className="inline-flex h-11 items-center text-[28px] md:h-12 md:text-[32px]"
+            className="inline-flex h-11 items-center text-[26px] md:h-12 md:text-[30px]"
           >
             <Wordmark name={t.common.brand} />
           </Link>
@@ -65,9 +65,7 @@ export function SiteFooter({ locale, t }: SiteFooterProps) {
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
-            <h2 className="text-sm font-medium">
-              <BrandText name={t.common.brand} text={column.title} />
-            </h2>
+            <h2 className="text-sm font-medium">{column.title}</h2>
             <ul className="mt-2">
               {column.find && (
                 <li>
